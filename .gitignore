@@ -7,6 +7,7 @@ public
 .env.development.local
 .env.test.local
 .env.production.local
+.env.disposable_test
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -19,4 +20,10 @@ profitmachines-youtube-videos/
 *.zip
 __pycache__/
 *.pyc
+
+# Disposable test suite and local setup scripts
+test/integration-disposable.test.ts
+test/vercel-integration.test.ts
+scripts/test-cleanup.mjs
+scripts/setup-disposable-secrets.mjs
 

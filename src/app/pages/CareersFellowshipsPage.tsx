@@ -6,6 +6,7 @@ import {
   Brain, Globe, Lock, ShieldCheck, FileText, Check, AlertCircle, X
 } from 'lucide-react';
 import { submitToSheet } from '../../lib/sheets';
+import { uploadResumeFile } from '../../lib/resume-upload';
 import { validateBusinessEmail, validatePhone, FormErrorBanner, HoneypotField } from '../components/forms/FormFeedback';
 import { trackEvent } from '../../lib/analytics';
 import { Button } from '../components/ui/button';
@@ -187,6 +188,19 @@ export default function CareersFellowshipsPage() {
     trackEvent({ eventName: 'JOB_APPLICATION_SUBMIT', category: 'CAREERS', label: selectedRole });
 
     try {
+      let ticketId: string | undefined = undefined;
+      const fileInput = form.querySelector('input[type="file"]') as HTMLInputElement;
+      const resumeFile = fileInput?.files?.[0];
+      if (resumeFile) {
+        const uploadRes = await uploadResumeFile(resumeFile);
+        if (!uploadRes.success) {
+          setSubmitError(uploadRes.error || 'Failed to upload resume document.');
+          setIsSubmitting(false);
+          return;
+        }
+        ticketId = uploadRes.ticket_id;
+      }
+
       const res = await submitToSheet('Job Applications', {
         formName: `Application - ${selectedRole}`,
         firstName: String(formData.get('firstName') || ''),
@@ -197,6 +211,7 @@ export default function CareersFellowshipsPage() {
         designation: selectedRole,
         interest: `Careers / ${selectedRole}`,
         message: String(formData.get('coverLetter') || ''),
+        ticket_id: ticketId,
         source: 'Careers & Fellowships Page'
       });
       setSubmissionId(res.submissionId || 'PM-APP-' + Math.floor(100000 + Math.random() * 900000));

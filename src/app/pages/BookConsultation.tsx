@@ -41,7 +41,7 @@ export default function BookConsultation() {
         message: '',
         date: '',
         time: 'Morning (9:00 AM - 12:00 PM EST)',
-        consent: true
+        consent_given: false
     });
 
     const [currentStep, setCurrentStep] = useState<1 | 2>(1);
@@ -112,6 +112,11 @@ export default function BookConsultation() {
             return;
         }
 
+        if (!formData.consent_given) {
+            setSubmitError('Explicit affirmative consent is required to schedule this consultation.');
+            return;
+        }
+
         setIsSubmitting(true);
         trackEvent({ eventName: 'FORM_SUBMIT_START', category: 'LEAD', label: 'Book Consultation' });
 
@@ -132,6 +137,7 @@ export default function BookConsultation() {
                 message: formData.message,
                 preferredDate: formData.date,
                 preferredTime: formData.time,
+                consent_given: true,
                 source: 'Book Consultation Page'
             });
 
@@ -461,6 +467,22 @@ export default function BookConsultation() {
                                                 </div>
 
                                                 <HoneypotField value={honeypot} onChange={setHoneypot} />
+
+                                                {/* Explicit Affirmative Consent Checkbox */}
+                                                <div className="flex items-start gap-2.5 pt-1">
+                                                    <input
+                                                        type="checkbox"
+                                                        id="consultationConsent"
+                                                        name="consent_given"
+                                                        checked={formData.consent_given}
+                                                        onChange={(e) => setFormData(prev => ({ ...prev, consent_given: e.target.checked }))}
+                                                        required
+                                                        className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                                    />
+                                                    <label htmlFor="consultationConsent" className="text-xs text-slate-600 leading-relaxed cursor-pointer select-none">
+                                                        I explicitly consent to ProfitMachines processing my business details to schedule and conduct this executive revenue consultation. *
+                                                    </label>
+                                                </div>
 
                                                 {submitError && (
                                                     <FormErrorBanner message={submitError} onDismiss={() => setSubmitError(null)} />

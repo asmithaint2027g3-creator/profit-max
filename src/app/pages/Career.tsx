@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { submitToSheet } from '../../lib/sheets';
+import { uploadResumeFile } from '../../lib/resume-upload';
 import {
     Rocket,
     Heart,
@@ -68,6 +69,20 @@ export default function Career() {
         trackEvent({ eventName: 'JOB_APPLICATION_SUBMIT', category: 'CAREERS', label: selectedRole });
 
         try {
+            // Upload resume file if selected
+            let ticketId: string | undefined = undefined;
+            const fileInput = form.querySelector('input[type="file"]') as HTMLInputElement;
+            const resumeFile = fileInput?.files?.[0];
+            if (resumeFile) {
+                const uploadRes = await uploadResumeFile(resumeFile);
+                if (!uploadRes.success) {
+                    setSubmitError(uploadRes.error || 'Failed to upload resume document.');
+                    setIsSubmitting(false);
+                    return;
+                }
+                ticketId = uploadRes.ticket_id;
+            }
+
             const res = await submitToSheet('Job Applications', {
                 formName: `Job Application - ${selectedRole}`,
                 firstName: String(formData.get('firstName') || ''),
@@ -78,6 +93,7 @@ export default function Career() {
                 designation: selectedRole,
                 interest: `Engineering / ${selectedRole}`,
                 message: String(formData.get('coverLetter') || ''),
+                ticket_id: ticketId,
                 source: 'Careers Page'
             });
             setSubmissionId(res.submissionId);

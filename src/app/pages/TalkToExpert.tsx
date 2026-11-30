@@ -33,7 +33,8 @@ export default function TalkToExpert() {
         company: '',
         jobTitle: '',
         challenge: 'Scaling Multi-Touch Revenue Attribution',
-        message: ''
+        message: '',
+        consent_given: false
     });
 
     const [emailError, setEmailError] = useState<string | null>(null);
@@ -73,6 +74,11 @@ export default function TalkToExpert() {
             return;
         }
 
+        if (!formData.consent_given) {
+            setSubmitError('Explicit affirmative consent is required to connect with a Solutions Architect.');
+            return;
+        }
+
         setIsSubmitting(true);
         trackEvent({ eventName: 'FORM_SUBMIT_START', category: 'LEAD', label: 'Talk To Expert' });
 
@@ -90,6 +96,7 @@ export default function TalkToExpert() {
                 designation: formData.jobTitle,
                 interest: formData.challenge,
                 message: formData.message,
+                consent_given: true,
                 source: 'Talk to Expert Page'
             });
 
@@ -348,6 +355,22 @@ export default function TalkToExpert() {
                                                 placeholder="Describe your current tech stack, scale, or specific question for the Principal Architect..."
                                                 className="mt-1 rounded-xl bg-slate-50/70 border-slate-200 text-xs leading-relaxed"
                                             />
+                                        </div>
+
+                                        {/* Explicit Affirmative Consent Checkbox */}
+                                        <div className="flex items-start gap-2.5 pt-1">
+                                            <input
+                                                type="checkbox"
+                                                id="expertConsent"
+                                                name="consent_given"
+                                                checked={formData.consent_given}
+                                                onChange={(e) => setFormData(prev => ({ ...prev, consent_given: e.target.checked }))}
+                                                required
+                                                className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                            />
+                                            <label htmlFor="expertConsent" className="text-xs text-slate-600 leading-relaxed cursor-pointer select-none">
+                                                I explicitly consent to ProfitMachines connecting me with a Solutions Architect and processing my technical brief. *
+                                            </label>
                                         </div>
 
                                         <div className="pt-2">

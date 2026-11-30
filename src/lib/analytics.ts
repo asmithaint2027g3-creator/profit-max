@@ -243,6 +243,26 @@ export function trackPageView(pathname?: string, title?: string) {
             })
         }).catch(() => {});
     }
+
+    // Dual-dispatch to Vercel API /api/analytics -> Supabase Edge
+    try {
+        fetch('/api/analytics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                event: {
+                    event_name: 'page_view',
+                    page_url: pageUrl,
+                    page_title: pageTitle,
+                    visitor_id: visitorId,
+                    session_id: sessionId,
+                    utm_source: utms.utm_source || 'direct',
+                    utm_medium: utms.utm_medium || '',
+                    utm_campaign: utms.utm_campaign || ''
+                }
+            })
+        }).catch(() => {});
+    } catch {}
 }
 
 /**
@@ -290,6 +310,49 @@ export function trackEvent(event: TrackingEvent) {
                 ...enrichedEvent
             })
         }).catch(() => {});
+    }
+
+    // Dual-dispatch event to Vercel API /api/analytics -> Supabase Edge
+    try {
+        fetch('/api/analytics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                event: enrichedEvent
+            })
+        }).catch(() => {});
+    } catch {}
+}
+
+/**
+ * 6. CALCULATOR RUN TELEMETRY
+ * Dual-dispatches calculator runs to /api/calculator -> Supabase Edge function (calculator-run)
+ */
+export async function recordCalculatorRun(params: {
+    calculatorName: string;
+    inputParameters: Record<string, any>;
+    calculatedResults: Record<string, any>;
+    leadId?: string;
+}): Promise<any> {
+    if (typeof window === 'undefined') return null;
+
+    const visitorId = getVisitorId();
+    try {
+        const response = await fetch('/api/calculator', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                calculator_name: params.calculatorName,
+                visitor_id: visitorId,
+                lead_id: params.leadId,
+                input_parameters: params.inputParameters,
+                calculated_results: params.calculatedResults
+            })
+        });
+        return await response.json();
+    } catch (err) {
+        console.warn('[Analytics] recordCalculatorRun warning:', err);
+        return null;
     }
 }
 

@@ -793,6 +793,7 @@ export const authService = {
   logCalculatorActivity(calculatorName: string, activityType: 'View' | 'Calculate' | 'Export' = 'View'): void {
     const user = this.getCurrentUser();
     try {
+      // 1. Google Sheets Webhook
       dispatchWebhook({
         action: 'calculator_activity',
         userId: user ? user.userId : 'Anonymous Visitor',
@@ -801,6 +802,22 @@ export const authService = {
         calculatorName: calculatorName,
         activityType: activityType
       });
+
+      // 2. Vercel API -> Supabase Edge (calculator-run)
+      if (typeof window !== 'undefined') {
+        const cleanName = calculatorName.toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/^_+|_+$/g, '');
+        fetch('/api/calculator', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            calculator_name: cleanName || 'sales_calculator',
+            visitor_id: user ? user.userId : 'PV-VIS-ANON',
+            lead_id: user ? user.email : undefined,
+            input_parameters: { activity_type: activityType },
+            calculated_results: { activity: activityType, timestamp: new Date().toISOString() }
+          })
+        }).catch(() => {});
+      }
     } catch {}
   }
 };

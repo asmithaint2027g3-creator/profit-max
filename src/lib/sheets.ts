@@ -29,6 +29,10 @@ export interface SubmissionResponse {
     submissionId: string;
     timestamp: string;
     message?: string;
+    destinations?: {
+        google_sheets: string;
+        supabase: string;
+    };
 }
 
 /**
@@ -70,6 +74,7 @@ export const submitToSheet = async (
         : formDisplayName;
 
     const enrichedFields = {
+        ...fields,
         submission_id: submissionId,
         timestamp,
         form_name: formDisplayName,
@@ -96,86 +101,83 @@ export const submitToSheet = async (
         device: typeof navigator !== 'undefined' ? (/Mobi/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop') : 'Desktop',
         browser: typeof navigator !== 'undefined' ? navigator.userAgent : '',
         lead_source: cleanLeadSource,
-        ...fields,
         utm_source: cleanUtmSource,
         source: cleanLeadSource
     };
 
-    const GOOGLE_SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || 
-        "https://script.google.com/macros/s/AKfycbz46112XdbuaowQcouaSzy83NtRtbZPbuULU2mlGM1De7tupz3ESzVxqTYU7WVXIU8P/exec";
-
-    // ── Primary: Direct Google Apps Script ──────────────────────────────
-    if (GOOGLE_SCRIPT_URL) {
+    // ── Local Conversion Audit Store (Preserved for Client Analytics) ──
+    if (typeof window !== 'undefined') {
         try {
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify({
-                    type: 'form',
-                    table: 'FORM_SUBMISSIONS',
-                    fields: enrichedFields
-                })
-            });
-
-            // Log local conversion in analytics store
-            if (typeof window !== 'undefined') {
-                try {
-                    const submissions = JSON.parse(localStorage.getItem('pv_recent_submissions') || '[]');
-                    submissions.unshift({
-                        submissionId,
-                        timestamp,
-                        formName: enrichedFields.form_name,
-                        name: enrichedFields.name,
-                        email: enrichedFields.email,
-                        company: enrichedFields.company
-                    });
-                    localStorage.setItem('pv_recent_submissions', JSON.stringify(submissions.slice(0, 20)));
-                } catch (e) {
-                    // Ignore storage errors
-                }
-            }
-
-            return {
-                success: true,
+            const submissions = JSON.parse(localStorage.getItem('pv_recent_submissions') || '[]');
+            submissions.unshift({
                 submissionId,
                 timestamp,
-                message: 'Your request has been securely registered with our executive consulting team.'
-            };
-        } catch (scriptError: any) {
-            console.warn('[Sheets] Apps Script direct submission warning, attempting fallback:', scriptError);
+                formName: enrichedFields.form_name,
+                name: enrichedFields.name,
+                email: enrichedFields.email,
+                company: enrichedFields.company
+            });
+            localStorage.setItem('pv_recent_submissions', JSON.stringify(submissions.slice(0, 20)));
+        } catch (e) {
+            // Ignore storage errors
         }
     }
 
-    // ── Fallback: Server-side API endpoint ───────────────────────────────
+    // ── Sole Authoritative Dispatch via Vercel /api/submit ──
+    // /api/submit manages concurrent dual-dispatch server-side to:
+    // Destination A: Google Apps Script / Google Sheets (submitToGoogleScript)
+    // Destination B: Supabase Edge Functions (invokeEdgeFunction)
     try {
-        const apiUrl = import.meta.env.PROD ? '/api/submit' : '/api/submit';
-        const response = await fetch(apiUrl, {
+        const response = await fetch('/api/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                table: 'FORM_SUBMISSIONS',
+                table: tableOrFormName || 'FORM_SUBMISSIONS',
                 fields: enrichedFields
             })
         });
 
-        if (response.ok) {
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            const errorMsg = data?.error || `Server responded with HTTP ${response.status}`;
+            console.error('[Submit] Submission error:', errorMsg);
             return {
-                success: true,
+                success: false,
                 submissionId,
                 timestamp,
-                message: 'Submission received successfully.'
+                message: errorMsg,
+                destinations: {
+                    google_sheets: 'failed',
+                    supabase: 'failed'
+                }
             };
         }
-    } catch (apiError: any) {
-        console.warn('[Sheets] API Fallback error:', apiError);
-    }
 
-    // Even if both network attempts encounter CORS/opaque constraints, return the generated submission ID
-    return {
-        success: true,
-        submissionId,
-        timestamp,
-        message: 'Your consultation request has been queued.'
-    };
+        const sheetsStatus = data?.destinations?.google_sheets?.status === 'dispatched' ? 'dispatched' : 'failed';
+        const supabaseStatus = data?.destinations?.supabase?.status === 'confirmed' ? 'confirmed' : 'failed';
+
+        return {
+            success: data?.success ?? true,
+            submissionId: data?.submission_id || submissionId,
+            timestamp,
+            message: data?.message || 'Your request has been securely registered with our executive consulting team.',
+            destinations: {
+                google_sheets: sheetsStatus,
+                supabase: supabaseStatus
+            }
+        };
+    } catch (err: any) {
+        console.error('[Submit] Network transport error:', err.message);
+        return {
+            success: false,
+            submissionId,
+            timestamp,
+            message: 'Network communication error. Please check your connection and try again.',
+            destinations: {
+                google_sheets: 'unconfirmed',
+                supabase: 'unconfirmed'
+            }
+        };
+    }
 };

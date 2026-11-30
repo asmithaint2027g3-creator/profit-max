@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { TrendingDown, ArrowRight, Calculator, ChevronRight, ShieldCheck } from 'lucide-react';
+import { trackEvent, recordCalculatorRun } from '../../../lib/analytics';
 
 // ── Leakage Formula ─────────────────────────────────────────────────────────
 // Estimates annualised revenue at risk based on ARR and sales cycle length.
@@ -171,6 +172,19 @@ export default function RevenueLeakCalculator() {
                 {/* CTA — paired with registration flow */}
                 <Link
                   to="/register"
+                  onClick={() => {
+                    trackEvent({
+                      eventName: 'CALCULATOR_RUN_REVENUE_LEAK',
+                      category: 'CALCULATOR',
+                      label: `ARR_${arrM}M_Cycle_${cycleDays}d`,
+                      value: leakage,
+                    });
+                    recordCalculatorRun({
+                      calculatorName: 'revenue_leakage_estimator',
+                      inputParameters: { arr_millions: arrM, cycle_days: cycleDays },
+                      calculatedResults: { estimated_annual_leakage: leakage, severity: severity.label },
+                    });
+                  }}
                   className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:from-blue-500 hover:via-blue-400 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-blue-600/40 hover:shadow-xl hover:shadow-blue-500/50 transition-all border border-blue-400/30 group"
                 >
                   <Calculator className="w-4.5 h-4.5 shrink-0" />

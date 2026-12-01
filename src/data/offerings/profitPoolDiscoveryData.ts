@@ -132,7 +132,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'customer-segmentation',
-      title: 'Customer & Market Segmentation',
+      title: 'Market Segmentation & Targeting',
       groupName: 'Market & Segment Discovery',
       shortSummary: 'Group potential buyers by operational fit, organizational complexity, procurement velocity, and lifetime value rather than simplistic demographic bands.',
       businessChallenge: 'Traditional marketing classifies accounts purely by employee count and revenue, grouping accounts with radically different buying behaviors into the same bucket.',
@@ -169,7 +169,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'profit-pool-mapping',
-      title: 'Profit Pool Mapping',
+      title: 'Profit Pool Analysis',
       groupName: 'Financial & Margin Modeling',
       shortSummary: 'Examine where gross revenue, contribution margin, and true economic profit accumulate across industries, offer bundles, and buyer profiles.',
       businessChallenge: 'High top-line revenue frequently conceals negative unit economics, heavy customer onboarding drag, and disguised cost-to-serve overheads.',
@@ -206,7 +206,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'buyer-intent-intelligence',
-      title: 'Buyer Intent Intelligence',
+      title: 'Buyer Intent Analysis',
       groupName: 'Demand & Intent Signals',
       shortSummary: 'Consolidate permitted first-party telemetry, commercial research footprints, and technical inquiry signals to identify accounts actively entering buying cycles.',
       businessChallenge: 'SDR teams rely on cold static lists and generic phone blitzes, contacting prospects when they have zero interest or need.',
@@ -280,7 +280,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'icp-discovery',
-      title: 'Ideal Customer Profile (ICP) Discovery',
+      title: 'Ideal Customer Profile Discovery',
       groupName: 'Targeting & Stakeholder Mapping',
       shortSummary: 'Isolate the specific organizational, cultural, and technographic attributes of accounts that close faster, expand naturally, and retain permanently.',
       businessChallenge: 'Teams maintain generic ICP descriptions such as "B2B companies with $50M revenue" that provide zero qualification guidance to marketing or sales.',
@@ -317,7 +317,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'buying-committee-intelligence',
-      title: 'Buying Committee Intelligence',
+      title: 'Buying Committee Mapping',
       groupName: 'Targeting & Stakeholder Mapping',
       shortSummary: 'Map economic buyers, technical evaluators, security gates, procurement controllers, and informal influencers across complex account hierarchies.',
       businessChallenge: 'SDRs and reps anchor deals on a single enthusiastic champion, only to have the proposal vetoed late in the cycle by security or finance.',
@@ -354,7 +354,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'value-pool-roi-modeling',
-      title: 'Value Pool & ROI Modeling',
+      title: 'Opportunity Sizing & ROI Modeling',
       groupName: 'Financial & Margin Modeling',
       shortSummary: 'Quantify tangible operational savings, revenue upside, capital efficiency gains, and payback timelines to build undeniable business cases for buyer CFOs.',
       businessChallenge: 'Sales reps present feature lists and subjective ROI promises that executive buyers and finance committees dismiss during budget scrutinies.',
@@ -391,7 +391,7 @@ export const profitPoolDiscoveryData: PageContentData = {
     },
     {
       id: 'competitive-intelligence-pmf',
-      title: 'Competitive Intelligence & Product-Market Fit',
+      title: 'Competitive Positioning & Market Fit',
       groupName: 'Targeting & Stakeholder Mapping',
       shortSummary: 'Benchmark competitive strengths, uncover competitor pricing vulnerabilities, and calibrate solution capabilities to customer willingness-to-pay.',
       businessChallenge: 'Companies rely on surface-level competitor battlecards written by marketing that fail to address real prospect objections during live sales calls.',

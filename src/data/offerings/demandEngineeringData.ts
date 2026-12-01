@@ -57,7 +57,7 @@ export const demandEngineeringData: PageContentData = {
   capabilities: [
     {
       id: 'icp-target-account-engineering',
-      title: 'ICP & Target Account Engineering',
+      title: 'Target Account Identification',
       groupName: 'Targeting & Audience Architecture',
       shortSummary: 'Formulate precision ideal customer profiles, build audited target account lists, and enforce objective qualification filters before deploying spend.',
       businessChallenge: 'Marketing teams waste up to 60% of their ad and outbound budgets targeting companies that lack the budget, infrastructure, or authority to buy.',
@@ -94,7 +94,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'account-based-marketing',
-      title: 'Account-Based Marketing (ABM) Orchestration',
+      title: 'Account-Based Demand Generation',
       groupName: 'Campaign & Content Architecture',
       shortSummary: 'Orchestrate account-specific advertising, bespoke landing pages, dynamic executive content, and coordinated SDR engagement.',
       businessChallenge: 'Enterprise accounts ignore generic marketing blasts; reaching 6-10 stakeholders requires personalized, coordinated multi-channel touches.',
@@ -131,7 +131,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'demand-generation-architecture',
-      title: 'Demand Generation Architecture',
+      title: 'Demand Generation Strategy',
       groupName: 'Campaign & Content Architecture',
       shortSummary: 'Plan channel mix, campaign cadence, educational content paths, and conversion touchpoints designed around buyer decision readiness.',
       businessChallenge: 'Demand generation often consists of random acts of marketing—sporadic webinars, ad hoc blog posts, and uncoordinated trade show booths.',
@@ -168,7 +168,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'campaign-content-journey-design',
-      title: 'Campaign & Content Journey Design',
+      title: 'Campaign Planning & Buyer Journey',
       groupName: 'Campaign & Content Architecture',
       shortSummary: 'Align educational content, technical evidence, case studies, and commercial offers to buyer decision readiness stages.',
       businessChallenge: 'Marketing produces generic thought leadership that fails to address technical objections or convince financial buyers to fund purchases.',
@@ -205,7 +205,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'ai-prospect-research',
-      title: 'AI-Assisted Prospect Research',
+      title: 'Prospect Research & Enrichment',
       groupName: 'Intelligence & Research Systems',
       shortSummary: 'Automate deep account context gathering, executive background synthesis, trigger event monitoring, and outreach preparation.',
       businessChallenge: 'SDRs spend up to 40% of their workday manually copy-pasting company news, reading annual reports, and checking LinkedIn profiles.',
@@ -279,7 +279,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'lead-qualification-routing',
-      title: 'Lead Qualification & Routing Architecture',
+      title: 'Lead Qualification & Routing',
       groupName: 'Routing & Conversion Systems',
       shortSummary: 'Establish objective qualification rules, automated CRM assignment logic, response-time SLAs, and friction-free sales handoffs.',
       businessChallenge: 'Leads sit untouched in CRM queues for days due to confusing territory rules, manual assignment bottlenecks, and unclear qualification criteria.',
@@ -316,7 +316,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'lead-nurture-orchestration',
-      title: 'Lead Nurture Orchestration',
+      title: 'Lead Nurture & Engagement',
       groupName: 'Routing & Conversion Systems',
       shortSummary: 'Develop contextual follow-up sequences based on customer needs, product exploration, and buying stage rather than static drip campaigns.',
       businessChallenge: 'Cold or deferred leads are dumped into generic monthly email newsletters that offer zero relevance, causing massive unsubscribes.',
@@ -353,7 +353,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'demand-experimentation',
-      title: 'Demand Experimentation',
+      title: 'Demand Channel Experimentation',
       groupName: 'Attribution & Optimization',
       shortSummary: 'Systematically test messaging angles, audience segments, creative assets, and landing page architectures with disciplined statistical rigor.',
       businessChallenge: 'Marketing teams make campaign changes based on executive intuition or subjective committee opinions rather than structured hypotheses.',
@@ -390,7 +390,7 @@ export const demandEngineeringData: PageContentData = {
     },
     {
       id: 'pipeline-attribution-analytics',
-      title: 'Pipeline Attribution & Demand Analytics',
+      title: 'Pipeline Attribution & Conversion',
       groupName: 'Attribution & Optimization',
       shortSummary: 'Connect marketing investments, digital touches, and SDR outreach directly to closed-won bookings, recurring revenue, and pipeline velocity.',
       businessChallenge: 'CMOs struggle to defend their marketing budgets to the CFO because existing analytics only report clicks, impressions, and vanity leads.',

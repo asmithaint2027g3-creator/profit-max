@@ -9,7 +9,7 @@ import {
     Lightbulb, Shield, BarChart3, CheckCircle2, Phone, Radio, Factory, Server, Box, Scale,
     Flame, Store, Building, Cloud, HeartHandshake, Radar, LineChart, RefreshCw,
     Percent, GitMerge, Award, Workflow, Gauge, Calculator, LogIn, LogOut, User,
-    AlertTriangle, Mail, MessageSquare, FolderGit2, Database
+    AlertTriangle, Mail, MessageSquare, FolderGit2, Database, Eye
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -266,6 +266,91 @@ const menuPresentationConfigs: Record<string, MenuPresentationConfig> = {
             'Executive Operating Cadre'
         ],
         ctaText: 'Schedule Scoping Call'
+    }
+};
+
+interface OfferingVisualShowcaseConfig {
+    title: string;
+    purpose: string;
+    sentence: string;
+    imageSrc: string;
+    imageAlt: string;
+    ctaText: string;
+    icon: any;
+}
+
+const offeringsVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
+    'profit-pool-discovery': {
+        title: 'Profit Pool Discovery',
+        purpose: 'Discover profitable markets & segments',
+        sentence: 'Identify high-margin market whitespace, segment buyers by profit potential, and uncover overlooked revenue opportunities.',
+        imageSrc: '/images/offerings/profit-pool-discovery.jpg',
+        imageAlt: 'Strategic market opportunity landscape and profit pool mapping visualization',
+        ctaText: 'Explore Profit Pool Discovery',
+        icon: Search
+    },
+    'demand-engineering': {
+        title: 'Demand Engineering',
+        purpose: 'Create demand & build qualified pipeline',
+        sentence: 'Target high-fit accounts, capture active buyer intent, and orchestrate multi-channel demand into qualified sales pipeline.',
+        imageSrc: '/images/offerings/demand-engineering.jpg',
+        imageAlt: 'Demand generation and multi-channel pipeline orchestration workflow',
+        ctaText: 'Explore Demand Engineering',
+        icon: Zap
+    },
+    'sales-acceleration': {
+        title: 'Sales Acceleration',
+        purpose: 'Improve execution & deal progression',
+        sentence: 'Equip sales teams with buyer committee clarity, deal risk visibility, and structured execution to advance opportunities.',
+        imageSrc: '/images/offerings/sales-acceleration.jpg',
+        imageAlt: 'Enterprise sales pipeline progression and buying committee alignment illustration',
+        ctaText: 'Explore Sales Acceleration',
+        icon: TrendingUp
+    },
+    'revenue-operations': {
+        title: 'Revenue Operations',
+        purpose: 'Connect teams, systems & revenue data',
+        sentence: 'Unify CRM architecture, cross-functional workflows, and forecasting visibility into a connected revenue operating system.',
+        imageSrc: '/images/offerings/revenue-operations.jpg',
+        imageAlt: 'Connected enterprise revenue operations architecture diagram',
+        ctaText: 'Explore Revenue Operations',
+        icon: Gauge
+    },
+    'customer-success': {
+        title: 'Customer Growth',
+        purpose: 'Retain customers & grow account value',
+        sentence: 'Accelerate onboarding, monitor customer health, prevent churn, and systematically expand recurring account value.',
+        imageSrc: '/images/offerings/customer-growth.jpg',
+        imageAlt: 'Customer lifecycle, retention, and multi-tier expansion visual',
+        ctaText: 'Explore Customer Growth',
+        icon: HeartPulse
+    },
+    'gtm-transformation': {
+        title: 'GTM Transformation',
+        purpose: 'Align go-to-market strategy & execution',
+        sentence: 'Design clear value positioning, commercial packaging, and cross-functional go-to-market roadmaps for scalable growth.',
+        imageSrc: '/images/offerings/gtm-transformation.jpg',
+        imageAlt: 'Executive go-to-market strategy and transformation roadmap diagram',
+        ctaText: 'Explore GTM Transformation',
+        icon: Workflow
+    },
+    'growth-intelligence': {
+        title: 'Growth Intelligence',
+        purpose: 'Understand revenue drivers & unit economics',
+        sentence: 'Connect customer economics, pricing power, and scenario modeling so leadership can prioritize the highest-return growth levers.',
+        imageSrc: '/images/offerings/growth-intelligence.jpg',
+        imageAlt: 'Revenue driver analysis and customer economics decision matrix',
+        ctaText: 'Explore Growth Intelligence',
+        icon: Eye
+    },
+    'ai-trust-governance': {
+        title: 'AI Trust & Governance',
+        purpose: 'Support secure, accountable enterprise AI',
+        sentence: 'Establish enterprise risk controls, data privacy safeguards, human oversight, and auditable governance across AI workflows.',
+        imageSrc: '/images/offerings/ai-trust-governance.jpg',
+        imageAlt: 'Enterprise AI governance architecture and human oversight layers',
+        ctaText: 'Explore AI Trust & Governance',
+        icon: ShieldCheck
     }
 };
 
@@ -3732,6 +3817,8 @@ export default function Navigation() {
                 const displayRecommendedFor = categoryConfig?.recommendedIndustries || categoryConfig?.recommendedAudience || activeConfig?.recommendedFor || [];
                 const displayBusinessImpacts = categoryConfig?.businessImpacts || activeConfig?.businessImpacts || [];
                 const allLinks = currentCategory?.columns ? currentCategory.columns.flatMap((col: any) => col.cards || []) : [];
+                const isOfferingsMenu = currentMenu.id === 'offerings';
+                const currentVisual = offeringsVisualShowcase[currentCategory.id] || offeringsVisualShowcase['profit-pool-discovery'];
 
                 return (
                     <div
@@ -3751,12 +3838,12 @@ export default function Navigation() {
                         />
 
                         {/* Unified Compact Mega-Menu Container (ProfitMachines Slate/Blue Palette - ZERO EXCESS WHITESPACE) */}
-                        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-1">
+                        <div className={`${isOfferingsMenu ? 'max-w-[1360px]' : 'max-w-[1220px]'} mx-auto px-4 sm:px-6 lg:px-8 pt-1`}>
                             <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 ring-1 ring-slate-900/5 overflow-hidden flex flex-col">
                                 <div className="flex flex-col lg:flex-row items-stretch">
-                                    {/* ── LEFT SIDEBAR (COMPACT, BOTTOM ANCHORED LINK, ZERO DEAD SPACE) ── */}
-                                    <aside className={`w-full lg:w-[260px] xl:w-[275px] bg-slate-50/95 text-slate-900 ${currentMenu.id === 'resources-hub' ? 'p-2.5 sm:p-3' : 'p-3 sm:p-3.5'} flex flex-col justify-between shrink-0 border-r border-slate-200/80`}>
-                                            <div className={`${currentMenu.categories.length > 7 ? 'space-y-1' : 'space-y-2'}`}>
+                                    {/* ── ZONE 1: LEFT CATEGORY NAVIGATION ── */}
+                                    <aside className={`w-full ${isOfferingsMenu ? 'lg:w-[270px] xl:w-[285px]' : 'lg:w-[260px] xl:w-[275px]'} bg-slate-50/95 text-slate-900 ${currentMenu.id === 'resources-hub' ? 'p-2.5 sm:p-3' : 'p-3 sm:p-3.5'} flex flex-col justify-between shrink-0 border-r border-slate-200/80`}>
+                                            <div className={`${currentMenu.categories.length > 7 ? 'space-y-1.5' : 'space-y-2'}`}>
                                                 {/* Section Label */}
                                                 <div>
                                                     <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-blue-600 block">
@@ -3765,45 +3852,71 @@ export default function Navigation() {
                                                     <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-heading tracking-tight mt-0.5">
                                                         {currentMenu.name}
                                                     </h2>
-                                                    {currentMenu.id !== 'resources-hub' && currentMenu.summary && (
+                                                    {currentMenu.id !== 'resources-hub' && !isOfferingsMenu && currentMenu.summary && (
                                                         <p className="text-[11px] text-slate-500 mt-0.5 leading-snug line-clamp-2">
                                                             {currentMenu.summary}
                                                         </p>
                                                     )}
                                                 </div>
 
-                                                {/* Category List (Tight Vertical Rhythm - No Unnecessary Scrollbars) */}
-                                                <nav className={`pt-0.5 ${currentMenu.categories.length > 7 ? "space-y-0.5" : "space-y-1"}`}>
-                                                    {currentMenu.categories.map((cat) => {
+                                                {/* Category List (Mouse & Keyboard Accessible, Logo Icon Instead of Numbers) */}
+                                                <nav aria-label={`${currentMenu.name} categories`} className={`pt-0.5 ${currentMenu.categories.length > 7 ? "space-y-0.5" : "space-y-1"}`}>
+                                                    {currentMenu.categories.map((cat, catIdx) => {
                                                         const isCatActive = currentCategory?.id === cat.id;
+                                                        const catVisual = isOfferingsMenu ? offeringsVisualShowcase[cat.id] : null;
+                                                        const CatIcon = catVisual?.icon || Layers;
 
                                                         return (
-                                                            <div
+                                                            <button
+                                                                type="button"
                                                                 key={cat.id}
                                                                 onMouseEnter={() => setActiveCategoryId(cat.id)}
+                                                                onFocus={() => setActiveCategoryId(cat.id)}
                                                                 onClick={() => setActiveCategoryId(cat.id)}
-                                                                className={`w-full group px-2.5 rounded-lg text-xs font-bold transition-all duration-150 flex items-center justify-between cursor-pointer border ${currentMenu.categories.length > 7 ? "py-1" : "py-1.5"} ${
+                                                                onKeyDown={(e) => {
+                                                                    if (e.key === 'ArrowDown') {
+                                                                        e.preventDefault();
+                                                                        const next = currentMenu.categories[(catIdx + 1) % currentMenu.categories.length];
+                                                                        if (next) setActiveCategoryId(next.id);
+                                                                    } else if (e.key === 'ArrowUp') {
+                                                                        e.preventDefault();
+                                                                        const prev = currentMenu.categories[(catIdx - 1 + currentMenu.categories.length) % currentMenu.categories.length];
+                                                                        if (prev) setActiveCategoryId(prev.id);
+                                                                    }
+                                                                }}
+                                                                className={`w-full text-left group px-2.5 rounded-lg transition-all duration-150 flex items-center justify-between cursor-pointer border ${isOfferingsMenu ? 'py-1.5' : currentMenu.categories.length > 7 ? "py-1" : "py-1.5"} ${
                                                                     isCatActive
                                                                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25'
                                                                         : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/90 border-transparent'
                                                                 }`}
                                                             >
-                                                                <span className="block text-xs font-bold tracking-tight leading-snug">
-                                                                    {cat.title}
-                                                                </span>
+                                                                <div className="flex items-center gap-2 min-w-0 pr-1.5">
+                                                                    {isOfferingsMenu && (
+                                                                        <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                                                                            isCatActive
+                                                                                ? 'bg-blue-500 text-white'
+                                                                                : 'bg-white border border-slate-200/80 text-blue-600 group-hover:border-blue-300'
+                                                                        }`}>
+                                                                            <CatIcon className="w-3.5 h-3.5" />
+                                                                        </span>
+                                                                    )}
+                                                                    <span className="block text-xs font-bold tracking-tight leading-snug truncate">
+                                                                        {cat.title}
+                                                                    </span>
+                                                                </div>
                                                                 <ChevronRight
                                                                     className={`w-3.5 h-3.5 transition-transform duration-150 shrink-0 ${
                                                                         isCatActive ? 'text-white translate-x-0.5' : 'text-slate-400 group-hover:text-blue-600'
                                                                     }`}
                                                                 />
-                                                            </div>
+                                                            </button>
                                                         );
                                                     })}
                                                 </nav>
                                             </div>
 
                                             {/* Bottom Link - Anchored neatly at the baseline */}
-                                            <div className={`pt-1.5 border-t border-slate-200/70 ${currentMenu.id === 'resources-hub' ? 'mt-2' : 'mt-3'}`}>
+                                            <div className={`pt-2 border-t border-slate-200/70 ${currentMenu.id === 'resources-hub' ? 'mt-2' : 'mt-3'}`}>
                                                 <Link
                                                     to={currentMenu.path}
                                                     onClick={() => setActiveMenuId(null)}
@@ -3815,21 +3928,23 @@ export default function Navigation() {
                                             </div>
                                         </aside>
 
-                                        {/* ── RIGHT CONTENT PANEL (FLEX-1 AUTO-FILL, DOCKED TO BOTTOM) ── */}
-                                        <main className="flex-1 bg-white p-3 sm:p-4 flex flex-col justify-between">
+                                        {/* ── ZONE 2: MIDDLE CONTENT PANEL (CAPABILITIES GRID) ── */}
+                                        <main className={`flex-1 min-w-0 bg-white p-3.5 sm:p-4 flex flex-col justify-between ${isOfferingsMenu ? 'border-r border-slate-200/80' : ''}`}>
                                             {/* Top Section: Header + Cards Grid */}
-                                            <div className="space-y-2.5">
+                                            <div className="space-y-3">
                                                 {/* Top Header Area */}
-                                                <div className="pb-2 border-b border-slate-100 shrink-0">
-                                                    <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                                                        {activeConfig.capabilitiesLabel}
-                                                    </span>
-                                                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 font-heading tracking-tight">
-                                                        {currentCategory.title}
-                                                    </h3>
+                                                <div className="pb-2 border-b border-slate-100 shrink-0 flex items-center justify-between">
+                                                    <div>
+                                                        <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                                                            {isOfferingsMenu ? `CAPABILITIES (${allLinks.length})` : activeConfig.capabilitiesLabel}
+                                                        </span>
+                                                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 font-heading tracking-tight">
+                                                            {currentCategory.title}
+                                                        </h3>
+                                                    </div>
                                                 </div>
 
-                                                {/* Main Content Grid: Cards hug content tightly */}
+                                                {/* Main Content Grid: Clean, readable 2-column arrangement */}
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 content-start">
                                                     {allLinks.map((card, idx) => {
                                                         const CardIcon = card.icon || Target;
@@ -3839,70 +3954,122 @@ export default function Navigation() {
                                                                 key={idx}
                                                                 to={card.path}
                                                                 onClick={() => handleSubMenuCardClick(card.path)}
-                                                                className="group p-2.5 sm:py-2.5 sm:px-3 rounded-xl bg-slate-50/60 hover:bg-white border border-slate-200/80 hover:border-blue-400 hover:shadow-xs transition-all duration-150 flex items-start gap-2.5 cursor-pointer"
+                                                                className={`group rounded-xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-blue-500 hover:shadow-xs transition-all duration-150 flex items-center gap-2.5 cursor-pointer ${isOfferingsMenu ? 'px-3 py-2.5' : 'p-2.5 sm:py-2.5 sm:px-3'}`}
                                                             >
-                                                                <div className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors shadow-2xs mt-0.5">
+                                                                <div className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors shadow-2xs">
                                                                     <CardIcon className="w-3.5 h-3.5" />
                                                                 </div>
                                                                 <div className="min-w-0 flex-1 flex flex-col justify-center">
                                                                     <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug break-words">
                                                                         {card.title}
                                                                     </span>
-                                                                    {(card.badge || (card.tags && card.tags[0])) && (
+                                                                    {!isOfferingsMenu && (card.badge || (card.tags && card.tags[0])) && (
                                                                         <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600 transition-colors mt-0.5 break-words">
                                                                             {card.badge || card.tags[0]}
                                                                         </span>
                                                                     )}
                                                                 </div>
+                                                                {isOfferingsMenu && (
+                                                                    <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+                                                                )}
                                                             </Link>
                                                         );
                                                     })}
                                                 </div>
                                             </div>
 
-                                            {/* Bottom Summary Section (Firmly docked at the bottom of the panel) */}
-                                            <div className="mt-auto pt-2.5">
-                                                <div className="p-2.5 px-3 rounded-xl bg-blue-50/40 border border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs shrink-0">
-                                                    <div className="space-y-0.5 text-[11px] text-slate-600">
-                                                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                                            <span className="font-bold text-slate-800">Recommended For:</span>
-                                                            {displayRecommendedFor.map((item, iIdx) => (
-                                                                <span key={iIdx} className="inline-flex items-center gap-1 font-medium text-slate-700">
-                                                                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                                                    <span>{item}</span>
-                                                                    {iIdx < displayRecommendedFor.length - 1 && <span className="text-slate-300">•</span>}
-                                                                </span>
-                                                            ))}
+                                            {/* Bottom Commercial Purpose Strip for Offerings (Zero Dead Whitespace) */}
+                                            {isOfferingsMenu && currentVisual && (
+                                                <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                                                    <div className="flex items-center gap-1.5 min-w-0">
+                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                                        <span className="truncate">
+                                                            <strong className="text-slate-800">Commercial Focus:</strong> {currentVisual.purpose}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Bottom Summary Section for Non-Offerings Menus */}
+                                            {!isOfferingsMenu && (
+                                                <div className="mt-auto pt-2.5">
+                                                    <div className="p-2.5 px-3 rounded-xl bg-blue-50/40 border border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs shrink-0">
+                                                        <div className="space-y-0.5 text-[11px] text-slate-600">
+                                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                                                <span className="font-bold text-slate-800">Recommended For:</span>
+                                                                {displayRecommendedFor.map((item, iIdx) => (
+                                                                    <span key={iIdx} className="inline-flex items-center gap-1 font-medium text-slate-700">
+                                                                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                                                        <span>{item}</span>
+                                                                        {iIdx < displayRecommendedFor.length - 1 && <span className="text-slate-300">•</span>}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                                                <span className="font-bold text-slate-800">Business Impact:</span>
+                                                                {displayBusinessImpacts.map((imp, mIdx) => (
+                                                                    <span key={mIdx} className="inline-flex items-center gap-1 font-medium text-slate-700">
+                                                                        <CheckCircle2 className="w-3 h-3 text-blue-600" />
+                                                                        <span>{imp}</span>
+                                                                        {mIdx < displayBusinessImpacts.length - 1 && <span className="text-slate-300">•</span>}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
                                                         </div>
-                                                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                                            <span className="font-bold text-slate-800">Business Impact:</span>
-                                                            {displayBusinessImpacts.map((imp, mIdx) => (
-                                                                <span key={mIdx} className="inline-flex items-center gap-1 font-medium text-slate-700">
-                                                                    <CheckCircle2 className="w-3 h-3 text-blue-600" />
-                                                                    <span>{imp}</span>
-                                                                    {mIdx < displayBusinessImpacts.length - 1 && <span className="text-slate-300">•</span>}
-                                                                </span>
-                                                            ))}
-                                                        </div>
+
+                                                        <Link
+                                                            to={currentCategory.path || currentMenu.path}
+                                                            onClick={() => setActiveMenuId(null)}
+                                                            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                                        >
+                                                            <span>
+                                                                {currentCategory.id === 'industry-resource-hubs'
+                                                                    ? 'Explore Industry Hubs'
+                                                                    : currentCategory.id === 'functional-resource-hubs'
+                                                                    ? 'Explore Functional Hubs'
+                                                                    : activeConfig.ctaText}
+                                                            </span>
+                                                            <ArrowRight className="w-3 h-3" />
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </main>
+
+                                        {/* ── ZONE 3: CATEGORY-SPECIFIC VISUAL SHOWCASE (NO KPI CARDS, ZERO WHITESPACE) ── */}
+                                        {isOfferingsMenu && currentVisual && (
+                                            <aside className="w-full lg:w-[340px] xl:w-[375px] shrink-0 bg-slate-50/95 p-3.5 flex flex-col justify-between gap-2.5">
+                                                {/* Prominent Category Visual filling space cleanly */}
+                                                <div className="w-full flex-1 min-h-[180px] rounded-xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-900">
+                                                    <img
+                                                        src={currentVisual.imageSrc}
+                                                        alt={currentVisual.imageAlt}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                </div>
+
+                                                {/* Short Category Title, Supporting Sentence & CTA tightly grouped */}
+                                                <div className="space-y-2 shrink-0">
+                                                    <div>
+                                                        <h4 className="text-sm font-extrabold text-slate-900 font-heading tracking-tight">
+                                                            {currentVisual.title}
+                                                        </h4>
+                                                        <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                                                            {currentVisual.sentence}
+                                                        </p>
                                                     </div>
 
                                                     <Link
                                                         to={currentCategory.path || currentMenu.path}
                                                         onClick={() => setActiveMenuId(null)}
-                                                        className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                                                        className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                                                     >
-                                                        <span>
-                                                            {currentCategory.id === 'industry-resource-hubs'
-                                                                ? 'Explore Industry Hubs'
-                                                                : currentCategory.id === 'functional-resource-hubs'
-                                                                ? 'Explore Functional Hubs'
-                                                                : activeConfig.ctaText}
-                                                        </span>
-                                                        <ArrowRight className="w-3 h-3" />
+                                                        <span>{currentVisual.ctaText}</span>
+                                                        <ArrowRight className="w-3.5 h-3.5" />
                                                     </Link>
                                                 </div>
-                                            </div>
-                                        </main>
+                                            </aside>
+                                        )}
                                     </div>
 
                                     {/* Bottom Executive Consultation Banner (Consistent across all mega menus) */}
@@ -4276,17 +4443,32 @@ export default function Navigation() {
                                                                         {isCatExpanded && (
                                                                             <div
                                                                                 id={`mobile-subcat-${cat.id}`}
-                                                                                className="p-2 bg-white border-t border-slate-100 space-y-1"
+                                                                                className="p-2.5 bg-white border-t border-slate-100 space-y-2"
                                                                             >
+                                                                                {menu.id === 'offerings' && offeringsVisualShowcase[cat.id] && (
+                                                                                    <div className="rounded-xl overflow-hidden border border-slate-200/80 bg-slate-50">
+                                                                                        <div className="w-full aspect-[16/9] overflow-hidden">
+                                                                                            <img
+                                                                                                src={offeringsVisualShowcase[cat.id].imageSrc}
+                                                                                                alt={offeringsVisualShowcase[cat.id].imageAlt}
+                                                                                                className="w-full h-full object-cover"
+                                                                                            />
+                                                                                        </div>
+                                                                                        <p className="p-2 text-[11px] text-slate-600 leading-snug">
+                                                                                            {offeringsVisualShowcase[cat.id].sentence}
+                                                                                        </p>
+                                                                                    </div>
+                                                                                )}
+
                                                                                 <Link
                                                                                     to={cat.path}
                                                                                     onClick={() => setMobileOpen(false)}
-                                                                                    className="block px-2.5 py-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700"
+                                                                                    className="block px-2.5 py-1 text-xs font-bold text-blue-600 hover:text-blue-700"
                                                                                 >
-                                                                                    View {cat.title} Overview →
+                                                                                    Explore {cat.title} →
                                                                                 </Link>
 
-                                                                                <div className="space-y-1.5 pt-1">
+                                                                                <div className="space-y-1.5 pt-0.5">
                                                                                     {allCatLinks.map((card, cIdx) => (
                                                                                         <Link
                                                                                             key={cIdx}

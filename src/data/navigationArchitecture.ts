@@ -54,75 +54,75 @@ export const offeringsArchitecture: OfferingCategoryDetail[] = [
     title: 'Profit Pool Discovery',
     path: '/offerings/profit-pool-discovery',
     recommendedIndustries: ["Enterprise SaaS","BFSI","Healthcare"],
-    keyRevenueOutcome: '+18% - 32% Margin Expansion',
-    businessImpacts: ["Identified Margin Leakage","Willingness-to-Pay Realization","Defensible Competitive Moats"],
+    keyRevenueOutcome: 'Discover Profitable Markets & Overlooked Revenue Opportunities',
+    businessImpacts: ["Identified Margin Leakage","Market Whitespace Clarity","Defensible Competitive Positioning"],
     capabilities: [
       {
         title: 'Market Opportunity Mapping',
-        outcome: 'Systematically assess addressable market dimensions, bottom-up cu.',
+        outcome: 'Assess addressable market dimensions and bottom-up segment potential.',
         path: '/offerings/profit-pool-discovery#market-opportunity-mapping',
         icon: Target,
         tag: 'Market & Segment Discovery'
       },
       {
         title: 'Market Whitespace Identification',
-        outcome: 'Identify underserved customer cohorts, unaddressed operational us.',
+        outcome: 'Identify underserved customer cohorts and unaddressed use cases.',
         path: '/offerings/profit-pool-discovery#market-whitespace',
         icon: BarChart3,
         tag: 'Market & Segment Discovery'
       },
       {
-        title: 'Customer & Market Segmentation',
-        outcome: 'Group potential buyers by operational fit, organizational complex.',
+        title: 'Market Segmentation & Targeting',
+        outcome: 'Group potential buyers by operational fit and commercial complexity.',
         path: '/offerings/profit-pool-discovery#customer-segmentation',
         icon: TrendingUp,
         tag: 'Market & Segment Discovery'
       },
       {
-        title: 'Profit Pool Mapping',
-        outcome: 'Examine where gross revenue, contribution margin, and true econom.',
+        title: 'Profit Pool Analysis',
+        outcome: 'Examine where gross revenue, contribution margin, and profit concentrate.',
         path: '/offerings/profit-pool-discovery#profit-pool-mapping',
         icon: Layers,
         tag: 'Financial & Margin Modeling'
       },
       {
-        title: 'Buyer Intent Intelligence',
-        outcome: 'Consolidate permitted first-party telemetry, commercial research .',
+        title: 'Buyer Intent Analysis',
+        outcome: 'Consolidate first-party telemetry and commercial research signals.',
         path: '/offerings/profit-pool-discovery#buyer-intent-intelligence',
         icon: Compass,
         tag: 'Demand & Intent Signals'
       },
       {
         title: 'Demand Forecasting',
-        outcome: 'Construct empirical forward-looking demand scenarios using histor.',
+        outcome: 'Construct forward-looking demand scenarios from market signals.',
         path: '/offerings/profit-pool-discovery#demand-forecasting',
         icon: Activity,
         tag: 'Demand & Intent Signals'
       },
       {
-        title: 'Ideal Customer Profile (ICP) Discovery',
-        outcome: 'Isolate the specific organizational, cultural, and technographic .',
+        title: 'Ideal Customer Profile Discovery',
+        outcome: 'Isolate the firmographic and operational traits of high-value buyers.',
         path: '/offerings/profit-pool-discovery#icp-discovery',
         icon: Sliders,
         tag: 'Targeting & Stakeholder Mapping'
       },
       {
-        title: 'Buying Committee Intelligence',
-        outcome: 'Map economic buyers, technical evaluators, security gates, procur.',
+        title: 'Buying Committee Mapping',
+        outcome: 'Map economic buyers, technical evaluators, and procurement gates.',
         path: '/offerings/profit-pool-discovery#buying-committee-intelligence',
         icon: Workflow,
         tag: 'Targeting & Stakeholder Mapping'
       },
       {
-        title: 'Value Pool & ROI Modeling',
-        outcome: 'Quantify tangible operational savings, revenue upside, capital ef.',
+        title: 'Opportunity Sizing & ROI Modeling',
+        outcome: 'Quantify operational savings, revenue upside, and segment ROI.',
         path: '/offerings/profit-pool-discovery#value-pool-roi-modeling',
         icon: Eye,
         tag: 'Financial & Margin Modeling'
       },
       {
-        title: 'Competitive Intelligence & Product-Market Fit',
-        outcome: 'Benchmark competitive strengths, uncover competitor pricing vulne.',
+        title: 'Competitive Positioning & Market Fit',
+        outcome: 'Benchmark competitive strengths and uncover pricing vulnerabilities.',
         path: '/offerings/profit-pool-discovery#competitive-intelligence-pmf',
         icon: Gauge,
         tag: 'Targeting & Stakeholder Mapping'
@@ -136,75 +136,75 @@ export const offeringsArchitecture: OfferingCategoryDetail[] = [
     title: 'Demand Engineering',
     path: '/offerings/demand-engineering',
     recommendedIndustries: ["B2B Tech","Manufacturing","Global Enterprise"],
-    keyRevenueOutcome: '3.4x Qualified Pipeline Velocity',
-    businessImpacts: ["Accelerated Inbound Velocity","Lower Customer Acquisition Cost","Predictable Pipeline Generation"],
+    keyRevenueOutcome: 'Identify Buyers, Create Demand & Build Qualified Pipeline',
+    businessImpacts: ["Higher Pipeline Quality","Lower Acquisition Drag","Predictable Demand Generation"],
     capabilities: [
       {
-        title: 'ICP & Target Account Engineering',
-        outcome: 'Formulate precision ideal customer profiles, build audited target.',
+        title: 'Target Account Identification',
+        outcome: 'Build precision ideal customer profiles and audited target account lists.',
         path: '/offerings/demand-engineering#icp-target-account-engineering',
         icon: Target,
-        tag: 'Targeting & Audience Architecture'
+        tag: 'Targeting & Audience Design'
       },
       {
-        title: 'Account-Based Marketing (ABM) Orchestration',
-        outcome: 'Orchestrate account-specific advertising, bespoke landing pages, .',
+        title: 'Account-Based Demand Generation',
+        outcome: 'Orchestrate account-specific campaigns and executive outreach.',
         path: '/offerings/demand-engineering#account-based-marketing',
         icon: BarChart3,
-        tag: 'Campaign & Content Architecture'
+        tag: 'Campaign & Content Strategy'
       },
       {
-        title: 'Demand Generation Architecture',
-        outcome: 'Plan channel mix, campaign cadence, educational content paths, an.',
+        title: 'Demand Generation Strategy',
+        outcome: 'Plan channel mix, campaign cadence, and conversion pathways.',
         path: '/offerings/demand-engineering#demand-generation-architecture',
         icon: TrendingUp,
-        tag: 'Campaign & Content Architecture'
+        tag: 'Campaign & Content Strategy'
       },
       {
-        title: 'Campaign & Content Journey Design',
-        outcome: 'Align educational content, technical evidence, case studies, and .',
+        title: 'Campaign Planning & Buyer Journey',
+        outcome: 'Align educational proof, case studies, and buyer touchpoints.',
         path: '/offerings/demand-engineering#campaign-content-journey-design',
         icon: Layers,
-        tag: 'Campaign & Content Architecture'
+        tag: 'Campaign & Content Strategy'
       },
       {
-        title: 'AI-Assisted Prospect Research',
-        outcome: 'Automate deep account context gathering, executive background syn.',
+        title: 'Prospect Research & Enrichment',
+        outcome: 'Automate deep account context gathering and executive synthesis.',
         path: '/offerings/demand-engineering#ai-prospect-research',
         icon: Compass,
-        tag: 'Intelligence & Research Systems'
+        tag: 'Research & Scoring'
       },
       {
         title: 'Buyer Intent & Lead Scoring',
-        outcome: 'Evaluate first-party web activity, third-party research surges, t.',
+        outcome: 'Evaluate first-party activity and research surges to prioritize leads.',
         path: '/offerings/demand-engineering#buyer-intent-lead-scoring',
         icon: Activity,
-        tag: 'Intelligence & Research Systems'
+        tag: 'Research & Scoring'
       },
       {
-        title: 'Lead Qualification & Routing Architecture',
-        outcome: 'Establish objective qualification rules, automated CRM assignment.',
+        title: 'Lead Qualification & Routing',
+        outcome: 'Establish objective qualification rules and automated CRM routing.',
         path: '/offerings/demand-engineering#lead-qualification-routing',
         icon: Sliders,
-        tag: 'Routing & Conversion Systems'
+        tag: 'Routing & Conversion'
       },
       {
-        title: 'Lead Nurture Orchestration',
-        outcome: 'Develop contextual follow-up sequences based on customer needs, p.',
+        title: 'Lead Nurture & Engagement',
+        outcome: 'Deliver contextual follow-up sequences matched to buyer readiness.',
         path: '/offerings/demand-engineering#lead-nurture-orchestration',
         icon: Workflow,
-        tag: 'Routing & Conversion Systems'
+        tag: 'Routing & Conversion'
       },
       {
-        title: 'Demand Experimentation',
-        outcome: 'Systematically test messaging angles, audience segments, creative.',
+        title: 'Demand Channel Experimentation',
+        outcome: 'Systematically test messaging angles, audiences, and creative.',
         path: '/offerings/demand-engineering#demand-experimentation',
         icon: Eye,
         tag: 'Attribution & Optimization'
       },
       {
-        title: 'Pipeline Attribution & Demand Analytics',
-        outcome: 'Connect marketing investments, digital touches, and SDR outreach .',
+        title: 'Pipeline Attribution & Conversion',
+        outcome: 'Connect demand investments and outreach directly to pipeline.',
         path: '/offerings/demand-engineering#pipeline-attribution-analytics',
         icon: Gauge,
         tag: 'Attribution & Optimization'
@@ -218,78 +218,78 @@ export const offeringsArchitecture: OfferingCategoryDetail[] = [
     title: 'Sales Acceleration',
     path: '/offerings/sales-acceleration',
     recommendedIndustries: ["Mid-Market","Enterprise Software","Financial Services"],
-    keyRevenueOutcome: '28% Shorter Deal Cycles',
+    keyRevenueOutcome: 'Improve Sales Execution, Conversion & Deal Progression',
     businessImpacts: ["Reduced Deal Slippage","Higher Quota Attainment","Contract Margin Protection"],
     capabilities: [
       {
-        title: 'Sales Process Engineering & Playbooks',
-        outcome: 'Define rigorous stage-exit criteria, qualification rigor (MEDDPIC.',
+        title: 'Sales Process & Playbook Design',
+        outcome: 'Define rigorous stage-exit criteria and deal qualification playbooks.',
         path: '/offerings/sales-acceleration#sales-process-engineering',
         icon: Target,
-        tag: 'Process & Deal Intelligence'
+        tag: 'Process & Deal Progression'
       },
       {
-        title: 'Opportunity & Deal Intelligence',
-        outcome: 'Deploy Bayesian deal-health telemetry to detect stakeholder disen.',
+        title: 'Opportunity & Deal Progression',
+        outcome: 'Monitor deal health signals to detect and resolve stakeholder stalls.',
         path: '/offerings/sales-acceleration#opportunity-deal-intelligence',
         icon: BarChart3,
-        tag: 'Process & Deal Intelligence'
+        tag: 'Process & Deal Progression'
       },
       {
-        title: 'AI Sales Copilots & Autonomous Agents',
-        outcome: 'Assist account executives with automated meeting preparation, con.',
+        title: 'Sales Workflow Automation',
+        outcome: 'Assist account executives with meeting prep and automated CRM updates.',
         path: '/offerings/sales-acceleration#ai-sales-copilots-agents',
         icon: TrendingUp,
-        tag: 'Seller Productivity & Enablement'
+        tag: 'Seller Productivity'
       },
       {
-        title: 'Account & Meeting Intelligence',
-        outcome: 'Organize comprehensive account context, past support tickets, exe.',
+        title: 'Prospect & Account Research',
+        outcome: 'Organize comprehensive account context and executive priorities.',
         path: '/offerings/sales-acceleration#account-meeting-intelligence',
         icon: Layers,
-        tag: 'Seller Productivity & Enablement'
+        tag: 'Seller Productivity'
       },
       {
-        title: 'Buying Committee & Stakeholder Mapping',
-        outcome: 'Map organizational power structures, informal influencers, approv.',
+        title: 'Buying Committee Mapping',
+        outcome: 'Map organizational power structures, influencers, and approvers.',
         path: '/offerings/sales-acceleration#buying-committee-stakeholder-mapping',
         icon: Compass,
-        tag: 'Process & Deal Intelligence'
+        tag: 'Process & Deal Progression'
       },
       {
-        title: 'Competitive Deal Strategy & Displacement',
-        outcome: 'Deconstruct rival vendor positioning, deploy real-time battlecard.',
+        title: 'Competitive Deal Strategy',
+        outcome: 'Deconstruct rival positioning and deploy real-time battlecards.',
         path: '/offerings/sales-acceleration#competitive-deal-strategy',
         icon: Activity,
-        tag: 'Commercial & Negotiation Architecture'
+        tag: 'Commercial & Negotiation'
       },
       {
-        title: 'Proposal & Sales Document Automation',
-        outcome: 'Automate customized RFP responses, executive summaries, security .',
+        title: 'Proposal & Deal Room Automation',
+        outcome: 'Streamline customized RFP responses and executive business cases.',
         path: '/offerings/sales-acceleration#proposal-document-automation',
         icon: Sliders,
-        tag: 'Seller Productivity & Enablement'
+        tag: 'Seller Productivity'
       },
       {
-        title: 'Pricing & Negotiation Intelligence',
-        outcome: 'Equip sales teams with dynamic pricing guidance, trade-off matric.',
+        title: 'Pricing & Negotiation Support',
+        outcome: 'Equip sales teams with dynamic pricing guidance and margin floors.',
         path: '/offerings/sales-acceleration#pricing-negotiation-intelligence',
         icon: Workflow,
-        tag: 'Commercial & Negotiation Architecture'
+        tag: 'Commercial & Negotiation'
       },
       {
-        title: 'Sales Productivity & Enablement',
-        outcome: 'Provide continuous micro-coaching, competency certification, winn.',
+        title: 'Sales Enablement & Coaching',
+        outcome: 'Provide continuous micro-coaching and winning call patterns.',
         path: '/offerings/sales-acceleration#sales-productivity-enablement',
         icon: Eye,
-        tag: 'Seller Productivity & Enablement'
+        tag: 'Seller Productivity'
       },
       {
-        title: 'Win-Rate & Deal Velocity Analytics',
-        outcome: 'Perform granular cohort forensics on why deals win, stall, or los.',
+        title: 'Win-Loss & Conversion Analysis',
+        outcome: 'Perform cohort forensics on why deals win, stall, or lose.',
         path: '/offerings/sales-acceleration#win-rate-deal-velocity-analytics',
         icon: Gauge,
-        tag: 'Process & Deal Intelligence'
+        tag: 'Process & Deal Progression'
       }
     ]
   },
@@ -300,242 +300,242 @@ export const offeringsArchitecture: OfferingCategoryDetail[] = [
     title: 'Revenue Operations',
     path: '/offerings/revenue-operations',
     recommendedIndustries: ["Enterprise SaaS","High-Growth Tech","Multi-Division Enterprise"],
-    keyRevenueOutcome: '98% Forecast Precision · <2% Variance',
-    businessImpacts: ["Unified Data Hygiene","Zero Handoff Drag","Automated SLA Enforcement"],
+    keyRevenueOutcome: 'Connect Teams, Processes, Systems & Revenue Data',
+    businessImpacts: ["Unified Data Hygiene","Zero Handoff Drag","Forecast Visibility"],
     capabilities: [
       {
-        title: 'Revenue Architecture & Operating Model',
-        outcome: 'Define unified revenue governance, cross-functional accountabilit.',
+        title: 'Revenue Process Architecture',
+        outcome: 'Define unified revenue governance and cross-functional accountability.',
         path: '/offerings/revenue-operations#revenue-architecture-operating-model',
         icon: Target,
         tag: 'Operating Model & Governance'
       },
       {
-        title: 'CRM Optimization & Data Quality Architecture',
-        outcome: 'Audit CRM schemas, eliminate duplicate records, automate data enr.',
+        title: 'CRM Optimization & Data Quality',
+        outcome: 'Audit CRM schemas, remove duplicates, and automate enrichment.',
         path: '/offerings/revenue-operations#crm-optimization-data-quality',
         icon: BarChart3,
-        tag: 'Data Architecture & Telemetry'
+        tag: 'Data & Telemetry'
       },
       {
         title: 'Revenue Workflow Automation',
-        outcome: 'Automate repetitive cross-system tasks, discount approvals, contr.',
+        outcome: 'Automate cross-system tasks, approvals, and contract workflows.',
         path: '/offerings/revenue-operations#revenue-workflow-automation',
         icon: TrendingUp,
-        tag: 'Automation & Workflow Systems'
+        tag: 'Automation & Workflows'
       },
       {
-        title: 'Marketing-to-Sales Handoff Architecture',
-        outcome: 'Align qualification definitions, account ownership rules, respons.',
+        title: 'Sales & Marketing Alignment',
+        outcome: 'Align qualification definitions, ownership rules, and SLA handoffs.',
         path: '/offerings/revenue-operations#marketing-sales-handoff',
         icon: Layers,
         tag: 'Operating Model & Governance'
       },
       {
         title: 'Pipeline & Forecast Management',
-        outcome: 'Establish objective pipeline coverage metrics, stage-weighted cal.',
+        outcome: 'Establish objective pipeline coverage metrics and forecast cadences.',
         path: '/offerings/revenue-operations#pipeline-forecast-management',
         icon: Compass,
-        tag: 'Data Architecture & Telemetry'
+        tag: 'Data & Telemetry'
       },
       {
-        title: 'Revenue Analytics & Cross-Funnel Attribution',
-        outcome: 'Unify top-of-funnel marketing investments, sales pipeline progres.',
+        title: 'Revenue Performance Analytics',
+        outcome: 'Unify marketing investments, pipeline progression, and closed revenue.',
         path: '/offerings/revenue-operations#revenue-analytics-attribution',
         icon: Activity,
-        tag: 'Data Architecture & Telemetry'
+        tag: 'Data & Telemetry'
       },
       {
         title: 'Territory & Quota Planning',
-        outcome: 'Balance sales territories, assign fair quotas based on addressabl.',
+        outcome: 'Balance sales territories and quotas against addressable potential.',
         path: '/offerings/revenue-operations#territory-quota-planning',
         icon: Sliders,
-        tag: 'Capacity & Territory Management'
+        tag: 'Capacity & Territory Planning'
       },
       {
-        title: 'Sales Capacity & Resource Planning',
-        outcome: 'Model sales headcount requirements, ramp curves, deal conversion .',
+        title: 'Sales Capacity Planning',
+        outcome: 'Model sales headcount requirements, ramp curves, and coverage.',
         path: '/offerings/revenue-operations#sales-capacity-resource-planning',
         icon: Workflow,
-        tag: 'Capacity & Territory Management'
+        tag: 'Capacity & Territory Planning'
       },
       {
-        title: 'Contract-to-Cash & Revenue Leakage Forensics',
-        outcome: 'Audit signed agreements against billing records, identify uncolle.',
+        title: 'Contract-to-Cash & Leakage Control',
+        outcome: 'Audit signed agreements against billing records to prevent leakage.',
         path: '/offerings/revenue-operations#contract-to-cash-leakage',
         icon: Eye,
-        tag: 'Automation & Workflow Systems'
+        tag: 'Automation & Workflows'
       },
       {
-        title: 'Executive Revenue Dashboards & Telemetry',
-        outcome: 'Deliver real-time C-suite cockpits consolidating pipeline velocit.',
+        title: 'Revenue Reporting & Visibility',
+        outcome: 'Deliver real-time executive views of pipeline velocity and health.',
         path: '/offerings/revenue-operations#executive-revenue-dashboards',
         icon: Gauge,
-        tag: 'Data Architecture & Telemetry'
+        tag: 'Data & Telemetry'
       }
     ]
   },
 
-  // 05. GTM Transformation
+  // 05. Customer Growth
+  {
+    id: 'customer-success',
+    title: 'Customer Growth',
+    path: '/offerings/customer-success',
+    recommendedIndustries: ["Subscription SaaS","Cloud Infrastructure","Enterprise Platforms"],
+    keyRevenueOutcome: 'Retain Customers, Improve Account Value & Grow Expansion',
+    businessImpacts: ["Compounded Customer LTV","Proactive Churn Mitigation","Predictable Renewal Stream"],
+    capabilities: [
+      {
+        title: 'Customer Onboarding & Adoption',
+        outcome: 'Structure accelerated onboarding journeys and technical activation.',
+        path: '/offerings/customer-success#customer-onboarding-activation',
+        icon: Target,
+        tag: 'Onboarding & Adoption'
+      },
+      {
+        title: 'Time-to-Value Optimization',
+        outcome: 'Isolate critical value milestones and compress onboarding time.',
+        path: '/offerings/customer-success#time-to-value-optimization',
+        icon: BarChart3,
+        tag: 'Onboarding & Adoption'
+      },
+      {
+        title: 'Customer Health Monitoring',
+        outcome: 'Combine product usage, adoption depth, and support signals.',
+        path: '/offerings/customer-success#customer-health-intelligence',
+        icon: TrendingUp,
+        tag: 'Retention & Health'
+      },
+      {
+        title: 'Churn Risk Identification & Prevention',
+        outcome: 'Detect early behavioral leading indicators of account churn.',
+        path: '/offerings/customer-success#churn-risk-detection',
+        icon: Layers,
+        tag: 'Retention & Health'
+      },
+      {
+        title: 'Renewal & Retention Management',
+        outcome: 'Establish disciplined renewal cadences and 90-day milestones.',
+        path: '/offerings/customer-success#retention-renewal-management',
+        icon: Compass,
+        tag: 'Retention & Health'
+      },
+      {
+        title: 'Expansion Revenue Strategy',
+        outcome: 'Monitor customer usage thresholds and expansion readiness signals.',
+        path: '/offerings/customer-success#expansion-opportunity-intelligence',
+        icon: Activity,
+        tag: 'Account Expansion'
+      },
+      {
+        title: 'Cross-Sell & Upsell Management',
+        outcome: 'Equip account teams with structured expansion playbooks.',
+        path: '/offerings/customer-success#cross-sell-upsell-orchestration',
+        icon: Sliders,
+        tag: 'Account Expansion'
+      },
+      {
+        title: 'Customer Journey Optimization',
+        outcome: 'Map the post-sale journey to remove adoption friction points.',
+        path: '/offerings/customer-success#customer-journey-analytics',
+        icon: Workflow,
+        tag: 'Lifecycle & Advocacy'
+      },
+      {
+        title: 'Customer Advocacy & Feedback',
+        outcome: 'Capture customer feedback and mobilize executive champions.',
+        path: '/offerings/customer-success#voice-of-customer-advocacy',
+        icon: Eye,
+        tag: 'Lifecycle & Advocacy'
+      },
+      {
+        title: 'Customer Lifetime Value Optimization',
+        outcome: 'Perform cohort analysis on retention, expansion, and LTV.',
+        path: '/offerings/customer-success#recurring-revenue-ltv-analytics',
+        icon: Gauge,
+        tag: 'Lifecycle & Advocacy'
+      }
+    ]
+  },
+
+  // 06. GTM Transformation
   {
     id: 'gtm-transformation',
     title: 'GTM Transformation',
     path: '/offerings/gtm-transformation',
     recommendedIndustries: ["PE-Backed Scaleups","Global 2000","Modernizing Enterprise"],
-    keyRevenueOutcome: '-40% Sales Cycle Duration',
-    businessImpacts: ["Unified GTM Blueprint","Removed Cross-Functional Drag","Accelerated Field Adoption"],
+    keyRevenueOutcome: 'Improve Go-to-Market Strategy, Alignment & Execution',
+    businessImpacts: ["Unified GTM Blueprint","Cross-Functional Alignment","Accelerated Field Adoption"],
     capabilities: [
       {
-        title: 'GTM Strategy & Market Entry Architecture',
-        outcome: 'Evaluate customer segments, competitive dynamics, regulatory fric.',
+        title: 'Go-to-Market Strategy & Market Entry',
+        outcome: 'Evaluate customer segments, competitive dynamics, and entry models.',
         path: '/offerings/gtm-transformation#gtm-strategy-market-entry',
         icon: Target,
         tag: 'Market Entry & Positioning'
       },
       {
-        title: 'ICP & Segment Prioritization Matrix',
-        outcome: 'Rank target customer segments by willingness-to-pay, procurement .',
+        title: 'ICP & Market Alignment',
+        outcome: 'Rank target customer segments by willingness-to-pay and fit.',
         path: '/offerings/gtm-transformation#icp-segment-prioritization',
         icon: BarChart3,
         tag: 'Market Entry & Positioning'
       },
       {
-        title: 'Positioning & Value Proposition Architecture',
-        outcome: 'Translate complex product capabilities into razor-sharp, differen.',
+        title: 'Value Proposition & Positioning',
+        outcome: 'Translate product capabilities into differentiated buyer value.',
         path: '/offerings/gtm-transformation#positioning-value-proposition',
         icon: TrendingUp,
         tag: 'Market Entry & Positioning'
       },
       {
-        title: 'Messaging Architecture & Role-Specific Playbooks',
-        outcome: 'Develop tailored messaging matrices that map commercial value pro.',
+        title: 'Messaging & Role Playbooks',
+        outcome: 'Develop tailored messaging matrices for each buying persona.',
         path: '/offerings/gtm-transformation#messaging-architecture',
         icon: Layers,
-        tag: 'Narrative & Messaging Architecture'
+        tag: 'Narrative & Messaging'
       },
       {
-        title: 'Channel & Partner Ecosystem Strategy',
-        outcome: 'Design indirect distribution programs, value-added reseller (VAR).',
+        title: 'Channel & Partner Strategy',
+        outcome: 'Design indirect distribution, VAR, and co-sell partner programs.',
         path: '/offerings/gtm-transformation#channel-partner-strategy',
         icon: Compass,
-        tag: 'Channels & Ecosystem Scaling'
+        tag: 'Channels & Ecosystems'
       },
       {
-        title: 'Pricing & Commercial Packaging Strategy',
-        outcome: 'Calibrate pricing metrics, tier structures, enterprise packaging,.',
+        title: 'Product & Commercial Packaging',
+        outcome: 'Calibrate pricing metrics, tier structures, and enterprise packaging.',
         path: '/offerings/gtm-transformation#pricing-commercial-strategy',
         icon: Activity,
-        tag: 'Commercial & Negotiation Architecture'
+        tag: 'Commercial Strategy'
       },
       {
         title: 'Product & Offer Launch Readiness',
-        outcome: 'Coordinate cross-functional milestones across marketing campaigns.',
+        outcome: 'Coordinate cross-functional milestones across launch campaigns.',
         path: '/offerings/gtm-transformation#product-offer-launch-readiness',
         icon: Sliders,
-        tag: 'Launch & Operational Execution'
+        tag: 'Launch & Execution'
       },
       {
-        title: 'GTM Workflow Orchestration',
-        outcome: 'Align campaign execution, SDR prospecting cadences, AE deal hando.',
+        title: 'GTM Operating Model Design',
+        outcome: 'Align campaign execution, prospecting cadences, and deal handoffs.',
         path: '/offerings/gtm-transformation#gtm-workflow-orchestration',
         icon: Workflow,
-        tag: 'Launch & Operational Execution'
+        tag: 'Launch & Execution'
       },
       {
-        title: 'International Expansion Planning',
-        outcome: 'Assess cross-border regulatory compliance, localization requireme.',
+        title: 'Market Entry & Expansion Planning',
+        outcome: 'Assess cross-border compliance, localization, and entry sequencing.',
         path: '/offerings/gtm-transformation#international-expansion-planning',
         icon: Eye,
-        tag: 'Channels & Ecosystem Scaling'
+        tag: 'Channels & Ecosystems'
       },
       {
-        title: 'GTM Performance & Execution Governance',
-        outcome: 'Establish weekly executive operating cadences, milestone scorecar.',
+        title: 'GTM Performance Optimization',
+        outcome: 'Establish weekly operating cadences and milestone scorecards.',
         path: '/offerings/gtm-transformation#gtm-performance-governance',
         icon: Gauge,
-        tag: 'Launch & Operational Execution'
-      }
-    ]
-  },
-
-  // 06. Customer Success Engine
-  {
-    id: 'customer-success',
-    title: 'Customer Success Engine',
-    path: '/offerings/customer-success',
-    recommendedIndustries: ["Subscription SaaS","Cloud Infrastructure","Enterprise Platforms"],
-    keyRevenueOutcome: '118% - 134% Net Revenue Retention (NRR)',
-    businessImpacts: ["Compounded Customer LTV","Automated Churn Mitigation","Predictable Renewal Stream"],
-    capabilities: [
-      {
-        title: 'Customer Onboarding & Activation Architecture',
-        outcome: 'Structure accelerated customer onboarding journeys, clear technic.',
-        path: '/offerings/customer-success#customer-onboarding-activation',
-        icon: Target,
-        tag: 'Onboarding & Adoption Velocity'
-      },
-      {
-        title: 'Time-to-Value (TTV) Optimization',
-        outcome: 'Isolate the critical customer aha-moment and engineer rapid opera.',
-        path: '/offerings/customer-success#time-to-value-optimization',
-        icon: BarChart3,
-        tag: 'Onboarding & Adoption Velocity'
-      },
-      {
-        title: 'Customer Health Intelligence',
-        outcome: 'Combine permitted software usage, license adoption, support ticke.',
-        path: '/offerings/customer-success#customer-health-intelligence',
-        icon: TrendingUp,
-        tag: 'Retention & Health Telemetry'
-      },
-      {
-        title: 'Algorithmic Churn Risk Detection',
-        outcome: 'Detect subtle behavioral leading indicators of churn (executive s.',
-        path: '/offerings/customer-success#churn-risk-detection',
-        icon: Layers,
-        tag: 'Retention & Health Telemetry'
-      },
-      {
-        title: 'Retention & Renewal Management Architecture',
-        outcome: 'Establish disciplined renewal cadences, 90-day commercial milesto.',
-        path: '/offerings/customer-success#retention-renewal-management',
-        icon: Compass,
-        tag: 'Retention & Health Telemetry'
-      },
-      {
-        title: 'Expansion Opportunity Intelligence',
-        outcome: 'Monitor customer usage thresholds, team capacity constraints, and.',
-        path: '/offerings/customer-success#expansion-opportunity-intelligence',
-        icon: Activity,
-        tag: 'Account Expansion & Growth'
-      },
-      {
-        title: 'Cross-Sell & Upsell Orchestration',
-        outcome: 'Equip customer success and account management teams with structur.',
-        path: '/offerings/customer-success#cross-sell-upsell-orchestration',
-        icon: Sliders,
-        tag: 'Account Expansion & Growth'
-      },
-      {
-        title: 'Customer Journey & Friction Analytics',
-        outcome: 'Map and measure the full customer post-sale journey to locate hid.',
-        path: '/offerings/customer-success#customer-journey-analytics',
-        icon: Workflow,
-        tag: 'Lifecycle Intelligence & VOC'
-      },
-      {
-        title: 'Voice of Customer (VOC) & Advocacy Architecture',
-        outcome: 'Systematically gather customer feedback, identify passionate cham.',
-        path: '/offerings/customer-success#voice-of-customer-advocacy',
-        icon: Eye,
-        tag: 'Lifecycle Intelligence & VOC'
-      },
-      {
-        title: 'Recurring Revenue & Lifetime Value (LTV) Analytics',
-        outcome: 'Perform granular cohort forensics on Gross Retention, Net Retenti.',
-        path: '/offerings/customer-success#recurring-revenue-ltv-analytics',
-        icon: Gauge,
-        tag: 'Lifecycle Intelligence & VOC'
+        tag: 'Launch & Execution'
       }
     ]
   },
@@ -546,78 +546,78 @@ export const offeringsArchitecture: OfferingCategoryDetail[] = [
     title: 'Growth Intelligence',
     path: '/offerings/growth-intelligence',
     recommendedIndustries: ["SaaS & Cloud Platforms","PE Portfolios","Multi-Brand Conglomerates"],
-    keyRevenueOutcome: '4.2x Faster Resource Allocation',
-    businessImpacts: ["Validated Unit Economics","Data-Governed Experiments","Continuous Capital Efficiency"],
+    keyRevenueOutcome: 'Understand Revenue Drivers & Make Better Growth Decisions',
+    businessImpacts: ["Validated Unit Economics","Data-Governed Experiments","Capital Efficiency"],
     capabilities: [
       {
-        title: 'Business Growth Diagnostics & Baseline Forensics',
-        outcome: 'Perform forensic evaluations across acquisition efficiency, sales.',
+        title: 'Revenue Driver Analysis',
+        outcome: 'Perform diagnostic evaluations across acquisition and sales efficiency.',
         path: '/offerings/growth-intelligence#business-growth-diagnostics',
         icon: Target,
         tag: 'Diagnostics & KPI Modeling'
       },
       {
-        title: 'KPI Trees & Empirical Benchmarking',
-        outcome: 'Deconstruct high-level revenue objectives into mathematical trees.',
+        title: 'Revenue Architecture & KPI Modeling',
+        outcome: 'Deconstruct revenue objectives into mathematical driver trees.',
         path: '/offerings/growth-intelligence#kpi-trees-benchmarking',
         icon: BarChart3,
         tag: 'Diagnostics & KPI Modeling'
       },
       {
-        title: 'Predictive Revenue Intelligence & Signal Telemetry',
-        outcome: 'Deploy Bayesian predictive models to forecast quarterly bookings,.',
+        title: 'Predictive Revenue Forecasting',
+        outcome: 'Deploy predictive models to forecast quarterly bookings and cash.',
         path: '/offerings/growth-intelligence#predictive-revenue-intelligence',
         icon: TrendingUp,
         tag: 'Financial & Scenario Modeling'
       },
       {
-        title: 'Scenario & Financial Modeling',
-        outcome: 'Simulate alternative growth investments, pricing changes, sales c.',
+        title: 'Revenue Scenario Modeling',
+        outcome: 'Simulate alternative growth investments, pricing, and capacity.',
         path: '/offerings/growth-intelligence#scenario-financial-modeling',
         icon: Layers,
         tag: 'Financial & Scenario Modeling'
       },
       {
-        title: 'Pricing, Margin & Unit Economics Forensics',
-        outcome: 'Evaluate realized contract pricing, discounting leakage, direct c.',
+        title: 'Pricing & Unit Economics',
+        outcome: 'Evaluate realized contract pricing, discounting, and unit margins.',
         path: '/offerings/growth-intelligence#pricing-margin-unit-economics',
         icon: Compass,
-        tag: 'Unit Economics & Optimization'
+        tag: 'Unit Economics'
       },
       {
-        title: 'Customer Profitability & Cohort Economics',
-        outcome: 'Compare revenue contribution, customer acquisition costs, retenti.',
+        title: 'Customer Economics & Profitability',
+        outcome: 'Compare revenue contribution, CAC, and retention by cohort.',
         path: '/offerings/growth-intelligence#customer-profitability-analytics',
         icon: Activity,
-        tag: 'Unit Economics & Optimization'
+        tag: 'Unit Economics'
       },
       {
-        title: 'Growth Experimentation & Agile Sprints',
-        outcome: 'Define commercial hypotheses, test pricing, landing pages, and sa.',
+        title: 'Growth Opportunity Prioritization',
+        outcome: 'Test commercial hypotheses across pricing, channels, and sales.',
         path: '/offerings/growth-intelligence#growth-experimentation',
         icon: Sliders,
-        tag: 'Experimentation & Resource Allocation'
+        tag: 'Experimentation & Capital'
       },
       {
-        title: 'Resource Allocation & Capital Optimization',
-        outcome: 'Prioritize strategic initiatives by expected return, implementati.',
+        title: 'Capital & Resource Allocation',
+        outcome: 'Prioritize strategic initiatives by expected return and speed.',
         path: '/offerings/growth-intelligence#resource-allocation-optimization',
         icon: Workflow,
-        tag: 'Experimentation & Resource Allocation'
+        tag: 'Experimentation & Capital'
       },
       {
-        title: 'Executive Intelligence & Decision Support Cockpits',
-        outcome: 'Consolidate complex cross-functional telemetry into real-time C-s.',
+        title: 'Executive Decision Support',
+        outcome: 'Consolidate cross-functional telemetry into C-suite decision views.',
         path: '/offerings/growth-intelligence#executive-decision-support',
         icon: Eye,
-        tag: 'Decision Support & Governance'
+        tag: 'Decision Support'
       },
       {
-        title: 'Value Realization & Growth Governance',
-        outcome: 'Track actual business outcomes against original investment busine.',
+        title: 'Growth Performance Governance',
+        outcome: 'Track actual business outcomes against original investment cases.',
         path: '/offerings/growth-intelligence#value-realization-governance',
         icon: Gauge,
-        tag: 'Decision Support & Governance'
+        tag: 'Decision Support'
       }
     ]
   },
@@ -628,78 +628,78 @@ export const offeringsArchitecture: OfferingCategoryDetail[] = [
     title: 'AI Trust & Governance',
     path: '/offerings/ai-trust-governance',
     recommendedIndustries: ["Fintech & Banking","Healthcare & Life Sciences","Defense & Infrastructure"],
-    keyRevenueOutcome: 'Zero Model Drift & 100% Policy Compliance',
-    businessImpacts: ["Complete Audit Telemetry","Granular RBAC Safeguards","Deterministic AI Governance"],
+    keyRevenueOutcome: 'Support Secure, Accountable & Governed Enterprise AI',
+    businessImpacts: ["Complete Audit Telemetry","Granular Access Safeguards","Human Oversight Controls"],
     capabilities: [
       {
-        title: 'AI Strategy & Governance Framework',
-        outcome: 'Define organizational AI ownership, decision rights, ethical boun.',
+        title: 'AI Governance Framework',
+        outcome: 'Define organizational AI ownership, decision rights, and policy.',
         path: '/offerings/ai-trust-governance#ai-strategy-governance-framework',
         icon: Target,
         tag: 'Governance & Strategy'
       },
       {
-        title: 'AI Use-Case Assessment & Prioritization',
-        outcome: 'Evaluate proposed AI automations by tangible business ROI, data r.',
+        title: 'AI Risk & Use-Case Assessment',
+        outcome: 'Evaluate proposed AI automations by ROI, risk, and readiness.',
         path: '/offerings/ai-trust-governance#ai-use-case-prioritization',
         icon: BarChart3,
         tag: 'Governance & Strategy'
       },
       {
-        title: 'AI Risk & Compliance Management',
-        outcome: 'Audit applicable data privacy laws (GDPR, CCPA), emerging AI regu.',
+        title: 'AI Compliance & Audit Management',
+        outcome: 'Align workflows with privacy laws and emerging AI regulations.',
         path: '/offerings/ai-trust-governance#ai-risk-compliance-management',
         icon: TrendingUp,
-        tag: 'Risk & Security Architecture'
+        tag: 'Risk & Security'
       },
       {
-        title: 'AI Security & Data Protection Architecture',
-        outcome: 'Implement private sandbox environments, zero-data-retention APIs,.',
+        title: 'Data Privacy & Security Controls',
+        outcome: 'Implement private environments and zero-data-retention policies.',
         path: '/offerings/ai-trust-governance#ai-security-data-protection',
         icon: Layers,
-        tag: 'Risk & Security Architecture'
+        tag: 'Risk & Security'
       },
       {
-        title: 'Model Evaluation & Deterministic Reliability',
-        outcome: 'Benchmark model accuracy, factuality, hallucination rates, latenc.',
+        title: 'AI Transparency & Reliability',
+        outcome: 'Benchmark model accuracy, factuality, and output consistency.',
         path: '/offerings/ai-trust-governance#model-evaluation-reliability',
         icon: Compass,
-        tag: 'Model Quality & Evaluation'
+        tag: 'Model Quality'
       },
       {
-        title: 'Responsible AI & Human-in-the-Loop (HITL) Oversight',
-        outcome: 'Establish explicit operational boundaries determining when AI age.',
+        title: 'Human Oversight & Intervention',
+        outcome: 'Establish clear human-in-the-loop checkpoints and approvals.',
         path: '/offerings/ai-trust-governance#responsible-ai-human-oversight',
         icon: Activity,
-        tag: 'Model Quality & Evaluation'
+        tag: 'Model Quality'
       },
       {
-        title: 'AI Observability & Real-Time Performance Telemetry',
-        outcome: 'Monitor real-time prompt volume, token expenditure, semantic drif.',
+        title: 'AI Performance Monitoring',
+        outcome: 'Monitor real-time volume, latency, and semantic drift.',
         path: '/offerings/ai-trust-governance#ai-observability-monitoring',
         icon: Sliders,
-        tag: 'Observability & Lifecycle Operations'
+        tag: 'Observability & Lifecycle'
       },
       {
-        title: 'AI Agent Permissions & Access Control Architecture',
-        outcome: 'Enforce principle of least privilege, strict tool execution bound.',
+        title: 'AI Security & Access Controls',
+        outcome: 'Enforce least-privilege permissions and execution boundaries.',
         path: '/offerings/ai-trust-governance#ai-agent-permissions-access',
         icon: Workflow,
         tag: 'Governance & Strategy'
       },
       {
-        title: 'AI Workflow Immutable Audit Trails',
-        outcome: 'Capture cryptographically verifiable, timestamped logs of every i.',
+        title: 'AI Workflow Governance & Audit Trails',
+        outcome: 'Capture timestamped, verifiable logs of automated decisions.',
         path: '/offerings/ai-trust-governance#ai-workflow-audit-trails',
         icon: Eye,
-        tag: 'Observability & Lifecycle Operations'
+        tag: 'Observability & Lifecycle'
       },
       {
-        title: 'AI Lifecycle & Change Management Framework',
-        outcome: 'Establish structured version control, automated staging regressio.',
+        title: 'AI Value & Lifecycle Governance',
+        outcome: 'Establish structured version control and change management.',
         path: '/offerings/ai-trust-governance#ai-lifecycle-change-management',
         icon: Gauge,
-        tag: 'Observability & Lifecycle Operations'
+        tag: 'Observability & Lifecycle'
       }
     ]
   }

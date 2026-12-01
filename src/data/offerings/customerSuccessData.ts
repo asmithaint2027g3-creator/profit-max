@@ -5,7 +5,7 @@ export const customerSuccessData: PageContentData = {
   route: '/offerings/customer-success',
   pageNumber: 'OFFERING 06',
   pageCategory: 'Offering',
-  title: 'Customer Success Engine',
+  title: 'Customer Growth',
   headlineHighlight: 'Turn Customer Value Into Long-Term Revenue Growth.',
   eyebrow: 'ONBOARDING VELOCITY, RETENTION TELEMETRY & ACCOUNT EXPANSION',
   description: 'Transform customer adoption, time-to-value acceleration, proactive health intelligence, churn mitigation, and organic account expansion into a predictable recurring revenue expansion engine.',
@@ -57,7 +57,7 @@ export const customerSuccessData: PageContentData = {
   capabilities: [
     {
       id: 'customer-onboarding-activation',
-      title: 'Customer Onboarding & Activation Architecture',
+      title: 'Customer Onboarding & Adoption',
       groupName: 'Onboarding & Adoption Velocity',
       shortSummary: 'Structure accelerated customer onboarding journeys, clear technical milestones, automated kickoff environments, and rapid user activation.',
       businessChallenge: 'Customer onboarding is an inconsistent black box; each implementation team uses different checklists, causing massive project delays.',
@@ -94,7 +94,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'time-to-value-optimization',
-      title: 'Time-to-Value (TTV) Optimization',
+      title: 'Time-to-Value Optimization',
       groupName: 'Onboarding & Adoption Velocity',
       shortSummary: 'Isolate the critical customer aha-moment and engineer rapid operational paths to deliver measurable business ROI within weeks of signing.',
       businessChallenge: 'Customers buy software expecting immediate business transformation, but are forced to slog through complex configuration before seeing any ROI.',
@@ -131,7 +131,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'customer-health-intelligence',
-      title: 'Customer Health Intelligence',
+      title: 'Customer Health Monitoring',
       groupName: 'Retention & Health Telemetry',
       shortSummary: 'Combine permitted software usage, license adoption, support ticket sentiment, executive sponsor engagement, and billing telemetry into an objective score.',
       businessChallenge: 'CSMs rely on "green/yellow/red" subjective status ratings based on whether they had a nice chat with their customer contact.',
@@ -168,7 +168,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'churn-risk-detection',
-      title: 'Algorithmic Churn Risk Detection',
+      title: 'Churn Risk Identification & Prevention',
       groupName: 'Retention & Health Telemetry',
       shortSummary: 'Detect subtle behavioral leading indicators of churn (executive sponsor departures, login drop-offs, unresolved bug tickets) 120 days early.',
       businessChallenge: 'CS teams find out a customer is unhappy when the cancellation email arrives, after the customer has already decided not to renew.',
@@ -205,7 +205,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'retention-renewal-management',
-      title: 'Retention & Renewal Management Architecture',
+      title: 'Renewal & Retention Management',
       groupName: 'Retention & Health Telemetry',
       shortSummary: 'Establish disciplined renewal cadences, 90-day commercial milestones, price escalator enforcement, and multi-year contract renewals.',
       businessChallenge: 'Renewals are treated as administrative paperwork handled by account managers 15 days before expiration, resulting in frantic negotiations.',
@@ -242,7 +242,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'expansion-opportunity-intelligence',
-      title: 'Expansion Opportunity Intelligence',
+      title: 'Expansion Revenue Strategy',
       groupName: 'Account Expansion & Growth',
       shortSummary: 'Monitor customer usage thresholds, team capacity constraints, and organizational whitespace to identify organic expansion triggers.',
       businessChallenge: 'CSMs are unaware that customer teams are maxing out licenses, sharing logins, or desperately need additional product modules.',
@@ -279,7 +279,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'cross-sell-upsell-orchestration',
-      title: 'Cross-Sell & Upsell Orchestration',
+      title: 'Cross-Sell & Upsell Management',
       groupName: 'Account Expansion & Growth',
       shortSummary: 'Equip customer success and account management teams with structured modular offerings, division cross-sell playbooks, and commercial proposals.',
       businessChallenge: 'Account managers lack the commercial confidence or materials to introduce new product modules to existing clients, fearing they might disrupt relationships.',
@@ -316,7 +316,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'customer-journey-analytics',
-      title: 'Customer Journey & Friction Analytics',
+      title: 'Customer Journey Optimization',
       groupName: 'Lifecycle Intelligence & VOC',
       shortSummary: 'Map and measure the full customer post-sale journey to locate hidden operational friction, support bottlenecks, and adoption drops.',
       businessChallenge: 'Leadership assumes the customer journey is smooth, unaware that clients struggle with buggy integrations, confusing UI, or unhelpful support.',
@@ -353,7 +353,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'voice-of-customer-advocacy',
-      title: 'Voice of Customer (VOC) & Advocacy Architecture',
+      title: 'Customer Advocacy & Feedback',
       groupName: 'Lifecycle Intelligence & VOC',
       shortSummary: 'Systematically gather customer feedback, identify passionate champions, capture video case studies, and activate customer referral networks.',
       businessChallenge: 'Customer feedback is collected through boring annual survey emails with 4% response rates that yield zero actionable operational insights.',
@@ -390,7 +390,7 @@ export const customerSuccessData: PageContentData = {
     },
     {
       id: 'recurring-revenue-ltv-analytics',
-      title: 'Recurring Revenue & Lifetime Value (LTV) Analytics',
+      title: 'Customer Lifetime Value Optimization',
       groupName: 'Lifecycle Intelligence & VOC',
       shortSummary: 'Perform granular cohort forensics on Gross Retention, Net Retention, customer cohort expansion, logo churn, and customer lifetime value.',
       businessChallenge: 'Boards and finance teams review aggregate churn percentages that conceal dangerous customer contraction or reliance on a single whale account.',

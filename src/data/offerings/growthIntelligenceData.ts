@@ -57,7 +57,7 @@ export const growthIntelligenceData: PageContentData = {
   capabilities: [
     {
       id: 'business-growth-diagnostics',
-      title: 'Business Growth Diagnostics & Baseline Forensics',
+      title: 'Revenue Driver Analysis',
       groupName: 'Diagnostics & KPI Modeling',
       shortSummary: 'Perform forensic evaluations across acquisition efficiency, sales conversion, pipeline velocity, customer retention, and unit margins.',
       businessChallenge: 'Leadership knows growth has stalled or become too expensive, but cannot pinpoint whether the constraint lies in marketing, sales, product, or pricing.',
@@ -94,7 +94,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'kpi-trees-benchmarking',
-      title: 'KPI Trees & Empirical Benchmarking',
+      title: 'Revenue Architecture & KPI Modeling',
       groupName: 'Diagnostics & KPI Modeling',
       shortSummary: 'Deconstruct high-level revenue objectives into mathematical trees of operational drivers, leading indicators, and empirical peer benchmarks.',
       businessChallenge: 'Companies track hundreds of disconnected metrics in siloed dashboards, leaving managers confused about which specific levers actually move ARR.',
@@ -131,7 +131,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'predictive-revenue-intelligence',
-      title: 'Predictive Revenue Intelligence & Signal Telemetry',
+      title: 'Predictive Revenue Forecasting',
       groupName: 'Financial & Scenario Modeling',
       shortSummary: 'Deploy Bayesian predictive models to forecast quarterly bookings, customer lifetime value, churn probabilities, and pipeline slippage.',
       businessChallenge: 'Leadership relies on linear spreadsheets and sales rep gut feelings that fail to anticipate sudden market shifts or late-stage deal push-outs.',
@@ -168,7 +168,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'scenario-financial-modeling',
-      title: 'Scenario & Financial Modeling',
+      title: 'Revenue Scenario Modeling',
       groupName: 'Financial & Scenario Modeling',
       shortSummary: 'Simulate alternative growth investments, pricing changes, sales capacity additions, and economic downturns to test financial resilience.',
       businessChallenge: 'Executives make high-stakes commercial decisions (like doubling sales hiring or changing pricing models) without modeling the cash flow impact.',
@@ -205,7 +205,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'pricing-margin-unit-economics',
-      title: 'Pricing, Margin & Unit Economics Forensics',
+      title: 'Pricing & Unit Economics',
       groupName: 'Unit Economics & Optimization',
       shortSummary: 'Evaluate realized contract pricing, discounting leakage, direct cost-to-serve overhead, and gross contribution margins across product SKUs.',
       businessChallenge: 'Top-line sales grow while net gross margins compress, with finance unable to identify which deals or features are causing profitability leakage.',
@@ -242,7 +242,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'customer-profitability-analytics',
-      title: 'Customer Profitability & Cohort Economics',
+      title: 'Customer Economics & Profitability',
       groupName: 'Unit Economics & Optimization',
       shortSummary: 'Compare revenue contribution, customer acquisition costs, retention durability, and support load across customer cohorts to isolate the most valuable buyers.',
       businessChallenge: 'Companies treat all customers as equally valuable, failing to realize that the bottom 20% of accounts often cost more to support than they pay in fees.',
@@ -279,7 +279,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'growth-experimentation',
-      title: 'Growth Experimentation & Agile Sprints',
+      title: 'Growth Opportunity Prioritization',
       groupName: 'Experimentation & Resource Allocation',
       shortSummary: 'Define commercial hypotheses, test pricing, landing pages, and sales motions with rapid statistical pilots, and scale proven winners.',
       businessChallenge: 'Strategic initiatives take 9 months of planning and millions in investment before anyone tests whether real customers actually care.',
@@ -316,7 +316,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'resource-allocation-optimization',
-      title: 'Resource Allocation & Capital Optimization',
+      title: 'Capital & Resource Allocation',
       groupName: 'Experimentation & Resource Allocation',
       shortSummary: 'Prioritize strategic initiatives by expected return, implementation risk, and operational capacity to maximize return on growth capital.',
       businessChallenge: 'Executive teams attempt to execute 25 strategic priorities at once, spreading resources so thin that zero initiatives succeed.',
@@ -353,7 +353,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'executive-decision-support',
-      title: 'Executive Intelligence & Decision Support Cockpits',
+      title: 'Executive Decision Support',
       groupName: 'Decision Support & Governance',
       shortSummary: 'Consolidate complex cross-functional telemetry into real-time C-suite cockpits with automated variance alerts and scenario drill-downs.',
       businessChallenge: 'CEOs and boards receive conflicting reports from department heads, spending board meetings debating data accuracy rather than making decisions.',
@@ -390,7 +390,7 @@ export const growthIntelligenceData: PageContentData = {
     },
     {
       id: 'value-realization-governance',
-      title: 'Value Realization & Growth Governance',
+      title: 'Growth Performance Governance',
       groupName: 'Decision Support & Governance',
       shortSummary: 'Track actual business outcomes against original investment business cases, enforce accountability, and continuously recalibrate growth plans.',
       businessChallenge: 'Strategic growth projects are approved with big ROI promises, but nobody tracks whether the project actually delivered the promised value.',

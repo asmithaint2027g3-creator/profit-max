@@ -57,7 +57,7 @@ export const salesAccelerationData: PageContentData = {
   capabilities: [
     {
       id: 'sales-process-engineering',
-      title: 'Sales Process Engineering & Playbooks',
+      title: 'Sales Process & Playbook Design',
       groupName: 'Process & Deal Intelligence',
       shortSummary: 'Define rigorous stage-exit criteria, qualification rigor (MEDDPICC), buyer verification milestones, and standardized sales operating playbooks.',
       businessChallenge: 'Every rep runs their own idiosyncratic sales process, resulting in inconsistent buyer experiences and completely unpredictable close rates.',
@@ -94,7 +94,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'opportunity-deal-intelligence',
-      title: 'Opportunity & Deal Intelligence',
+      title: 'Opportunity & Deal Progression',
       groupName: 'Process & Deal Intelligence',
       shortSummary: 'Deploy Bayesian deal-health telemetry to detect stakeholder disengagement, cycle stalls, missing legal gates, and slippage risk early.',
       businessChallenge: 'Managers discover deals are slipping on the last day of the quarter, after reps have spent weeks swearing the contract would close on time.',
@@ -131,7 +131,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'ai-sales-copilots-agents',
-      title: 'AI Sales Copilots & Autonomous Agents',
+      title: 'Sales Workflow Automation',
       groupName: 'Seller Productivity & Enablement',
       shortSummary: 'Assist account executives with automated meeting preparation, conversation summarization, CRM field updates, and follow-up generation.',
       businessChallenge: 'Reps fail to log accurate meeting notes, miss promised customer follow-up deadlines, and lose critical discovery details between calls.',
@@ -168,7 +168,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'account-meeting-intelligence',
-      title: 'Account & Meeting Intelligence',
+      title: 'Prospect & Account Research',
       groupName: 'Seller Productivity & Enablement',
       shortSummary: 'Organize comprehensive account context, past support tickets, executive priorities, and meeting objectives into 1-page briefing dossiers.',
       businessChallenge: 'Reps enter critical executive meetings unprepared, asking basic questions that prospects answered in previous calls or that are available in public records.',
@@ -205,7 +205,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'buying-committee-stakeholder-mapping',
-      title: 'Buying Committee & Stakeholder Mapping',
+      title: 'Buying Committee Mapping',
       groupName: 'Process & Deal Intelligence',
       shortSummary: 'Map organizational power structures, informal influencers, approval hierarchies, and political dynamics across target accounts.',
       businessChallenge: 'Deals rely entirely on a single friendly champion who lacks real budget authority or political capital to push agreements through committee.',
@@ -242,7 +242,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'competitive-deal-strategy',
-      title: 'Competitive Deal Strategy & Displacement',
+      title: 'Competitive Deal Strategy',
       groupName: 'Commercial & Negotiation Architecture',
       shortSummary: 'Deconstruct rival vendor positioning, deploy real-time battlecards, anticipate competitor traps, and execute active displacement campaigns.',
       businessChallenge: 'Competitors seed false FUD (fear, uncertainty, doubt) and architectural traps into customer evaluation criteria before your reps arrive.',
@@ -279,7 +279,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'proposal-document-automation',
-      title: 'Proposal & Sales Document Automation',
+      title: 'Proposal & Deal Room Automation',
       groupName: 'Seller Productivity & Enablement',
       shortSummary: 'Automate customized RFP responses, executive summaries, security questionnaires, and formal commercial proposals.',
       businessChallenge: 'Reps spend 8-15 hours hand-crafting proposals and answering repetitive security questionnaires, causing significant turnaround delays.',
@@ -316,7 +316,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'pricing-negotiation-intelligence',
-      title: 'Pricing & Negotiation Intelligence',
+      title: 'Pricing & Negotiation Support',
       groupName: 'Commercial & Negotiation Architecture',
       shortSummary: 'Equip sales teams with dynamic pricing guidance, trade-off matrices, concession schedules, and executive negotiation playbooks.',
       businessChallenge: 'When enterprise procurement demands a 25% discount, reps immediately cave because they lack structured give-get concession frameworks.',
@@ -353,7 +353,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'sales-productivity-enablement',
-      title: 'Sales Productivity & Enablement',
+      title: 'Sales Enablement & Coaching',
       groupName: 'Seller Productivity & Enablement',
       shortSummary: 'Provide continuous micro-coaching, competency certification, winning conversation snippets, and contextual enablement in the rep’s workflow.',
       businessChallenge: 'Companies host annual sales kickoffs and long webinar trainings that reps forget within 72 hours, resulting in zero lasting behavioral change.',
@@ -390,7 +390,7 @@ export const salesAccelerationData: PageContentData = {
     },
     {
       id: 'win-rate-deal-velocity-analytics',
-      title: 'Win-Rate & Deal Velocity Analytics',
+      title: 'Win-Loss & Conversion Analysis',
       groupName: 'Process & Deal Intelligence',
       shortSummary: 'Perform granular cohort forensics on why deals win, stall, or lose across competitors, reps, deal sizes, and industry segments.',
       businessChallenge: 'Leadership reviews superficial win-rate percentages that lump tiny transactional deals and complex enterprise pursuits into one misleading average.',

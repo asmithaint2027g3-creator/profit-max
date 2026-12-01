@@ -57,7 +57,7 @@ export const gtmTransformationData: PageContentData = {
   capabilities: [
     {
       id: 'gtm-strategy-market-entry',
-      title: 'GTM Strategy & Market Entry Architecture',
+      title: 'Go-to-Market Strategy & Market Entry',
       groupName: 'Market Entry & Positioning',
       shortSummary: 'Evaluate customer segments, competitive dynamics, regulatory friction, and commercial routes to build actionable market entry roadmaps.',
       businessChallenge: 'Companies rush into new geographic territories or adjacent product categories without assessing true barrier-to-entry friction or localized unit economics.',
@@ -94,7 +94,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'icp-segment-prioritization',
-      title: 'ICP & Segment Prioritization Matrix',
+      title: 'ICP & Market Alignment',
       groupName: 'Market Entry & Positioning',
       shortSummary: 'Rank target customer segments by willingness-to-pay, procurement velocity, lifetime value, and organizational execution capacity.',
       businessChallenge: 'Leadership attempts to sell to everyone simultaneously, spreading marketing budgets thinly and confusing sales reps with fragmented targets.',
@@ -131,7 +131,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'positioning-value-proposition',
-      title: 'Positioning & Value Proposition Architecture',
+      title: 'Value Proposition & Positioning',
       groupName: 'Market Entry & Positioning',
       shortSummary: 'Translate complex product capabilities into razor-sharp, differentiated value propositions that address executive buyer business pains.',
       businessChallenge: 'Technical founders and product leaders describe products in terms of features and architecture rather than quantified business outcomes.',
@@ -168,7 +168,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'messaging-architecture',
-      title: 'Messaging Architecture & Role-Specific Playbooks',
+      title: 'Messaging & Role Playbooks',
       groupName: 'Narrative & Messaging Architecture',
       shortSummary: 'Develop tailored messaging matrices that map commercial value propositions to specific buyer personas (CEO, CFO, CISO, VP Ops).',
       businessChallenge: 'Marketing produces a single generic pitch deck that sales reps present to technical evaluators, compliance officers, and CFOs alike.',
@@ -205,7 +205,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'channel-partner-strategy',
-      title: 'Channel & Partner Ecosystem Strategy',
+      title: 'Channel & Partner Strategy',
       groupName: 'Channels & Ecosystem Scaling',
       shortSummary: 'Design indirect distribution programs, value-added reseller (VAR) networks, system integrator alliances, and co-selling frameworks.',
       businessChallenge: 'Direct sales forces are expensive to scale; building a global footprint solely with direct hires drains cash and slows international market capture.',
@@ -242,7 +242,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'pricing-commercial-strategy',
-      title: 'Pricing & Commercial Packaging Strategy',
+      title: 'Product & Commercial Packaging',
       groupName: 'Commercial & Negotiation Architecture',
       shortSummary: 'Calibrate pricing metrics, tier structures, enterprise packaging, discounting thresholds, and value realization mechanisms.',
       businessChallenge: 'Companies set pricing by guessing what competitors charge or charging arbitrary flat fees that fail to capture expanding customer value.',
@@ -316,7 +316,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'gtm-workflow-orchestration',
-      title: 'GTM Workflow Orchestration',
+      title: 'GTM Operating Model Design',
       groupName: 'Launch & Operational Execution',
       shortSummary: 'Align campaign execution, SDR prospecting cadences, AE deal handoffs, and customer onboarding into one synchronized flow.',
       businessChallenge: 'Marketing campaigns generate customer interest, but SDR follow-up lags by days and closed deals sit un-onboarded for weeks.',
@@ -353,7 +353,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'international-expansion-planning',
-      title: 'International Expansion Planning',
+      title: 'Market Entry & Expansion Planning',
       groupName: 'Channels & Ecosystem Scaling',
       shortSummary: 'Assess cross-border regulatory compliance, localization requirements, local competitive moats, and regional distribution infrastructure.',
       businessChallenge: 'Companies assume their domestic go-to-market playbook can be copy-pasted into foreign territories, failing to adapt to local buying cultures.',
@@ -390,7 +390,7 @@ export const gtmTransformationData: PageContentData = {
     },
     {
       id: 'gtm-performance-governance',
-      title: 'GTM Performance & Execution Governance',
+      title: 'GTM Performance Optimization',
       groupName: 'Launch & Operational Execution',
       shortSummary: 'Establish weekly executive operating cadences, milestone scorecards, variance analysis, and continuous commercial improvement loops.',
       businessChallenge: 'Strategic initiatives fail because there is zero operational governance or accountability after the initial kickoff meeting.',

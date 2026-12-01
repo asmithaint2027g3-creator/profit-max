@@ -57,7 +57,7 @@ export const revenueOperationsData: PageContentData = {
   capabilities: [
     {
       id: 'revenue-architecture-operating-model',
-      title: 'Revenue Architecture & Operating Model',
+      title: 'Revenue Process Architecture',
       groupName: 'Operating Model & Governance',
       shortSummary: 'Define unified revenue governance, cross-functional accountability, operating cadences, and standard service-level agreements (SLAs).',
       businessChallenge: 'Marketing, sales, and customer success operate as independent kingdoms with competing goals, finger-pointing when revenue targets are missed.',
@@ -94,7 +94,7 @@ export const revenueOperationsData: PageContentData = {
     },
     {
       id: 'crm-optimization-data-quality',
-      title: 'CRM Optimization & Data Quality Architecture',
+      title: 'CRM Optimization & Data Quality',
       groupName: 'Data Architecture & Telemetry',
       shortSummary: 'Audit CRM schemas, eliminate duplicate records, automate data enrichment, and enforce strict field hygiene without burdening reps.',
       businessChallenge: 'CRM databases decay into messy digital graveyards filled with duplicates, missing contact titles, obsolete stages, and inaccurate values.',
@@ -168,7 +168,7 @@ export const revenueOperationsData: PageContentData = {
     },
     {
       id: 'marketing-sales-handoff',
-      title: 'Marketing-to-Sales Handoff Architecture',
+      title: 'Sales & Marketing Alignment',
       groupName: 'Operating Model & Governance',
       shortSummary: 'Align qualification definitions, account ownership rules, response expectations, and bidirectional feedback loops between marketing and sales.',
       businessChallenge: 'Marketing sends leads over the fence and has no idea what happens to them; sales claims the leads are useless and never follow up.',
@@ -242,7 +242,7 @@ export const revenueOperationsData: PageContentData = {
     },
     {
       id: 'revenue-analytics-attribution',
-      title: 'Revenue Analytics & Cross-Funnel Attribution',
+      title: 'Revenue Performance Analytics',
       groupName: 'Data Architecture & Telemetry',
       shortSummary: 'Unify top-of-funnel marketing investments, sales pipeline progression, and customer expansion into cohesive revenue cohort analytics.',
       businessChallenge: 'Leadership cannot trace how marketing investments impact downstream net revenue retention or which sales motions produce the highest lifetime value.',
@@ -316,7 +316,7 @@ export const revenueOperationsData: PageContentData = {
     },
     {
       id: 'sales-capacity-resource-planning',
-      title: 'Sales Capacity & Resource Planning',
+      title: 'Sales Capacity Planning',
       groupName: 'Capacity & Territory Management',
       shortSummary: 'Model sales headcount requirements, ramp curves, deal conversion velocity, and pipeline capacity against corporate growth targets.',
       businessChallenge: 'Leadership commits to ambitious revenue targets without calculating how many productive reps are required to generate and close that volume.',
@@ -353,7 +353,7 @@ export const revenueOperationsData: PageContentData = {
     },
     {
       id: 'contract-to-cash-leakage',
-      title: 'Contract-to-Cash & Revenue Leakage Forensics',
+      title: 'Contract-to-Cash & Leakage Control',
       groupName: 'Automation & Workflow Systems',
       shortSummary: 'Audit signed agreements against billing records, identify uncollected usage fees, eliminate manual invoicing delays, and recover lost margin.',
       businessChallenge: 'Contract terms agreed in sales negotiations (such as price escalators, implementation fees, and overage rates) are forgotten by finance and never billed.',
@@ -390,7 +390,7 @@ export const revenueOperationsData: PageContentData = {
     },
     {
       id: 'executive-revenue-dashboards',
-      title: 'Executive Revenue Dashboards & Telemetry',
+      title: 'Revenue Reporting & Visibility',
       groupName: 'Data Architecture & Telemetry',
       shortSummary: 'Deliver real-time C-suite cockpits consolidating pipeline velocity, customer health, cash collection, and forecast certainty into one view.',
       businessChallenge: 'Executives receive fragmented reports compiled manually in PowerPoint by different teams, leading to conflicting numbers and blind spots.',

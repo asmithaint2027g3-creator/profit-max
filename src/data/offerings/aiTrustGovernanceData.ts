@@ -57,7 +57,7 @@ export const aiTrustGovernanceData: PageContentData = {
   capabilities: [
     {
       id: 'ai-strategy-governance-framework',
-      title: 'AI Strategy & Governance Framework',
+      title: 'AI Governance Framework',
       groupName: 'Governance & Strategy',
       shortSummary: 'Define organizational AI ownership, decision rights, ethical boundaries, acceptable-use policies, and corporate governance charters.',
       businessChallenge: 'Different departments experiment with AI independently with zero unified strategy, creating duplicated tool spend and unmanaged risk.',
@@ -94,7 +94,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-use-case-prioritization',
-      title: 'AI Use-Case Assessment & Prioritization',
+      title: 'AI Risk & Use-Case Assessment',
       groupName: 'Governance & Strategy',
       shortSummary: 'Evaluate proposed AI automations by tangible business ROI, data readiness, technical feasibility, and organizational risk.',
       businessChallenge: 'Teams pitch dozens of trendy AI science projects that consume engineering budget without delivering measurable commercial value.',
@@ -131,7 +131,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-risk-compliance-management',
-      title: 'AI Risk & Compliance Management',
+      title: 'AI Compliance & Audit Management',
       groupName: 'Risk & Security Architecture',
       shortSummary: 'Audit applicable data privacy laws (GDPR, CCPA), emerging AI regulatory acts (EU AI Act), and industry-specific compliance rules.',
       businessChallenge: 'New regulations like the EU AI Act impose severe penalties (up to €35M or 7% of global turnover) for non-compliant automated systems.',
@@ -168,7 +168,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-security-data-protection',
-      title: 'AI Security & Data Protection Architecture',
+      title: 'Data Privacy & Security Controls',
       groupName: 'Risk & Security Architecture',
       shortSummary: 'Implement private sandbox environments, zero-data-retention APIs, prompt-injection firewalls, and enterprise access controls.',
       businessChallenge: 'Commercial LLM providers can ingest user prompts for public training, and malicious actors can use prompt injection to hijack AI agents.',
@@ -205,7 +205,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'model-evaluation-reliability',
-      title: 'Model Evaluation & Deterministic Reliability',
+      title: 'AI Transparency & Reliability',
       groupName: 'Model Quality & Evaluation',
       shortSummary: 'Benchmark model accuracy, factuality, hallucination rates, latency, and cost across multiple foundation models to ensure operational reliability.',
       businessChallenge: 'AI models behave probabilistically; an automated prompt that works 95% of the time will fail unpredictably in 5% of customer interactions.',
@@ -242,7 +242,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'responsible-ai-human-oversight',
-      title: 'Responsible AI & Human-in-the-Loop (HITL) Oversight',
+      title: 'Human Oversight & Intervention',
       groupName: 'Model Quality & Evaluation',
       shortSummary: 'Establish explicit operational boundaries determining when AI agents act autonomously vs when human review and sign-off is mandatory.',
       businessChallenge: 'Companies either micromanage AI (defeating the purpose of automation) or grant total autonomy without oversight, inviting disaster.',
@@ -279,7 +279,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-observability-monitoring',
-      title: 'AI Observability & Real-Time Performance Telemetry',
+      title: 'AI Performance Monitoring',
       groupName: 'Observability & Lifecycle Operations',
       shortSummary: 'Monitor real-time prompt volume, token expenditure, semantic drift, latency spikes, and anomalous agent behavior across production fleets.',
       businessChallenge: 'Once AI workflows go live, operations teams have zero visibility into daily API costs, latency degradation, or shifting user prompts.',
@@ -316,7 +316,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-agent-permissions-access',
-      title: 'AI Agent Permissions & Access Control Architecture',
+      title: 'AI Security & Access Controls',
       groupName: 'Governance & Strategy',
       shortSummary: 'Enforce principle of least privilege, strict tool execution boundaries, scoped database tokens, and secure API action sandboxes.',
       businessChallenge: 'Developers give autonomous agents full administrative database and API access, allowing the bot to read, edit, or delete anything.',
@@ -353,7 +353,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-workflow-audit-trails',
-      title: 'AI Workflow Immutable Audit Trails',
+      title: 'AI Workflow Governance & Audit Trails',
       groupName: 'Observability & Lifecycle Operations',
       shortSummary: 'Capture cryptographically verifiable, timestamped logs of every input prompt, intermediate reasoning step, tool call, and human decision.',
       businessChallenge: 'When an AI agent takes an erroneous action, engineering cannot reconstruct what prompt, context, or tool output triggered the failure.',
@@ -390,7 +390,7 @@ export const aiTrustGovernanceData: PageContentData = {
     },
     {
       id: 'ai-lifecycle-change-management',
-      title: 'AI Lifecycle & Change Management Framework',
+      title: 'AI Value & Lifecycle Governance',
       groupName: 'Observability & Lifecycle Operations',
       shortSummary: 'Establish structured version control, automated staging regression tests, canary deployments, and incident rollback procedures.',
       businessChallenge: 'Engineers update system prompts or foundation models directly in production, unexpectedly breaking live revenue workflows.',

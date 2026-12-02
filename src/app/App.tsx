@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import React, { Suspense, lazy } from 'react';
 import Navigation from './components/Navigation';
 import ChatBot from './components/ChatBot';
@@ -23,6 +23,8 @@ import ToolsCalculatorsHubPage from './pages/resources-hub/ToolsCalculatorsHubPa
 const SignIn = lazy(() => import('./pages/SignIn'));
 const Register = lazy(() => import('./pages/Register'));
 const SalesCalculators = lazy(() => import('./pages/SalesCalculators'));
+const Workspace = lazy(() => import('./pages/Workspace'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 
 const BookConsultation = lazy(() => import('./pages/BookConsultation'));
 const Crypto = lazy(() => import('./pages/Crypto'));
@@ -218,15 +220,34 @@ function NavigateToSolutionsSection() {
   return <Navigate to={`/solutions#${slug}`} replace />;
 }
 
+function AppChrome({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+  return (
+    <div className={isAdminRoute ? 'min-h-screen bg-slate-50' : 'min-h-screen bg-white pb-20 lg:pb-0'}>
+      {!isAdminRoute && <Navigation />}
+      <main>{children}</main>
+      {!isAdminRoute && (
+        <>
+          <ChatBot />
+          <CookieConsent />
+          <TabExitPopup />
+          <StickyCtaBar />
+          <WhatsAppWidget />
+          <Footer />
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <Router>
         <ScrollToTopAndHash />
         <AnalyticsTracker />
-        <div className="min-h-screen bg-white pb-20 lg:pb-0">
-          <Navigation />
-          <main>
+        <AppChrome>
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -239,6 +260,22 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <SalesCalculators />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/workspace"
+                  element={
+                    <ProtectedRoute>
+                      <Workspace />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/*"
+                  element={
+                    <ProtectedRoute requireAdmin>
+                      <AdminDashboard />
                     </ProtectedRoute>
                   }
                 />
@@ -450,15 +487,7 @@ export default function App() {
               <Route path="/products" element={<Navigate to="/demand-pulse" replace />} />
             </Routes>
           </Suspense>
-        </main>
-
-        <ChatBot />
-        <CookieConsent />
-        <TabExitPopup />
-        <StickyCtaBar />
-        <WhatsAppWidget />
-        <Footer />
-      </div>
+      </AppChrome>
     </Router>
   </AuthProvider>
 );

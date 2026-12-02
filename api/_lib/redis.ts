@@ -10,6 +10,7 @@ export interface RedisSessionData {
   last_active: string;
   revoked_at?: string;
   user_email?: string;
+  role?: string;
   ip_address?: string;
   user_agent?: string;
 }

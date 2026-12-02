@@ -148,8 +148,8 @@ export async function authenticateRequest(req: VercelRequest): Promise<AuthResul
       userId,
       sessionId,
       jwtId,
-      email: claims.email,
-      role: claims.role,
+      email: claims.email || redisSession.user_email,
+      role: redisSession.role || claims.role,
       session: redisSession,
       claims
     }

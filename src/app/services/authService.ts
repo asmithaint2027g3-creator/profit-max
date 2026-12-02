@@ -32,6 +32,7 @@ export interface UserProfile {
   consentStatus: string;
   registrationDate: string;
   accountStatus: 'Active' | 'Pending';
+  role?: 'SUPER_ADMIN' | 'ADMIN' | 'OPERATIONS_MANAGER' | 'SALES_MANAGER' | 'CONTENT_MANAGER' | 'ANALYST' | 'USER';
 }
 
 export interface InitiateRegistrationResult {
@@ -507,7 +508,8 @@ export const authService = {
             operations: u.operations || [],
             consentStatus: 'Accepted',
             registrationDate: u.registrationDate || now.toISOString(),
-            accountStatus: (u.accountStatus as any) || 'Active'
+            accountStatus: (u.accountStatus as any) || 'Active',
+            role: (u.role as any) || 'USER'
           };
 
           // Cache locally for offline state continuity

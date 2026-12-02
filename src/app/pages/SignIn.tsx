@@ -22,7 +22,7 @@ import { trackEvent } from '../../lib/analytics';
 export default function SignIn() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated, resetPassword } = useAuth();
+  const { login, isAuthenticated, isAdmin, resetPassword } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +41,9 @@ export default function SignIn() {
 
   // Read redirect destination
   const searchParams = new URLSearchParams(location.search);
-  const redirectUrl = searchParams.get('redirect') || '/sales-calculators';
+  const explicitRedirect = searchParams.get('redirect');
+  const defaultDestination = isAdmin ? '/admin' : '/workspace';
+  const redirectUrl = explicitRedirect || defaultDestination;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -69,9 +71,12 @@ export default function SignIn() {
     trackEvent({ eventName: 'LOGIN_ATTEMPT', category: 'AUTH' });
 
     try {
-      await login(identifier, password);
+      const loggedIn = await login(identifier, password);
       trackEvent({ eventName: 'LOGIN_SUCCESS', category: 'AUTH' });
-      navigate(redirectUrl, { replace: true });
+      const role = (loggedIn.role || 'USER').toUpperCase();
+      const isRoleAdmin = ['SUPER_ADMIN', 'ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST'].includes(role);
+      const dest = explicitRedirect || (isRoleAdmin ? '/admin' : '/workspace');
+      navigate(dest, { replace: true });
     } catch (err: any) {
       console.error('Sign In error:', err);
       setError(err.message || 'Invalid User ID/Email or Password. Please verify your credentials.');

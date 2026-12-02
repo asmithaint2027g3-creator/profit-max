@@ -3,6 +3,8 @@ import { authService, UserProfile, RegisterPayload } from '../services/authServi
 
 interface AuthContextType {
   user: UserProfile | null;
+  role: string;
+  isAdmin: boolean;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (identifier: string, password: string) => Promise<UserProfile>;
@@ -22,15 +24,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const role = (user?.role || 'USER').toUpperCase();
+  const isAdmin = [
+    'SUPER_ADMIN',
+    'ADMIN',
+    'OPERATIONS_MANAGER',
+    'SALES_MANAGER',
+    'CONTENT_MANAGER',
+    'ANALYST',
+  ].includes(role);
+
   useEffect(() => {
-    try {
-      const activeUser = authService.getCurrentUser();
-      setUser(activeUser);
-    } catch (e) {
-      console.warn('Auth initialization error:', e);
-    } finally {
-      setIsLoading(false);
-    }
+    let active = true;
+    const init = async () => {
+      try {
+        const localUser = authService.getCurrentUser();
+        if (active && localUser) setUser(localUser);
+
+        // Verify authoritative backend role/session when serverless API is available
+        const res = await fetch('/api/auth/session', { credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          if (active && data?.authenticated && data.user) {
+            setUser((prev) => ({
+              ...(prev || ({} as UserProfile)),
+              userId: data.user.userId,
+              email: data.user.email || prev?.email || '',
+              fullName: prev?.fullName || data.user.userId,
+              role: data.user.role || 'USER',
+              accountStatus: data.user.accountStatus || 'Active',
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn('Auth initialization error:', e);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+    init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (identifier: string, password: string): Promise<UserProfile> => {
@@ -80,6 +115,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
+        role,
+        isAdmin,
         isAuthenticated: !!user,
         isLoading,
         login,

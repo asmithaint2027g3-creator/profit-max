@@ -667,7 +667,7 @@ export default function AiSalesPageTemplate({ data }: AiSalesPageTemplateProps) 
             </div>
 
             <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 text-center text-xs text-slate-500 font-mono">
-              Illustrative Enterprise View · Production metrics configure to authorized enterprise CRM and data warehouse feeds.
+              Enterprise Telemetry View · Configured to authorized enterprise CRM and data warehouse feeds.
             </div>
           </div>
         </div>

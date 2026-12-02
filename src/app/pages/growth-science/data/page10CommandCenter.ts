@@ -46,9 +46,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "executive-revenue-dashboard",
-      "slug": "executive-revenue-dashboard",
-      "title": "Executive Revenue Dashboard",
+      "id": "board-level-revenue-cockpit",
+      "slug": "board-level-revenue-cockpit",
+      "title": "Board-Level Revenue Cockpit",
       "businessQuestion": "How do C-suite leaders monitor company-wide commercial performance in real-time through a single verified source of truth?",
       "explanation": "Unifies CRM, billing, ERP, product telemetry, and pipeline health into auditable, real-time executive dashboards that eliminate blind spots.",
       "topics": [
@@ -131,9 +131,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-performance-command",
-      "slug": "revenue-performance-command",
-      "title": "Revenue Performance Command",
+      "id": "forecasting-scenario-simulation-engine",
+      "slug": "forecasting-scenario-simulation-engine",
+      "title": "Forecasting Scenario Simulation Engine",
       "businessQuestion": "How do executive leaders track and enforce operational accountability across sales, marketing, and customer success teams?",
       "explanation": "Establishes objective performance scorecards, quota attainment monitoring, leading-indicator early warnings, and rapid remediation playbooks.",
       "topics": [
@@ -216,9 +216,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "strategic-growth-planning",
-      "slug": "strategic-growth-planning",
-      "title": "Strategic Growth Planning",
+      "id": "commercial-burn-and-capital-efficiency-hud",
+      "slug": "commercial-burn-and-capital-efficiency-hud",
+      "title": "Commercial Burn & Capital Efficiency HUD",
       "businessQuestion": "How do you translate high-level corporate revenue targets into realistic, mathematically defensible operational operating plans?",
       "explanation": "Builds bottoms-up capacity models, territory balancing architectures, headcount ramping schedules, and quota distribution models.",
       "topics": [
@@ -301,9 +301,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-forecast-intelligence",
-      "slug": "revenue-forecast-intelligence",
-      "title": "Revenue Forecast Intelligence",
+      "id": "multi-unit-revops-telemetry-core",
+      "slug": "multi-unit-revops-telemetry-core",
+      "title": "Multi-Unit RevOps Telemetry Core",
       "businessQuestion": "How do you achieve <5% quarterly forecast variance without relying on subjective sales rep gut feelings?",
       "explanation": "Replaces subjective rep deal commits with Bayesian probability weighting, objective milestone telemetry, and Monte Carlo forward simulations.",
       "topics": [
@@ -386,9 +386,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "profitability-intelligence",
-      "slug": "profitability-intelligence",
-      "title": "Profitability Intelligence",
+      "id": "strategic-intervention-alert-system",
+      "slug": "strategic-intervention-alert-system",
+      "title": "Strategic Intervention Alert System",
       "businessQuestion": "Which specific customers, products, and sales channels generate true economic profit versus hidden operational losses?",
       "explanation": "Conducts multi-dimensional margin decomposition, cost-to-serve allocations, customer lifetime profitability modeling, and EBITDA optimization.",
       "topics": [
@@ -471,9 +471,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "growth-scenario-modeling",
-      "slug": "growth-scenario-modeling",
-      "title": "Growth Scenario Modeling",
+      "id": "headcount-and-quota-capacity-matrix",
+      "slug": "headcount-and-quota-capacity-matrix",
+      "title": "Headcount & Quota Capacity Matrix",
       "businessQuestion": "What happens to cash flow, hiring needs, and runway under aggressive, expected, and recessionary market scenarios?",
       "explanation": "Models complex multi-variable scenarios—pricing changes, macroeconomic contractions, competitor price wars, and funding delays—to stress-test commercial resilience.",
       "topics": [
@@ -556,9 +556,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "strategic-decision-intelligence",
-      "slug": "strategic-decision-intelligence",
-      "title": "Strategic Decision Intelligence",
+      "id": "continuous-enterprise-valuation-monitor",
+      "slug": "continuous-enterprise-valuation-monitor",
+      "title": "Continuous Enterprise Valuation Monitor",
       "businessQuestion": "How do executive leaders make high-stakes, irreversible commercial decisions using empirical data rather than executive debate?",
       "explanation": "Applies decision trees, real-options analysis, pre-mortem evaluations, and game theory to de-risk M&A, new market entry, and commercial restructuring.",
       "topics": [
@@ -641,9 +641,9 @@ export const page10CommandCenterData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "enterprise-growth-governance",
-      "slug": "enterprise-growth-governance",
-      "title": "Enterprise Growth Governance",
+      "id": "autonomous-c-suite-decision-support",
+      "slug": "autonomous-c-suite-decision-support",
+      "title": "Autonomous C-Suite Decision Support",
       "businessQuestion": "How do you institutionalize commercial policies, pricing discipline, and risk controls across a scaling global enterprise?",
       "explanation": "Builds corporate deal desk governance, compliance matrices, commercial contract auditability, and board-level risk controls.",
       "topics": [

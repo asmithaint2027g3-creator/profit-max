@@ -45,8 +45,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "opportunity-intelligence",
-      "title": "Opportunity Intelligence",
+      "id": "sales-cycle-compression-algorithms",
+      "title": "Sales Cycle Compression Algorithms",
       "badge": "Deal Anatomy",
       "businessQuestion": "What is the complete health, competitive posture, and commercial viability of this specific sales opportunity?",
       "description": "Synthesizes digital engagement telemetry, stakeholder interaction frequency, and stage velocity into a composite Deal Health Score.",
@@ -80,8 +80,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "deal-risk-intelligence",
-      "title": "Deal Risk Intelligence",
+      "id": "deal-slippage-early-warning-radar",
+      "title": "Deal Slippage Early-Warning Radar",
       "badge": "Risk Telemetry",
       "businessQuestion": "Which active enterprise deals are at immediate risk of slipping, stalling, or losing to competitors?",
       "description": "Continuously monitors active opportunities for silent risk signatures: unengaged economic buyers, single-threading, and stalled momentum.",
@@ -115,8 +115,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "sales-process-optimization",
-      "title": "Sales Process Optimization",
+      "id": "multi-buyer-consensus-engine",
+      "title": "Multi-Buyer Consensus Engine",
       "badge": "Friction Removal",
       "businessQuestion": "Where are the friction points in our enterprise sales process that create unnecessary delays and buyer drop-off?",
       "description": "Identifies systemic bottlenecks across discovery, evaluation, security review, and procurement, recommending streamlined stage-gate criteria.",
@@ -150,8 +150,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "next-best-action-engine",
-      "title": "Next Best Action Engine",
+      "id": "high-velocity-pipeline-stage-transitions",
+      "title": "High-Velocity Pipeline Stage Transitions",
       "badge": "Action Guidance",
       "businessQuestion": "What is the single most impactful action the representative should take right now to advance this specific deal?",
       "description": "Delivers daily, algorithmic action recommendations tailored to each active opportunity: e.g. schedule executive briefing, send ROI audit, or introduce reference customer.",
@@ -185,8 +185,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "pipeline-velocity-optimization",
-      "title": "Pipeline Velocity Optimization",
+      "id": "dynamic-deal-scoring-prioritization",
+      "title": "Dynamic Deal Scoring & Prioritization",
       "badge": "Velocity Formula",
       "businessQuestion": "How can we increase our overall Revenue Velocity ($/Day) across opportunities, win rates, deal sizes, and cycle lengths?",
       "description": "Applies the mathematical Revenue Velocity Equation to isolate and optimize the specific levers holding back quarterly bookings growth.",
@@ -220,8 +220,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "sales-performance-intelligence",
-      "title": "Sales Performance Intelligence",
+      "id": "forecasting-accuracy-optimizer",
+      "title": "Forecasting Accuracy Optimizer",
       "badge": "Rep Coaching AI",
       "businessQuestion": "Which specific conversational skills, objection-handling techniques, and pipeline habits distinguish our top-performing reps?",
       "description": "Analyzes call recordings, email cadences, and pipeline habits across the entire team to deliver individualized, data-driven coaching recommendations.",
@@ -255,8 +255,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-operations-intelligence",
-      "title": "Revenue Operations Intelligence",
+      "id": "win-loss-analytical-telemetry",
+      "title": "Win-Loss Analytical Telemetry",
       "badge": "RevOps Telemetry",
       "businessQuestion": "How can we align marketing, sales, customer success, and finance telemetry into a single friction-free revenue operating system?",
       "description": "Monitors the cross-functional revenue engine, identifying lead handoff leaks, billing discrepancies, territory imbalances, and conversion drop-offs.",
@@ -290,8 +290,8 @@ export const page05RevenueAcceleration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-forecast-optimization",
-      "title": "Revenue Forecast Optimization",
+      "id": "automated-pipeline-hygiene-guard",
+      "title": "Automated Pipeline Hygiene Guard",
       "badge": "Predictive Commit",
       "businessQuestion": "What is our exact mathematically verified revenue landing number for the current quarter and year?",
       "description": "Combines historical stage progression regression, real-time stakeholder engagement telemetry, and macro seasonality into high-confidence revenue predictions.",

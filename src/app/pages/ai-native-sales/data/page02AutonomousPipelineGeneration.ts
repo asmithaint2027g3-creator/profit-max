@@ -45,8 +45,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "icp-discovery-engine",
-      "title": "ICP Discovery Engine",
+      "id": "autonomous-account-prospecting",
+      "title": "Autonomous Account Prospecting",
       "badge": "Neural ICP Match",
       "businessQuestion": "Which exact combination of firmographic, technographic, and growth attributes characterizes our most profitable, highest-retention customers?",
       "description": "Continuously analyzes historical closed-won opportunities, gross margin contribution, and net revenue retention to reverse-engineer mathematical ICP definitions.",
@@ -80,8 +80,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "target-account-identification",
-      "title": "Target Account Identification",
+      "id": "signal-triggered-inbound-routing",
+      "title": "Signal-Triggered Inbound Routing",
       "badge": "Account Selection",
       "businessQuestion": "Which specific enterprise accounts in our total addressable market possess the highest immediate propensity to purchase?",
       "description": "Systematically identifies, verifies, and prioritizes target enterprise accounts across global territories using deterministic propensity scoring.",
@@ -115,8 +115,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "ai-prospect-research",
-      "title": "AI Prospect Research",
+      "id": "dynamic-icp-verification",
+      "title": "Dynamic ICP Verification",
       "badge": "Executive Profiler",
       "businessQuestion": "What are the individual priorities, communication preferences, and public commitments of each decision-maker on our target account list?",
       "description": "Compiles in-depth executive dossiers on key stakeholders, summarizing their strategic objectives, podcast appearances, and technical viewpoints.",
@@ -150,8 +150,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "lead-discovery-engine",
-      "title": "Lead Discovery Engine",
+      "id": "multi-channel-cold-outreach-orchestration",
+      "title": "Multi-Channel Cold Outreach Orchestration",
       "badge": "Entity Enrichment",
       "businessQuestion": "Who are all the relevant practitioners and functional leaders inside our target accounts, and what are their verified contact coordinates?",
       "description": "Continuously uncovers verified stakeholder personas inside target accounts, enriching records with direct-dial numbers, corporate email addresses, and departmental roles.",
@@ -185,8 +185,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "pipeline-generation-ai",
-      "title": "Pipeline Generation AI",
+      "id": "self-optimizing-prospecting-sequences",
+      "title": "Self-Optimizing Prospecting Sequences",
       "badge": "Qualified Pipeline",
       "businessQuestion": "How can we systematically create high-conviction pipeline that converts into closed-won revenue at predictable unit economics?",
       "description": "Coordinates end-to-end outbound pipeline creation workflows from account selection and signal detection to personalized outreach and meeting scheduling.",
@@ -220,8 +220,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "ai-prospecting-swarm",
-      "title": "AI Prospecting Swarm",
+      "id": "high-intent-lead-enrichment",
+      "title": "High-Intent Lead Enrichment",
       "badge": "Agentic Swarms",
       "businessQuestion": "How can multiple specialized autonomous agents collaborate to conduct deep account research and outreach preparation at enterprise scale?",
       "description": "Deploys coordinated swarms of specialized AI micro-agents (Researcher, Copywriter, Verifier, Scheduler) that collaborate asynchronously on every target account.",
@@ -255,8 +255,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "lead-qualification-intelligence",
-      "title": "Lead Qualification Intelligence",
+      "id": "automated-meeting-booking-swarm",
+      "title": "Automated Meeting Booking Swarm",
       "badge": "Objective BANT",
       "businessQuestion": "How do we verify budget, authority, need, and timeline objectively before allocating expensive executive closing resources?",
       "description": "Evaluates prospect conversation transcripts, email correspondence, and engagement telemetry to score BANT and MEDDPICC criteria with zero rep bias.",
@@ -290,8 +290,8 @@ export const page02AutonomousPipelineGeneration: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "pipeline-acceleration-engine",
-      "title": "Pipeline Acceleration Engine",
+      "id": "zero-decay-lead-handoff",
+      "title": "Zero-Decay Lead Handoff",
       "badge": "Velocity Booster",
       "businessQuestion": "Where are active opportunities stalling across pipeline stages, and what specific action will restore forward momentum?",
       "description": "Continuously monitors pipeline stage dwell times, identifying stalled opportunities and triggering tailored re-engagement interventions.",

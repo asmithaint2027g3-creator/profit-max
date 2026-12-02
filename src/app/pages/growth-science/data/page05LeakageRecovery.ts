@@ -46,9 +46,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "revenue-leakage-diagnostics",
-      "slug": "revenue-leakage-diagnostics",
-      "title": "Revenue Leakage Diagnostics",
+      "id": "forensic-margin-leak-detection",
+      "slug": "forensic-margin-leak-detection",
+      "title": "Forensic Margin Leak Detection",
       "businessQuestion": "Where across the entire commercial lifecycle are dollars slipping away unnoticed?",
       "explanation": "Conducts forensic, automated audits of every dollar path from initial marketing touch to invoice reconciliation, isolating where enterprise value bleeds through operational cracks.",
       "topics": [
@@ -131,9 +131,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "pricing-leakage-detection",
-      "slug": "pricing-leakage-detection",
-      "title": "Pricing Leakage Detection",
+      "id": "rampant-discounting-suppression-engine",
+      "slug": "rampant-discounting-suppression-engine",
+      "title": "Rampant Discounting Suppression Engine",
       "businessQuestion": "Where is your pricing model failing to capture agreed customer willingness-to-pay?",
       "explanation": "Examines price waterfall distortions, hidden freight/service subsidies, rogue discounting, and term-length concessions that erode gross margin at the point of sale.",
       "topics": [
@@ -216,9 +216,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "customer-churn-leakage",
-      "slug": "customer-churn-leakage",
-      "title": "Customer Churn Leakage",
+      "id": "contract-sla-penalty-mitigation",
+      "slug": "contract-sla-penalty-mitigation",
+      "title": "Contract SLA Penalty Mitigation",
       "businessQuestion": "Which accounts are silently preparing to leave, and why did past churn occur?",
       "explanation": "Analyzes early warning health telemetry, stakeholder departures, product usage deceleration, and renewal patterns to intervene before churn becomes irreversible.",
       "topics": [
@@ -301,9 +301,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "pipeline-leakage-analysis",
-      "slug": "pipeline-leakage-analysis",
-      "title": "Pipeline Leakage Analysis",
+      "id": "post-close-scope-creep-monetization",
+      "slug": "post-close-scope-creep-monetization",
+      "title": "Post-Close Scope Creep Monetization",
       "businessQuestion": "Where are qualified pipeline dollars decaying across the sales funnel stages?",
       "explanation": "Maps and measures deal stage stall times, conversion drop-offs, phantom pipeline bloat, and pipeline slippage across sales territories.",
       "topics": [
@@ -386,9 +386,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "conversion-loss-diagnostics",
-      "slug": "conversion-loss-diagnostics",
-      "title": "Conversion Loss Diagnostics",
+      "id": "unbilled-usage-and-feature-capture",
+      "slug": "unbilled-usage-and-feature-capture",
+      "title": "Unbilled Usage & Feature Capture",
       "businessQuestion": "Why are high-intent buyers dropping out before contract completion?",
       "explanation": "Analyzes buyer behavioral friction, procurement delays, legal review impasses, and technical evaluation hurdles that stall high-intent deals.",
       "topics": [
@@ -471,9 +471,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "margin-erosion-analysis",
-      "slug": "margin-erosion-analysis",
-      "title": "Margin Erosion Analysis",
+      "id": "payment-failure-and-involuntary-churn-recovery",
+      "slug": "payment-failure-and-involuntary-churn-recovery",
+      "title": "Payment Failure & Involuntary Churn Recovery",
       "businessQuestion": "Where is cost-to-serve quietly consuming the gross profit of enterprise accounts?",
       "explanation": "Conducts activity-based customer profitability modeling, uncovering uncollected customization work, dedicated support costs, and unprofitable SLA commitments.",
       "topics": [
@@ -556,9 +556,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-recovery-engineering",
-      "slug": "revenue-recovery-engineering",
-      "title": "Revenue Recovery Engineering",
+      "id": "partner-incentive-leakage-audit",
+      "slug": "partner-incentive-leakage-audit",
+      "title": "Partner Incentive Leakage Audit",
       "businessQuestion": "How do you systematically recover lost revenue and prevent future leakage in real-time?",
       "explanation": "Builds automated programmatic playbooks, contract rectification workflows, and retroactive billing reconciliations to capture immediate cash.",
       "topics": [
@@ -641,9 +641,9 @@ export const page05LeakageRecoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "leakage-prevention-intelligence",
-      "slug": "leakage-prevention-intelligence",
-      "title": "Leakage Prevention Intelligence",
+      "id": "autonomous-revenue-remediation-suite",
+      "slug": "autonomous-revenue-remediation-suite",
+      "title": "Autonomous Revenue Remediation Suite",
       "businessQuestion": "How do you lock down commercial systems so revenue leakage cannot recur in the future?",
       "explanation": "Embeds real-time guardrails, algorithmic CPQ validation, contract milestone gates, and continuous anomaly monitors across all revenue systems.",
       "topics": [

@@ -1,476 +1,307 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ArrowUpRight, ChevronRight, TrendingUp, Zap, BarChart3,
-  Layers, Activity, Target, CheckCircle2, AlertCircle,
-  HelpCircle, ChevronDown, Cpu, Radar, Clock, Shield,
-  Sparkles, DollarSign, LineChart, Network, Sliders, Scale,
-  ShieldCheck, Compass, Users, Check
+  Activity,
+  ArrowRight,
+  Compass,
+  Database,
+  Gauge,
+  Layers,
+  LineChart,
+  Network,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp
 } from 'lucide-react';
-import { AiSalesIntakeForm } from '../../components/forms/AiSalesIntakeForm';
+import { page02PhysicsData } from './data/page02Physics';
+import { page03IntelligenceData } from './data/page03Intelligence';
+import { page04PotentialDiscoveryData } from './data/page04PotentialDiscovery';
+import { page05LeakageRecoveryData } from './data/page05LeakageRecovery';
+import { page06BundlingOfferData } from './data/page06BundlingOffer';
+import { page07ValueCaptureData } from './data/page07ValueCapture';
+import { page08ProductInnovationData } from './data/page08ProductInnovation';
+import { page09AccelerationData } from './data/page09Acceleration';
+import { page10CommandCenterData } from './data/page10CommandCenter';
 
-interface HubCapability {
-  num: string;
-  title: string;
-  slug: string;
-  path: string;
-  headline: string;
-  desc: string;
-  icon: any;
-  kpi: string;
-  kpiLabel: string;
-  submenus: { title: string; anchor: string }[];
-}
-
-const capabilityList: HubCapability[] = [
+const GROWTH_DOMAINS = [
   {
     num: '01',
     title: 'Revenue Physics',
-    slug: 'revenue-physics',
-    path: '/growth-science/revenue-physics',
-    headline: 'Revenue Mechanics & Modeling',
-    desc: 'Understand the mathematical laws governing revenue behavior: driver mapping, parametric revenue equations, cohort dynamics, and white-space profit pools.',
+    metaphor: 'Systems Mechanics & Flow Laboratory',
+    route: '/growth-science/revenue-physics',
     icon: Activity,
-    kpi: '$14.2K/Day',
-    kpiLabel: 'Sales Velocity Index',
-    submenus: [
-      { title: 'Revenue Architecture', anchor: 'revenue-architecture' },
-      { title: 'Revenue Velocity Modeling', anchor: 'revenue-velocity-modeling' },
-      { title: 'Revenue Friction Diagnostics', anchor: 'revenue-friction-diagnostics' },
-      { title: 'Growth Constraint Analysis', anchor: 'growth-constraint-analysis' },
-      { title: 'Revenue Flow Optimization', anchor: 'revenue-flow-optimization' },
-      { title: 'Profit Pool Dynamics', anchor: 'profit-pool-dynamics' },
-      { title: 'Revenue Predictability Modeling', anchor: 'revenue-predictability-modeling' },
-      { title: 'Revenue System Design', anchor: 'revenue-system-design' }
-    ]
+    image: '/images/growth-science/revenue-physics.jpg',
+    summary:
+      'Examine how pipeline volume, win rate, deal value, cycle duration, and commercial capacity interact across stages.',
+    data: page02PhysicsData
   },
   {
     num: '02',
     title: 'Revenue Intelligence',
-    slug: 'revenue-intelligence',
-    path: '/growth-science/revenue-intelligence',
-    headline: 'Signals & Decision Intelligence',
-    desc: 'Transform raw market intent, account telemetry, competitor moves, and pipeline data into deterministic commercial decision intelligence.',
+    metaphor: 'Commercial Investigation Workspace',
+    route: '/growth-science/revenue-intelligence',
     icon: LineChart,
-    kpi: '96.4%',
-    kpiLabel: 'Forecast Precision',
-    submenus: [
-      { title: 'Revenue Data Intelligence', anchor: 'revenue-data-intelligence' },
-      { title: 'Customer Economics Intelligence', anchor: 'customer-economics-intelligence' },
-      { title: 'Market Intelligence', anchor: 'market-intelligence' },
-      { title: 'Demand Intelligence', anchor: 'demand-intelligence' },
-      { title: 'Pipeline Intelligence', anchor: 'pipeline-intelligence' },
-      { title: 'Revenue Performance Intelligence', anchor: 'revenue-performance-intelligence' },
-      { title: 'Competitive Revenue Intelligence', anchor: 'competitive-revenue-intelligence' },
-      { title: 'Executive Revenue Insights', anchor: 'executive-revenue-insights' }
-    ]
+    image: '/images/growth-science/revenue-intelligence.jpg',
+    summary:
+      'Investigate funnel telemetry, buyer cohort behavior, attribution touchpoints, and win/loss evidence.',
+    data: page03IntelligenceData
   },
   {
     num: '03',
     title: 'Revenue Potential Discovery',
-    slug: 'revenue-potential-discovery',
-    path: '/growth-science/revenue-potential-discovery',
-    headline: 'Opportunity Exploration',
-    desc: 'Systematically discover unharvested economic headroom across installed accounts, latent product capabilities, unserved market segments, and AI revenue lines.',
+    metaphor: 'Market & Account Opportunity Studio',
+    route: '/growth-science/revenue-potential-discovery',
     icon: Compass,
-    kpi: '+38.2%',
-    kpiLabel: 'Expansion ARR Growth',
-    submenus: [
-      { title: 'Total Addressable Market Discovery', anchor: 'total-addressable-market-discovery' },
-      { title: 'Serviceable Market Analysis', anchor: 'serviceable-market-analysis' },
-      { title: 'White Space Intelligence', anchor: 'white-space-intelligence' },
-      { title: 'Untapped Demand Discovery', anchor: 'untapped-demand-discovery' },
-      { title: 'Customer Potential Mapping', anchor: 'customer-potential-mapping' },
-      { title: 'Market Opportunity Prioritization', anchor: 'market-opportunity-prioritization' },
-      { title: 'Revenue Opportunity Modeling', anchor: 'revenue-opportunity-modeling' },
-      { title: 'Growth Potential Forecasting', anchor: 'growth-potential-forecasting' }
-    ]
+    image: '/images/growth-science/revenue-potential-discovery.jpg',
+    summary:
+      'Locate untapped territory white space, TAM/SAM/SOM boundaries, customer expansion, and pricing headroom.',
+    data: page04PotentialDiscoveryData
   },
   {
     num: '04',
     title: 'Revenue Leakage & Recovery',
-    slug: 'revenue-leakage-recovery',
-    path: '/growth-science/revenue-leakage-recovery',
-    headline: 'Forensic Loss Diagnosis',
-    desc: 'Diagnose and claw back invisible revenue loss across funnel bottlenecks, rogue discounting, contract entitlement slippage, and silent customer churn.',
-    icon: Radar,
-    kpi: '< 1.2%',
-    kpiLabel: 'Leakage Rate Floor',
-    submenus: [
-      { title: 'Revenue Leakage Diagnostics', anchor: 'revenue-leakage-diagnostics' },
-      { title: 'Pricing Leakage Detection', anchor: 'pricing-leakage-detection' },
-      { title: 'Customer Churn Leakage', anchor: 'customer-churn-leakage' },
-      { title: 'Pipeline Leakage Analysis', anchor: 'pipeline-leakage-analysis' },
-      { title: 'Conversion Loss Diagnostics', anchor: 'conversion-loss-diagnostics' },
-      { title: 'Margin Erosion Analysis', anchor: 'margin-erosion-analysis' },
-      { title: 'Revenue Recovery Engineering', anchor: 'revenue-recovery-engineering' },
-      { title: 'Leakage Prevention Intelligence', anchor: 'leakage-prevention-intelligence' }
-    ]
+    metaphor: 'Revenue Forensics & Audit Center',
+    route: '/growth-science/revenue-leakage-recovery',
+    icon: ShieldCheck,
+    image: '/images/growth-science/revenue-leakage-recovery.jpg',
+    summary:
+      'Trace where commercial value leaks across discounting, contract SLAs, scope creep, unbilled usage, and churn.',
+    data: page05LeakageRecoveryData
   },
   {
     num: '05',
     title: 'Revenue Bundling & Offer Engineering',
-    slug: 'revenue-bundling-offer-engineering',
-    path: '/growth-science/revenue-bundling-offer-engineering',
-    headline: 'Offer Architecture & Packaging',
-    desc: 'Engineer high-converting commercial solution bundles, subscription tiers, and value-based packaging that increase contract magnitude and protect gross margins.',
+    metaphor: 'Commercial Offer & Packaging Studio',
+    route: '/growth-science/revenue-bundling-offer-engineering',
     icon: Layers,
-    kpi: '+41.0%',
-    kpiLabel: 'Average Contract Lift',
-    submenus: [
-      { title: 'Product Bundling Strategy', anchor: 'product-bundling-strategy' },
-      { title: 'Service Bundling Architecture', anchor: 'service-bundling-architecture' },
-      { title: 'Offer Design Intelligence', anchor: 'offer-design-intelligence' },
-      { title: 'Value Proposition Engineering', anchor: 'value-proposition-engineering' },
-      { title: 'Cross-Sell Offer Design', anchor: 'cross-sell-offer-design' },
-      { title: 'Upsell Offer Architecture', anchor: 'upsell-offer-architecture' },
-      { title: 'Packaging Optimization', anchor: 'packaging-optimization' },
-      { title: 'Commercial Offer Optimization', anchor: 'commercial-offer-optimization' }
-    ]
+    image: '/images/growth-science/revenue-bundling-offer.jpg',
+    summary:
+      'Design value metrics, modular product/service bundles, tier differentiation, and contract structures.',
+    data: page06BundlingOfferData
   },
   {
     num: '06',
     title: 'Value Capture Engineering',
-    slug: 'value-capture-engineering',
-    path: '/growth-science/value-capture-engineering',
-    headline: 'Pricing & Profitability',
-    desc: 'Capture fair economic return for the value your business creates. Enforce concession trade-offs, optimize proposals, and dominate high-margin profit pools.',
-    icon: DollarSign,
-    kpi: '82.6%',
-    kpiLabel: 'Gross Margin Realization',
-    submenus: [
-      { title: 'Value-Based Pricing Architecture', anchor: 'value-based-pricing-architecture' },
-      { title: 'Customer Value Quantification', anchor: 'customer-value-quantification' },
-      { title: 'Value Realization Intelligence', anchor: 'value-realization-intelligence' },
-      { title: 'Margin Optimization', anchor: 'margin-optimization' },
-      { title: 'Price Realization Engineering', anchor: 'price-realization-engineering' },
-      { title: 'Contract Value Optimization', anchor: 'contract-value-optimization' },
-      { title: 'Monetization Strategy', anchor: 'monetization-strategy' },
-      { title: 'Value Capture Analytics', anchor: 'value-capture-analytics' }
-    ]
+    metaphor: 'Value-to-Revenue Architecture',
+    route: '/growth-science/value-capture-engineering',
+    icon: Scale,
+    image: '/images/growth-science/value-capture-engineering.jpg',
+    summary:
+      'Align customer business outcomes with monetization structures, price floors, and CFO economic proof.',
+    data: page07ValueCaptureData
   },
   {
     num: '07',
     title: 'Product Innovation & Revenue Expansion',
-    slug: 'product-innovation-revenue-expansion',
-    path: '/growth-science/product-innovation-revenue-expansion',
-    headline: 'Innovation to Monetization',
-    desc: 'Convert customer research and R&D engineering into scalable software revenue. Transform bespoke consulting services into high-margin recurring SaaS.',
+    metaphor: 'Product-to-Revenue Innovation Lab',
+    route: '/growth-science/product-innovation-revenue-expansion',
     icon: Sparkles,
-    kpi: '78.4%',
-    kpiLabel: 'Attributed Roadmap ARR',
-    submenus: [
-      { title: 'Product Opportunity Intelligence', anchor: 'product-opportunity-intelligence' },
-      { title: 'Customer Need Discovery', anchor: 'customer-need-discovery' },
-      { title: 'Product-Market Fit Intelligence', anchor: 'product-market-fit-intelligence' },
-      { title: 'Innovation Portfolio Strategy', anchor: 'innovation-portfolio-strategy' },
-      { title: 'New Revenue Stream Discovery', anchor: 'new-revenue-stream-discovery' },
-      { title: 'Product-Led Growth Engineering', anchor: 'product-led-growth-engineering' },
-      { title: 'Market Expansion Strategy', anchor: 'market-expansion-strategy' },
-      { title: 'Product Revenue Optimization', anchor: 'product-revenue-optimization' }
-    ]
+    image: '/images/growth-science/product-innovation.jpg',
+    summary:
+      'Evaluate how product features, consumption, APIs, and data assets create new expansion lines.',
+    data: page08ProductInnovationData
   },
   {
     num: '08',
     title: 'Revenue Acceleration',
-    slug: 'revenue-acceleration',
-    path: '/growth-science/revenue-acceleration',
-    headline: 'Sales Execution & Workflows',
-    desc: 'Deploy AI sales engines, autonomous growth orchestration, and real-time deal risk coaching to compress sales cycles and multiply rep productivity.',
-    icon: Zap,
-    kpi: '62 Days',
-    kpiLabel: 'Median Sales Cycle',
-    submenus: [
-      { title: 'Revenue Velocity Optimization', anchor: 'revenue-velocity-optimization' },
-      { title: 'Sales Cycle Acceleration', anchor: 'sales-cycle-acceleration' },
-      { title: 'Conversion Rate Engineering', anchor: 'conversion-rate-engineering' },
-      { title: 'Pipeline Acceleration', anchor: 'pipeline-acceleration' },
-      { title: 'Demand-to-Revenue Optimization', anchor: 'demand-to-revenue-optimization' },
-      { title: 'Customer Acquisition Optimization', anchor: 'customer-acquisition-optimization' },
-      { title: 'Expansion Revenue Acceleration', anchor: 'expansion-revenue-acceleration' },
-      { title: 'Growth Experimentation', anchor: 'growth-experimentation' }
-    ]
+    metaphor: 'Deal Momentum & Control Room',
+    route: '/growth-science/revenue-acceleration',
+    icon: TrendingUp,
+    image: '/images/growth-science/revenue-acceleration.jpg',
+    summary:
+      'Detect deal slippage early, coordinate buying committee consensus, and compress stage progression.',
+    data: page09AccelerationData
   },
   {
     num: '09',
     title: 'Executive Revenue Command Center',
-    slug: 'executive-revenue-command-center',
-    path: '/growth-science/executive-revenue-command-center',
-    headline: 'Executive Decision Cockpit',
-    desc: 'Unify commercial telemetry, stochastic board forecast scenarios, margin health indexes, and proactive leakage alarms into an executive command HUD.',
-    icon: Cpu,
-    kpi: '100.0%',
-    kpiLabel: 'Data Concordance',
-    submenus: [
-      { title: 'Executive Revenue Dashboard', anchor: 'executive-revenue-dashboard' },
-      { title: 'Revenue Performance Command', anchor: 'revenue-performance-command' },
-      { title: 'Strategic Growth Planning', anchor: 'strategic-growth-planning' },
-      { title: 'Revenue Forecast Intelligence', anchor: 'revenue-forecast-intelligence' },
-      { title: 'Profitability Intelligence', anchor: 'profitability-intelligence' },
-      { title: 'Growth Scenario Modeling', anchor: 'growth-scenario-modeling' },
-      { title: 'Strategic Decision Intelligence', anchor: 'strategic-decision-intelligence' },
-      { title: 'Enterprise Growth Governance', anchor: 'enterprise-growth-governance' }
-    ]
+    metaphor: 'Executive Decision Environment',
+    route: '/growth-science/executive-revenue-command-center',
+    icon: Gauge,
+    image: '/images/growth-science/executive-command-center.jpg',
+    summary:
+      'Connect business-unit telemetry, forecast scenario assumptions, headcount capacity, and capital efficiency.',
+    data: page10CommandCenterData
   }
 ];
 
-const diagnosticChallenges = [
-  {
-    id: 'velocity',
-    label: 'Sales Cycles Lengthening & Pipeline Drag',
-    icon: Clock,
-    symptom: 'Qualified opportunities are stalling in negotiation stages, median sales cycles have expanded by 40+ days, and quarterly forecasts suffer high variance.',
-    recommendedPage: 'Revenue Acceleration',
-    recommendedPath: '/growth-science/revenue-acceleration'
-  },
-  {
-    id: 'leakage',
-    label: 'Rogue Discounting & Margin Compression',
-    icon: DollarSign,
-    symptom: 'Reps offer aggressive unapproved discounts to close quarter-end deals, eroding gross margins by hundreds of basis points with no contractual give-get.',
-    recommendedPage: 'Revenue Leakage & Recovery',
-    recommendedPath: '/growth-science/revenue-leakage-recovery'
-  },
-  {
-    id: 'churn',
-    label: 'Silent Customer Churn & Flat Net Retention',
-    icon: Users,
-    symptom: 'Accounts quietly disengage without raising support tickets, leading to unexpected renewal cancellations and net revenue retention (NRR) dropping below 105%.',
-    recommendedPage: 'Revenue Leakage & Recovery',
-    recommendedPath: '/growth-science/revenue-leakage-recovery#customer-churn-leakage'
-  },
-  {
-    id: 'pricing',
-    label: 'Unmonetized Product Innovation',
-    icon: Layers,
-    symptom: 'R&D delivers massive engineering improvements, but sales reps continue selling legacy packages at flat prices, unable to monetize new capability value.',
-    recommendedPage: 'Revenue Bundling & Offer Engineering',
-    recommendedPath: '/growth-science/revenue-bundling-offer-engineering'
-  },
-  {
-    id: 'forecasting',
-    label: 'Board Forecast Misses & Subjective Commits',
-    icon: LineChart,
-    symptom: 'Sales leaders rely on subjective rep optimism rather than empirical buyer milestones, resulting in unpredictable board-level forecast variances above 15%.',
-    recommendedPage: 'Executive Revenue Command Center',
-    recommendedPath: '/growth-science/executive-revenue-command-center'
-  }
-];
-
-export function GrowthScienceHub() {
-  const [selectedChallenge, setSelectedChallenge] = useState<string>('velocity');
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+export default function GrowthScienceHub() {
+  const [activeDomainIdx, setActiveDomainIdx] = useState(0);
+  const activeDomain = GROWTH_DOMAINS[activeDomainIdx];
 
   useEffect(() => {
-    document.title = 'Growth Science OS | Enterprise Revenue Optimization | ProfitMachines';
+    document.title = 'Growth Science | Commercial Intelligence & Revenue Decision Science | ProfitMachines';
   }, []);
 
-  const activeChallengeData = diagnosticChallenges.find(c => c.id === selectedChallenge) || diagnosticChallenges[0];
-
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-100 selection:text-blue-900">
-      
-      {/* ── SECTION 01: HERO ARCHITECTURE ── */}
-      <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden border-b border-slate-800">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute inset-0 opacity-[0.20]" style={{ backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: '4rem 4rem' }} />
-          <div className="absolute -top-40 right-1/4 w-[600px] h-[600px] bg-blue-600/15 rounded-full blur-[140px]" />
-          <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-indigo-600/12 rounded-full blur-[130px]" />
-        </div>
+    <div className="bg-white text-[#0F172A] font-sans">
+      {/* 1. ANALYTICAL HERO */}
+      <section className="bg-[#020617] text-white pt-20 pb-12 sm:pt-24 sm:pb-14 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mb-8">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 font-mono text-xs font-bold uppercase tracking-widest mb-4">
+              <Network className="w-3.5 h-3.5" />
+              <span>ProfitMachines Growth Science · 9 Connected Disciplines</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading mb-4 leading-[1.1]">
+              Understand the Science Behind Revenue Growth
+            </h1>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-6">
+              ProfitMachines helps businesses examine revenue mechanics, uncover commercial
+              opportunities, identify value leakage and make better growth decisions through
+              connected commercial intelligence and analytical frameworks.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="#nine-disciplines"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold"
+              >
+                <span>Explore 9 Growth Science Disciplines</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <Link
+                to="/book-consultation"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white border border-slate-700 text-sm font-bold"
+              >
+                <span>Discuss a Revenue Diagnostic</span>
+              </Link>
+            </div>
+          </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-4xl">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 text-xs font-mono font-bold tracking-wider uppercase">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>GROWTH SCIENCE OPERATING SYSTEM</span>
-                <span className="text-slate-600">|</span>
-                <span className="text-slate-400">9 CAPABILITIES · 72 SUBMENUS</span>
+          {/* 2. CONNECTED COMMERCIAL CHALLENGE & SYSTEM VISUAL */}
+          <div className="rounded-2xl border border-slate-800 bg-[#0F172A] p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-5 space-y-3">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#10B981]">
+                Connected Disciplines — Not a Rigid Sequence
               </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12] font-heading">
-                The Empirical Science of{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-300">
-                  Predictable, Profitable Enterprise Revenue
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
-                Replace commercial guesswork with mathematical precision. Deconstruct revenue physics, isolate latent market demand, eliminate margin leakage, and govern forward growth through 9 integrated scientific capabilities.
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Businesses do not have to adopt all nine domains in a fixed linear order. Leadership
+                teams enter where commercial friction is highest—whether diagnosing deal slippage,
+                auditing margin leakage, redesigning offer tiers, or modeling executive scenarios.
               </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <a
-                  href="#capabilities"
-                  className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition-all shadow-lg shadow-blue-600/25 inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Explore 9 Capabilities</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-
-                <a
-                  href="#diagnostic"
-                  className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <Radar className="w-4 h-4 text-blue-400" />
-                  <span>Run Friction Diagnostic</span>
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs font-mono">
-                {['1. Physics', '2. Intelligence', '3. Discovery', '4. Leakage Recovery', '5. Bundling', '6. Value Capture', '7. Innovation', '8. Acceleration', '9. Command Center'].map((step, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800/90 text-slate-400 text-[11px]">
-                    {step}
-                  </span>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
+                {[
+                  'How revenue moves',
+                  'Why pipelines slow',
+                  'Where value leaks',
+                  'How offers capture value'
+                ].map((q) => (
+                  <div
+                    key={q}
+                    className="px-3 py-2 rounded-lg bg-[#020617] border border-slate-800 text-slate-200 font-semibold"
+                  >
+                    {q}
+                  </div>
                 ))}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 02: CENTRAL GROWTH SYSTEM ARCHITECTURE ── */}
-      <section id="architecture" className="py-12 sm:py-16 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono font-bold text-blue-600 uppercase tracking-widest mb-2">
-              Systematic Methodology
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
-              The 5-Stage Growth Science Transformation Journey
-            </h2>
-            <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              How enterprise organizations transition from uncalibrated commercial guesswork into deterministic, high-compounding revenue engines.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-mono font-bold text-blue-600">STAGE 01</span>
-              <h3 className="text-base font-bold text-slate-900">Diagnosis & Physics</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Deconstruct parametric revenue equations, audit cohort survival curves, and quantify the true cost to serve across all customer segments.
-              </p>
-              <div className="text-[11px] font-mono text-slate-400">Pillars: 01, 04</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-mono font-bold text-blue-600">STAGE 02</span>
-              <h3 className="text-base font-bold text-slate-900">Intelligence & Sensing</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Capture live buying intent signals, competitor discount patterns, customer usage inflections, and predictive churn indicators.
-              </p>
-              <div className="text-[11px] font-mono text-slate-400">Pillars: 02, 03</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-mono font-bold text-blue-600">STAGE 03</span>
-              <h3 className="text-base font-bold text-slate-900">Offer Architecture</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Package high-converting solution bundles, enforce value-based price realization, and eliminate rogue discounting.
-              </p>
-              <div className="text-[11px] font-mono text-slate-400">Pillars: 05, 06</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-mono font-bold text-blue-600">STAGE 04</span>
-              <h3 className="text-base font-bold text-slate-900">Execution Velocity</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Deploy AI sales engines, multi-threaded committee mapping, and trigger-driven growth workflows to compress sales cycles.
-              </p>
-              <div className="text-[11px] font-mono text-slate-400">Pillars: 07, 08</div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-              <span className="text-xs font-mono font-bold text-blue-600">STAGE 05</span>
-              <h3 className="text-base font-bold text-slate-900">Executive Governance</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Unify real-time telemetry, automated leakage alarms, and stochastic board scenario models into a single executive command HUD.
-              </p>
-              <div className="text-[11px] font-mono text-slate-400">Pillars: 09</div>
+            <div className="lg:col-span-7 rounded-xl overflow-hidden border border-slate-800 bg-[#020617]">
+              <img
+                src="/images/growth-science/gs-hub-hero.jpg"
+                alt="Connected Growth Science commercial intelligence system"
+                className="w-full h-64 object-cover"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── SECTION 03: BUSINESS CHALLENGE SELECTOR & DIAGNOSTIC ENTRY POINT ── */}
-      <section id="diagnostic" className="py-14 sm:py-20 bg-white border-b border-slate-200">
+      {/* 3. INTERACTIVE NINE-DOMAIN SYSTEM EXPLORER */}
+      <section className="py-10 bg-slate-50 border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono font-bold text-rose-600 uppercase tracking-widest mb-2">
-              Executive Diagnostic Navigator
+          <div className="max-w-3xl mb-6">
+            <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#2563EB] mb-1">
+              Interactive System Overview · 9 Domains · 72 Capabilities
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
-              Where Is Your Commercial Model Breaking Down?
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading">
+              Inspect Any Growth Science Discipline &amp; Its 8 Analytical Capabilities
             </h2>
-            <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              Select your primary commercial symptom to discover the underlying mathematical failure point and inspect the recommended growth capability.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Challenge Buttons */}
-            <div className="lg:col-span-5 space-y-2.5">
-              {diagnosticChallenges.map((ch) => {
-                const Icon = ch.icon;
-                const isSelected = selectedChallenge === ch.id;
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+              {GROWTH_DOMAINS.map((d, idx) => {
+                const Icon = d.icon;
+                const isSelected = idx === activeDomainIdx;
                 return (
                   <button
-                    key={ch.id}
-                    onClick={() => setSelectedChallenge(ch.id)}
-                    className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                    key={d.num}
+                    type="button"
+                    onClick={() => setActiveDomainIdx(idx)}
+                    className={`text-left px-4 py-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-600/20'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-[#020617] text-white border-[#020617] shadow-sm'
+                        : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#2563EB]'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`w-5 h-5 ${isSelected ? 'text-white' : 'text-blue-600'}`} />
-                      <span className="text-xs sm:text-sm font-bold">{ch.label}</span>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isSelected ? 'text-[#10B981]' : 'text-[#2563EB]'
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">{d.title}</div>
+                        <div
+                          className={`text-[10px] truncate ${
+                            isSelected ? 'text-slate-300' : 'text-slate-500'
+                          }`}
+                        >
+                          {d.metaphor}
+                        </div>
+                      </div>
                     </div>
-                    <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
+                    <span className="text-[10px] font-mono opacity-75 shrink-0">{d.num}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Diagnostic Result Card */}
-            <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-xl space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <span className="text-xs font-mono font-bold text-rose-400 uppercase tracking-wider flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-400" />
-                  Identified Friction Profile
-                </span>
-                <span className="text-xs font-mono text-slate-400">Diagnostic Analysis</span>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-bold text-white mb-2">
-                  {activeChallengeData.label}
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  {activeChallengeData.symptom}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <span className="text-xs font-mono text-emerald-400 font-bold block uppercase">
-                  Recommended Capability Solution:
-                </span>
-                <div className="text-base font-bold text-white">
-                  {activeChallengeData.recommendedPage}
+            <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                <div className="sm:col-span-7 space-y-2">
+                  <div className="text-[11px] font-mono font-bold uppercase text-[#2563EB]">
+                    Discipline {activeDomain.num} · {activeDomain.metaphor}
+                  </div>
+                  <h3 className="text-2xl font-extrabold text-[#020617] font-heading">
+                    {activeDomain.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{activeDomain.summary}</p>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Deploys targeted empirical models and systematic governance to eliminate this specific commercial bottleneck.
-                </p>
+                <div className="sm:col-span-5 rounded-xl overflow-hidden border border-[#E2E8F0]">
+                  <img
+                    src={activeDomain.image}
+                    alt={activeDomain.title}
+                    className="w-full h-32 object-cover"
+                  />
+                </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-4 border-t border-slate-100">
+                <div className="text-[11px] font-mono font-bold uppercase text-slate-500 mb-2.5">
+                  8 Capabilities in {activeDomain.title}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {activeDomain.data.subSubmenus.map((cap) => (
+                    <Link
+                      key={cap.id}
+                      to={`${activeDomain.route}#${cap.id}`}
+                      className="p-2.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-[#E2E8F0] hover:border-[#2563EB] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] flex items-center justify-between gap-2 transition-colors"
+                    >
+                      <span className="truncate">{cap.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end">
                 <Link
-                  to={activeChallengeData.recommendedPath}
-                  className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs inline-flex items-center gap-2 transition-all shadow-lg shadow-blue-600/30"
+                  to={activeDomain.route}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold"
                 >
-                  <span>Inspect {activeChallengeData.recommendedPage}</span>
+                  <span>Open {activeDomain.title} Experience</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -479,153 +310,162 @@ export function GrowthScienceHub() {
         </div>
       </section>
 
-      {/* ── SECTION 04: ALL 9 CAPABILITY CARDS (WITH CLICKABLE SUBMENU ANCHORS) ── */}
-      <section id="capabilities" className="py-12 sm:py-16 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono font-bold text-blue-600 uppercase tracking-widest mb-2">
-              Full Suite Architecture
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
-              Nine Core Growth Science Capabilities
+      {/* 4. NINE VARIED DOMAIN ENTRY EXPERIENCES */}
+      <section id="nine-disciplines" className="py-12 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="max-w-3xl">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading">
+              Nine Purpose-Built Commercial Intelligence Environments
             </h2>
-            <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              Each capability contains exactly 8 dedicated sub-submenu sections (72 total), empirical evidence requirements, and mathematical KPI scorecards. Click any capability or submenu to navigate directly.
+            <p className="text-sm text-slate-600 mt-1">
+              Each discipline provides its own analytical models, evidence structures, and decision workflows.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {capabilityList.map((cap) => {
-              const Icon = cap.icon;
-              return (
-                <div
-                  key={cap.slug}
-                  className="p-6 rounded-3xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xl transition-all flex flex-col justify-between space-y-6 group"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-extrabold text-blue-600 bg-blue-50 px-2.5 py-1 rounded">
-                        Pillar {cap.num}
-                      </span>
-                      <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:text-blue-600 group-hover:bg-blue-50 transition-colors">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                        {cap.title}
-                      </h3>
-                      <div className="text-xs font-mono text-slate-400 mt-0.5">{cap.headline}</div>
-                      <p className="text-xs text-slate-600 mt-2.5 leading-relaxed line-clamp-3">
-                        {cap.desc}
-                      </p>
-                    </div>
-
-                    {/* Sub-Submenu Sections Preview with Direct Hash Links */}
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-2">
-                      <span className="font-mono text-[10px] uppercase font-bold text-slate-400 block">
-                        Submenu Sections ({cap.submenus.length}):
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {cap.submenus.map((sub, sIdx) => (
-                          <Link
-                            key={sIdx}
-                            to={`${cap.path}#${sub.anchor}`}
-                            className="px-2 py-0.5 rounded-md bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] text-slate-700 hover:text-blue-600 transition-colors"
-                          >
-                            {sub.title}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
+          {/* Varied Featured Editorial Row (Domains 1 & 2) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {GROWTH_DOMAINS.slice(0, 2).map((d, i) => (
+              <div
+                key={d.num}
+                className={`${
+                  i === 0 ? 'lg:col-span-7 bg-[#020617] text-white' : 'lg:col-span-5 bg-slate-50 text-[#0F172A] border border-[#E2E8F0]'
+                } rounded-2xl p-6 flex flex-col justify-between gap-4`}
+              >
+                <div className="space-y-2">
+                  <div className="text-[11px] font-mono font-bold uppercase text-[#10B981]">
+                    {d.num} · {d.metaphor}
                   </div>
-
-                  <div className="border-t border-slate-100 pt-4 flex items-center justify-between">
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">{cap.kpiLabel}</div>
-                      <div className="text-sm font-extrabold text-slate-900 font-mono">{cap.kpi}</div>
-                    </div>
-
-                    <Link
-                      to={cap.path}
-                      className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors"
-                    >
-                      <span>Explore Pillar</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
+                  <h3 className={`text-xl font-extrabold font-heading ${i === 0 ? 'text-white' : 'text-[#020617]'}`}>{d.title}</h3>
+                  <p className={`text-sm ${i === 0 ? 'text-slate-300' : 'text-slate-600'}`}>
+                    {d.summary}
+                  </p>
                 </div>
+                <div className="flex items-center justify-between pt-3 border-t border-slate-700/30">
+                  <span className="text-xs font-mono opacity-80">8 Analytical Modules</span>
+                  <Link
+                    to={d.route}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+                  >
+                    <span>Enter {d.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Middle 4 Compact Studio Entries (Domains 3-6) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {GROWTH_DOMAINS.slice(2, 6).map((d) => {
+              const Icon = d.icon;
+              return (
+                <Link
+                  key={d.num}
+                  to={d.route}
+                  className="group p-5 rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#2563EB] transition-all flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-slate-400">{d.num}</span>
+                    </div>
+                    <div className="text-[10px] font-mono font-bold uppercase text-emerald-700 mb-1">
+                      {d.metaphor}
+                    </div>
+                    <h3 className="text-base font-extrabold text-[#020617] group-hover:text-[#2563EB] font-heading">
+                      {d.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{d.summary}</p>
+                  </div>
+                  <div className="text-xs font-bold text-[#2563EB] inline-flex items-center gap-1">
+                    <span>Explore</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </Link>
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* ── SECTION 05: CONVERSION & INTAKE FORM ── */}
-      <section id="consultation" className="py-12 sm:py-16 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[140px]" />
-          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-indigo-600/10 rounded-full blur-[120px]" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-widest uppercase font-mono mb-4">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                <span>EXECUTIVE DIAGNOSTIC ENGAGEMENT</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-4 font-heading">
-                Lock Your Growth Baselines
-              </h2>
-
-              <p className="text-slate-300 leading-relaxed text-sm sm:text-base mb-6">
-                Request a confidential diagnostic brief on your commercial operations. Our revenue architects will evaluate your sales telemetry, identify margin leakage, and model your deterministic expansion path.
-              </p>
-
-              <div className="space-y-3 mb-8 text-xs text-slate-300">
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>36-month empirical transaction & conversion rate audit</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Granular unit economics, cost-to-serve, and margin stack deconstruction</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Stochastic board forecast scenario calibration with confidence intervals</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400 font-mono">
-                <span className="text-blue-400 font-bold block mb-1">Confidentiality Guarantee:</span>
-                Enterprise commercial data is safeguarded under mutual non-disclosure and SOC2 Type II compliance standards.
-              </div>
-            </div>
-
-            {/* Live Integrated Form */}
-            <div className="lg:col-span-7">
-              <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-                <div className="mb-6 border-b border-slate-800 pb-4">
-                  <div className="text-xs font-mono font-bold text-blue-400 uppercase tracking-wider">
-                    Executive Intake Brief
+          {/* Bottom 3 Executive & Product Entries (Domains 7-9) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {GROWTH_DOMAINS.slice(6, 9).map((d) => (
+              <div
+                key={d.num}
+                className="p-5 rounded-2xl bg-[#0F172A] text-white border border-slate-800 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="text-[10px] font-mono font-bold uppercase text-[#10B981]">
+                    {d.num} · {d.metaphor}
                   </div>
-                  <h3 className="text-xl font-bold text-white mt-1">
-                    Initialize Growth Science Assessment
-                  </h3>
+                  <h3 className="text-lg font-extrabold font-heading text-white">{d.title}</h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">{d.summary}</p>
                 </div>
-                <AiSalesIntakeForm />
+                <Link
+                  to={d.route}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300"
+                >
+                  <span>Open {d.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
+      {/* 5. BUSINESS DATA TO DECISION + CONTEXTUAL PLATFORM LINKS */}
+      <section className="py-10 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#E2E8F0] space-y-3">
+            <div className="text-xs font-mono font-bold uppercase text-[#2563EB] flex items-center gap-1.5">
+              <Database className="w-4 h-4" />
+              <span>From Commercial Data to Validated Leadership Decisions</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              {[
+                { step: '1. Telemetry', desc: 'CRM, billing, usage & market signals' },
+                { step: '2. Diagnosis', desc: 'Friction, leakage & headroom isolation' },
+                { step: '3. Modeling', desc: 'Scenario assumptions & sensitivity tests' },
+                { step: '4. Governance', desc: 'Human-approved commercial execution' }
+              ].map((item) => (
+                <div key={item.step} className="p-3 rounded-xl bg-slate-50 border border-[#E2E8F0]">
+                  <div className="font-bold text-[#020617]">{item.step}</div>
+                  <div className="text-[11px] text-slate-600 mt-1">{item.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 p-6 rounded-2xl bg-[#020617] text-white space-y-3">
+            <div className="text-xs font-mono font-bold uppercase text-[#10B981]">
+              Connected ProfitMachines Pillars
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <Link to="/offerings" className="p-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-slate-800">
+                Offerings →
+              </Link>
+              <Link to="/ai-native-sales" className="p-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-slate-800">
+                AI-Native Sales →
+              </Link>
+              <Link to="/industries" className="p-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-slate-800">
+                Industries →
+              </Link>
+              <Link to="/resources" className="p-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 border border-slate-800">
+                Resources Hub →
+              </Link>
+            </div>
+            <Link
+              to="/book-consultation"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold"
+            >
+              <span>Schedule a Revenue Diagnostic</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
-
-export default GrowthScienceHub;

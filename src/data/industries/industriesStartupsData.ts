@@ -57,7 +57,7 @@ export const industriesStartupsData: PageContentData = {
   capabilities: [
     {
       id: 'icp-market-validation',
-      title: 'ICP & Market Demand Validation',
+      title: 'Zero-to-One Commercial Launchpad',
       groupName: 'Market Validation & PMF Signals',
       shortSummary: 'Test commercial buyer hypotheses, identify urgent industry pain points, and prioritize segments with proven willingness to pay.',
       businessChallenge: 'Founders spend 12 months building software in a vacuum, only to discover upon launch that nobody is willing to pay for it.',
@@ -94,7 +94,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'pmf-signal-discovery',
-      title: 'Product-Market Fit (PMF) Signal Discovery',
+      title: 'Seed-to-Scale Pipeline Engine',
       groupName: 'Market Validation & PMF Signals',
       shortSummary: 'Extract empirical retention signals, organic user referral loops, feature usage stickiness, and Sean Ellis "must-have" survey data.',
       businessChallenge: 'Founders rely on optimistic vanity metrics (website signups, social praise) while underlying user retention quietly collapses.',
@@ -131,7 +131,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'first-customer-acquisition',
-      title: 'First-Customer (0-to-1) Acquisition Architecture',
+      title: 'Founder-Led to Team-Led Sales Transition',
       groupName: 'Founder Sales & Early Traction',
       shortSummary: 'Design focused, highly personalized commercial campaigns to secure your first 10-20 referenceable enterprise lighthouse customers.',
       businessChallenge: 'Founders have zero brand recognition, no case studies, and no references, making initial enterprise sales seem impossible.',
@@ -168,7 +168,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'founder-led-sales-automation',
-      title: 'Founder-Led Sales Automation & Copilots',
+      title: 'Early-Stage Pricing Experimentation',
       groupName: 'Founder Sales & Early Traction',
       shortSummary: 'Automate prospect research, CRM deal tracking, meeting transcription, follow-ups, and calendar scheduling so founders can focus on selling.',
       businessChallenge: 'Founders spend 20 hours a week hand-typing CRM notes, scheduling calls, and drafting follow-up emails, taking time away from product engineering.',
@@ -205,7 +205,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'lean-demand-generation',
-      title: 'Lean Demand Generation & Inbound Experiments',
+      title: 'Initial Customer Cohort Retention',
       groupName: 'Demand & Growth Experiments',
       shortSummary: 'Deploy capital-efficient organic content, founder thought leadership, high-intent search capture, and cold outbound with minimal ad spend.',
       businessChallenge: 'Startups blow their initial seed capital on expensive paid social ads that burn cash with zero sustainable pipeline generation.',
@@ -242,7 +242,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'ai-assisted-prospecting',
-      title: 'AI-Assisted Outbound Prospecting Systems',
+      title: 'Startup RevOps Foundation Kit',
       groupName: 'Demand & Growth Experiments',
       shortSummary: 'Automate account list building, technographic verification, trigger event monitoring, and contextual outreach drafting for founding teams.',
       businessChallenge: 'Founders and founding sales reps spend hours manually researching prospects, sending 20 emails a week with low connection rates.',
@@ -279,7 +279,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'lead-qualification-conversion',
-      title: 'Lead Qualification & Conversion Frameworks',
+      title: 'Category Creation Playbook for Startups',
       groupName: 'Founder Sales & Early Traction',
       shortSummary: 'Establish objective qualification criteria, rapid discovery agendas, and paid trial commitment agreements to protect founder time.',
       businessChallenge: 'Founders get excited by any meeting request, spending hours on calls with curious consultants and students who will never buy.',
@@ -316,7 +316,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'pricing-monetization-validation',
-      title: 'Pricing & Monetization Validation Experiments',
+      title: 'Fundraising Commercial Traction Proof',
       groupName: 'Unit Economics & Financial Runway',
       shortSummary: 'Test value metrics, packaging tiers, pilot pricing, and willingness to pay with live customers before locking pricing structures.',
       businessChallenge: 'Founders underprice their software by 50-80% out of imposter syndrome, leaving millions in uncaptured revenue on the table.',
@@ -353,7 +353,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'cac-ltv-runway-analytics',
-      title: 'CAC, LTV & Financial Runway Analytics',
+      title: 'Aggressive Competitive Wedge Strategy',
       groupName: 'Unit Economics & Financial Runway',
       shortSummary: 'Model customer acquisition unit economics, payback duration, gross margin contribution, and cash runway scenarios for board reviews.',
       businessChallenge: 'Founders track monthly bank cash balances without modeling customer acquisition payback, waking up to a cash cliff with 3 months of runway left.',
@@ -390,7 +390,7 @@ export const industriesStartupsData: PageContentData = {
     },
     {
       id: 'repeatable-revenue-engine-design',
-      title: 'Repeatable Revenue Engine & Sales Playbook Design',
+      title: 'Startup Commercial Architecture Audit',
       groupName: 'Founder Sales & Early Traction',
       shortSummary: 'Codify founder discovery questions, objection responses, demo paths, and qualification criteria into an executable sales playbook for new hires.',
       businessChallenge: 'Founders hire their first sales reps and say "Go sell," expecting them to replicate the founder’s intuitive sales magic without a playbook.',

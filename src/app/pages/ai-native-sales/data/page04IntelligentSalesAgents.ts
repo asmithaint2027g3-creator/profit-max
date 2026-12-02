@@ -45,8 +45,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "ai-sdr-agent",
-      "title": "AI SDR Agent",
+      "id": "autonomous-sdr-swarm",
+      "title": "Autonomous SDR Swarm",
       "badge": "Inbound & Outbound SDR",
       "businessQuestion": "How can an autonomous agent handle initial inbound lead qualification and cold outbound prospecting?",
       "description": "Executes early-stage prospecting workflows: enriches inbound form fills, verifies ICP fit, drafts personalized first-touch messages, and stages reviews.",
@@ -80,8 +80,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "ai-bdr-agent",
-      "title": "AI BDR Agent",
+      "id": "in-call-real-time-meeting-copilot",
+      "title": "In-Call Real-Time Meeting Copilot",
       "badge": "Strategic Account BDR",
       "businessQuestion": "How do we research, map, and penetrate strategic Fortune 500 target accounts at depth?",
       "description": "Conducts deep-dive account development across tier-1 enterprise targets, mapping subsidiaries, identifying multiple buying centers, and drafting executive correspondence.",
@@ -115,8 +115,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "account-executive-agent",
-      "title": "Account Executive Agent",
+      "id": "technical-solution-architect-agent",
+      "title": "Technical Solution Architect Agent",
       "badge": "Deal Co-Pilot",
       "businessQuestion": "How can an AI agent prepare account executives for discovery calls, draft proposals, and track mutual action plans?",
       "description": "Acts as an executive co-pilot during active sales cycles: synthesizes pre-call briefs, tracks stakeholder commitments, and drafts tailored proposal decks.",
@@ -150,8 +150,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-strategist-agent",
-      "title": "Revenue Strategist Agent",
+      "id": "deal-progression-orchestrator",
+      "title": "Deal Progression Orchestrator",
       "badge": "Strategic Advisory",
       "businessQuestion": "What are the macroeconomic trends, territory capacity gaps, and quota allocation models that will maximize quarterly revenue attainment?",
       "description": "Simulates revenue scenarios, evaluates territory potential, detects quota coverage risks, and recommends strategic resource reallocation.",
@@ -185,8 +185,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "sales-research-agent",
-      "title": "Sales Research Agent",
+      "id": "contract-review-redline-agent",
+      "title": "Contract Review & Redline Agent",
       "badge": "Autonomous Deep Research",
       "businessQuestion": "What are the technical architecture, regulatory hurdles, and organizational changes occurring inside our key enterprise accounts?",
       "description": "Continuously monitors global patent filings, IT job postings, regulatory announcements, and executive speeches to uncover hidden sales hooks.",
@@ -220,8 +220,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "sales-operations-agent",
-      "title": "Sales Operations Agent",
+      "id": "competitive-objection-counter-agent",
+      "title": "Competitive Objection Counter-Agent",
       "badge": "RevOps Automation",
       "businessQuestion": "How can we maintain flawless CRM hygiene, automate deal routing, and enforce governance without rep compliance friction?",
       "description": "Maintains pristine CRM data hygiene, automates lead-to-account matching, enforces stage-gate exit criteria, and flags compliance discrepancies.",
@@ -255,8 +255,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "deal-intelligence-agent",
-      "title": "Deal Intelligence Agent",
+      "id": "post-call-crm-auto-log-sync",
+      "title": "Post-Call CRM Auto-Log & Sync",
       "badge": "Risk & Strategy Radar",
       "businessQuestion": "What are the hidden risks, competitor threats, and missing stakeholder approvals that could cause this active deal to slip?",
       "description": "Scans active enterprise opportunities for silent failure patterns: unengaged economic buyers, extended stage dwell times, and competitor mentions.",
@@ -290,8 +290,8 @@ export const page04IntelligentSalesAgents: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "autonomous-learning-agent",
-      "title": "Autonomous Learning Agent",
+      "id": "executive-deal-coach",
+      "title": "Executive Deal Coach",
       "badge": "Continuous Optimization",
       "businessQuestion": "What messaging, objection handling, and proposal structures are driving the highest win rates across our global sales team right now?",
       "description": "Synthesizes wins and losses across all representative conversations, codifying top-performer techniques into active platform recommendations.",

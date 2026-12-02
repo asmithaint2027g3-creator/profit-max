@@ -721,70 +721,70 @@ export const industriesArchitecture: IndustryCategoryDetail[] = [
     businessImpacts: ["Committee Consensus Acceleration","Dark Intent Discovery","Precision ABM Execution"],
     capabilities: [
       {
-        title: 'B2B ICP & Target Account Discovery',
+        title: 'Complex Stakeholder Decision Mapping',
         outcome: 'Define firmographic, technographic, and organizational triggers t.',
         path: '/industries/b2b#b2b-icp-target-account-discovery',
         icon: TrendingUp,
         tag: 'Targeting & Market Intelligence'
       },
       {
-        title: 'Account-Based Marketing & Strategic Engagement',
+        title: 'Multi-Year Enterprise Contract Optimization',
         outcome: 'Coordinate personalized digital advertising, customized executive.',
         path: '/industries/b2b#abm-engagement',
         icon: Layers,
         tag: 'Targeting & Market Intelligence'
       },
       {
-        title: 'Buyer Intent & Demand Intelligence',
+        title: 'High-Value B2B Inbound Demand Engine',
         outcome: 'Consolidate first-party digital signals, category research footpr.',
         path: '/industries/b2b#buyer-intent-demand-intelligence',
         icon: Compass,
         tag: 'Targeting & Market Intelligence'
       },
       {
-        title: 'AI Prospecting & Sales Development Systems',
+        title: 'Long-Cycle Sales Velocity Compression',
         outcome: 'Automate deep account context gathering, trigger event monitoring.',
         path: '/industries/b2b#ai-prospecting-sales-dev',
         icon: Activity,
         tag: 'Sales Execution & Pipeline Velocity'
       },
       {
-        title: 'Lead Qualification & Revenue-Qualified Scoring (RQS)',
+        title: 'B2B Channel Partner Yield Optimization',
         outcome: 'Replace subjective gut feelings with mathematical close probabili.',
         path: '/industries/b2b#lead-qualification-scoring',
         icon: Sliders,
         tag: 'Sales Execution & Pipeline Velocity'
       },
       {
-        title: 'Buying Committee & Stakeholder Consensus Mapping',
+        title: 'Enterprise Account Expansion Playbook',
         outcome: 'Map economic buyers, technical champions, compliance gatekeepers,.',
         path: '/industries/b2b#buying-committee-intelligence',
         icon: Workflow,
         tag: 'Sales Execution & Pipeline Velocity'
       },
       {
-        title: 'Opportunity & Deal Health Intelligence',
+        title: 'Custom B2B Pricing Architecture',
         outcome: 'Deploy Bayesian deal-health telemetry to detect stakeholder disen.',
         path: '/industries/b2b#opportunity-deal-intelligence',
         icon: Eye,
         tag: 'Deal Governance & Operations'
       },
       {
-        title: 'Sales Process & Deal Velocity Optimization',
+        title: 'B2B Deal Slippage Remediation',
         outcome: 'Standardize B2B sales stages, enforce verifiable exit gates (MEDD.',
         path: '/industries/b2b#sales-process-deal-velocity',
         icon: Gauge,
         tag: 'Deal Governance & Operations'
       },
       {
-        title: 'Revenue Forecasting & Pipeline Analytics',
+        title: 'Competitive Takeover Framework',
         outcome: 'Deploy Bayesian forecasting models, track cohort conversion veloc.',
         path: '/industries/b2b#revenue-forecasting-pipeline-analytics',
         icon: Target,
         tag: 'Deal Governance & Operations'
       },
       {
-        title: 'Customer Retention & Account Expansion',
+        title: 'B2B Commercial Architecture Diagnostic',
         outcome: 'Identify renewal risks, monitor customer health telemetry, map cr.',
         path: '/industries/b2b#customer-retention-account-expansion',
         icon: BarChart3,
@@ -806,70 +806,70 @@ export const industriesArchitecture: IndustryCategoryDetail[] = [
     businessImpacts: ["Multi-Subsidiary Synchronization","Enterprise Data Integrity","Coordinated Account Plans"],
     capabilities: [
       {
-        title: 'Enterprise Account Intelligence & Hierarchy Mapping',
+        title: 'Fortune 500 Multi-BU Sales Alignment',
         outcome: 'Consolidate global corporate hierarchies, subsidiary family trees.',
         path: '/industries/enterprise#enterprise-account-intelligence',
         icon: TrendingUp,
         tag: 'Account Penetration & Matrix Strategy'
       },
       {
-        title: 'Strategic Account-Based Growth Architecture',
+        title: 'Global Enterprise Account Governance',
         outcome: 'Coordinate dedicated executive account teams, bespoke enterprise .',
         path: '/industries/enterprise#strategic-account-growth',
         icon: Layers,
         tag: 'Account Penetration & Matrix Strategy'
       },
       {
-        title: 'Buying Committee & Executive Engagement Architecture',
+        title: 'Enterprise Procurement Optimization',
         outcome: 'Map multi-stakeholder consensus requirements, engage C-suite deci.',
         path: '/industries/enterprise#buying-committee-executive-engagement',
         icon: Compass,
         tag: 'Account Penetration & Matrix Strategy'
       },
       {
-        title: 'Multi-Team Revenue Orchestration',
+        title: 'Cross-Border Enterprise GTM Orchestration',
         outcome: 'Synchronize global marketing, regional sales pods, professional s.',
         path: '/industries/enterprise#multi-team-revenue-orchestration',
         icon: Activity,
         tag: 'Enterprise RevOps & Systems'
       },
       {
-        title: 'Global Account & Division Expansion Playbooks',
+        title: 'Enterprise Executive Access Engine',
         outcome: 'Replicate enterprise customer success across international corrid.',
         path: '/industries/enterprise#global-account-division-expansion',
         icon: Sliders,
         tag: 'Account Penetration & Matrix Strategy'
       },
       {
-        title: 'Enterprise Opportunity & Deal Health Telemetry',
+        title: 'Multi-Region Enterprise Pricing Governance',
         outcome: 'Deploy Bayesian deal-health telemetry to monitor stakeholder enga.',
         path: '/industries/enterprise#enterprise-sales-intelligence',
         icon: Workflow,
         tag: 'Deal Governance & Operations'
       },
       {
-        title: 'Enterprise RevOps & Multi-CRM Architecture',
+        title: 'Enterprise Digital Transformation Strategy',
         outcome: 'Architect enterprise Salesforce instances, harmonize multi-subsid.',
         path: '/industries/enterprise#revops-crm-integration',
         icon: Eye,
         tag: 'Enterprise RevOps & Systems'
       },
       {
-        title: 'Executive Telemetry & Board Reporting Cockpits',
+        title: 'Global Commercial Compliance Architecture',
         outcome: 'Deliver real-time C-suite cockpits consolidating global pipeline,.',
         path: '/industries/enterprise#forecasting-executive-telemetry',
         icon: Gauge,
         tag: 'Deal Governance & Operations'
       },
       {
-        title: 'Governed Enterprise AI Workflow Architecture',
+        title: 'Enterprise RevOps Standardization',
         outcome: 'Deploy autonomous AI agents, proposal automation, and sales copil.',
         path: '/industries/enterprise#ai-workflow-automation-governance',
         icon: Target,
         tag: 'AI Governance & Scaling'
       },
       {
-        title: 'Customer Portfolio Growth & Multi-Year Retention',
+        title: 'Executive Enterprise Value Proof Model',
         outcome: 'Monitor enterprise portfolio health, coordinate executive busines.',
         path: '/industries/enterprise#customer-portfolio-growth-retention',
         icon: BarChart3,
@@ -891,70 +891,70 @@ export const industriesArchitecture: IndustryCategoryDetail[] = [
     businessImpacts: ["Omnichannel Intent Capture","Cart Abandonment Eradication","Dynamic Pricing Margins"],
     capabilities: [
       {
-        title: 'Consumer Audience & Customer Segmentation',
+        title: 'High-Velocity Consumer Conversion Architecture',
         outcome: 'Organize consumer shoppers by purchase recency, frequency, moneta.',
         path: '/industries/b2c#consumer-audience-segmentation',
         icon: TrendingUp,
         tag: 'Audience & Demand Architecture'
       },
       {
-        title: 'High-Intent Audience Discovery',
+        title: 'Customer Lifetime Value Maximization',
         outcome: 'Identify high-intent consumer shoppers using privacy-compliant se.',
         path: '/industries/b2c#high-intent-audience-discovery',
         icon: Layers,
         tag: 'Audience & Demand Architecture'
       },
       {
-        title: 'Omnichannel Demand Generation',
+        title: 'Omnichannel Consumer Acquisition Engine',
         outcome: 'Coordinate paid social, search, influencer partnerships, email, S.',
         path: '/industries/b2c#omnichannel-demand-generation',
         icon: Compass,
         tag: 'Audience & Demand Architecture'
       },
       {
-        title: 'Customer Acquisition Cost (CAC) Optimization',
+        title: 'Dynamic Consumer Pricing Elasticity',
         outcome: 'Audit creative fatigue, landing page drop-offs, bid strategies, a.',
         path: '/industries/b2c#customer-acquisition-optimization',
         icon: Activity,
         tag: 'Conversion & Checkout Architecture'
       },
       {
-        title: 'Personalized Customer Journeys & Recommendation Engines',
+        title: 'Consumer Retention Compounding',
         outcome: 'Serve individualized product recommendations, dynamic category co.',
         path: '/industries/b2c#personalized-customer-journeys',
         icon: Sliders,
         tag: 'Conversion & Checkout Architecture'
       },
       {
-        title: 'Offer & Pricing Intelligence Architecture',
+        title: 'Predictive Purchase Intent Interception',
         outcome: 'Optimize promotional offer structures, bundle packaging, subscrip.',
         path: '/industries/b2c#offer-pricing-intelligence',
         icon: Workflow,
         tag: 'Conversion & Checkout Architecture'
       },
       {
-        title: 'Conversion & Checkout Friction Optimization',
+        title: 'High-Volume Customer Service Monetization',
         outcome: 'Audit mobile UI friction, streamline checkout steps, integrate ac.',
         path: '/industries/b2c#conversion-checkout-optimization',
         icon: Eye,
         tag: 'Conversion & Checkout Architecture'
       },
       {
-        title: 'Customer Retargeting & Abandoned Journey Recovery',
+        title: 'Consumer Brand Trust Architecture',
         outcome: 'Deploy multi-channel abandoned cart and browse recovery cadences .',
         path: '/industries/b2c#customer-retargeting-recovery',
         icon: Gauge,
         tag: 'Retention & Lifecycle Marketing'
       },
       {
-        title: 'Repeat Purchase & Retention Intelligence',
+        title: 'Direct-to-Consumer Growth Engine',
         outcome: 'Analyze consumption cycle replenishment timelines, predict replen.',
         path: '/industries/b2c#repeat-purchase-retention-intelligence',
         icon: Target,
         tag: 'Retention & Lifecycle Marketing'
       },
       {
-        title: 'Customer Lifetime Value (CLV) & Campaign ROI Analytics',
+        title: 'Consumer Commercial Telemetry Dashboard',
         outcome: 'Perform granular cohort forensics connecting ad acquisition spend.',
         path: '/industries/b2c#clv-campaign-roi',
         icon: BarChart3,
@@ -976,70 +976,70 @@ export const industriesArchitecture: IndustryCategoryDetail[] = [
     businessImpacts: ["Eliminated Administrative Drag","Repeatable GTM Playbooks","Disciplined Growth Margins"],
     capabilities: [
       {
-        title: 'Growth Opportunity & ICP Discovery',
+        title: 'Capital-Efficient Scale Architecture',
         outcome: 'Isolate high-margin customer profiles, identify underserved niche.',
         path: '/industries/midmarket#growth-opportunity-icp-discovery',
         icon: TrendingUp,
         tag: 'Market Expansion & Targeting'
       },
       {
-        title: 'Market Expansion & Adjacent Segment Planning',
+        title: 'Mid-Market Sales Team Professionalization',
         outcome: 'Assess adjacent geographic markets, complementary industry vertic.',
         path: '/industries/midmarket#market-expansion-planning',
         icon: Layers,
         tag: 'Market Expansion & Targeting'
       },
       {
-        title: 'Target Account Coverage & Territory Architecture',
+        title: 'High-Velocity Demand Generation Engine',
         outcome: 'Balance sales territories, prioritize named accounts by purchasin.',
         path: '/industries/midmarket#target-account-coverage',
         icon: Compass,
         tag: 'Market Expansion & Targeting'
       },
       {
-        title: 'Repeatable Demand Generation Engines',
+        title: 'Mid-Market Pricing Modernization',
         outcome: 'Build steady, multi-channel inbound and outbound pipeline engines.',
         path: '/industries/midmarket#repeatable-demand-generation',
         icon: Activity,
         tag: 'Demand Generation & Outbound'
       },
       {
-        title: 'AI-Assisted Sales Productivity & Copilots',
+        title: 'Customer Churn Prevention Playbook',
         outcome: 'Equip sales reps with automated meeting transcription, CRM loggin.',
         path: '/industries/midmarket#ai-assisted-sales-productivity',
         icon: Sliders,
         tag: 'Sales Execution & Process Standardization'
       },
       {
-        title: 'CRM & RevOps Workflow Automation',
+        title: 'RevOps Stack Acceleration',
         outcome: 'Automate repetitive tasks, proposal generation, discount approval.',
         path: '/industries/midmarket#crm-workflow-automation',
         icon: Workflow,
         tag: 'Operational Scaling & Automation'
       },
       {
-        title: 'Pipeline & Forecast Visibility Architecture',
+        title: 'Competitive Moat Expansion Strategy',
         outcome: 'Establish objective pipeline coverage metrics, stage-weighted cal.',
         path: '/industries/midmarket#pipeline-forecast-visibility',
         icon: Eye,
         tag: 'Sales Execution & Process Standardization'
       },
       {
-        title: 'Sales Capacity & Process Standardization',
+        title: 'Enterprise Upmarket Transition OS',
         outcome: 'Standardize sales stages, enforce verifiable exit gates (MEDDPICC.',
         path: '/industries/midmarket#sales-capacity-process-optimization',
         icon: Gauge,
         tag: 'Sales Execution & Process Standardization'
       },
       {
-        title: 'Customer Retention & Account Expansion Engines',
+        title: 'Mid-Market Quota Attainment Maximizer',
         outcome: 'Accelerate customer time-to-value, detect early churn warning sig.',
         path: '/industries/midmarket#customer-retention-expansion',
         icon: Target,
         tag: 'Operational Scaling & Automation'
       },
       {
-        title: 'Growth Performance & Profitability Analytics',
+        title: 'Mid-Market Valuation Multiple Accelerator',
         outcome: 'Connect marketing spend, sales execution, customer delivery costs.',
         path: '/industries/midmarket#growth-performance-profitability-analytics',
         icon: BarChart3,
@@ -1061,70 +1061,70 @@ export const industriesArchitecture: IndustryCategoryDetail[] = [
     businessImpacts: ["Empirical PMF Telemetry","Founder Calendar Protection","Extended Runway"],
     capabilities: [
       {
-        title: 'ICP & Market Demand Validation',
+        title: 'Zero-to-One Commercial Launchpad',
         outcome: 'Test commercial buyer hypotheses, identify urgent industry pain p.',
         path: '/industries/startups#icp-market-validation',
         icon: TrendingUp,
         tag: 'Market Validation & PMF Signals'
       },
       {
-        title: 'Product-Market Fit (PMF) Signal Discovery',
+        title: 'Seed-to-Scale Pipeline Engine',
         outcome: 'Extract empirical retention signals, organic user referral loops,.',
         path: '/industries/startups#pmf-signal-discovery',
         icon: Layers,
         tag: 'Market Validation & PMF Signals'
       },
       {
-        title: 'First-Customer (0-to-1) Acquisition Architecture',
+        title: 'Founder-Led to Team-Led Sales Transition',
         outcome: 'Design focused, highly personalized commercial campaigns to secur.',
         path: '/industries/startups#first-customer-acquisition',
         icon: Compass,
         tag: 'Founder Sales & Early Traction'
       },
       {
-        title: 'Founder-Led Sales Automation & Copilots',
+        title: 'Early-Stage Pricing Experimentation',
         outcome: 'Automate prospect research, CRM deal tracking, meeting transcript.',
         path: '/industries/startups#founder-led-sales-automation',
         icon: Activity,
         tag: 'Founder Sales & Early Traction'
       },
       {
-        title: 'Lean Demand Generation & Inbound Experiments',
+        title: 'Initial Customer Cohort Retention',
         outcome: 'Deploy capital-efficient organic content, founder thought leaders.',
         path: '/industries/startups#lean-demand-generation',
         icon: Sliders,
         tag: 'Demand & Growth Experiments'
       },
       {
-        title: 'AI-Assisted Outbound Prospecting Systems',
+        title: 'Startup RevOps Foundation Kit',
         outcome: 'Automate account list building, technographic verification, trigg.',
         path: '/industries/startups#ai-assisted-prospecting',
         icon: Workflow,
         tag: 'Demand & Growth Experiments'
       },
       {
-        title: 'Lead Qualification & Conversion Frameworks',
+        title: 'Category Creation Playbook for Startups',
         outcome: 'Establish objective qualification criteria, rapid discovery agend.',
         path: '/industries/startups#lead-qualification-conversion',
         icon: Eye,
         tag: 'Founder Sales & Early Traction'
       },
       {
-        title: 'Pricing & Monetization Validation Experiments',
+        title: 'Fundraising Commercial Traction Proof',
         outcome: 'Test value metrics, packaging tiers, pilot pricing, and willingne.',
         path: '/industries/startups#pricing-monetization-validation',
         icon: Gauge,
         tag: 'Unit Economics & Financial Runway'
       },
       {
-        title: 'CAC, LTV & Financial Runway Analytics',
+        title: 'Aggressive Competitive Wedge Strategy',
         outcome: 'Model customer acquisition unit economics, payback duration, gros.',
         path: '/industries/startups#cac-ltv-runway-analytics',
         icon: Target,
         tag: 'Unit Economics & Financial Runway'
       },
       {
-        title: 'Repeatable Revenue Engine & Sales Playbook Design',
+        title: 'Startup Commercial Architecture Audit',
         outcome: 'Codify founder discovery questions, objection responses, demo pat.',
         path: '/industries/startups#repeatable-revenue-engine-design',
         icon: BarChart3,
@@ -1146,70 +1146,70 @@ export const industriesArchitecture: IndustryCategoryDetail[] = [
     businessImpacts: ["Product-Led Conversion","Automated Churn Mitigation","Tier Expansion"],
     capabilities: [
       {
-        title: 'SaaS ICP & Account Prioritization Matrix',
+        title: 'ARR Compounding Acceleration Engine',
         outcome: 'Isolate the specific company attributes, technology stacks, and t.',
         path: '/industries/saas#saas-icp-prioritization',
         icon: TrendingUp,
         tag: 'Acquisition & PLG-SLG Alignment'
       },
       {
-        title: 'Product-Led (PLG) & Sales-Led (SLG) Hybrid Alignment',
+        title: 'Net Revenue Retention (NRR) Maximizer',
         outcome: 'Connect self-serve product adoption with enterprise sales motions.',
         path: '/industries/saas#plg-slg-alignment',
         icon: Layers,
         tag: 'Acquisition & PLG-SLG Alignment'
       },
       {
-        title: 'Subscription Pipeline & Demand Generation',
+        title: 'Product-Led Growth (PLG) Expansion Loop',
         outcome: 'Deploy high-intent bottom-of-funnel search capture, competitor al.',
         path: '/industries/saas#subscription-demand-generation',
         icon: Compass,
         tag: 'Acquisition & PLG-SLG Alignment'
       },
       {
-        title: 'Trial-to-Paid Conversion Intelligence',
+        title: 'SaaS Value-Tier Packaging Optimization',
         outcome: 'Analyze in-trial user telemetry, identify conversion bottlenecks,.',
         path: '/industries/saas#trial-to-paid-conversion-intelligence',
         icon: Activity,
         tag: 'Onboarding & Product Activation'
       },
       {
-        title: 'Sales-Assisted Conversion Optimization',
+        title: 'Predictive Churn Risk Interception for SaaS',
         outcome: 'Equip sales reps with real-time product usage telemetry to interv.',
         path: '/industries/saas#sales-assisted-conversion-optimization',
         icon: Sliders,
         tag: 'Onboarding & Product Activation'
       },
       {
-        title: 'Onboarding & Time-to-Value (TTV) Acceleration',
+        title: 'SaaS Unified Telemetry Architecture',
         outcome: 'Streamline customer implementation, automate data integration web.',
         path: '/industries/saas#onboarding-time-to-value',
         icon: Workflow,
         tag: 'Onboarding & Product Activation'
       },
       {
-        title: 'Product Adoption & Customer Health Intelligence',
+        title: 'Enterprise Sales Transition for SaaS',
         outcome: 'Combine daily active usage, core feature adoption, license utiliz.',
         path: '/industries/saas#product-adoption-customer-health',
         icon: Eye,
         tag: 'Retention & Expansion Architecture'
       },
       {
-        title: 'Churn Prevention & Renewal Intelligence Architecture',
+        title: 'CAC Payback Period Compression',
         outcome: 'Deploy predictive churn risk models, establish 120-day renewal pi.',
         path: '/industries/saas#churn-prevention-renewal-intelligence',
         icon: Gauge,
         tag: 'Retention & Expansion Architecture'
       },
       {
-        title: 'Expansion, Upsell & Cross-Sell Orchestration',
+        title: 'Competitive SaaS Displacement Engine',
         outcome: 'Monitor license capacity thresholds, team expansion triggers, and.',
         path: '/industries/saas#expansion-upsell-cross-sell',
         icon: Target,
         tag: 'Retention & Expansion Architecture'
       },
       {
-        title: 'ARR, MRR & Revenue Retention Analytics',
+        title: 'Rule of 40 Optimization Framework',
         outcome: 'Perform granular cohort forensics on Annual Recurring Revenue (AR.',
         path: '/industries/saas#arr-mrr-retention-analytics',
         icon: BarChart3,

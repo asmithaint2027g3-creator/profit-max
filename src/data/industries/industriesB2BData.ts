@@ -57,7 +57,7 @@ export const industriesB2BData: PageContentData = {
   capabilities: [
     {
       id: 'b2b-icp-target-account-discovery',
-      title: 'B2B ICP & Target Account Discovery',
+      title: 'Complex Stakeholder Decision Mapping',
       groupName: 'Targeting & Market Intelligence',
       shortSummary: 'Define firmographic, technographic, and organizational triggers that identify B2B accounts with high willingness to pay and rapid close velocity.',
       businessChallenge: 'B2B sales teams chase any company that fogs a mirror, spending months pursuing accounts that lack the budget or technical infrastructure to succeed.',
@@ -94,7 +94,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'abm-engagement',
-      title: 'Account-Based Marketing & Strategic Engagement',
+      title: 'Multi-Year Enterprise Contract Optimization',
       groupName: 'Targeting & Market Intelligence',
       shortSummary: 'Coordinate personalized digital advertising, customized executive landing environments, and synchronized multi-channel outreach for high-value B2B accounts.',
       businessChallenge: 'Enterprise B2B buyers ignore generic marketing emails and impersonal ad banners, requiring tailored business narratives to capture attention.',
@@ -131,7 +131,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'buyer-intent-demand-intelligence',
-      title: 'Buyer Intent & Demand Intelligence',
+      title: 'High-Value B2B Inbound Demand Engine',
       groupName: 'Targeting & Market Intelligence',
       shortSummary: 'Consolidate first-party digital signals, category research footprints, and technographic triggers to identify B2B accounts entering active buying windows.',
       businessChallenge: 'B2B buyers conduct over 70% of their research anonymously before contacting a vendor; reaching out after they submit an RFP is often too late.',
@@ -168,7 +168,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'ai-prospecting-sales-dev',
-      title: 'AI Prospecting & Sales Development Systems',
+      title: 'Long-Cycle Sales Velocity Compression',
       groupName: 'Sales Execution & Pipeline Velocity',
       shortSummary: 'Automate deep account context gathering, trigger event monitoring, individualized value drafting, and calendar scheduling for SDR teams.',
       businessChallenge: 'SDRs spend 4 hours a day manually copy-pasting company news and reading LinkedIn profiles, leaving little time for actual customer conversations.',
@@ -205,7 +205,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'lead-qualification-scoring',
-      title: 'Lead Qualification & Revenue-Qualified Scoring (RQS)',
+      title: 'B2B Channel Partner Yield Optimization',
       groupName: 'Sales Execution & Pipeline Velocity',
       shortSummary: 'Replace subjective gut feelings with mathematical close probability, stakeholder authority checks, and automated lead routing.',
       businessChallenge: 'Sales reps waste hours talking to unqualified prospects who lack purchasing authority, budget, or genuine intent.',
@@ -242,7 +242,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'buying-committee-intelligence',
-      title: 'Buying Committee & Stakeholder Consensus Mapping',
+      title: 'Enterprise Account Expansion Playbook',
       groupName: 'Sales Execution & Pipeline Velocity',
       shortSummary: 'Map economic buyers, technical champions, compliance gatekeepers, and procurement negotiators across complex B2B account hierarchies.',
       businessChallenge: 'Deals rely on a single friendly contact who lacks true budget authority or political capital to navigate procurement committees.',
@@ -279,7 +279,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'opportunity-deal-intelligence',
-      title: 'Opportunity & Deal Health Intelligence',
+      title: 'Custom B2B Pricing Architecture',
       groupName: 'Deal Governance & Operations',
       shortSummary: 'Deploy Bayesian deal-health telemetry to detect stakeholder disengagement, cycle stalls, missing legal gates, and slippage risk early.',
       businessChallenge: 'Managers discover deals are slipping on the last day of the quarter, after reps have spent weeks swearing the contract would close on time.',
@@ -316,7 +316,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'sales-process-deal-velocity',
-      title: 'Sales Process & Deal Velocity Optimization',
+      title: 'B2B Deal Slippage Remediation',
       groupName: 'Deal Governance & Operations',
       shortSummary: 'Standardize B2B sales stages, enforce verifiable exit gates (MEDDPICC), remove approval bottlenecks, and accelerate cycle velocity.',
       businessChallenge: 'B2B deals wander through unstructured stages with no clear exit criteria, dragging out sales cycles for months.',
@@ -353,7 +353,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'revenue-forecasting-pipeline-analytics',
-      title: 'Revenue Forecasting & Pipeline Analytics',
+      title: 'Competitive Takeover Framework',
       groupName: 'Deal Governance & Operations',
       shortSummary: 'Deploy Bayesian forecasting models, track cohort conversion velocity, monitor pipeline coverage, and eliminate forecast surprises.',
       businessChallenge: 'Revenue forecasts are built on subjective rep optimism, resulting in embarrassing quarter-end revenue misses and board scrutiny.',
@@ -390,7 +390,7 @@ export const industriesB2BData: PageContentData = {
     },
     {
       id: 'customer-retention-account-expansion',
-      title: 'Customer Retention & Account Expansion',
+      title: 'B2B Commercial Architecture Diagnostic',
       groupName: 'Retention & Account Expansion',
       shortSummary: 'Identify renewal risks, monitor customer health telemetry, map cross-division whitespace, and execute organic account expansion.',
       businessChallenge: 'Companies focus 90% of their energy on closing new logos, ignoring existing accounts that quietly churn or fail to expand.',

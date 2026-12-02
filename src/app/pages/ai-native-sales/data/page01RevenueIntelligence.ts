@@ -185,8 +185,8 @@ export const page01RevenueIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "intent-data-intelligence",
-      "title": "Intent Data Intelligence",
+      "id": "competitor-displacement-radar",
+      "title": "Competitor Displacement Radar",
       "badge": "Surge Scoring",
       "businessQuestion": "Which accounts are actively consuming content and researching our exact software category across the broader B2B web?",
       "description": "Analyzes programmatic content consumption surges, technical whitepaper downloads, and category search velocity to isolate verified buying cycles.",
@@ -220,8 +220,8 @@ export const page01RevenueIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "customer-360-intelligence",
-      "title": "Customer 360 Intelligence",
+      "id": "dark-funnel-intent-capture",
+      "title": "Dark-Funnel Intent Capture",
       "badge": "Unified 360",
       "businessQuestion": "What is the complete historical, technical, and commercial truth of this account across all departmental touchpoints?",
       "description": "Unifies fragmented CRM records, billing telemetry, customer support tickets, and executive interactions into a singular real-time account truth.",
@@ -255,8 +255,8 @@ export const page01RevenueIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "competitive-intelligence",
-      "title": "Competitive Intelligence",
+      "id": "executive-relationship-graph",
+      "title": "Executive Relationship Graph",
       "badge": "Battlecards AI",
       "businessQuestion": "How does our platform compare against current alternatives in this specific deal, and where are the competitor vulnerabilities?",
       "description": "Generates live, deal-specific competitive battlecards, feature vulnerability analyses, and pricing displacement matrices.",
@@ -290,8 +290,8 @@ export const page01RevenueIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-forecast-intelligence",
-      "title": "Revenue Forecast Intelligence",
+      "id": "predictive-churn-telemetry",
+      "title": "Predictive Churn Telemetry",
       "badge": "Forecast ML",
       "businessQuestion": "What is the mathematically verified probability of each committed deal closing this quarter based on actual stakeholder behavior?",
       "description": "Delivers deterministic, behavioral forecast models evaluating deal progression velocity, buying committee engagement, and stage dwell time.",

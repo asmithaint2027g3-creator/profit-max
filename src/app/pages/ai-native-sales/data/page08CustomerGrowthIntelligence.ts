@@ -45,8 +45,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "customer-360-intelligence",
-      "title": "Customer 360 Intelligence",
+      "id": "account-expansion-propensity-models",
+      "title": "Account Expansion Propensity Models",
       "badge": "Unified Account Truth",
       "businessQuestion": "What is the complete historical, operational, and commercial status of this customer across all departments?",
       "description": "Synthesizes billing history, active feature adoption, support escalations, and executive sponsor relationships into a single real-time truth.",
@@ -80,8 +80,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "customer-health-intelligence",
-      "title": "Customer Health Intelligence",
+      "id": "automated-cross-sell-recommender",
+      "title": "Automated Cross-Sell Recommender",
       "badge": "Predictive Health",
       "businessQuestion": "Which accounts are truly healthy, referenceable, and expanding, versus merely logging in out of habit?",
       "description": "Calculates dynamic, telemetry-driven Customer Health Scores combining license utilization, feature breadth, and executive engagement.",
@@ -115,8 +115,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "customer-retention-intelligence",
-      "title": "Customer Retention Intelligence",
+      "id": "pre-emptive-churn-risk-interception",
+      "title": "Pre-Emptive Churn Risk Interception",
       "badge": "Renewal Safeguards",
       "businessQuestion": "How can we guarantee 95%+ gross revenue retention through structured, automated renewal workflows?",
       "description": "Orchestrates the complete renewal lifecycle: tracks notice windows, coordinates executive alignment, and generates renewal order forms.",
@@ -150,8 +150,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "churn-prediction-intelligence",
-      "title": "Churn Prediction Intelligence",
+      "id": "nrr-compounding-simulator",
+      "title": "NRR Compounding Simulator",
       "badge": "Churn Radar",
       "businessQuestion": "Which specific enterprise accounts will churn in the next 6-12 months if immediate corrective action is not taken?",
       "description": "Identifies subtle, early-stage churn risk signatures: executive departures, declining usage depth, support ticket sentiment, and budget cuts.",
@@ -185,8 +185,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "cross-sell-intelligence",
-      "title": "Cross-Sell Intelligence",
+      "id": "executive-champion-tracking-radar",
+      "title": "Executive Champion Tracking Radar",
       "badge": "Product Affinity",
       "businessQuestion": "Which complementary platform modules or business units represent the highest natural expansion fit for this customer?",
       "description": "Analyzes customer operational pain points, tech stack configurations, and peer adoption patterns to recommend targeted cross-sell modules.",
@@ -220,8 +220,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "upsell-opportunity-intelligence",
-      "title": "Upsell Opportunity Intelligence",
+      "id": "automated-renewal-protection-workflows",
+      "title": "Automated Renewal Protection Workflows",
       "badge": "Capacity Expansion",
       "businessQuestion": "Which accounts are approaching their license limits, storage caps, or API quotas and require capacity expansion?",
       "description": "Monitors real-time capacity consumption, forecasting when accounts will exceed provisioned limits and staging proactive expansion quotes.",
@@ -255,8 +255,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "customer-expansion-engine",
-      "title": "Customer Expansion Engine",
+      "id": "product-consumption-surge-triggers",
+      "title": "Product Consumption Surge Triggers",
       "badge": "Land & Expand",
       "businessQuestion": "How can we systematically replicate initial department wins into enterprise-wide global agreements across other divisions?",
       "description": "Maps global parent and subsidiary corporate hierarchies, uncovering sister divisions, foreign offices, and acquired business units for expansion.",
@@ -290,8 +290,8 @@ export const page08CustomerGrowthIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "customer-lifetime-value-optimization",
-      "title": "Customer Lifetime Value Optimization",
+      "id": "advocacy-referral-generator",
+      "title": "Advocacy & Referral Generator",
       "badge": "LTV Maximization",
       "businessQuestion": "What account management investment, customer success tier, and executive engagement model will maximize 5-year customer LTV?",
       "description": "Models customer lifetime value across segments, optimizing customer success resource allocation, executive sponsor programs, and QBR cadences.",

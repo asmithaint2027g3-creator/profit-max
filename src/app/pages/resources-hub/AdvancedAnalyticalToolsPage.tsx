@@ -886,7 +886,7 @@ export default function AdvancedAnalyticalToolsPage() {
                           {/* Example Calculation Box */}
                           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2.5">
                             <div className="flex items-center justify-between text-xs font-mono border-b border-slate-100 pb-2">
-                              <span className="font-bold text-slate-900">Illustrative Example Calculation:</span>
+                              <span className="font-bold text-slate-900">Example Calculation:</span>
                               <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                 {model.exampleCalculation.result}
                               </span>

@@ -45,8 +45,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "partner-intelligence",
-      "title": "Partner Intelligence",
+      "id": "partner-co-selling-opportunity-matching",
+      "title": "Partner Co-Selling Opportunity Matching",
       "badge": "Alliance Mapping",
       "businessQuestion": "Which global system integrators, advisory firms, and technology partners possess verified relationships inside our target accounts?",
       "description": "Maps the complete global partner landscape, assessing partner vertical depth, technical certifications, and account influence.",
@@ -80,8 +80,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "partner-discovery-engine",
-      "title": "Partner Discovery Engine",
+      "id": "channel-conflict-resolution-engine",
+      "title": "Channel Conflict Resolution Engine",
       "badge": "Partner Identification",
       "businessQuestion": "Which prospective advisory, consulting, and technology firms should we recruit to accelerate regional expansion?",
       "description": "Systematically discovers and scores prospective ecosystem partners across target industries, evaluating complementary software stacks and client overlap.",
@@ -115,8 +115,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "channel-sales-intelligence",
-      "title": "Channel Sales Intelligence",
+      "id": "reseller-yield-maximizer",
+      "title": "Reseller Yield Maximizer",
       "badge": "Channel Telemetry",
       "businessQuestion": "How are our distribution channels, value-added resellers, and regional partners performing across product lines and territories?",
       "description": "Delivers real-time visibility into channel pipeline generation, certification progress, deal registration velocity, and revenue contribution.",
@@ -150,8 +150,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "partner-recruitment-automation",
-      "title": "Partner Recruitment Automation",
+      "id": "automated-deal-registration-pipeline",
+      "title": "Automated Deal Registration Pipeline",
       "badge": "Onboarding Workflows",
       "businessQuestion": "How can we streamline partner onboarding, legal agreements, and technical enablement from months to days?",
       "description": "Automates partner recruitment journeys: executes automated NDA exchanges, partner agreement sign-offs, portal provisioning, and training paths.",
@@ -185,8 +185,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "co-selling-intelligence",
-      "title": "Co-Selling Intelligence",
+      "id": "global-system-integrator-network-mapping",
+      "title": "Global System Integrator Network Mapping",
       "badge": "Account Overlap AI",
       "businessQuestion": "Which active pipeline opportunities can our partners help us close, and which of their accounts can we help them expand?",
       "description": "Facilitates secure, automated account mapping (zero-knowledge data matching) to identify mutual account relationships and introduce reps.",
@@ -220,8 +220,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "ecosystem-pipeline-generation",
-      "title": "Ecosystem Pipeline Generation",
+      "id": "hyperscaler-marketplace-co-sell-os",
+      "title": "Hyperscaler Marketplace Co-Sell OS",
       "badge": "Partner-Sourced ARR",
       "businessQuestion": "How can we transform our partner network into a predictable, self-sustaining pipeline generation engine?",
       "description": "Orchestrates partner co-marketing campaigns, joint webinar follow-ups, and ecosystem lead distribution workflows.",
@@ -255,8 +255,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "partner-performance-intelligence",
-      "title": "Partner Performance Intelligence",
+      "id": "distributor-margin-optimization",
+      "title": "Distributor Margin Optimization",
       "badge": "Ecosystem Scorecard",
       "businessQuestion": "Which partners are truly driving incremental ARR versus merely registering deals that direct sales would have closed anyway?",
       "description": "Measures genuine partner influence, sourcing contribution, customer satisfaction, and implementation quality across the ecosystem.",
@@ -290,8 +290,8 @@ export const page07EcosystemRevenueGrowth: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "ecosystem-revenue-optimization",
-      "title": "Ecosystem Revenue Optimization",
+      "id": "partner-capability-scoring-health",
+      "title": "Partner Capability Scoring & Health",
       "badge": "Holistic Ecosystem",
       "businessQuestion": "How can we structure ecosystem incentives, marketplace listings, and multi-partner co-selling to maximize total enterprise revenue?",
       "description": "Coordinates multi-partner ecosystem motions: cloud marketplace transactions, cloud commit drawdown programs, and multi-vendor solutions.",

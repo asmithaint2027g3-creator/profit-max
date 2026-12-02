@@ -46,9 +46,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "revenue-architecture",
-      "slug": "revenue-architecture",
-      "title": "Revenue Architecture",
+      "id": "pipeline-velocity-mechanics",
+      "slug": "pipeline-velocity-mechanics",
+      "title": "Pipeline Velocity Mechanics",
       "businessQuestion": "How does every commercial lever in your business model interact to generate cash flow?",
       "explanation": "Revenue architecture models the foundational mathematics of your go-to-market engine, establishing deterministic links between volume, conversion efficiency, contract magnitude, and compounding duration.",
       "topics": [
@@ -131,9 +131,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-velocity-modeling",
-      "slug": "revenue-velocity-modeling",
-      "title": "Revenue Velocity Modeling",
+      "id": "friction-and-conversion-drag-quantification",
+      "slug": "friction-and-conversion-drag-quantification",
+      "title": "Friction & Conversion Drag Quantification",
       "businessQuestion": "How rapidly does an invested marketing dollar convert into realized cash flow through the pipeline?",
       "explanation": "Models the compounding velocity of revenue movement by tracking deal acceleration, pipeline throughput, stall points, and time-decay costs across sales stages.",
       "topics": [
@@ -216,9 +216,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-friction-diagnostics",
-      "slug": "revenue-friction-diagnostics",
-      "title": "Revenue Friction Diagnostics",
+      "id": "decay-curves-and-lead-response-physics",
+      "slug": "decay-curves-and-lead-response-physics",
+      "title": "Decay Curves & Lead Response Physics",
       "businessQuestion": "Where are operational delays, handoff failures, and friction points quietly draining deal momentum?",
       "explanation": "Conducts forensic audits of buyer journeys and internal GTM workflows to pinpoint friction, friction-induced conversion drop-offs, and operational resistance.",
       "topics": [
@@ -301,9 +301,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "growth-constraint-analysis",
-      "slug": "growth-constraint-analysis",
-      "title": "Growth Constraint Analysis",
+      "id": "revenue-momentum-and-inertia-modeling",
+      "slug": "revenue-momentum-and-inertia-modeling",
+      "title": "Revenue Momentum & Inertia Modeling",
       "businessQuestion": "Which single limiting bottleneck currently caps your enterprise top-line expansion capacity?",
       "explanation": "Applies Goldratt Theory of Constraints to commercial revenue engines, identifying the single gating resource—whether lead supply, AE closing capacity, or onboarding velocity—that throttles overall growth.",
       "topics": [
@@ -386,9 +386,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-flow-optimization",
-      "slug": "revenue-flow-optimization",
-      "title": "Revenue Flow Optimization",
+      "id": "capacity-constraint-yield-limits",
+      "slug": "capacity-constraint-yield-limits",
+      "title": "Capacity-Constraint Yield Limits",
       "businessQuestion": "How smoothly does commercial value flow from initial buyer awareness to long-term cash collection?",
       "explanation": "Optimizes the end-to-end continuum of revenue generation, eliminating batch-and-queue delays, pipeline lumpy forecasting, and end-of-quarter deal compression.",
       "topics": [
@@ -471,9 +471,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "profit-pool-dynamics",
-      "slug": "profit-pool-dynamics",
-      "title": "Profit Pool Dynamics",
+      "id": "sales-force-thermodynamic-output",
+      "slug": "sales-force-thermodynamic-output",
+      "title": "Sales Force Thermodynamic Output",
       "businessQuestion": "Where does true economic profit concentrate across your products, customer cohorts, and channels?",
       "explanation": "Maps the distribution of gross margins and economic contribution across every layer of your commercial ecosystem, revealing where profit pools pool and where unprofitable revenue drags down valuation.",
       "topics": [
@@ -556,9 +556,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-predictability-modeling",
-      "slug": "revenue-predictability-modeling",
-      "title": "Revenue Predictability Modeling",
+      "id": "compound-expansion-velocity-physics",
+      "slug": "compound-expansion-velocity-physics",
+      "title": "Compound Expansion Velocity Physics",
       "businessQuestion": "How accurately can leadership forecast quarterly cash flows without relying on subjective sales intuition?",
       "explanation": "Replaces subjective sales rep opinions with objective stochastic models, Bayesian probability weighting, and empirical telemetry to achieve < 5% forecast variance.",
       "topics": [
@@ -641,9 +641,9 @@ export const page02PhysicsData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-system-design",
-      "slug": "revenue-system-design",
-      "title": "Revenue System Design",
+      "id": "critical-path-stage-gating-laws",
+      "slug": "critical-path-stage-gating-laws",
+      "title": "Critical Path Stage-Gating Laws",
       "businessQuestion": "How do you engineer a scalable, unified, and self-reinforcing revenue architecture for sustainable scale?",
       "explanation": "Integrates strategy, technology, data telemetry, and commercial operating models into an enterprise-grade revenue operating system that compounds ARR predictably.",
       "topics": [

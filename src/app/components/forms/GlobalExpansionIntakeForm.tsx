@@ -48,7 +48,10 @@ export function GlobalExpansionIntakeForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm text-slate-900 space-y-4"
+    >
       {/* Honeypot */}
       <input
         type="text"

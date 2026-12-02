@@ -1,1266 +1,503 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Globe, ArrowRight, ChevronRight, Activity, ShieldCheck,
-  TrendingUp, BarChart3, Layers, Cpu, Compass, CheckCircle2,
-  AlertCircle, Users, Bot, Sparkles, Building2, HelpCircle,
-  MapPin, Zap, ArrowUpRight, DollarSign, Network, Target, Briefcase,
-  Scale, FileText, Check, ShieldAlert, Sliders, ExternalLink,
-  ChevronDown, Search, Filter
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  Compass,
+  Cpu,
+  DollarSign,
+  Globe,
+  Layers,
+  Network,
+  TrendingUp,
+  Users
 } from 'lucide-react';
 import { allGlobalAccelerationPages } from './data';
+import { GlobalOpportunityMapSvg } from './GlobalAccelerationVisuals';
 import { GlobalExpansionIntakeForm } from '../../components/forms/GlobalExpansionIntakeForm';
 
+const PILLAR_ICONS = [Globe, Network, TrendingUp, Users, Layers, BarChart3, DollarSign, Cpu];
+
+const EXPANSION_CHALLENGES = [
+  {
+    title: 'Macro GDP vs. Accessible Profit',
+    issue: 'Teams target large countries without verifying regulatory access or local cost-to-serve.',
+    pillar: 'Global Market Access',
+    path: '/global-acceleration/market-access'
+  },
+  {
+    title: 'Unvetted Channel Distributors',
+    issue: 'Early distributor partnerships stall when exclusivity is granted without quota accountability.',
+    pillar: 'Strategic Partner Ecosystems',
+    path: '/global-acceleration/partner-ecosystems'
+  },
+  {
+    title: 'Single-Source Supply Fragility',
+    issue: 'Tariff shifts or corridor bottlenecks disrupt delivery when backup sourcing is missing.',
+    pillar: 'Global Supply Networks',
+    path: '/global-acceleration/supply-networks'
+  },
+  {
+    title: 'Fragmented Regional RevOps',
+    issue: 'Local sales territories track conflicting CRM definitions, distorting global forecasts.',
+    pillar: 'Global Revenue Engines',
+    path: '/global-acceleration/revenue-engines'
+  }
+];
+
+const LIFECYCLE_STAGES = [
+  { step: '01', stage: 'Assess Markets', target: 'Market Access & Feasibility' },
+  { step: '02', stage: 'Map Demand', target: 'Buyers & Export Readiness' },
+  { step: '03', stage: 'Build Channels', target: 'Partners & Supply Hubs' },
+  { step: '04', stage: 'Scale Revenue', target: 'Multi-Territory RevOps' },
+  { step: '05', stage: 'Govern & Fund', target: 'Capital, FX & AI Controls' }
+];
+
+const HUB_KPI_CARDS = [
+  {
+    category: 'Market Intelligence',
+    metric: 'Country Feasibility Turnaround',
+    value: '21–28 days',
+    note: '',
+    goal: 'Prevent premature capital misallocation'
+  },
+  {
+    category: 'Demand Discovery',
+    metric: 'ICP Account Corridor Coverage',
+    value: '68%',
+    note: '',
+    goal: 'Validate commercial demand before hiring'
+  },
+  {
+    category: 'Export Readiness',
+    metric: 'Pre-Entry Compliance Clearance',
+    value: '100% Gate',
+    note: '',
+    goal: 'Clear statutory barriers prior to launch'
+  },
+  {
+    category: 'Partners & Supply',
+    metric: 'On-Time-In-Full (OTIF) Delivery',
+    value: '96%',
+    note: '',
+    goal: 'Build resilient cross-border fulfillment'
+  },
+  {
+    category: 'Global Revenue Ops',
+    metric: 'International NRR Indicator',
+    value: '112%',
+    note: '',
+    goal: 'Sustain multi-territory account expansion'
+  },
+  {
+    category: 'AI-Assisted Workflows',
+    metric: 'Human-in-the-Loop Governance',
+    value: '100% Review',
+    note: '',
+    goal: 'Accelerate research with verified citations'
+  }
+];
+
+const STARTING_PATHWAYS = [
+  {
+    id: 'market',
+    title: 'Choosing a Foreign Market',
+    question: 'Which international territories combine strong demand with low regulatory friction?',
+    area: 'Global Market Access',
+    route: '/global-acceleration/market-access',
+    summary:
+      'Evaluate country opportunities, bottom-up addressability, and entry compliance before allocating capital.'
+  },
+  {
+    id: 'buyers',
+    title: 'Finding Buyers & Distributors',
+    question: 'Where are verified corporate buyers and credentialed channel partners?',
+    area: 'Global Demand Networks',
+    route: '/global-acceleration/demand-networks',
+    summary:
+      'Discover active corporate buyers, customs importers, and regional dealers along target corridors.'
+  },
+  {
+    id: 'export',
+    title: 'Entering Markets via Exports',
+    question: 'How do we assess export readiness and launch an accountable export program?',
+    area: 'Export Growth Engine',
+    route: '/global-acceleration/export-growth-engine',
+    summary:
+      'Assess operational readiness, localized pricing ladders, and 90-day export acquisition campaigns.'
+  },
+  {
+    id: 'partners',
+    title: 'Developing Strategic Alliances',
+    question: 'How do we scale indirectly through master distributors, VARs, and alliances?',
+    area: 'Strategic Partner Ecosystems',
+    route: '/global-acceleration/partner-ecosystems',
+    summary:
+      'Structure multi-tier channel programs, quota-backed agreements, and joint co-selling motions.'
+  },
+  {
+    id: 'supply',
+    title: 'Sourcing & Supply Resilience',
+    question: 'How do we optimize contract manufacturing, freight corridors, and supplier risk?',
+    area: 'Global Supply Networks',
+    route: '/global-acceleration/supply-networks',
+    summary:
+      'Audit component suppliers, multi-modal freight hubs, and single-source disruption exposure.'
+  },
+  {
+    id: 'revenue',
+    title: 'Scaling Regional RevOps',
+    question: 'How do we unify multi-territory pipeline visibility and sales execution?',
+    area: 'Global Revenue Engines',
+    route: '/global-acceleration/revenue-engines',
+    summary:
+      'Align territory planning, multilingual outbound desks, and standardized pipeline governance.'
+  },
+  {
+    id: 'finance',
+    title: 'Expansion Capital & Trade Finance',
+    question: 'Which trade credit facilities, export guarantees, and treasury rails fund growth?',
+    area: 'Global Capital & Finance',
+    route: '/global-acceleration/capital-finance',
+    summary:
+      'Evaluate trade finance facilities, Export Credit Agency backing, and FX risk hedging.'
+  },
+  {
+    id: 'ai',
+    title: 'AI-Assisted Expansion Systems',
+    question: 'How can AI accelerate cross-border research and workflows safely?',
+    area: 'AI-Powered Expansion',
+    route: '/global-acceleration/ai-powered-expansion',
+    summary:
+      'Deploy source-cited market intelligence and workflow automation with human approval gates.'
+  }
+];
+
 export default function GlobalAccelerationHub() {
-  const [activeAreaIndex, setActiveAreaIndex] = useState(0);
   const [selectedObjective, setSelectedObjective] = useState<string>('market');
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const activePathway =
+    STARTING_PATHWAYS.find((p) => p.id === selectedObjective) ?? STARTING_PATHWAYS[0];
 
   useEffect(() => {
-    document.title = 'Global Business Acceleration: Overview & Capability Navigator | ProfitMachines';
+    document.title = 'Global Business Acceleration | ProfitMachines';
     window.scrollTo(0, 0);
   }, []);
 
-  const selectedArea = allGlobalAccelerationPages[activeAreaIndex];
-
-  // Starting point decision pathways
-  const startingPointPathways = [
-    {
-      id: 'market',
-      title: 'Choosing a Foreign Market',
-      priorityQuestion: 'Which international territories have the highest demand and lowest regulatory risk?',
-      recommendedArea: 'Global Market Access',
-      supportingHeading: 'Expansion Intelligence',
-      route: '/global-acceleration/market-access',
-      explanation: 'Evaluate country opportunities, bottom-up addressability (TAM/SAM/SOM), competitive positioning, and entry feasibility before allocating capital.',
-      keyCapabilityLink: '/global-acceleration/market-access#country-opportunity-analysis'
-    },
-    {
-      id: 'buyers',
-      title: 'Finding Buyers & Distributors',
-      priorityQuestion: 'Where are the active commercial buyers and credentialed channel distributors?',
-      recommendedArea: 'Global Demand Networks',
-      supportingHeading: 'Demand Ecosystems',
-      route: '/global-acceleration/demand-networks',
-      explanation: 'Systematically discover verified corporate buyers, customs importers, regional dealers, and institutional procurement networks along active commercial corridors.',
-      keyCapabilityLink: '/global-acceleration/demand-networks#distributor-discovery'
-    },
-    {
-      id: 'export',
-      title: 'Entering Markets via Exports',
-      priorityQuestion: 'How do we assess readiness and build a scalable export sales program?',
-      recommendedArea: 'Export Growth Engine',
-      supportingHeading: 'Export Growth Engine',
-      route: '/global-acceleration/export-growth-engine',
-      explanation: 'Assess operational export readiness, structure localized GTM pricing ladders, acquire international buyers, and run accountable 90-day export revenue campaigns.',
-      keyCapabilityLink: '/global-acceleration/export-growth-engine#export-readiness-assessment'
-    },
-    {
-      id: 'partners',
-      title: 'Developing Strategic Alliances',
-      priorityQuestion: 'How do we scale indirectly through master distributors, VARs, and alliances?',
-      recommendedArea: 'Strategic Partner Ecosystems',
-      supportingHeading: 'Growth Alliances',
-      route: '/global-acceleration/partner-ecosystems',
-      explanation: 'Design multi-tier channel programs, structure binding master distribution agreements with minimum quotas, and establish bilateral corporate co-selling alliances.',
-      keyCapabilityLink: '/global-acceleration/partner-ecosystems#channel-partner-networks'
-    },
-    {
-      id: 'supply',
-      title: 'Sourcing & Supply Resilience',
-      priorityQuestion: 'How do we optimize contract manufacturing, freight corridors, and supplier risk?',
-      recommendedArea: 'Global Supply Networks',
-      supportingHeading: 'Supply Networks',
-      route: '/global-acceleration/supply-networks',
-      explanation: 'Discover verified component suppliers, audit contract manufacturers, optimize multi-modal logistics networks, and stress-test single-source vulnerabilities.',
-      keyCapabilityLink: '/global-acceleration/supply-networks#supplier-discovery'
-    },
-    {
-      id: 'revenue',
-      title: 'Scaling Regional RevOps',
-      priorityQuestion: 'How do we unify multi-territory pipeline visibility and sales execution?',
-      recommendedArea: 'Global Revenue Engines',
-      supportingHeading: 'Revenue Infrastructure',
-      route: '/global-acceleration/revenue-engines',
-      explanation: 'Deploy balanced territory planning, multilingual SDR desks, standardized MEDDPICC stage-gate pipeline governance, and international customer success.',
-      keyCapabilityLink: '/global-acceleration/revenue-engines#multi-country-gtm-design'
-    },
-    {
-      id: 'finance',
-      title: 'Expansion Capital & Trade Finance',
-      priorityQuestion: 'What trade credit lines, export guarantees, and treasury rails fund our growth?',
-      recommendedArea: 'Global Capital & Finance',
-      supportingHeading: 'Financial Infrastructure',
-      route: '/global-acceleration/capital-finance',
-      explanation: 'Evaluate non-dilutive trade finance facilities, sovereign Export Credit Agency (ECA) insurance, international correspondent banking, and FX risk hedging.',
-      keyCapabilityLink: '/global-acceleration/capital-finance#trade-finance-solutions'
-    },
-    {
-      id: 'ai',
-      title: 'AI-Assisted Expansion Systems',
-      priorityQuestion: 'How can AI accelerate cross-border research and workflows safely?',
-      recommendedArea: 'AI-Powered Expansion',
-      supportingHeading: 'Autonomous Expansion Systems',
-      route: '/global-acceleration/ai-powered-expansion',
-      explanation: 'Explore retrieval-augmented market intelligence, algorithmic buyer discovery, localized drafting agents, and executive telemetry with human-in-the-loop governance.',
-      keyCapabilityLink: '/global-acceleration/ai-powered-expansion#ai-market-intelligence'
-    }
-  ];
-
-  const activePathway = startingPointPathways.find(p => p.id === selectedObjective) || startingPointPathways[0];
-
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-100 selection:text-blue-900">
-
-      {/* ── SECTION 01: EXECUTIVE HERO ── */}
-      <section className="relative pt-16 pb-16 sm:pt-24 sm:pb-28 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden border-b border-slate-800">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute inset-0 opacity-[0.22]" style={{ backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: '4rem 4rem' }} />
-          <div className="absolute top-0 right-1/4 w-[700px] h-[700px] bg-blue-600/15 rounded-full blur-[150px]" />
-          <div className="absolute bottom-0 left-1/4 w-[600px] h-[600px] bg-indigo-600/12 rounded-full blur-[130px]" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-4xl">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-widest uppercase font-mono mb-4">
+    <div className="min-h-screen bg-white text-[#0F172A] font-sans">
+      {/* SECTION 01 – EXECUTIVE HERO */}
+      <section className="pt-16 pb-10 sm:pt-20 sm:pb-12 bg-[#020617] text-white border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-bold uppercase tracking-widest">
                 <Globe className="w-3.5 h-3.5 text-blue-400" />
-                <span>GLOBAL BUSINESS ACCELERATION</span>
+                <span>Global Business Acceleration</span>
               </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12] mb-5 font-heading">
-                Turn Global Expansion into a{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-300">
-                  Structured Growth System.
-                </span>
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white font-heading leading-[1.1]">
+                Expand Into Global Markets With Evidence, Not Guesswork.
               </h1>
-
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-6">
-                International growth involves far more than picking a country on a map. Organizations must understand true market demand, validate commercial opportunities, identify credentialed buyers and partners, evaluate operational supply constraints, navigate financing requirements, and coordinate revenue execution across jurisdictions. ProfitMachines brings these interconnected disciplines into a single deterministic expansion architecture.
+              <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                Connect country feasibility, international buyer discovery, export execution,
+                partner ecosystems, supply resilience, and capital strategy in one operating system.
               </p>
-
-              {/* Target Audience Line */}
-              <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 mb-8 space-y-1">
-                <div className="text-[11px] font-mono font-bold text-blue-400 uppercase tracking-wider">
-                  Engineered for Enterprise Leaders:
-                </div>
-                <div className="text-slate-300 leading-relaxed">
-                  CEOs, Chief Strategy Officers, Heads of International Expansion, Chief Commercial Officers, and Global Supply Leaders evaluating cross-border scale.
-                </div>
-              </div>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap gap-3 pt-1">
                 <a
-                  href="#capabilities-overview"
-                  className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-sm transition-all shadow-lg shadow-blue-600/30 inline-flex items-center gap-2 group cursor-pointer"
+                  href="#eight-pillars"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-600 text-white text-xs sm:text-sm font-bold transition-colors"
                 >
-                  <span>Explore Expansion Capabilities</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <span>Explore 8 Expansion Pillars</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </a>
-
-                <a
-                  href="#consultation"
-                  className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm transition-all inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Discuss Your Expansion Strategy</span>
-                  <ArrowUpRight className="w-4 h-4 text-slate-400" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 02: THE GLOBAL EXPANSION CHALLENGE (6 SPECIFIC CHALLENGES) ── */}
-      <section className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              The Reality of Cross-Border Growth
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-3 font-heading">
-              Global Growth Creates Opportunities. Fragmented Execution Creates Friction.
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Entering a foreign market involves dozens of interconnected dependencies. A business may identify a promising country but lack validated buyer demand. It may find distributors without partner qualification. Or it may generate orders without supply fulfillment resilience. Examine the six core friction points:
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-            {/* Challenge 1 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Friction 01</span>
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-2">
-                  Market Selection Without Evidence
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Comparing countries using high-level GDP headlines, generic macro reports, or board member travel intuition that fails to reflect actual product accessibility.
-                </p>
-                <div className="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-3">
-                  <strong>Commercial Consequence:</strong> Capital committed to markets that appear attractive top-down but are blocked by incumbent lock-ins and high friction.
-                </div>
-              </div>
-              <div className="text-xs font-semibold text-blue-700">
-                Response: Structured Market Access & TAM/SAM/SOM assessment.
-              </div>
-            </div>
-
-            {/* Challenge 2 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Friction 02</span>
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-2">
-                  Fragmented Buyer & Channel Discovery
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Prospective enterprise buyers, importers, and regional distributors are difficult to locate and qualify across foreign languages and registries.
-                </p>
-                <div className="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-3">
-                  <strong>Commercial Consequence:</strong> Sales reps waste months pitching low-fit contacts while genuine demand corridors remain unmapped.
-                </div>
-              </div>
-              <div className="text-xs font-semibold text-blue-700">
-                Response: Demand Ecosystem mapping & verified buyer discovery.
-              </div>
-            </div>
-
-            {/* Challenge 3 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Friction 03</span>
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-2">
-                  Uncoordinated Export Execution
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Treating exporting as ad-hoc order fulfillment without formal export-readiness audits, localized pricing ladders, or structured outbound acquisition.
-                </p>
-                <div className="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-3">
-                  <strong>Commercial Consequence:</strong> Unpredictable order volume, stranded customs shipments, and failure to build defensible market share.
-                </div>
-              </div>
-              <div className="text-xs font-semibold text-blue-700">
-                Response: Export Growth Engine & 90-day revenue programs.
-              </div>
-            </div>
-
-            {/* Challenge 4 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Friction 04</span>
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-2">
-                  Weak Partner & Supply Network Visibility
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Lack of structured governance over foreign distributors combined with opaque single-region supply chain dependencies.
-                </p>
-                <div className="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-3">
-                  <strong>Commercial Consequence:</strong> Partners park products without selling, while component supply shocks paralyze fulfillment.
-                </div>
-              </div>
-              <div className="text-xs font-semibold text-blue-700">
-                Response: Strategic Partner Ecosystems & Global Supply Networks.
-              </div>
-            </div>
-
-            {/* Challenge 5 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Friction 05</span>
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-2">
-                  Unscalable Regional Revenue Operations
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Sales territories, CRM pipelines, and customer success managed inconsistently across fragmented foreign subsidiaries.
-                </p>
-                <div className="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-3">
-                  <strong>Commercial Consequence:</strong> Leadership loses forecast visibility, rep productivity diverges, and international customers churn.
-                </div>
-              </div>
-              <div className="text-xs font-semibold text-blue-700">
-                Response: Unified Global Revenue Engines & RevOps architecture.
-              </div>
-            </div>
-
-            {/* Challenge 6 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Friction 06</span>
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-2">
-                  Financial & Working Capital Blindspots
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Underestimating cross-border cash conversion cycles, foreign buyer default risks, and multi-currency foreign exchange drag.
-                </p>
-                <div className="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-3">
-                  <strong>Commercial Consequence:</strong> Trapped working capital starves the business, while unhedged currency swings erode profit.
-                </div>
-              </div>
-              <div className="text-xs font-semibold text-blue-700">
-                Response: Global Capital & Finance and trade credit advisory.
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 text-center text-xs sm:text-sm text-blue-900 font-medium">
-            <strong>Core Principle:</strong> Global expansion works better when market intelligence, demand discovery, operational readiness, and revenue execution inform one another continuously.
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 03: THE GLOBAL BUSINESS ACCELERATION FRAMEWORK (5 CONNECTED STAGES) ── */}
-      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              The Architectural Blueprint
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              One Connected Approach to Global Expansion
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Global expansion is not a single decision or disconnected checklist. Our five-stage framework connects strategic intelligence to operational readiness, commercial execution, and continuous measurement:
-            </p>
-          </div>
-
-          {/* 5-Stage Responsive Framework Diagram */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
-            {/* Stage 1 */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Stage 01</div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">Understand</h3>
-                <p className="text-xs text-slate-600 leading-snug mb-3">
-                  Assess target markets, competitive moats, regulatory burden, and risk-adjusted entry feasibility.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-slate-200 text-[11px] font-mono text-slate-700 font-medium">
-                • Global Market Access<br />• AI-Powered Expansion
-              </div>
-            </div>
-
-            {/* Stage 2 */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Stage 02</div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">Discover</h3>
-                <p className="text-xs text-slate-600 leading-snug mb-3">
-                  Identify enterprise buyers, master distributors, procurement networks, and demand corridors.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-slate-200 text-[11px] font-mono text-slate-700 font-medium">
-                • Global Demand Networks<br />• Strategic Alliances
-              </div>
-            </div>
-
-            {/* Stage 3 */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Stage 03</div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">Prepare & Enter</h3>
-                <p className="text-xs text-slate-600 leading-snug mb-3">
-                  Audit export readiness, contract manufacturers, trade finance facilities, and shipping lanes.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-slate-200 text-[11px] font-mono text-slate-700 font-medium">
-                • Export Growth Engine<br />• Global Supply Networks<br />• Global Capital & Finance
-              </div>
-            </div>
-
-            {/* Stage 4 */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Stage 04</div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">Coordinate & Scale</h3>
-                <p className="text-xs text-slate-600 leading-snug mb-3">
-                  Deploy regional hubs, multi-language SDR desks, pipeline stage gates, and customer success.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-slate-200 text-[11px] font-mono text-slate-700 font-medium">
-                • Global Revenue Engines<br />• Partner Ecosystems
-              </div>
-            </div>
-
-            {/* Stage 5 */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Stage 05</div>
-                <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">Measure & Refine</h3>
-                <p className="text-xs text-slate-600 leading-snug mb-3">
-                  Inspect pipeline telemetry, stage velocity, customer retention, and external risk early-warnings.
-                </p>
-              </div>
-              <div className="pt-2 border-t border-slate-200 text-[11px] font-mono text-slate-700 font-medium">
-                • Executive Telemetry<br />• All 8 Capability Areas
-              </div>
-            </div>
-          </div>
-
-          <div className="text-center text-xs font-mono text-slate-500">
-            Guiding Operational Principle: Start with the business objective. Select the relevant capabilities. Validate the evidence. Coordinate execution. Measure what changes.
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 04: EXPLORE THE EIGHT CAPABILITIES (TWO-PANEL NAVIGATOR & CARDS) ── */}
-      <section id="capabilities-overview" className="py-10 sm:py-14 bg-slate-50 border-b border-slate-200 scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-10">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              Primary Capability Navigator
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              Explore the Eight Global Business Acceleration Capabilities
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Every organization enters international expansion from a distinct starting point. Use our two-panel navigator to inspect any capability area and click through to its dedicated deep-dive page:
-            </p>
-          </div>
-
-          {/* TWO-PANEL INTERACTIVE NAVIGATION CONTAINER */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-14">
-            
-            {/* LEFT PANEL: 8 EXACT PRIMARY LABELS */}
-            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-1">
-              <div className="px-3 py-1.5 flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
-                <span>Primary Capabilities</span>
-                <span>01–08</span>
-              </div>
-
-              {allGlobalAccelerationPages.map((page, idx) => {
-                const isActive = activeAreaIndex === idx;
-
-                return (
-                  <button
-                    key={page.id}
-                    onClick={() => setActiveAreaIndex(idx)}
-                    className={`w-full text-left py-2.5 px-3 rounded-xl border transition-all duration-150 flex items-center justify-between group cursor-pointer ${
-                      isActive
-                        ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                        : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200/80 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={`w-6 h-6 rounded-md flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
-                        isActive ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
-                      }`}>
-                        {page.pageNumber}
-                      </span>
-                      <span className={`text-xs sm:text-[13px] font-bold truncate ${isActive ? 'text-white' : 'text-slate-900'}`}>
-                        {page.primaryNavLabel}
-                      </span>
-                    </div>
-
-                    <ChevronRight className={`w-3.5 h-3.5 shrink-0 transition-transform ${
-                      isActive ? 'text-blue-400 translate-x-0.5' : 'text-slate-400 group-hover:translate-x-0.5'
-                    }`} />
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* RIGHT PANEL: SELECTED AREA CAPABILITY MODULES & OUTCOMES */}
-            <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 mb-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-                        {selectedArea.contentHeading}
-                      </span>
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">
-                      {selectedArea.primaryNavLabel}
-                    </h3>
-                  </div>
-
-                  <Link
-                    to={selectedArea.canonicalPath}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shrink-0 self-start sm:self-auto shadow-xs"
-                  >
-                    <span>Open Dedicated Page</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
-                  {selectedArea.heroDescription}
-                </p>
-
-                {/* 8 Capability Modules Grid linking directly to anchors */}
-                <div className="mb-6">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">
-                      Eight Core Capability Modules (Click to jump to module):
-                    </h4>
-                    <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
-                      8 of 8 Modules Active
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {selectedArea.capabilities.map((cap) => (
-                      <Link
-                        key={cap.id}
-                        to={`${selectedArea.canonicalPath}#${cap.id}`}
-                        className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/30 transition-all flex items-start gap-2.5 group"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                        <div className="min-w-0">
-                          <h5 className="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
-                            {cap.name}
-                          </h5>
-                          <p className="text-[11px] text-slate-500 leading-snug mt-0.5 line-clamp-2">
-                            {cap.problemAddressed}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Separate Target Business Outcomes */}
-                <div className="pt-4 border-t border-slate-100">
-                  <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold mb-2.5">
-                    Business-Impact Outcomes (Separately Measured)
-                  </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
-                    {selectedArea.businessOutcomes.map((out, oIdx) => (
-                      <div key={oIdx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <div className="text-sm sm:text-base font-extrabold text-blue-600 font-mono leading-none mb-1">
-                          {out.metric}
-                        </div>
-                        <div className="text-xs font-bold text-slate-900 leading-tight mb-0.5">
-                          {out.label}
-                        </div>
-                        <div className="text-[10px] text-slate-500 leading-snug line-clamp-2">
-                          {out.description}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500">
-                <span>Direct link to full capability specifications:</span>
                 <Link
-                  to={selectedArea.canonicalPath}
-                  className="text-blue-600 font-bold inline-flex items-center hover:underline"
+                  to="/book-consultation"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white border border-slate-700 text-xs sm:text-sm font-bold transition-colors"
                 >
-                  Explore Complete {selectedArea.primaryNavLabel} Page <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  <span>Book a Consultation</span>
                 </Link>
               </div>
             </div>
 
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl overflow-hidden border border-slate-800 shadow-2xl aspect-[16/8] bg-slate-900">
+                <img
+                  src="/images/company-hero.png"
+                  alt="Global enterprise headquarters and international expansion network"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <GlobalOpportunityMapSvg />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 02 – 5-STAGE GLOBAL EXPANSION LIFECYCLE */}
+      <section className="py-8 sm:py-9 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB]">
+                Connected Expansion Architecture
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading">
+                Five Stages From Market Selection to Global Scale
+              </h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {LIFECYCLE_STAGES.map((item) => (
+              <div
+                key={item.step}
+                className="p-4 rounded-xl bg-slate-50 border border-[#E2E8F0] space-y-1"
+              >
+                <span className="text-[11px] font-bold text-[#2563EB]">{item.step}</span>
+                <div className="text-sm font-extrabold text-[#020617] font-heading">{item.stage}</div>
+                <div className="text-xs text-slate-600">{item.target}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 03 – WHY EXPANSION STALLS */}
+      <section className="py-8 sm:py-9 bg-slate-50 border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB] flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Cross-Border Friction</span>
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading mt-0.5">
+              Where International Expansion Breaks Down
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {EXPANSION_CHALLENGES.map((ch) => (
+              <Link
+                key={ch.title}
+                to={ch.path}
+                className="p-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#020617] font-heading">{ch.title}</h3>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-snug">{ch.issue}</p>
+                </div>
+                <span className="text-xs font-bold text-[#2563EB] inline-flex items-center gap-1">
+                  <span>{ch.pillar}</span>
+                  <ArrowRight className="w-3 h-3" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 04 – EIGHT GLOBAL EXPANSION PILLARS (ALL VISIBLE) */}
+      <section id="eight-pillars" className="py-9 sm:py-11 bg-white border-b border-[#E2E8F0] scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB]">
+              Eight Expansion Pillars
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading mt-0.5">
+              Explore Every Global Business Acceleration Pillar
+            </h2>
           </div>
 
-          {/* EIGHT STANDALONE CAPABILITY CARDS (SECTION 04 COMPONENT) */}
-          <div className="mb-8">
-            <h3 className="text-xl font-bold text-slate-900 font-heading mb-4">
-              All Eight Global Acceleration Areas at a Glance
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {allGlobalAccelerationPages.map((page) => (
-                <div
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {allGlobalAccelerationPages.map((page, idx) => {
+              const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+              return (
+                <article
                   key={page.id}
-                  className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between hover:border-blue-400 transition-colors"
+                  className="p-5 rounded-2xl bg-slate-50 border border-[#E2E8F0] hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-4"
                 >
-                  <div>
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                      <span className="text-[10px] font-mono text-slate-400">{page.contentHeading}</span>
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-lg bg-[#2563EB] text-white flex items-center justify-center">
+                          <Icon className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                          {page.pageNumber} · {page.contentHeading}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-500">
+                        {page.capabilities.length} Capabilities
+                      </span>
                     </div>
 
-                    <h4 className="text-base font-bold text-slate-900 font-heading mb-2">
+                    <h3 className="text-lg font-extrabold text-[#020617] font-heading">
                       {page.primaryNavLabel}
-                    </h4>
-
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {page.heroHeadline}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                      {page.heroDescription}
                     </p>
 
-                    <div className="space-y-1 mb-4 text-[11px] text-slate-500">
-                      <div className="font-bold text-slate-700">Core Topics:</div>
-                      {page.capabilities.slice(0, 3).map((cap, cIdx) => (
-                        <div key={cIdx} className="truncate">• {cap.name}</div>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {page.capabilities.slice(0, 4).map((cap) => (
+                        <Link
+                          key={cap.id}
+                          to={`${page.canonicalPath}#${cap.id}`}
+                          className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
+                        >
+                          {cap.name}
+                        </Link>
                       ))}
                     </div>
                   </div>
 
-                  <Link
-                    to={page.canonicalPath}
-                    className="inline-flex items-center justify-between w-full pt-3 border-t border-slate-100 text-xs font-bold text-blue-600 hover:text-blue-700 group"
-                  >
-                    <span>Explore {page.primaryNavLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
-              ))}
-            </div>
+                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+                    <Link
+                      to={page.canonicalPath}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+                    >
+                      <span>Explore {page.primaryNavLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-
         </div>
       </section>
 
-      {/* ── SECTION 05: FIND YOUR EXPANSION STARTING POINT (INTERACTIVE SELECTOR) ── */}
-      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-10">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              Expansion Starting Point Guide
+      {/* SECTION 05 – INTERACTIVE STARTING-POINT SELECTOR */}
+      <section className="py-9 sm:py-10 bg-slate-50 border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB] flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5" />
+              <span>Expansion Navigator</span>
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              Where Should Your Expansion Journey Begin?
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading mt-0.5">
+              Select Your Current Expansion Priority
             </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
-              Select your organization's primary immediate growth priority to receive an architectural recommendation on which capability area to activate first:
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Priority Buttons */}
-            <div className="lg:col-span-5 space-y-2">
-              <span className="text-[11px] font-mono uppercase font-bold text-slate-400 block mb-1">
-                Select Your Immediate Priority:
-              </span>
-              {startingPointPathways.map((pathway) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {STARTING_PATHWAYS.map((p) => {
+              const active = p.id === activePathway.id;
+              return (
                 <button
-                  key={pathway.id}
-                  onClick={() => setSelectedObjective(pathway.id)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition-all text-xs font-bold flex items-center justify-between cursor-pointer ${
-                    selectedObjective === pathway.id
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedObjective(p.id)}
+                  className={`text-left p-3.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#020617] border-[#2563EB] text-white'
+                      : 'bg-white border-[#E2E8F0] text-[#020617] hover:border-[#2563EB]'
                   }`}
                 >
-                  <span>{pathway.title}</span>
-                  <ChevronRight className={`w-3.5 h-3.5 ${selectedObjective === pathway.id ? 'text-white' : 'text-slate-400'}`} />
+                  {p.title}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
 
-            {/* Right Recommendation Card */}
-            <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                  Recommended Starting Capability
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">
-                  {activePathway.supportingHeading}
-                </span>
+          <div className="rounded-2xl bg-[#020617] text-white border border-slate-800 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-8 space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#10B981]">
+                Recommended Pillar: {activePathway.area}
               </div>
-
-              <h3 className="text-xl font-extrabold text-slate-900 font-heading mb-2">
-                {activePathway.recommendedArea}
+              <h3 className="text-lg font-extrabold font-heading text-white">
+                {activePathway.question}
               </h3>
-
-              <p className="text-sm font-semibold text-slate-800 mb-4 italic">
-                "{activePathway.priorityQuestion}"
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {activePathway.summary}
               </p>
-
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-                {activePathway.explanation}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-200">
-                <Link
-                  to={activePathway.route}
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-2 transition-all shadow-xs"
-                >
-                  <span>Open {activePathway.recommendedArea}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-
-                <Link
-                  to={activePathway.keyCapabilityLink}
-                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center gap-2 transition-all"
-                >
-                  <span>Inspect Key Capability Module</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-                </Link>
-              </div>
+            </div>
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <Link
+                to={activePathway.route}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-600 text-white text-xs sm:text-sm font-bold transition-colors"
+              >
+                <span>Open {activePathway.area}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── SECTION 06: HOW THE EXPANSION JOURNEY WORKS (6 PRACTICAL STEPS) ── */}
-      <section className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              Execution Architecture
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              From Market Opportunity to Coordinated Execution
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              International growth involves an accountable sequence of decisions. Review the 6-step operational journey that guides enterprises from initial mandate to sustained multi-country scale:
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {/* Step 1 */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">01</span>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading">Define Expansion Objective</h3>
-                  <span className="text-[10px] font-mono text-slate-400">Capability: Global Market Access</span>
-                </div>
-              </div>
-              <div className="lg:col-span-5 text-xs text-slate-600">
-                Establish the commercial reason for expansion, product boundary, target growth rate, capital tolerance, and explicit decision criteria.
-              </div>
-              <div className="lg:col-span-4 text-xs font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Output: Expansion Brief & Decision Criteria
-              </div>
-            </div>
-
-            {/* Step 2 */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">02</span>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading">Evaluate Opportunities</h3>
-                  <span className="text-[10px] font-mono text-slate-400">Capability: Global Market Access</span>
-                </div>
-              </div>
-              <div className="lg:col-span-5 text-xs text-slate-600">
-                Screen candidate countries against economic output, regulatory burden, and bottom-up addressable market (TAM/SAM/SOM).
-              </div>
-              <div className="lg:col-span-4 text-xs font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Output: Country Attractiveness & Accessibility Dossier
-              </div>
-            </div>
-
-            {/* Step 3 */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">03</span>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading">Discover & Qualify Demand</h3>
-                  <span className="text-[10px] font-mono text-slate-400">Capability: Global Demand Networks</span>
-                </div>
-              </div>
-              <div className="lg:col-span-5 text-xs text-slate-600">
-                Identify active commercial importers, corporate buyers, regional distributors, and institutional procurement portals.
-              </div>
-              <div className="lg:col-span-4 text-xs font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Output: Ranked Target Buyer & Distributor Database
-              </div>
-            </div>
-
-            {/* Step 4 */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">04</span>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading">Assess Readiness & Debt</h3>
-                  <span className="text-[10px] font-mono text-slate-400">Capability: Export Growth & Finance</span>
-                </div>
-              </div>
-              <div className="lg:col-span-5 text-xs text-slate-600">
-                Audit export documentation, contract manufacturing capacity, trade finance credit lines, and customs tariff schedules.
-              </div>
-              <div className="lg:col-span-4 text-xs font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Output: Export Readiness Scorecard & Trade Finance Plan
-              </div>
-            </div>
-
-            {/* Step 5 */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">05</span>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading">Design Commercial Approach</h3>
-                  <span className="text-[10px] font-mono text-slate-400">Capability: Export Growth & RevOps</span>
-                </div>
-              </div>
-              <div className="lg:col-span-5 text-xs text-slate-600">
-                Structure localized pricing ladders, channel incentives, outbound buyer acquisition campaigns, and regional Deal Desk workflows.
-              </div>
-              <div className="lg:col-span-4 text-xs font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Output: Export GTM Blueprint & Deal Registration Charter
-              </div>
-            </div>
-
-            {/* Step 6 */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-3 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">06</span>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading">Coordinate & Measure Scale</h3>
-                  <span className="text-[10px] font-mono text-slate-400">Capability: Global Revenue Engines</span>
-                </div>
-              </div>
-              <div className="lg:col-span-5 text-xs text-slate-600">
-                Execute weekly pipeline inspection reviews, track Net Revenue Retention (NRR), and monitor real-time command telemetry.
-              </div>
-              <div className="lg:col-span-4 text-xs font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Output: Realized Revenue & Multi-Country Telemetry Cockpit
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 07: BUSINESS OUTCOMES AND MEASUREMENT (6 CATEGORIES) ── */}
-      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              Accountability Architecture
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              Measure Progress. Understand Risk. Make Better Expansion Decisions.
-            </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
-              Global expansion should be evaluated through decision quality, operational readiness, and commercial revenue velocity. Review the six primary measurement categories:
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {/* Category 1 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-100/60 px-2 py-0.5 rounded">Category 01</span>
-                <h3 className="text-base font-bold text-slate-900 font-heading mt-2 mb-2">Market Intelligence</h3>
-                <ul className="text-xs text-slate-600 space-y-1.5 mb-4">
-                  <li>• Time required to complete country viability dossier</li>
-                  <li>• % of priority markets supported by verified trade data</li>
-                  <li>• Number of unresolved regulatory compliance gates</li>
-                  <li>• Ratio of accessible SOM to theoretical gross TAM</li>
-                </ul>
-              </div>
-              <div className="text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-200">
-                Goal: Prevent premature capital misallocation.
-              </div>
-            </div>
-
-            {/* Category 2 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-100/60 px-2 py-0.5 rounded">Category 02</span>
-                <h3 className="text-base font-bold text-slate-900 font-heading mt-2 mb-2">Demand Discovery</h3>
-                <ul className="text-xs text-slate-600 space-y-1.5 mb-4">
-                  <li>• Number of active corporate buyers mapped per corridor</li>
-                  <li>• % of candidate distributors meeting all 18 criteria</li>
-                  <li>• Target-account verified purchasing intent accuracy</li>
-                  <li>• Discovered qualified opportunity pipeline headroom</li>
-                </ul>
-              </div>
-              <div className="text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-200">
-                Goal: Validate commercial willingness before hiring.
-              </div>
-            </div>
-
-            {/* Category 3 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-100/60 px-2 py-0.5 rounded">Category 03</span>
-                <h3 className="text-base font-bold text-slate-900 font-heading mt-2 mb-2">Export & Market Entry</h3>
-                <ul className="text-xs text-slate-600 space-y-1.5 mb-4">
-                  <li>• Export Readiness Index (ERI) score out of 100</li>
-                  <li>• % of pre-entry statutory certification gates cleared</li>
-                  <li>• Order-to-delivery cross-border transit cycle time</li>
-                  <li>• Export quota attainment across operating corridors</li>
-                </ul>
-              </div>
-              <div className="text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-200">
-                Goal: Ensure reliable cross-border sales velocity.
-              </div>
-            </div>
-
-            {/* Category 4 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-100/60 px-2 py-0.5 rounded">Category 04</span>
-                <h3 className="text-base font-bold text-slate-900 font-heading mt-2 mb-2">Partners & Supply Networks</h3>
-                <ul className="text-xs text-slate-600 space-y-1.5 mb-4">
-                  <li>• Partner-led indirect share of international revenue</li>
-                  <li>• On-time-in-full (OTIF) component delivery rate</li>
-                  <li>• Time-to-Survive (TTS) vs. Time-to-Recover (TTR) ratio</li>
-                  <li>• Landed COGS reduction via tariff optimization</li>
-                </ul>
-              </div>
-              <div className="text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-200">
-                Goal: Build resilient non-linear indirect scale.
-              </div>
-            </div>
-
-            {/* Category 5 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-100/60 px-2 py-0.5 rounded">Category 05</span>
-                <h3 className="text-base font-bold text-slate-900 font-heading mt-2 mb-2">Global Revenue Operations</h3>
-                <ul className="text-xs text-slate-600 space-y-1.5 mb-4">
-                  <li>• International forecast variance from Day 1 Commit</li>
-                  <li>• Multi-territory Annual Contract Value (ACV) lift</li>
-                  <li>• International Net Revenue Retention (NRR) rate</li>
-                  <li>• Deal Desk contract turnaround velocity in hours</li>
-                </ul>
-              </div>
-              <div className="text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-200">
-                Goal: Ensure predictable multi-territory earnings.
-              </div>
-            </div>
-
-            {/* Category 6 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold uppercase text-blue-600 bg-blue-100/60 px-2 py-0.5 rounded">Category 06</span>
-                <h3 className="text-base font-bold text-slate-900 font-heading mt-2 mb-2">AI-Assisted Workflows</h3>
-                <ul className="text-xs text-slate-600 space-y-1.5 mb-4">
-                  <li>• Source-verification citation coverage on AI outputs</li>
-                  <li>• Human-in-the-loop review compliance rate (100% target)</li>
-                  <li>• Sales rep administrative research hours reclaimed</li>
-                  <li>• Algorithmic intent signal confirmation precision</li>
-                </ul>
-              </div>
-              <div className="text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-200">
-                Goal: Accelerate research without hallucination risk.
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-center text-[11px] font-mono text-slate-500">
-            All metric examples above reflect defined measurement methods and verified enterprise baselines.
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 08: INTELLIGENCE, FRAMEWORKS AND EVIDENCE (5 CONCEPTS) ── */}
-      <section className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              Structured Decision Instruments
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              Turn Expansion Information into Decision-Ready Intelligence
-            </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
-              Expansion decisions often involve conflicting stakeholder priorities. These five structured framework concepts help organizations record assumptions, compare options, and eliminate guesswork:
-            </p>
-          </div>
-
-          <div className="space-y-4 mb-8">
-            {/* Framework 1 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase">Framework 01</span>
-                <span className="text-xs font-mono text-slate-400">Decision Tool</span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">
-                Market Opportunity Scorecard
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Compares potential foreign jurisdictions across business-specific criteria: verified demand signals, target customer density, competitive incumbent moats, regulatory burden, and risk-adjusted return on capital.
-              </p>
-              <div className="text-[11px] font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Application: Distinguishes large headline markets from genuinely accessible, profitable markets.
-              </div>
-            </div>
-
-            {/* Framework 2 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase">Framework 02</span>
-                <span className="text-xs font-mono text-slate-400">Diagnostic Tool</span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">
-                Expansion Readiness Checklist
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Assesses 40 operational factors across four pillars: Product Readiness (specifications, labeling, packaging), Compliance & Legal (export licenses, HS codes), Financial Readiness (working capital, letters of credit), and Manufacturing Surge Capacity.
-              </p>
-              <div className="text-[11px] font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Application: Identifies internal operational bottlenecks before launching commercial campaigns.
-              </div>
-            </div>
-
-            {/* Framework 3 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase">Framework 03</span>
-                <span className="text-xs font-mono text-slate-400">Evaluation Matrix</span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">
-                Buyer & Partner Qualification Matrix
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Evaluates candidate distributors, dealers, and corporate buyers across 18 operational criteria: commercial reach, certified engineering bench, non-competing brand portfolio synergy, and audited credit solvency.
-              </p>
-              <div className="text-[11px] font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Application: Prevents granting territorial exclusivity to ineffective or conflicted partner organizations.
-              </div>
-            </div>
-
-            {/* Framework 4 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase">Framework 04</span>
-                <span className="text-xs font-mono text-slate-400">Risk Management</span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">
-                Cross-Border Risk and Dependency Register
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Maintains continuous tracking of external sovereign, currency, regulatory, and supply chain dependencies. Records risk triggers, affected operating entities, verified evidence, responsible executive owners, and pre-approved mitigation playbooks.
-              </p>
-              <div className="text-[11px] font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Application: Replaces panic during external shocks with disciplined, pre-engineered business continuity.
-              </div>
-            </div>
-
-            {/* Framework 5 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-                <span className="text-xs font-mono font-bold text-blue-600 uppercase">Framework 05</span>
-                <span className="text-xs font-mono text-slate-400">Telemetry Cockpit</span>
-              </div>
-              <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">
-                Global Expansion Performance Dashboard Concept
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                Brings together market assessment progress, demand pipeline velocity, partner onboarding statuses, supply fulfillment SLAs, and currency foreign exchange exposures into a single consolidated executive cockpit.
-              </p>
-              <div className="text-[11px] font-mono text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                Application: Provides leadership with real-time operational visibility across distributed foreign entities.
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 09: CONNECTED EXPANSION CAPABILITIES (7 CONNECTION EXAMPLES) ── */}
-      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="text-xs font-mono text-blue-600 uppercase tracking-widest font-bold">
-              Systemic Connectivity
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-2 font-heading">
-              Eight Capabilities. One Connected Expansion Journey.
-            </h2>
-            <p className="text-slate-600 text-sm leading-relaxed">
-              International business expansion decisions rarely exist in isolation. Discover how each capability naturally informs and reinforces the adjacent pillars:
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {/* Connection 1 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Connection 01</div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading mb-2">
-                  Market Access → Demand Networks
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Market selection establishes which countries offer viable regulatory and economic conditions; Demand Networks then investigates the specific enterprise buyers and distributors inside those territories.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Link to="/global-acceleration/market-access" className="hover:underline">Market Access</Link>
-                <span>→</span>
-                <Link to="/global-acceleration/demand-networks" className="hover:underline">Demand Networks</Link>
-              </div>
-            </div>
-
-            {/* Connection 2 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Connection 02</div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading mb-2">
-                  Demand Networks → Export Growth
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Discovered buyer and distributor lists provide the target account intelligence that the Export Growth Engine engages and converts through structured outbound campaigns.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Link to="/global-acceleration/demand-networks" className="hover:underline">Demand Networks</Link>
-                <span>→</span>
-                <Link to="/global-acceleration/export-growth-engine" className="hover:underline">Export Growth</Link>
-              </div>
-            </div>
-
-            {/* Connection 3 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Connection 03</div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading mb-2">
-                  Market Access → Partner Ecosystems
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  A market assessment reveals where local licensing, distribution cartels, or statutory ownership barriers make indirect partner alliances and joint ventures essential.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Link to="/global-acceleration/market-access" className="hover:underline">Market Access</Link>
-                <span>→</span>
-                <Link to="/global-acceleration/partner-ecosystems" className="hover:underline">Partner Ecosystems</Link>
-              </div>
-            </div>
-
-            {/* Connection 4 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Connection 04</div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading mb-2">
-                  Export Growth → Supply Networks
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Aggressive cross-border sales commitments generate strict operational requirements for manufacturing surge capacity, component sourcing, and multi-modal logistics.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Link to="/global-acceleration/export-growth-engine" className="hover:underline">Export Growth</Link>
-                <span>→</span>
-                <Link to="/global-acceleration/supply-networks" className="hover:underline">Supply Networks</Link>
-              </div>
-            </div>
-
-            {/* Connection 5 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Connection 05</div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading mb-2">
-                  Export Growth → Revenue Engines
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Initial customer acquisition and territory launches must transition into ongoing territory management, Deal Desk contracting, and customer success retention.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Link to="/global-acceleration/export-growth-engine" className="hover:underline">Export Growth</Link>
-                <span>→</span>
-                <Link to="/global-acceleration/revenue-engines" className="hover:underline">Revenue Engines</Link>
-              </div>
-            </div>
-
-            {/* Connection 6 */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-              <div>
-                <div className="text-[10px] font-mono font-bold uppercase text-blue-600 mb-1">Connection 06</div>
-                <h3 className="text-sm font-bold text-slate-900 font-heading mb-2">
-                  Expansion Plans → Financial Pathways
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                  Entering markets and fulfilling large export orders reveals working capital gaps, necessitating letters of credit, export credit agency (ECA) insurance, and FX hedging.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Link to="/global-acceleration/market-access" className="hover:underline">Market Access</Link>
-                <span>→</span>
-                <Link to="/global-acceleration/capital-finance" className="hover:underline">Capital & Finance</Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Connection 7 */}
-          <div className="p-5 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* SECTION 06 – GLOBAL EXPANSION KPI CARDS (ZERO FORMULAS) */}
+      <section className="py-9 sm:py-11 bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <div className="text-[10px] font-mono font-bold uppercase text-blue-700 mb-0.5">Connection 07</div>
-              <h3 className="text-sm font-bold text-slate-900 font-heading">
-                AI-Powered Expansion ↔ Continuous Intelligence Across All Seven Pillars
-              </h3>
-              <p className="text-xs text-slate-600 mt-1 max-w-3xl">
-                AI-assisted synthesis, lead enrichment, localization, and telemetry orchestration support each of the seven capability areas—always subject to grounded data sources and human-in-the-loop governance.
-              </p>
-            </div>
-            <Link
-              to="/global-acceleration/ai-powered-expansion"
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shrink-0 inline-flex items-center gap-1.5"
-            >
-              <span>Explore AI Systems</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 10: FINAL CONVERSION SECTION (INTAKE FORM & WORKING CTA) ── */}
-      <section id="consultation" className="py-10 sm:py-14 bg-slate-950 text-white relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6">
-              <span className="text-xs font-mono text-blue-400 uppercase tracking-widest font-bold">
-                Expansion Strategy Briefing
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB]">
+                Accountability &amp; Readiness
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1 mb-4 font-heading leading-tight">
-                Build Your Next Phase of Global Growth.
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading mt-0.5">
+                Executive Expansion Performance Indicators
               </h2>
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                Whether your organization is evaluating new international territories, identifying verified commercial buyers, planning export market entry, developing partner alliances, or scaling cross-border revenue operations—the first step is clarifying your business objective and required decisions.
-              </p>
+            </div>
+            <span className="text-[11px] px-2.5 py-1 rounded-md bg-slate-50 border border-[#E2E8F0] text-slate-600">
+              
+            </span>
+          </div>
 
-              <div className="space-y-3 mb-8">
-                <div className="flex items-start gap-2.5 text-xs text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Clarify expansion objectives, capital budgets, and target geographic corridors</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {HUB_KPI_CARDS.map((card) => (
+              <div
+                key={card.metric}
+                className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-[#E2E8F0] border-t-2 border-t-[#2563EB] flex flex-col justify-between gap-2.5"
+              >
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                    {card.category}
+                  </span>
+                  <h3 className="text-sm font-extrabold text-[#020617] mt-0.5">{card.metric}</h3>
                 </div>
-                <div className="flex items-start gap-2.5 text-xs text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Identify critical regulatory, channel, and working capital dependencies</span>
+                <div className="text-2xl font-extrabold text-[#020617] tracking-tight">
+                  {card.value}
                 </div>
-                <div className="flex items-start gap-2.5 text-xs text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Strictly confidential architectural review under mutual corporate NDA</span>
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+                  <span>{card.goal}</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
                 </div>
               </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to="/book-consultation"
-                  className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-sm transition-all shadow-lg shadow-blue-600/30 inline-flex items-center gap-2 group cursor-pointer"
-                >
-                  <span>Discuss Your Expansion Strategy</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-
-                <a
-                  href="#capabilities-overview"
-                  className="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-sm transition-all cursor-pointer"
-                >
-                  <span>Explore All Capabilities</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Live Working Consultation Form */}
-            <div className="lg:col-span-6">
-              <GlobalExpansionIntakeForm
-                pageContext="Global Business Acceleration Hub"
-                defaultChallenge="Comprehensive international expansion assessment across target corridors"
-                buttonText="Request Confidential Expansion Briefing"
-              />
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
+      {/* SECTION 07 – CONSULTATION CTA */}
+      <section id="consultation" className="py-10 sm:py-12 bg-[#020617] text-white scroll-mt-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-3">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-blue-400">
+              Executive Consultation
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-heading">
+              Plan Your Next International Expansion Corridor
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Review country feasibility, buyer demand, partner channels, and financial readiness
+              with senior expansion architects.
+            </p>
+            <div className="pt-1">
+              <Link
+                to="/book-consultation"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-600 text-white text-xs sm:text-sm font-bold transition-colors"
+              >
+                <span>Book Formal Consultation</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <GlobalExpansionIntakeForm
+              pageContext="Global Business Acceleration Hub"
+              defaultChallenge="International market prioritization and commercial readiness"
+            />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

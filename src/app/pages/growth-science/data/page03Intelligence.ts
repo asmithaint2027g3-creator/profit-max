@@ -47,9 +47,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "revenue-data-intelligence",
-      "slug": "revenue-data-intelligence",
-      "title": "Revenue Data Intelligence",
+      "id": "forensic-funnel-telemetry",
+      "slug": "forensic-funnel-telemetry",
+      "title": "Forensic Funnel Telemetry",
       "businessQuestion": "How do you synthesize disparate GTM data into a verified, single source of commercial truth?",
       "explanation": "Consolidates, cleanses, and unifies commercial transaction data, marketing attribution signals, and product usage metrics into an auditable intelligence foundation.",
       "topics": [
@@ -132,9 +132,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "customer-economics-intelligence",
-      "slug": "customer-economics-intelligence",
-      "title": "Customer Economics Intelligence",
+      "id": "multi-touch-signal-attribution",
+      "slug": "multi-touch-signal-attribution",
+      "title": "Multi-Touch Signal Attribution",
       "businessQuestion": "Which specific accounts build enterprise equity versus draining capital through hidden cost-to-serve?",
       "explanation": "Analyzes unit economics across customer acquisition costs, multi-year retention compounding, net revenue retention (NRR), and account-level gross margins.",
       "topics": [
@@ -217,9 +217,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "market-intelligence",
-      "slug": "market-intelligence",
-      "title": "Market Intelligence",
+      "id": "predictive-pipeline-cohort-tracking",
+      "slug": "predictive-pipeline-cohort-tracking",
+      "title": "Predictive Pipeline Cohort Tracking",
       "businessQuestion": "How are industry shifts, buyer budgets, and macro trends impacting your market opportunity?",
       "explanation": "Monitors addressable industry dynamics, regulatory shifts, budget cycles, and macroeconomic factors to anticipate market expansion opportunities.",
       "topics": [
@@ -302,9 +302,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "demand-intelligence",
-      "slug": "demand-intelligence",
-      "title": "Demand Intelligence",
+      "id": "dark-funnel-traffic-de-anonymization",
+      "slug": "dark-funnel-traffic-de-anonymization",
+      "title": "Dark-Funnel Traffic De-Anonymization",
       "businessQuestion": "Which prospective accounts exhibit genuine in-market buying signals versus casual passive interest?",
       "explanation": "Consolidates first-party telemetry, commercial research spikes, hiring trends, and dark-funnel buying signals to identify active buying committee intent.",
       "topics": [
@@ -387,9 +387,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "pipeline-intelligence",
-      "slug": "pipeline-intelligence",
-      "title": "Pipeline Intelligence",
+      "id": "buyer-velocity-benchmarking",
+      "slug": "buyer-velocity-benchmarking",
+      "title": "Buyer Velocity Benchmarking",
       "businessQuestion": "Where is real revenue probability concentrated in your active sales pipeline?",
       "explanation": "Analyzes opportunity progression, stage transition velocity, stakeholder multi-threading, and deal risk factors to separate genuine deals from phantom pipeline.",
       "topics": [
@@ -472,9 +472,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-performance-intelligence",
-      "slug": "revenue-performance-intelligence",
-      "title": "Revenue Performance Intelligence",
+      "id": "deal-slip-forensics-and-telemetry",
+      "slug": "deal-slip-forensics-and-telemetry",
+      "title": "Deal Slip Forensics & Telemetry",
       "businessQuestion": "How do individual reps, regional territories, and solution lines perform against empirical benchmarks?",
       "explanation": "Evaluates commercial productivity, quota attainment dispersion, conversion variance, and coaching opportunities across sales teams and territories.",
       "topics": [
@@ -557,9 +557,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "competitive-revenue-intelligence",
-      "slug": "competitive-revenue-intelligence",
-      "title": "Competitive Revenue Intelligence",
+      "id": "win-loss-decision-graph",
+      "slug": "win-loss-decision-graph",
+      "title": "Win-Loss Decision Graph",
       "businessQuestion": "Why are you winning or losing against specific competitors, and at what price concessions?",
       "explanation": "Tracks competitor positioning, pricing moves, win/loss telemetry, and displacement vulnerabilities to dominate head-to-head enterprise evaluations.",
       "topics": [
@@ -642,9 +642,9 @@ export const page03IntelligenceData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "executive-revenue-insights",
-      "slug": "executive-revenue-insights",
-      "title": "Executive Revenue Insights",
+      "id": "executive-attribution-hud",
+      "slug": "executive-attribution-hud",
+      "title": "Executive Attribution HUD",
       "businessQuestion": "How do you distill millions of commercial data points into high-conviction C-suite decisions?",
       "explanation": "Synthesizes complex commercial telemetry into actionable executive briefings, board-level narratives, risk radars, and strategic capital allocation guidance.",
       "topics": [

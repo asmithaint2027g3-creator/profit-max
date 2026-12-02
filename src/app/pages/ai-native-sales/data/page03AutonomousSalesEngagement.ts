@@ -45,8 +45,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "hyper-personalization-engine",
-      "title": "Hyper-Personalization Engine",
+      "id": "hyper-personalized-account-messaging",
+      "title": "Hyper-Personalized Account Messaging",
       "badge": "Contextual Synthesis",
       "businessQuestion": "How do we tailor every email, deck, and proposal to the exact business imperatives of each stakeholder persona?",
       "description": "Generates persona-specific commercial messaging grounded in real-time company filings, executive priorities, and competitive context.",
@@ -80,8 +80,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "autonomous-email-engagement",
-      "title": "Autonomous Email Engagement",
+      "id": "multi-threaded-stakeholder-outreach",
+      "title": "Multi-Threaded Stakeholder Outreach",
       "badge": "Governed Inboxing",
       "businessQuestion": "How can we maintain consistent, context-aware email dialogues with enterprise buyers while strictly preserving domain reputation?",
       "description": "Governed email engagement workflows that adjust cadence frequency, messaging angles, and tone based on real-time buyer engagement telemetry.",
@@ -115,8 +115,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "ai-sales-outreach",
-      "title": "AI Sales Outreach",
+      "id": "dynamic-objection-handling-engine",
+      "title": "Dynamic Objection Handling Engine",
       "badge": "Multi-Touch Orchestration",
       "businessQuestion": "What is the optimal combination of phone, email, social, and executive touches required to connect with target decision-makers?",
       "description": "Coordinates multi-touch outreach campaigns synchronizing email, LinkedIn touches, direct mail gifts, and executive phone outreach.",
@@ -150,8 +150,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "conversation-intelligence",
-      "title": "Conversation Intelligence",
+      "id": "buyer-cadence-adaptation",
+      "title": "Buyer Cadence Adaptation",
       "badge": "Live Transcription",
       "businessQuestion": "What critical buyer objections, competitor claims, and budget parameters were discussed during our customer discovery calls?",
       "description": "Transcribes, analyzes, and summarizes sales calls in real time, automatically extracting action items, buying committee roles, and risk signals.",
@@ -185,8 +185,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "multichannel-engagement",
-      "title": "Multichannel Engagement",
+      "id": "context-aware-meeting-prep-briefs",
+      "title": "Context-Aware Meeting Prep Briefs",
       "badge": "Unified Touchpoints",
       "businessQuestion": "How can we maintain seamless conversational continuity when buyers switch between email, SMS, LinkedIn, and web chat?",
       "description": "Unifies buyer touchpoints across all digital channels into a singular conversation thread, ensuring context is never lost during channel transitions.",
@@ -220,8 +220,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "buyer-enablement-engine",
-      "title": "Buyer Enablement Engine",
+      "id": "automated-follow-up-generation",
+      "title": "Automated Follow-Up Generation",
       "badge": "Digital Sales Rooms",
       "businessQuestion": "How can we empower internal champions with the exact ROI tools, security briefs, and architecture decks required to sell internally?",
       "description": "Provisions personalized Digital Sales Rooms (DSRs) equipped with mutual action plans, interactive ROI calculators, and security compliance whitepapers.",
@@ -255,8 +255,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "stakeholder-consensus-acceleration",
-      "title": "Stakeholder Consensus Acceleration",
+      "id": "cross-corridor-language-localization",
+      "title": "Cross-Corridor Language Localization",
       "badge": "Consensus AI",
       "businessQuestion": "How do we identify and bridge conflicting priorities between finance, security, engineering, and business champions in enterprise deals?",
       "description": "Maps conflicting committee priorities, identifies unaddressed stakeholder concerns, and recommends compromise frameworks to build unanimous consensus.",
@@ -290,8 +290,8 @@ export const page03AutonomousSalesEngagement: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "intelligent-follow-up-automation",
-      "title": "Intelligent Follow-Up Automation",
+      "id": "executive-ghostwriting-assistant",
+      "title": "Executive Ghostwriting Assistant",
       "badge": "Smart Cadences",
       "businessQuestion": "How do we ensure every meeting commitment, document request, and prospect inquiry is fulfilled within minutes rather than days?",
       "description": "Generates context-aware follow-up packages containing exact meeting summaries, requested technical links, and confirmed next-step timelines.",

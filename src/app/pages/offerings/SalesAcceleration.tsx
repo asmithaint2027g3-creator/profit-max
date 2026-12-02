@@ -1,285 +1,378 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, TrendingUp, Users, Shield, AlertCircle, CheckCircle2, ChevronRight
+  AlertCircle,
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  ChevronRight,
+  TrendingUp,
+  Users
 } from 'lucide-react';
 import { salesAccelerationData } from '../../../data/offerings/salesAccelerationData';
-import { SalesAccelerationVisual } from '../../components/offerings/visuals/OfferingVisuals';
+import { submenuKpisById } from '../../../data/offerings/submenuKpis';
 import OfferingsIntakeForm from '../../components/forms/OfferingsIntakeForm';
-import {
-  useCapabilityHashNavigation,
-  CapabilityBusinessDetail,
-  CategoryUsersAndKpis
-} from '../../components/offerings/CapabilityExplorerUtils';
+import { CategoryUsersAndKpis } from '../../components/offerings/CapabilityExplorerUtils';
+
+const PIPELINE_STAGES = [
+  {
+    step: '01',
+    title: 'Qualification',
+    gate: 'Verified ICP fit & pain urgency'
+  },
+  {
+    step: '02',
+    title: 'Discovery & Proof',
+    gate: 'Quantified business case & scope'
+  },
+  {
+    step: '03',
+    title: 'Buying Committee',
+    gate: 'Multi-threaded sponsor alignment'
+  },
+  {
+    step: '04',
+    title: 'Commercial Case',
+    gate: 'ROI validation & pricing guardrails'
+  },
+  {
+    step: '05',
+    title: 'Contract Close',
+    gate: 'Security, legal & procurement sign-off'
+  }
+];
+
+const STAKEHOLDER_ROLES = [
+  {
+    role: 'Economic Buyer (CRO / CFO / VP)',
+    concern: 'Capital return, margin impact, and strategic alignment.',
+    enablement: 'Quantified business cases and clear ROI framing.'
+  },
+  {
+    role: 'Internal Champion (Director / VP)',
+    concern: 'Solving operational bottlenecks without political risk.',
+    enablement: 'Internal executive briefs and stakeholder alignment.'
+  },
+  {
+    role: 'Technical & Security Evaluators',
+    concern: 'Integration effort, data privacy, and reliability.',
+    enablement: 'Streamlined security docs and architecture validation.'
+  },
+  {
+    role: 'Procurement & Legal Review',
+    concern: 'Contract terms, pricing governance, and speed.',
+    enablement: 'Clear pricing guardrails and automated proposal rooms.'
+  }
+];
 
 export default function SalesAcceleration() {
   const data = salesAccelerationData;
-  const { expandedCapId, setExpandedCapId, scrollToSection } = useCapabilityHashNavigation(data);
-  const [activeStakeholder, setActiveStakeholder] = useState<'economic' | 'champion' | 'technical' | 'procurement'>('economic');
+  const location = useLocation();
 
-  const selectedCap = data.capabilities.find((c) => c.id === expandedCapId) || data.capabilities[0];
-
-  const navItems = [
-    { id: 'sales-intelligence', label: 'Sales Intelligence' },
-    { id: 'deal-lifecycle', label: 'Deal Lifecycle' },
-    { id: 'buying-committee', label: 'Buying Committee' },
-    { id: 'deal-risk', label: 'Deal Risk' },
-    { id: 'capabilities', label: 'Sales Execution' },
-    { id: 'performance', label: 'Performance' }
-  ];
-
-  const stakeholderMap = {
-    economic: {
-      role: 'Economic Buyer (CRO / CFO / VP)',
-      concern: 'Capital return, margin impact, and strategic alignment.',
-      enablement: 'Equip reps with quantified business cases and clear ROI framing.'
-    },
-    champion: {
-      role: 'Internal Champion (Director / VP)',
-      concern: 'Solving operational bottlenecks without political risk.',
-      enablement: 'Provide internal executive briefs and stakeholder alignment materials.'
-    },
-    technical: {
-      role: 'Technical & Security Evaluators',
-      concern: 'Integration effort, data privacy, and system reliability.',
-      enablement: 'Automate security documentation and architectural validation responses.'
-    },
-    procurement: {
-      role: 'Procurement & Legal Review',
-      concern: 'Contract terms, pricing governance, and approval speed.',
-      enablement: 'Enforce clear pricing guardrails and streamlined proposal workflows.'
+  useEffect(() => {
+    document.title = `${data.title} | ProfitMachines Offerings`;
+    if (location.hash) {
+      const id = location.hash.replace(/^#/, '');
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    } else {
+      window.scrollTo(0, 0);
     }
-  };
+  }, [location.hash, data.title]);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans">
-      {/* ── SALES COMMAND CENTER HERO ── */}
-      <section id="sales-intelligence" className="bg-[#0F172A] text-white pt-20 pb-8 sm:pt-24 sm:pb-10 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mb-5">
-            <Link to="/offerings" className="hover:text-blue-400 transition-colors">Offerings</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-            <span className="text-blue-400 font-bold">{data.title}</span>
+    <div className="min-h-screen bg-white text-[#0F172A] font-sans">
+      {/* SECTION 01 – SPLIT-SCREEN PIPELINE HERO + KPI STRIP */}
+      <section
+        id="sales-intelligence"
+        className="bg-white pt-16 pb-8 sm:pt-20 sm:pb-10 border-b border-[#E2E8F0]"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <Link to="/offerings" className="hover:text-[#2563EB] transition-colors">
+              Offerings
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-[#2563EB] font-bold">{data.title}</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-[11px] font-bold uppercase tracking-wider">
                 <TrendingUp className="w-3.5 h-3.5" />
-                <span>Sales Command & Deal Execution</span>
+                <span>Sales Command &amp; Deal Execution</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading leading-[1.12]">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#020617] tracking-tight font-heading leading-[1.1]">
                 Advance Complex Deals With Clarity and Execution Discipline.
               </h1>
-              <p className="text-base text-slate-300 leading-relaxed">
-                Improve sales execution, opportunity conversion, and deal progression across multi-stakeholder enterprise buying committees.
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Improve sales execution, opportunity conversion, and deal progression across
+                multi-stakeholder enterprise buying committees.
               </p>
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   to="/book-consultation"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-blue-500 text-white text-sm font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors"
                 >
                   <span>Book Consultation</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href="#buying-committee"
-                  onClick={(e) => scrollToSection(e, 'buying-committee')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-sm font-bold transition-all"
+                  href="#capabilities"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#020617] border border-[#E2E8F0] text-xs sm:text-sm font-bold transition-colors"
                 >
-                  <span>Explore Buying Committee Map</span>
+                  <span>Explore Sales Capabilities</span>
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="rounded-2xl overflow-hidden border border-slate-700 shadow-2xl bg-slate-950 aspect-[16/10]">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm bg-slate-50 p-2.5 sm:p-3 aspect-[16/9]">
                 <img
                   src="/images/offerings/sales-acceleration.jpg"
                   alt="Enterprise sales pipeline progression and buying committee alignment"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover rounded-xl"
                 />
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* ── DEAL LIFECYCLE & OPPORTUNITY PROGRESSION ── */}
-      <section id="deal-lifecycle" className="py-8 sm:py-10 bg-white border-b border-slate-200 scroll-mt-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-6 space-y-4">
-              <span className="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-widest block">
-                Deal Lifecycle Progression
+          {/* 4-Card Executive Sales KPI Strip (Exact Approved keyStats) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span className="font-bold uppercase tracking-wider text-[#2563EB]">
+                Sales Performance Indicators
               </span>
-              <h2 className="text-3xl font-extrabold text-slate-900 font-heading">
-                Spot Deal Friction Before Quarter-End Slippage
-              </h2>
-              <p className="text-base text-slate-600 leading-relaxed">
-                Most stalled deals fail silently weeks before the close date. We evaluate stakeholder engagement, stage-exit criteria, and competitive risk continuously across the deal lifecycle.
-              </p>
-              <div className="space-y-2.5 pt-2">
-                {[
-                  'Objective stage-exit verification across every deal stage',
-                  'Early detection of single-threaded or inactive opportunities',
-                  'Automated meeting preparation and follow-up workflow support'
-                ].map((pt) => (
-                  <div key={pt} className="flex items-start gap-2.5 text-sm text-slate-700">
-                    <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-1" />
-                    <span>{pt}</span>
-                  </div>
-                ))}
-              </div>
+              <span></span>
             </div>
-            <div className="lg:col-span-6">
-              <SalesAccelerationVisual />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── INTERACTIVE BUYING COMMITTEE RELATIONSHIP MAP ── */}
-      <section id="buying-committee" className="py-8 sm:py-10 bg-slate-50 border-b border-slate-200 scroll-mt-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-8">
-            <span className="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-widest block mb-2">
-              Buying Committee Alignment
-            </span>
-            <h2 className="text-3xl font-extrabold text-slate-900 font-heading mb-3">
-              Engage Every Decision-Maker in Complex Deals
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              {([
-                { key: 'economic', title: 'Economic Buyer', sub: 'CRO / CFO / VP' },
-                { key: 'champion', title: 'Internal Champion', sub: 'Operational Lead' },
-                { key: 'technical', title: 'Technical & Security', sub: 'IT / InfoSec' },
-                { key: 'procurement', title: 'Procurement & Legal', sub: 'Commercial Review' }
-              ] as const).map((node) => (
-                <button
-                  key={node.key}
-                  type="button"
-                  onClick={() => setActiveStakeholder(node.key)}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    activeStakeholder === node.key
-                      ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-md'
-                      : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400'
-                  }`}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {data.keyStats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="p-4 rounded-xl bg-slate-50 border border-[#E2E8F0] border-t-2 border-t-[#2563EB] flex flex-col justify-between gap-1.5"
                 >
-                  <Users className={`w-5 h-5 mb-2 ${activeStakeholder === node.key ? 'text-blue-200' : 'text-[#2563EB]'}`} />
-                  <div className="text-sm font-bold">{node.title}</div>
-                  <div className={`text-xs mt-0.5 ${activeStakeholder === node.key ? 'text-blue-100' : 'text-slate-500'}`}>
-                    {node.sub}
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#020617]">{stat.label}</span>
+                    <BarChart3 className="w-4 h-4 text-[#2563EB]" />
                   </div>
-                </button>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#2563EB] tracking-tight">
+                    {stat.metric}
+                  </div>
+                  <p className="text-xs text-slate-600 leading-snug">{stat.context}</p>
+                </div>
               ))}
             </div>
-
-            <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563EB] block mb-1">
-                  Stakeholder Alignment Playbook
-                </span>
-                <h3 className="text-2xl font-extrabold text-slate-900 font-heading mb-4">
-                  {stakeholderMap[activeStakeholder].role}
-                </h3>
-                <div className="space-y-4 text-sm">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <strong className="text-slate-900 block mb-1">Primary Decision Priority:</strong>
-                    <span className="text-slate-600">{stakeholderMap[activeStakeholder].concern}</span>
-                  </div>
-                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/70">
-                    <strong className="text-emerald-900 block mb-1">How ProfitMachines Equips Your Rep:</strong>
-                    <span className="text-slate-700">{stakeholderMap[activeStakeholder].enablement}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* ── DEAL RISK DIAGNOSTICS ── */}
-      <section id="deal-risk" className="py-12 sm:py-14 bg-white border-b border-slate-200 scroll-mt-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold text-slate-900 font-heading mb-6">
-            Common Deal Execution Bottlenecks Solved
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {data.challenges.slice(0, 3).map((ch) => (
-              <div key={ch.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                <AlertCircle className="w-5 h-5 text-rose-600 mb-3" />
-                <h3 className="text-base font-bold text-slate-900 mb-2">{ch.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">{ch.situation}</p>
-                <div className="text-xs font-semibold text-[#2563EB] pt-3 border-t border-slate-200">
-                  {ch.requiredExecutiveDecision}
+      {/* SECTION 02 – HORIZONTAL 5-STAGE SALES JOURNEY */}
+      <section id="deal-lifecycle" className="py-7 sm:py-8 bg-slate-50/70 border-b border-[#E2E8F0] scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
+                Horizontal Sales Journey
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading mt-0.5">
+                From Lead Qualification to Contract Close
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {PIPELINE_STAGES.map((st, idx) => (
+              <div
+                key={st.step}
+                className="p-4 rounded-xl bg-white border border-[#E2E8F0] flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white text-[10px] font-bold">
+                    STAGE {st.step}
+                  </span>
+                  {idx < PIPELINE_STAGES.length - 1 && (
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 hidden lg:block" />
+                  )}
                 </div>
+                <div className="text-sm font-extrabold text-[#020617] font-heading">{st.title}</div>
+                <p className="text-xs text-slate-600 leading-snug">{st.gate}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CAPABILITY EXPLORER (GROUPED HORIZONTAL PILLS + DETAIL STAGE, ALL 10 ANCHORS) ── */}
-      <section id="capabilities" className="py-8 sm:py-10 bg-slate-50 border-b border-slate-200 scroll-mt-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-8">
-            <span className="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-widest block mb-2">
-              Sales Execution Capabilities
+      {/* SECTION 03 – BUYING COMMITTEE MATRIX + DEAL FRICTION */}
+      <section id="buying-committee" className="py-8 bg-white border-b border-[#E2E8F0] scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left 7 cols: 4 Buying Committee Stakeholder Cards */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                <Users className="w-4 h-4" />
+                <span>Buying Committee Alignment</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {STAKEHOLDER_ROLES.map((item) => (
+                  <div
+                    key={item.role}
+                    className="p-4 rounded-xl bg-slate-50 border border-[#E2E8F0] space-y-1.5"
+                  >
+                    <h3 className="text-sm font-extrabold text-[#020617] font-heading">
+                      {item.role}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-snug">{item.concern}</p>
+                    <div className="text-[11px] font-semibold text-[#2563EB] pt-1">
+                      Enablement: {item.enablement}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right 5 cols: 3 Concise Deal Friction Signals */}
+            <div id="deal-risk" className="lg:col-span-5 rounded-2xl bg-slate-50 border border-[#E2E8F0] p-5 space-y-3 flex flex-col justify-between scroll-mt-24">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+                <AlertCircle className="w-4 h-4 text-[#2563EB]" />
+                <span>Deal Friction Signals</span>
+              </div>
+              <div className="space-y-2.5">
+                {data.challenges.map((ch) => (
+                  <div key={ch.id} className="p-3 rounded-xl bg-white border border-[#E2E8F0] space-y-1">
+                    <div className="text-xs font-extrabold text-[#020617]">{ch.title}</div>
+                    <p className="text-[11px] text-slate-600 leading-snug">{ch.commercialConsequence}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 04 – COMPACT SALES EXECUTION CAPABILITIES (SIDEBAR INDEX + CONCISE CARDS) */}
+      <section id="capabilities" className="py-8 sm:py-10 bg-slate-50/70 border-b border-[#E2E8F0] scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
+              Ten Sales Execution Capabilities
             </span>
-            <h2 className="text-3xl font-extrabold text-slate-900 font-heading">
-              Ten Sales Acceleration Capabilities
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading mt-0.5">
+              Deal Intelligence, Enablement &amp; Velocity Controls
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-6">
-            {data.capabilities.map((cap, idx) => {
-              const isSelected = selectedCap.id === cap.id;
-              return (
-                <button
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Quick-Jump Navigation List */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl bg-white border border-[#E2E8F0] p-3 space-y-1">
+              {data.capabilities.map((cap, idx) => (
+                <a
                   key={cap.id}
-                  id={cap.id}
-                  type="button"
-                  onClick={() => setExpandedCapId(cap.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all scroll-mt-32 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-sm'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-blue-400'
-                  }`}
+                  href={`#${cap.id}`}
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-blue-50 text-xs font-bold text-[#020617] hover:text-[#2563EB] transition-colors"
                 >
-                  {String(idx + 1).padStart(2, '0')}. {cap.title}
-                </button>
-              );
-            })}
-          </div>
+                  <span className="truncate">
+                    <span className="text-[#2563EB] mr-2">{String(idx + 1).padStart(2, '0')}</span>
+                    {cap.title}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                </a>
+              ))}
+            </aside>
 
-          <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm">
-            <h3 className="text-2xl font-extrabold text-slate-900 font-heading mb-4">
-              {selectedCap.title}
-            </h3>
-            <CapabilityBusinessDetail cap={selectedCap} />
+            {/* Right Concise Capability Cards (No Detailed Step Essays) */}
+            <div className="lg:col-span-8 space-y-3.5">
+              {data.capabilities.map((cap, idx) => {
+                const kpiList = submenuKpisById[cap.id] || [];
+                return (
+                  <article
+                    key={cap.id}
+                    id={cap.id}
+                    className="rounded-2xl bg-white border border-[#E2E8F0] p-5 space-y-3.5 scroll-mt-24 shadow-2xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white text-[11px] font-bold">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+                          {cap.groupName}
+                        </span>
+                      </div>
+                      {cap.relatedCapabilities[0] && (
+                        <Link
+                          to={cap.relatedCapabilities[0].path}
+                          className="text-[11px] font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>{cap.relatedCapabilities[0].name}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="text-lg font-extrabold text-[#020617] font-heading">
+                        {cap.title}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] text-slate-600 mt-1 leading-relaxed">
+                        {cap.shortSummary}
+                      </p>
+                    </div>
+
+                    {/* Deliverables */}
+                    <div className="flex flex-wrap gap-2">
+                      {cap.deliverables.map((del) => (
+                        <span
+                          key={del}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-[#E2E8F0] text-[11px] font-semibold text-[#020617]"
+                        >
+                          <CheckCircle2 className="w-3 h-3 text-[#2563EB] shrink-0" />
+                          <span>{del}</span>
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* KPI Value Cards */}
+                    {kpiList.length > 0 && (
+                      <div className="pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {kpiList.slice(0, 3).map((kpi, kIdx) => (
+                          <div
+                            key={kIdx}
+                            className="p-2.5 rounded-xl bg-slate-50 border border-[#E2E8F0] flex items-center justify-between gap-2"
+                          >
+                            <span className="text-[11px] font-bold text-[#020617] leading-tight">
+                              {kpi.name}
+                            </span>
+                            <span className="text-sm font-extrabold text-[#2563EB] shrink-0">
+                              {kpi.illustrativeValue}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── TARGET USERS & KPI MEASUREMENT FRAMEWORK ── */}
-      <section className="py-8 sm:py-10 bg-white border-b border-slate-200">
+      {/* SECTION 05 – CORE KPIS & CONSULTATION */}
+      <section className="py-8 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <CategoryUsersAndKpis data={data} theme="light" layoutStyle="formula-panels" />
+          <CategoryUsersAndKpis data={data} theme="light" layoutStyle="grouped-cards" />
         </div>
       </section>
 
-      {/* ── PERFORMANCE & CONVERSION ── */}
-      <section id="performance" className="py-8 sm:py-10 bg-[#020617] text-white scroll-mt-28">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-6">
-          <h2 className="text-3xl font-extrabold text-white font-heading mb-3">
-            Accelerate Your Enterprise Sales Motion
+      <section id="performance" className="py-9 bg-slate-50/70 scroll-mt-24">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-5">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading mb-2">
+            Accelerate Deal Velocity &amp; Win Rates
           </h2>
-          <p className="text-base text-slate-300">
-            Schedule a consultation to inspect deal progression, buying committee coverage, and conversion playbooks.
+          <p className="text-sm text-slate-600">
+            Schedule a diagnostic review of your opportunity pipeline, stage gates, and forecast
+            reliability.
           </p>
         </div>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -45,8 +45,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "gtm-strategy-intelligence",
-      "title": "GTM Strategy Intelligence",
+      "id": "unified-revenue-telemetry-hud",
+      "title": "Unified Revenue Telemetry HUD",
       "badge": "Strategic Vision",
       "businessQuestion": "What are the macro market shifts, segment growth rates, and competitive moves that should guide our long-term commercial strategy?",
       "description": "Synthesizes market demand trends, regulatory shifts, competitor strategies, and customer unit economics into actionable GTM strategic roadmaps.",
@@ -80,8 +80,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "gtm-planning-engine",
-      "title": "GTM Planning Engine",
+      "id": "continuous-commercial-friction-audit",
+      "title": "Continuous Commercial Friction Audit",
       "badge": "Dynamic Modeling",
       "businessQuestion": "How should we allocate sales headcount, territory quotas, and marketing budgets to maximize annual recurring revenue growth?",
       "description": "Simulates revenue scenarios, models territory capacity, optimizes quota distribution, and aligns marketing spend with verified pipeline velocity.",
@@ -115,8 +115,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "gtm-execution-orchestration",
-      "title": "GTM Execution Orchestration",
+      "id": "quota-capacity-ramp-modeling",
+      "title": "Quota Capacity & Ramp Modeling",
       "badge": "Unified Execution",
       "businessQuestion": "How can we ensure marketing, sales development, field sales, partners, and customer success execute in perfect daily harmony?",
       "description": "Orchestrates cross-functional workflows, synchronizing campaign launches, lead handoffs, customer onboarding, and renewal milestones.",
@@ -150,8 +150,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-command-center",
-      "title": "Revenue Command Center",
+      "id": "board-ready-forecast-generator",
+      "title": "Board-Ready Forecast Generator",
       "badge": "Real-Time Telemetry",
       "businessQuestion": "What is the real-time operational health of our complete global revenue engine right now?",
       "description": "Provides executive leadership with an interactive mission control dashboard visualizing live pipeline, conversion velocity, and revenue landing numbers.",
@@ -185,8 +185,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "marketing-to-sales-alignment",
-      "title": "Marketing-to-Sales Alignment",
+      "id": "commercial-stack-cost-optimizer",
+      "title": "Commercial Stack Cost Optimizer",
       "badge": "SLA Enforcement",
       "businessQuestion": "Are marketing and sales aligned on identical ICP definitions, lead qualification criteria, and response time SLAs?",
       "description": "Enforces shared service level agreements (SLAs): verifies lead qualification objectively, routes leads in seconds, and tracks sales follow-up compliance.",
@@ -220,8 +220,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "gtm-performance-intelligence",
-      "title": "GTM Performance Intelligence",
+      "id": "ai-agent-swarm-orchestrator",
+      "title": "AI Agent Swarm Orchestrator",
       "badge": "Attribution & ROI",
       "businessQuestion": "Which acquisition channels, content assets, and sales plays produce the highest return on investment and customer lifetime value?",
       "description": "Performs multi-touch revenue attribution across all customer touchpoints, measuring true CAC payback, margin contribution, and LTV by channel.",
@@ -255,8 +255,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "autonomous-workflow-orchestration",
-      "title": "Autonomous Workflow Orchestration",
+      "id": "cross-functional-goal-alignment-tracker",
+      "title": "Cross-Functional Goal Alignment Tracker",
       "badge": "Event-Driven GTM",
       "businessQuestion": "How can we automate complex, multi-system operational tasks without human reps acting as manual data entry middleware?",
       "description": "Executes event-driven workflows across CRM, billing, email, calendar, and analytics tools, automating administrative tasks with zero friction.",
@@ -290,8 +290,8 @@ export const page09AutonomousGtmCommandCenter: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-decision-intelligence",
-      "title": "Revenue Decision Intelligence",
+      "id": "executive-strategic-decision-copilot",
+      "title": "Executive Strategic Decision Copilot",
       "badge": "Executive Copilot",
       "businessQuestion": "What are the mathematically optimal decisions regarding pricing, territory expansion, and resource allocation to hit our 3-year targets?",
       "description": "Delivers executive decision-support models evaluating complex trade-offs between growth velocity, profitability, discount rates, and headcount.",

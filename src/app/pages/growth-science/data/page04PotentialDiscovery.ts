@@ -46,9 +46,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "total-addressable-market-discovery",
-      "slug": "total-addressable-market-discovery",
-      "title": "Total Addressable Market Discovery",
+      "id": "tam-sam-som-algorithmic-slicing",
+      "slug": "tam-sam-som-algorithmic-slicing",
+      "title": "TAM/SAM/SOM Algorithmic Slicing",
       "businessQuestion": "What is the true, defensible economic ceiling of your addressable market opportunity?",
       "explanation": "Systematically bounds and sizes total market demand using bottom-up account aggregation, firmographic qualification, and willingness-to-pay elasticity modeling.",
       "topics": [
@@ -131,9 +131,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "serviceable-market-analysis",
-      "slug": "serviceable-market-analysis",
-      "title": "Serviceable Market Analysis",
+      "id": "latent-account-capacity-modeling",
+      "slug": "latent-account-capacity-modeling",
+      "title": "Latent Account Capacity Modeling",
       "businessQuestion": "Which specific portion of the total market can your current commercial engine realistically serve?",
       "explanation": "Filters total market demand down to the Serviceable Available Market (SAM) based on geographic presence, sales channel reach, and technical delivery capacity.",
       "topics": [
@@ -216,9 +216,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "white-space-intelligence",
-      "slug": "white-space-intelligence",
-      "title": "White Space Intelligence",
+      "id": "uncaptured-pricing-headroom-finder",
+      "slug": "uncaptured-pricing-headroom-finder",
+      "title": "Uncaptured Pricing Headroom Finder",
       "businessQuestion": "Where are the uncontested, high-margin market spaces overlooked by major competitors?",
       "explanation": "Identifies underserved customer micro-segments, emerging workflow gaps, and unaddressed commercial requirements where pricing power and win rates are maximized.",
       "topics": [
@@ -301,9 +301,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "untapped-demand-discovery",
-      "slug": "untapped-demand-discovery",
-      "title": "Untapped Demand Discovery",
+      "id": "territory-white-space-mapping",
+      "slug": "territory-white-space-mapping",
+      "title": "Territory White-Space Mapping",
       "businessQuestion": "How do you capture emerging buyer demand before formal RFPs appear on competitor radars?",
       "explanation": "Monitors regulatory changes, new executive mandates, technology upgrades, and dark-funnel research to capture early-stage buyer demand before competitive bidding begins.",
       "topics": [
@@ -386,9 +386,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "customer-potential-mapping",
-      "slug": "customer-potential-mapping",
-      "title": "Customer Potential Mapping",
+      "id": "product-cross-sell-frontier-analysis",
+      "slug": "product-cross-sell-frontier-analysis",
+      "title": "Product Cross-Sell Frontier Analysis",
       "businessQuestion": "Which existing accounts hold massive unharvested cross-sell and expansion headroom?",
       "explanation": "Maps organizational hierarchies, subsidiary entities, operational divisions, and product utilization across active accounts to quantify wallet-share expansion potential.",
       "topics": [
@@ -471,9 +471,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "market-opportunity-prioritization",
-      "slug": "market-opportunity-prioritization",
-      "title": "Market Opportunity Prioritization",
+      "id": "market-adjacency-exploitation-score",
+      "slug": "market-adjacency-exploitation-score",
+      "title": "Market Adjacency Exploitation Score",
       "businessQuestion": "How do you mathematically rank competing market opportunities based on fit, value, and feasibility?",
       "explanation": "Ranks commercial growth opportunities using multi-criteria decision matrices, balancing market size, competitive intensity, customer acquisition friction, and margin potential.",
       "topics": [
@@ -556,9 +556,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "revenue-opportunity-modeling",
-      "slug": "revenue-opportunity-modeling",
-      "title": "Revenue Opportunity Modeling",
+      "id": "customer-cohort-capacity-index",
+      "slug": "customer-cohort-capacity-index",
+      "title": "Customer Cohort Capacity Index",
       "businessQuestion": "How do you construct rigorous financial projections for new revenue streams under uncertainty?",
       "explanation": "Builds detailed parametric financial models simulating adoption pacing, price realization, churn decay, and contribution margins for proposed commercial opportunities.",
       "topics": [
@@ -641,9 +641,9 @@ export const page04PotentialDiscoveryData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "growth-potential-forecasting",
-      "slug": "growth-potential-forecasting",
-      "title": "Growth Potential Forecasting",
+      "id": "executive-growth-potential-brief",
+      "slug": "executive-growth-potential-brief",
+      "title": "Executive Growth Potential Brief",
       "businessQuestion": "How do you model multi-year corporate growth trajectories based on empirical market and customer dynamics?",
       "explanation": "Combines addressable market penetration, customer cohort expansion, and new product pipeline into integrated multi-year enterprise growth forecasts.",
       "topics": [

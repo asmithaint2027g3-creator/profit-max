@@ -45,8 +45,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "pricing-strategy-intelligence",
-      "title": "Pricing Strategy Intelligence",
+      "id": "dynamic-willingness-to-pay-estimation",
+      "title": "Dynamic Willingness-to-Pay Estimation",
       "badge": "Packaging & Tiers",
       "businessQuestion": "What pricing architecture, packaging tiers, and metric drivers will maximize long-term enterprise contract value?",
       "description": "Evaluates customer usage telemetry, feature value attribution, and willingness-to-pay benchmarks to structure optimized pricing tiers.",
@@ -80,8 +80,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "dynamic-pricing-intelligence",
-      "title": "Dynamic Pricing Intelligence",
+      "id": "value-based-discount-governance",
+      "title": "Value-Based Discount Governance",
       "badge": "Contextual Pricing",
       "businessQuestion": "What is the optimal, profit-maximizing price point for this specific customer based on their industry, size, and urgency?",
       "description": "Recommends deal-specific pricing parameters and package options based on real-time account firmographics, competitive pressure, and ROI potential.",
@@ -115,8 +115,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "price-optimization-engine",
-      "title": "Price Optimization Engine",
+      "id": "multi-tier-packaging-optimization",
+      "title": "Multi-Tier Packaging Optimization",
       "badge": "Elasticity Modeling",
       "businessQuestion": "How sensitive is our target market to price adjustments, and where can we increase rates without damaging win rates?",
       "description": "Continuously measures market price elasticity across industries, product modules, and regions, identifying opportunities for rate optimization.",
@@ -150,8 +150,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "value-based-pricing",
-      "title": "Value-Based Pricing",
+      "id": "cross-border-fx-price-harmonization",
+      "title": "Cross-Border FX & Price Harmonization",
       "badge": "ROI Architecture",
       "businessQuestion": "How can we quantify and prove the exact financial ROI our platform delivers to justify premium enterprise pricing?",
       "description": "Constructs bespoke, customer-specific economic business cases translating operational improvements into verified dollar savings.",
@@ -185,8 +185,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "deal-desk-intelligence",
-      "title": "Deal Desk Intelligence",
+      "id": "contract-expansion-yield-modeling",
+      "title": "Contract Expansion Yield Modeling",
       "badge": "Automated Approvals",
       "businessQuestion": "How can we streamline non-standard contract reviews and accelerate approvals from weeks to minutes?",
       "description": "Automates deal desk review workflows: evaluates custom terms, checks margin thresholds, and grants algorithmic approvals within governance guardrails.",
@@ -220,8 +220,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "discount-governance",
-      "title": "Discount Governance",
+      "id": "automated-price-escalation-enforcer",
+      "title": "Automated Price Escalation Enforcer",
       "badge": "Margin Protection",
       "businessQuestion": "How can we eliminate unauthorized discounting and ensure concessions are granted only in exchange for high-value customer give-gets?",
       "description": "Enforces algorithmic discount governance requiring quid-pro-quo concessions (longer contract terms, upfront cash, case study rights) for any price cut.",
@@ -255,8 +255,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "commercial-proposal-intelligence",
-      "title": "Commercial Proposal Intelligence",
+      "id": "margin-defense-against-procurement",
+      "title": "Margin Defense Against Procurement",
       "badge": "CPQ Automation",
       "businessQuestion": "How can reps generate flawless, legally compliant enterprise quotes and proposals in minutes without error?",
       "description": "Automates configure-price-quote (CPQ) workflows: generates bespoke, error-free commercial proposals, order forms, and statements of work.",
@@ -290,8 +290,8 @@ export const page06PricingIntelligence: AiSalesCapabilityPageData = {
       ]
     },
     {
-      "id": "revenue-leakage-detection",
-      "title": "Revenue Leakage Detection",
+      "id": "competitive-pricing-telemetry",
+      "title": "Competitive Pricing Telemetry",
       "badge": "Leakage Audit",
       "businessQuestion": "Where are unbilled usage, missed price uplifts, and unenforced contract renewals quietly draining ARR from our business?",
       "description": "Audits billing records, product usage telemetry, and contract addenda to detect uncollected revenue, expired discounts, and billing errors.",

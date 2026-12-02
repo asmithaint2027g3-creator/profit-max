@@ -2,295 +2,474 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Target, ShoppingBag, Building2, Zap, Rocket, Layers,
-  CheckCircle2, ChevronRight, BarChart3, TrendingUp, Users, Globe,
-  Shield, Cpu, Sparkles, DollarSign, Activity, Search, BookOpen,
-  HelpCircle, ArrowUpRight, Factory, HeartPulse, GraduationCap,
-  Briefcase, Network, Handshake, RefreshCw, Eye, Settings
+  CheckCircle2, ChevronRight, TrendingUp, Users, Globe, ShieldCheck,
+  Search, Gauge, HeartPulse, Eye, BookOpen, Compass, Activity
 } from 'lucide-react';
 
-const industries = [
+interface IndustryCardItem {
+  id: string;
+  path: string;
+  name: string;
+  eyebrow: string;
+  description: string;
+  challenges: string[];
+  visualSrc: string;
+  visualAlt: string;
+  icon: any;
+  accentBadge: string;
+}
+
+interface IndustryVerticalDetail {
+  num: string;
+  id: string;
+  name: string;
+  path: string;
+  headline: string;
+  description: string;
+  situations: string[];
+  painPoints: string[];
+  benefits: string[];
+  offeringImpacts: {
+    offering: string;
+    kpiName: string;
+    kpiMeasure: string;
+  }[];
+}
+
+const industryVerticalDetails: IndustryVerticalDetail[] = [
+  {
+    num: '01',
+    id: 'b2b',
+    name: 'B2B Businesses',
+    path: '/industries/b2b',
+    headline: 'Align Multi-Stakeholder Buying Committees and Shorten Complex Sales Cycles',
+    description:
+      'Designed for B2B organizations managing high-value, relationship-driven sales cycles across multiple decision-makers, technical evaluators, and procurement teams.',
+    situations: [
+      'Deals require consensus across finance, IT, operations, and executive sponsors.',
+      'Account executives spend excessive time on manual account research and deal prep.'
+    ],
+    painPoints: [
+      'Single-threaded deals stalling silently after initial discovery.',
+      'Inconsistent qualification and unpredictable quarter-end close rates.',
+      'Channel and partner overlap without clear attribution.'
+    ],
+    benefits: [
+      'Maps buying committee roles and engagement gaps before deals slip.',
+      'Standardizes stage exit criteria and executive business-case readiness.'
+    ],
+    offeringImpacts: [
+      {
+        offering: 'AI-Native Sales & Deal Execution',
+        kpiName: 'Sales Cycle Duration',
+        kpiMeasure: 'Tracks median days from qualified discovery to signed agreement.'
+      },
+      {
+        offering: 'Revenue Acceleration & Profit Pool Discovery',
+        kpiName: 'Multi-Thread Coverage',
+        kpiMeasure: 'Measures active stakeholder roles engaged per qualified opportunity.'
+      }
+    ]
+  },
+  {
+    num: '02',
+    id: 'enterprise',
+    name: 'Enterprise Organizations',
+    path: '/industries/enterprise',
+    headline: 'Unify Multi-Division Revenue Operations and Global Commercial Governance',
+    description:
+      'Built for large multi-business-unit enterprises seeking standardized RevOps telemetry, governed pricing floors, and coordinated global account expansion.',
+    situations: [
+      'Multiple regional divisions or acquired product lines run disconnected CRM workflows.',
+      'Leadership needs consolidated forecast confidence and margin governance across BUs.'
+    ],
+    painPoints: [
+      'Fragmented pipeline definitions across regions and business units.',
+      'Procurement and legal bottlenecks delaying late-stage enterprise signatures.',
+      'Ungoverned discounting eroding global gross margin.'
+    ],
+    benefits: [
+      'Establishes a unified commercial taxonomy and executive forecast cockpit.',
+      'Enforces price-floor guardrails and cross-BU account whitespace visibility.'
+    ],
+    offeringImpacts: [
+      {
+        offering: 'Executive Revenue Command Center',
+        kpiName: 'Forecast Variance',
+        kpiMeasure: 'Measures variance between committed forecast and realized quarterly revenue.'
+      },
+      {
+        offering: 'Value Capture & Pricing Governance',
+        kpiName: 'Realized Price Index',
+        kpiMeasure: 'Tracks net pocket price vs. list price after approved concessions.'
+      }
+    ]
+  },
+  {
+    num: '03',
+    id: 'b2c',
+    name: 'B2C & Consumer-Facing Businesses',
+    path: '/industries/b2c',
+    headline: 'Connect Omnichannel Acquisition, Elasticity, and Repeat-Purchase Retention',
+    description:
+      'Tailored for high-volume consumer brands optimizing acquisition efficiency, checkout conversion, promotional margin, and customer lifetime value.',
+    situations: [
+      'Paid acquisition costs are rising while first-order profitability remains tight.',
+      'Promotional campaigns drive short-term volume but weaken net contribution margin.'
+    ],
+    painPoints: [
+      'Drop-offs between product discovery, cart, and checkout completion.',
+      'Broad, untargeted discounting that cannibalizes full-price demand.',
+      'Low second-purchase conversion after initial customer acquisition.'
+    ],
+    benefits: [
+      'Identifies high-intent segments and optimizes channel-level CAC payback.',
+      'Structures lifecycle retention triggers and margin-safe offer bundling.'
+    ],
+    offeringImpacts: [
+      {
+        offering: 'Demand Engineering & Bundling',
+        kpiName: 'Contribution Margin per Order',
+        kpiMeasure: 'Tracks net order margin after fulfillment, promos, and acquisition cost.'
+      },
+      {
+        offering: 'Customer Growth Intelligence',
+        kpiName: 'Repeat Purchase Rate',
+        kpiMeasure: 'Measures share of first-time buyers completing a second order within cohort window.'
+      }
+    ]
+  },
+  {
+    num: '04',
+    id: 'midmarket',
+    name: 'Mid-Market & Scaling Businesses',
+    path: '/industries/midmarket',
+    headline: 'Professionalize Sales Execution and Build Scalable RevOps for Upmarket Growth',
+    description:
+      'Engineered for growing mid-market firms transitioning from ad-hoc commercial processes to repeatable, data-driven pipeline, pricing, and quota execution.',
+    situations: [
+      'Revenue has outgrown spreadsheets, yet CRM hygiene and forecasting remain inconsistent.',
+      'The team is moving upmarket into larger, more complex customer contracts.'
+    ],
+    painPoints: [
+      'Wide quota attainment gaps between top reps and the rest of the team.',
+      'Disconnected marketing demand generation and sales follow-up.',
+      'Legacy pricing packages that under-monetize larger mid-market accounts.'
+    ],
+    benefits: [
+      'Replicates top-performer qualification and deal progression workflows across pods.',
+      'Aligns territory capacity, ramp timelines, and modular offer tiering.'
+    ],
+    offeringImpacts: [
+      {
+        offering: 'Revenue Physics & Sales Acceleration',
+        kpiName: 'Quota Attainment Consistency',
+        kpiMeasure: 'Measures percentage of ramped reps meeting quarterly pipeline & close targets.'
+      },
+      {
+        offering: 'Revenue Bundling & Offer Engineering',
+        kpiName: 'Average Contract Value (ACV)',
+        kpiMeasure: 'Tracks annualized contract value across newly engineered tier bundles.'
+      }
+    ]
+  },
+  {
+    num: '05',
+    id: 'startups',
+    name: 'Startups & Scaleups',
+    path: '/industries/startups',
+    headline: 'Transition from Founder-Led Sales to a Repeatable Commercial Growth Engine',
+    description:
+      'Focused on early- and growth-stage companies validating ICP fit, codifying founder sales playbooks, and proving capital-efficient unit economics.',
+    situations: [
+      'Founders still close most deals and need a structured playbook for their first AEs.',
+      'Board and investors require clearer CAC payback and early cohort retention proof.'
+    ],
+    painPoints: [
+      'Chasing non-ICP logos that require custom work and churn early.',
+      'Slow founder-to-team handoff causing pipeline conversion drops.',
+      'High commercial burn without clear channel attribution.'
+    ],
+    benefits: [
+      'Defines sharp ICP qualification rules and repeatable discovery frameworks.',
+      'Focuses limited GTM capital on highest-converting segments and channels.'
+    ],
+    offeringImpacts: [
+      {
+        offering: 'Revenue Potential Discovery',
+        kpiName: 'ICP Win-Rate Lift',
+        kpiMeasure: 'Compares win rates of strict-ICP deals against unsegmented pipeline.'
+      },
+      {
+        offering: 'Commercial Burn & Efficiency',
+        kpiName: 'CAC Payback Period',
+        kpiMeasure: 'Measures months of gross margin required to recover customer acquisition cost.'
+      }
+    ]
+  },
+  {
+    num: '06',
+    id: 'saas',
+    name: 'SaaS & Recurring-Revenue Businesses',
+    path: '/industries/saas',
+    headline: 'Compound ARR, Maximize Net Revenue Retention, and Optimize Rule of 40 Economics',
+    description:
+      'Built for subscription and usage-based software businesses aligning product-led adoption, enterprise sales, renewal risk prevention, and expansion ARR.',
+    situations: [
+      'New-logo acquisition is healthy, but silent churn or flat expansion caps NRR.',
+      'Product-led free trials or usage tiers are not cleanly routed to sales expansion.'
+    ],
+    painPoints: [
+      'Trial-to-paid conversion leaks and unmonitored onboarding stalls.',
+      'Late visibility into renewal risk prior to 90-day notice windows.',
+      'Under-monetized usage growth and uncaptured cross-sell headroom.'
+    ],
+    benefits: [
+      'Surfaces early adoption decay and product-qualified expansion triggers.',
+      'Connects usage telemetry, tier packaging, and renewal governance.'
+    ],
+    offeringImpacts: [
+      {
+        offering: 'Customer Growth & Leakage Recovery',
+        kpiName: 'Net Revenue Retention (NRR)',
+        kpiMeasure: 'Tracks cohort ARR retained plus expansion minus contraction and churn.'
+      },
+      {
+        offering: 'Product Innovation & Expansion',
+        kpiName: 'Product-Qualified Expansion Rate',
+        kpiMeasure: 'Measures usage-triggered accounts converting to higher tiers or add-ons.'
+      }
+    ]
+  }
+];
+
+const industryCards: IndustryCardItem[] = [
   {
     id: 'b2b',
     path: '/industries/b2b',
-    label: 'B2B',
-    eyebrow: 'B2B REVENUE ENGINEERING',
-    title: 'B2B Pipeline & Account Intelligence',
-    problem: 'Sales teams lack unified account visibility, miss buying signals, and spend too much time on research instead of revenue-generating activities.',
-    solution: 'Coordinated account intelligence, AI-assisted outreach, revenue-qualified lead scoring, and expansion opportunity detection.',
+    name: 'B2B Businesses',
+    eyebrow: 'ENTERPRISE B2B REVENUE ECOSYSTEM',
+    description: 'Coordinate complex buying committees, shorten long sales cycles, and grow high-value B2B accounts.',
+    challenges: ['Multi-stakeholder consensus gaps', 'Long-cycle deal slippage', 'Channel & partner yield variability'],
+    visualSrc: '/images/hero-profit-pool.png',
+    visualAlt: 'Enterprise buying committee and account relationship visualization',
     icon: Target,
-    color: 'blue',
-    useCases: ['ABM Autopilot', 'Competitor Displacement', 'AI SDR Co-Pilot', 'RQL Predictor', 'Expansion Finder'],
-    accentColor: 'bg-blue-600',
-    lightBg: 'bg-blue-50',
-    textColor: 'text-blue-700',
-    borderColor: 'border-blue-200',
-    metric: 'Pipeline Coverage',
-    featured: true,
+    accentBadge: 'bg-blue-50 text-[#2563EB] border-blue-200'
   },
   {
     id: 'enterprise',
     path: '/industries/enterprise',
-    label: 'Enterprise',
-    eyebrow: 'ENTERPRISE REVENUE ENGINEERING',
-    title: 'Complex Account Growth',
-    problem: 'Enterprise deals stall across fragmented buying committees, regional silos, and inconsistent account coverage in multi-subsidiary organizations.',
-    solution: 'Corporate hierarchy mapping, multi-division account planning, strategic partnership discovery, and executive-level engagement workflows.',
+    name: 'Enterprise Organizations',
+    eyebrow: 'GLOBAL COMMERCIAL COMMAND ARCHITECTURE',
+    description: 'Align multi-business-unit sales teams, standardize RevOps, and govern global account expansion.',
+    challenges: ['Cross-BU pipeline fragmentation', 'Enterprise procurement friction', 'Multi-region pricing governance'],
+    visualSrc: '/images/hero-end-to-end-transformation.png',
+    visualAlt: 'Global enterprise commercial operating architecture',
     icon: Building2,
-    color: 'indigo',
-    useCases: ['Global Account Penetration', 'Strategic Partnerships', 'Executive Engagement', 'Whitespace Analysis'],
-    accentColor: 'bg-indigo-600',
-    lightBg: 'bg-indigo-50',
-    textColor: 'text-indigo-700',
-    borderColor: 'border-indigo-200',
-    metric: 'Account Expansion',
-    featured: true,
+    accentBadge: 'bg-slate-100 text-[#0F172A] border-slate-300'
   },
   {
     id: 'b2c',
     path: '/industries/b2c',
-    label: 'B2C',
-    eyebrow: 'CONSUMER GROWTH ENGINEERING',
-    title: 'Consumer Acquisition & Conversion',
-    problem: 'Rising acquisition costs, disconnected channels, abandoned checkouts, and weak repeat-purchase visibility erode consumer growth economics.',
-    solution: 'Omnichannel lead generation, lookalike audience scaling, personalized offers, and behavioral retargeting workflows.',
+    name: 'B2C & Consumer-Facing Businesses',
+    eyebrow: 'CONSUMER DEMAND & LIFECYCLE INTELLIGENCE',
+    description: 'Connect omnichannel acquisition, dynamic pricing elasticity, and repeat-purchase retention.',
+    challenges: ['Rising acquisition costs across channels', 'Cart and checkout conversion drop-offs', 'Low repeat-purchase compounding'],
+    visualSrc: '/images/industry-retail.png',
+    visualAlt: 'Consumer journey and omnichannel conversion visualization',
     icon: ShoppingBag,
-    color: 'emerald',
-    useCases: ['Omnichannel Lead Gen', 'Lookalike Scaling', 'Personalized Offers', 'Cart Recovery'],
-    accentColor: 'bg-emerald-600',
-    lightBg: 'bg-emerald-50',
-    textColor: 'text-emerald-700',
-    borderColor: 'border-emerald-200',
-    metric: 'Acquisition Efficiency',
+    accentBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200'
   },
   {
     id: 'midmarket',
     path: '/industries/midmarket',
-    label: 'Mid-Market',
-    eyebrow: 'MID-MARKET GROWTH ENGINEERING',
-    title: 'Efficient Market Expansion',
-    problem: 'Growing businesses need broader market coverage and more consistent revenue execution without scaling operational overhead proportionally.',
-    solution: 'Rapid market entry frameworks, niche domination playbooks, and lean-team productivity systems that reduce repetitive work.',
+    name: 'Mid-Market & Scaling Businesses',
+    eyebrow: 'COMMERCIAL SCALING & OPERATIONAL MATURITY',
+    description: 'Professionalize sales execution, modernize pricing, and build scalable RevOps for upmarket growth.',
+    challenges: ['Inconsistent quota attainment', 'Disconnected demand & CRM systems', 'Upmarket transition bottlenecks'],
+    visualSrc: '/images/hero-revenue-acceleration.png',
+    visualAlt: 'Commercial scaling and operational maturity visualization',
     icon: Zap,
-    color: 'amber',
-    useCases: ['Rapid Market Entry', 'Niche Domination', 'Team Productivity', 'CRM Automation'],
-    accentColor: 'bg-amber-600',
-    lightBg: 'bg-amber-50',
-    textColor: 'text-amber-700',
-    borderColor: 'border-amber-200',
-    metric: 'Market Coverage',
+    accentBadge: 'bg-blue-50 text-[#2563EB] border-blue-200'
   },
   {
     id: 'startups',
     path: '/industries/startups',
-    label: 'Startups',
-    eyebrow: 'STARTUP REVENUE ENGINEERING',
-    title: 'Customer Discovery & Capital Efficiency',
-    problem: 'Early-stage companies struggle with uncertain ICPs, unproven demand channels, founder-dependent sales, and pressure to extend runway before scaling.',
-    solution: 'Zero-to-one lead generation, PMF signal detection, founder-led sales automation, and burn-rate-optimized acquisition experiments.',
+    name: 'Startups & Scaleups',
+    eyebrow: 'STARTUP COMMERCIAL GROWTH JOURNEY',
+    description: 'Move from early market validation and founder-led sales to a repeatable commercial growth engine.',
+    challenges: ['Unvalidated ICP & positioning', 'Founder-to-team sales handoff', 'Early cohort churn & CAC payback'],
+    visualSrc: '/images/hero-data-intelligence.png',
+    visualAlt: 'Startup growth and go-to-market validation journey',
     icon: Rocket,
-    color: 'violet',
-    useCases: ['Zero-to-One Leads', 'PMF Signal Detection', 'Founder Sales Automation', 'Burn-Rate Optimization'],
-    accentColor: 'bg-violet-600',
-    lightBg: 'bg-violet-50',
-    textColor: 'text-violet-700',
-    borderColor: 'border-violet-200',
-    metric: 'Capital Efficiency',
+    accentBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200'
   },
   {
     id: 'saas',
     path: '/industries/saas',
-    label: 'SaaS & Subscriptions',
-    eyebrow: 'SAAS & SUBSCRIPTION REVENUE ENGINEERING',
-    title: 'SaaS & Digital Subscription Models',
-    problem: 'SaaS companies face rising acquisition costs, trial drop-offs, complex seat packaging, and renewal churn risks that depress Net Revenue Retention.',
-    solution: 'Automated product telemetry scoring, dynamic expansion alerts, NRR compounding engines, and self-serve to enterprise handoffs.',
+    name: 'SaaS & Recurring-Revenue Businesses',
+    eyebrow: 'RECURRING REVENUE & CUSTOMER ECONOMICS',
+    description: 'Compound ARR, maximize Net Revenue Retention, align PLG with sales, and optimize Rule of 40 economics.',
+    challenges: ['Trial-to-paid conversion leaks', 'Silent churn & flat expansion', 'CAC payback & Rule of 40 pressure'],
+    visualSrc: '/images/industry-saas.png',
+    visualAlt: 'Recurring revenue and customer lifecycle architecture',
     icon: Layers,
-    color: 'cyan',
-    useCases: ['Product-Led Signal Capture', 'Usage-Based Expansion Engine', 'Predictive Churn Sentry', 'Multi-Tier Pricing Intelligence', 'SaaS Unit Economics Auditing'],
-    accentColor: 'bg-cyan-600',
-    lightBg: 'bg-cyan-50',
-    textColor: 'text-cyan-700',
-    borderColor: 'border-cyan-200',
-    metric: 'Net Revenue Retention',
-  },
+    accentBadge: 'bg-slate-100 text-[#0F172A] border-slate-300'
+  }
 ];
 
-const workflowSteps = [
-  { step: '01', label: 'Understand', desc: 'Map market conditions, customer behavior, existing workflows, and data availability before designing any intervention.', icon: Eye, color: 'bg-blue-100 text-blue-700' },
-  { step: '02', label: 'Identify', desc: 'Surface revenue opportunities, execution gaps, and high-value customer segments using available signals and data.', icon: Search, color: 'bg-indigo-100 text-indigo-700' },
-  { step: '03', label: 'Prioritize', desc: 'Rank opportunities by business value, feasibility, implementation cost, risk, and urgency relative to strategic goals.', icon: BarChart3, color: 'bg-violet-100 text-violet-700' },
-  { step: '04', label: 'Activate', desc: 'Configure AI-assisted or automated workflows with clear human oversight, approval rules, and escalation paths.', icon: Zap, color: 'bg-amber-100 text-amber-700' },
-  { step: '05', label: 'Measure', desc: 'Track defined operational and commercial KPIs against the pre-implementation baseline with consistent measurement periods.', icon: Activity, color: 'bg-emerald-100 text-emerald-700' },
-  { step: '06', label: 'Improve', desc: 'Update the operating model based on observed results, customer feedback, and evolving market conditions.', icon: RefreshCw, color: 'bg-teal-100 text-teal-700' },
+const challengeGroups = [
+  { title: 'Finding & Reaching Qualified Customers', detail: 'Separating high-fit buyers from low-yield segments across crowded markets.', icon: Search },
+  { title: 'Converting Demand Into Revenue', detail: 'Eliminating funnel leaks between marketing engagement, qualification, and sales follow-up.', icon: Zap },
+  { title: 'Managing Complex Sales Cycles', detail: 'Navigating multi-stakeholder buying committees, procurement reviews, and deal slippage.', icon: Users },
+  { title: 'Improving Pricing & Commercial Performance', detail: 'Aligning packaging, discounting discipline, and value realization with margin goals.', icon: TrendingUp },
+  { title: 'Retaining & Expanding Customers', detail: 'Detecting churn risk early and systematically driving renewals, upsells, and cross-sells.', icon: HeartPulse },
+  { title: 'Building Scalable Revenue Operations', detail: 'Connecting CRM data, workflows, territory planning, and forecasting into one operating rhythm.', icon: Gauge },
+  { title: 'Entering New Markets', detail: 'De-risking adjacent segments, upmarket transitions, and cross-border expansion.', icon: Globe },
+  { title: 'Using Business Data to Improve Decisions', detail: 'Replacing intuition with driver-based unit economics and governed commercial telemetry.', icon: Eye }
 ];
 
-const capabilities = [
-  { title: 'Profit Pool Discovery', path: '/offerings/profit-pool-discovery', desc: 'Identify market whitespace, customer segments, and pricing opportunities before committing budget.', icon: DollarSign, sectors: ['B2B', 'Enterprise', 'Mid-Market'] },
-  { title: 'Demand Engineering', path: '/offerings/demand-engineering', desc: 'Build coordinated demand generation workflows that connect ICP targeting with pipeline creation.', icon: Target, sectors: ['B2B', 'B2C', 'Startups'] },
-  { title: 'AI Native Sales', path: '/ai-native-sales', desc: 'Deploy autonomous pipeline generation, intelligent sales agents, and deal acceleration workflows.', icon: Cpu, sectors: ['B2B', 'Enterprise', 'Mid-Market'] },
-  { title: 'Sales Acceleration', path: '/offerings/sales-acceleration', desc: 'Improve revenue intelligence, deal qualification, and opportunity progression across the sales process.', icon: TrendingUp, sectors: ['B2B', 'Enterprise', 'Specialized'] },
-  { title: 'Revenue Operations', path: '/offerings/revenue-operations', desc: 'Automate revenue workflows, CRM data orchestration, and executive telemetry for consistent operations.', icon: Settings, sectors: ['All Industries'] },
-  { title: 'Customer Success', path: '/offerings/customer-success', desc: 'Detect expansion opportunities, renewal risks, and adoption gaps inside existing customer accounts.', icon: Users, sectors: ['B2B', 'SaaS', 'Enterprise'] },
-  { title: 'GTM Transformation', path: '/offerings/gtm-transformation', desc: 'Redesign go-to-market strategy, process, and execution model aligned to revenue objectives.', icon: Network, sectors: ['All Industries'] },
-  { title: 'AI Trust & Governance', path: '/offerings/ai-trust-governance', desc: 'Implement oversight, auditability, and compliance controls for AI-assisted revenue workflows.', icon: Shield, sectors: ['Healthcare', 'FinTech', 'Enterprise'] },
+const capabilityPillars = [
+  { name: 'Revenue Opportunity Discovery', link: '/offerings/profit-pool-discovery', summary: 'Locate profitable segments, buyer intent, and market whitespace before deploying budget.' },
+  { name: 'Demand Generation', link: '/offerings/demand-engineering', summary: 'Convert target account intelligence into qualified pipeline across inbound and outbound channels.' },
+  { name: 'Sales Acceleration', link: '/offerings/sales-acceleration', summary: 'Improve buying committee coverage, deal progression, and competitive win rates.' },
+  { name: 'Pricing & Commercial Optimization', link: '/offerings/gtm-transformation', summary: 'Structure value-tier packaging, discounting guardrails, and commercial positioning.' },
+  { name: 'Revenue Operations', link: '/offerings/revenue-operations', summary: 'Unify CRM data quality, cross-team handoffs, territory capacity, and forecast accuracy.' },
+  { name: 'Customer Growth & Retention', link: '/offerings/customer-growth', summary: 'Accelerate onboarding time-to-value, protect renewals, and expand net revenue retention.' },
+  { name: 'Growth Intelligence', link: '/offerings/growth-intelligence', summary: 'Connect unit economics, KPI driver trees, and scenario modeling to capital allocation.' },
+  { name: 'AI-Enabled Business Processes', link: '/offerings/ai-trust-governance', summary: 'Deploy governed AI workflows with human oversight, privacy controls, and auditability.' }
 ];
 
-const kpiExamples = [
-  { label: 'Pipeline Conversion', value: '18.4%', change: '+3.2pp', note: 'Opportunities → Closed Won' },
-  { label: 'Customer Acquisition Cost', value: '$1,240', change: '−22%', note: 'Total Spend ÷ New Customers' },
-  { label: 'Sales Cycle Duration', value: '34 days', change: '−11 days', note: 'Opportunity Open to Close' },
-  { label: 'Customer Retention Rate', value: '87.2%', change: '+4.1pp', note: '12-Month Cohort' },
-  { label: 'Revenue Per Account', value: '$24,600', change: '+18%', note: 'Avg Annual Contract Value' },
-  { label: 'Forecast Error', value: '4.8%', change: '−6.2pp', note: 'Absolute % Variance vs Actual' },
-];
-
-const faqs = [
-  {
-    q: 'How does ProfitMachines tailor its approach to different industries?',
-    a: 'Each industry has different buyer behaviors, data availability, regulatory environments, and operational constraints. Rather than applying a single generic playbook, the approach starts with understanding the specific business model, available data, existing workflows, and revenue objectives — then designing workflows suited to those conditions. The capabilities deployed may differ significantly between a B2B SaaS company and a healthcare organization.'
-  },
-  {
-    q: 'Can the solutions work with our existing CRM and business systems?',
-    a: 'Compatibility depends on the specific systems involved, the available APIs or integration paths, data structure, and the workflows being implemented. During the scoping phase, we evaluate what integrations are feasible, which require custom work, and whether the available data meets the requirements of the intended use case. We do not guarantee compatibility with every platform without conducting this evaluation first.'
-  },
-  {
-    q: 'How do we decide which revenue workflow to improve first?',
-    a: 'Priority is typically determined by a combination of business impact, data readiness, implementation complexity, and strategic urgency. A structured diagnostic helps identify where the largest opportunity exists relative to the cost and risk of implementation. Starting with a focused, measurable use case is usually preferable to attempting a broad transformation at once.'
-  },
-  {
-    q: 'What data is required to evaluate an opportunity?',
-    a: 'Data requirements vary by use case. For account-based marketing, CRM account records and engagement data are commonly needed. For retention analysis, product usage logs and customer tenure records matter more. During discovery, we assess what data exists, its quality, how it can be lawfully accessed, and whether it is sufficient to support the intended workflow.'
-  },
-  {
-    q: 'How are AI-generated recommendations reviewed before action is taken?',
-    a: 'Human oversight is built into the workflow design. AI-generated outputs — such as prioritized account lists, draft outreach, or scoring recommendations — are reviewed by relevant team members before acting. The level of automation and the triggers for human review depend on the specific use case, the risk profile of the decision, and the organization\'s governance requirements.'
-  },
-  {
-    q: 'How do privacy, security, and regulatory requirements affect implementation?',
-    a: 'Sector-specific obligations — such as GDPR, HIPAA, financial services regulations, or data residency requirements — directly affect what data can be used, how it must be handled, and which workflows are permissible. We evaluate these requirements during scoping and design workflows that respect applicable obligations. Organizations retain responsibility for their own compliance.'
-  },
-  {
-    q: 'How do we measure whether an initiative is delivering value?',
-    a: 'Before implementation, we establish a baseline for the specific metrics being targeted, define the measurement window and cohort, and agree on what constitutes a meaningful improvement. After implementation, results are compared against this baseline using consistent definitions. We do not compare different metric definitions or different time periods as if they were equivalent.'
-  },
+const transformationSteps = [
+  { step: '01', title: 'Understand the Business Model', detail: 'Assess revenue model, deal economics, buyer structure, and current commercial constraints.' },
+  { step: '02', title: 'Identify Commercial Challenges', detail: 'Pinpoint where pipeline creation, conversion, pricing, or retention is losing momentum.' },
+  { step: '03', title: 'Discover Revenue Opportunities', detail: 'Quantify addressable segments, high-intent accounts, and expansion whitespace.' },
+  { step: '04', title: 'Select Relevant Capabilities', detail: 'Prioritize only the commercial and AI capabilities that fit the organization’s stage.' },
+  { step: '05', title: 'Design the Improvement Approach', detail: 'Architect workflows, playbooks, and governance rules tailored to existing teams.' },
+  { step: '06', title: 'Implement Processes & Technology', detail: 'Integrate into CRM, marketing, and revenue systems without disrupting active execution.' },
+  { step: '07', title: 'Measure Meaningful Outcomes', detail: 'Track formula-driven commercial KPIs across pipeline, win rate, margin, and retention.' }
 ];
 
 export default function Industries() {
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [activePreviewId, setActivePreviewId] = useState<string>('b2b');
+  const activePreview = industryCards.find((c) => c.id === activePreviewId) || industryCards[0];
 
   useEffect(() => {
-    document.title = 'Industries | Vertical Revenue Engineering | ProfitMachines';
+    document.title = 'Industries | Industry-Specific Revenue Transformation | ProfitMachines';
     window.scrollTo(0, 0);
   }, []);
 
   return (
-    <div className="min-h-screen bg-white">
-
-      {/* ── HERO ── */}
-      <section className="relative pt-24 pb-20 sm:pt-32 sm:pb-28 bg-slate-950 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.18),transparent)] pointer-events-none" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.03)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+    <div className="bg-white text-[#0F172A] font-sans">
+      {/* ── SECTION 1: HERO ── */}
+      <section className="relative pt-20 pb-10 sm:pt-24 sm:pb-12 bg-[#020617] text-white overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(37,99,235,0.22),transparent)] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-xs font-bold uppercase tracking-widest mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 font-mono text-xs font-bold uppercase tracking-widest mb-4">
                 <Layers className="w-3.5 h-3.5" />
-                <span>Industry Playbooks</span>
+                <span>Industry Transformation Architecture</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight font-heading mb-6 leading-[1.1]">
-                Every Industry Has{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-violet-400">
-                  Different Revenue Challenges.
-                </span>{' '}
-                Your Growth System Should Reflect That.
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight font-heading mb-4 leading-[1.12]">
+                Industry-Specific Strategies for{' '}
+                <span className="text-[#10B981]">Measurable Revenue Growth</span>
               </h1>
-              <p className="text-lg sm:text-xl text-slate-300 max-w-xl mb-6 leading-relaxed">
-                ProfitMachines helps organizations identify revenue opportunities, reduce execution friction, and coordinate AI-enabled growth workflows around their market, customers, and business model.
+              <p className="text-base sm:text-lg text-slate-300 max-w-2xl mb-6 leading-relaxed">
+                Every industry has different customer acquisition challenges, sales cycles, commercial models, and growth opportunities. ProfitMachines helps businesses identify those opportunities and build stronger revenue systems using strategy, analytics, automation, and AI.
               </p>
-              {/* Crisp Core Focus Badge */}
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 mb-6 shadow-sm">
-                <Zap className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>
-                  <strong className="text-blue-400 font-semibold font-mono">Core Focus:</strong> Deterministic Gates • Lossless RoCEv2 Delivery • Continuous FinOps Optimization
-                </span>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                <Link to="/book-consultation" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 transition-all hover:-translate-y-0.5">
-                  <span>Find the Right Growth Approach</span>
+
+              <div className="flex flex-wrap gap-3 mb-6">
+                <a
+                  href="#explore-industries"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-sm transition-all shadow-lg shadow-blue-600/25"
+                >
+                  <span>Explore Industries</span>
                   <ArrowRight className="w-4 h-4" />
-                </Link>
-                <a href="#pathways" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-sm tracking-wide transition-all hover:-translate-y-0.5">
-                  <span>Explore Business Models</span>
-                  <ArrowUpRight className="w-4 h-4" />
                 </a>
-              </div>
-              {/* Numbered Milestone Stage Pills */}
-              <div className="flex flex-wrap items-center gap-2 mb-10 text-xs font-mono">
-                {['1. Full-Spectrum', '2. Diagnostic', '3. Architecture', '4. Deployment', '5. Compounding'].map((step, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800/90 text-slate-400 text-[11px]">
-                    {step}
-                  </span>
-                ))}
-              </div>
-              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-slate-800">
-                {[{ val: '6', label: 'Industry Pathways' }, { val: '10+', label: 'Specialized Sectors' }, { val: '30+', label: 'Capability Areas' }].map(m => (
-                  <div key={m.label}>
-                    <div className="text-2xl sm:text-3xl font-extrabold font-mono text-white">{m.val}</div>
-                    <div className="text-xs font-mono text-slate-400 uppercase tracking-wider mt-1">{m.label}</div>
-                  </div>
-                ))}
+                <Link
+                  to="/book-consultation"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white border border-slate-700 font-bold text-sm transition-all"
+                >
+                  <span>Book Consultation</span>
+                </Link>
               </div>
             </div>
-            {/* Visual: Industry Grid */}
-            <div className="hidden lg:grid grid-cols-2 gap-3">
-              {industries.map(ind => {
-                const Icon = ind.icon;
-                return (
-                  <Link key={ind.id} to={ind.path} className={`group p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all hover:-translate-y-0.5 ${ind.featured ? 'col-span-1' : ''}`}>
-                    <div className={`w-8 h-8 rounded-lg ${ind.accentColor} flex items-center justify-center mb-3`}>
-                      <Icon className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest mb-1">{ind.eyebrow}</div>
-                    <div className="text-sm font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">{ind.title}</div>
-                    <div className="text-[11px] text-slate-400 leading-snug line-clamp-2">{ind.problem.substring(0, 80)}...</div>
+
+            {/* Interactive Industry Selector Preview */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-[#0F172A] border border-slate-800 p-4 shadow-2xl">
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {industryCards.map((item) => {
+                    const active = item.id === activePreview.id;
+                    return (
+                      <button
+                        type="button"
+                        key={item.id}
+                        onClick={() => setActivePreviewId(item.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#2563EB] text-white'
+                            : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                        }`}
+                      >
+                        {item.id === 'midmarket' ? 'Mid-Market' : item.id === 'saas' ? 'SaaS' : item.name.split(' ')[0]}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="rounded-xl overflow-hidden border border-slate-800 bg-[#020617] aspect-video mb-3">
+                  <img
+                    src={activePreview.visualSrc}
+                    alt={activePreview.visualAlt}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white truncate">{activePreview.name}</div>
+                    <div className="text-[11px] text-slate-400 truncate">{activePreview.description}</div>
+                  </div>
+                  <Link
+                    to={activePreview.path}
+                    className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-[#020617] text-xs font-bold transition-colors"
+                  >
+                    <span>Explore</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                );
-              })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      
-
-      {/* ── SECTION 1: CHALLENGES ── */}
-      <section id="challenges" className="py-10 sm:py-14 bg-white scroll-mt-24">
+      {/* ── SECTION 2: INDUSTRY CHALLENGES ── */}
+      <section id="challenges" className="py-8 sm:py-10 bg-slate-50 border-b border-[#E2E8F0] scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-              <Activity className="w-3.5 h-3.5" /> Revenue Friction
+          <div className="max-w-3xl mb-6">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#2563EB] mb-2">
+              <Activity className="w-3.5 h-3.5" />
+              <span>Commercial Challenge Landscape</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-              Different Markets. Different Revenue Friction.
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading tracking-tight mb-2">
+              Different Business Models Face Different Growth Constraints
             </h2>
-            <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto">
-              Revenue problems are not uniform. The friction that limits a B2B enterprise account team looks different from the friction that affects a consumer brand's checkout funnel or a startup's ability to find its first repeatable customer.
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Revenue friction depends on deal complexity, buyer structure, sales cycle length, and retention economics. ProfitMachines isolates these constraints before recommending execution systems.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {industries.map(ind => {
-              const Icon = ind.icon;
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {challengeGroups.map((chg, idx) => {
+              const Icon = chg.icon;
               return (
-                <div key={ind.id} className={`p-6 rounded-2xl border ${ind.borderColor} ${ind.lightBg} flex flex-col`}>
-                  <div className={`w-10 h-10 rounded-xl ${ind.accentColor} flex items-center justify-center mb-4`}>
-                    <Icon className="w-5 h-5 text-white" />
+                <div key={idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-blue-300 transition-colors">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-[#2563EB] flex items-center justify-center mb-3">
+                    <Icon className="w-4 h-4" />
                   </div>
-                  <div className={`text-[10px] font-mono font-bold uppercase tracking-widest ${ind.textColor} mb-2`}>{ind.label}</div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">{ind.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed flex-1">{ind.problem}</p>
-                  <Link to={ind.path} className={`inline-flex items-center gap-1 mt-4 text-xs font-bold ${ind.textColor} hover:underline`}>
-                    Explore {ind.label} Solutions <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <h3 className="text-sm font-bold text-[#020617] mb-1.5">{chg.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{chg.detail}</p>
                 </div>
               );
             })}
@@ -298,307 +477,368 @@ export default function Industries() {
         </div>
       </section>
 
-      {/* ── SECTION 2: PATHWAY SELECTOR ── */}
-      <section id="pathways" className="py-10 sm:py-14 bg-slate-50 scroll-mt-24">
+      {/* ── SECTION 3: EXPLORE INDUSTRIES (6 CARDS WITH DISTINCT VISUALS) ── */}
+      <section id="explore-industries" className="py-8 sm:py-10 bg-white border-b border-[#E2E8F0] scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-              <Target className="w-3.5 h-3.5" /> Growth Pathways
+          <div className="max-w-3xl mb-6">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-[#10B981] mb-2">
+              <Compass className="w-3.5 h-3.5" />
+              <span>Six Industry Experiences</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-              Start With Your Business Model.
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading tracking-tight mb-2">
+              Explore Industries
             </h2>
-            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-              Six distinct growth environments. Each pathway reflects the real commercial mechanics of that market — not a repackaged generic template.
+            <p className="text-sm sm:text-base text-slate-600">
+              Select the commercial model that matches your organization to inspect tailored challenges, ten industry capabilities, and relevant measurements.
             </p>
           </div>
 
-          {/* Featured 2 + 4 grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            {industries.filter(i => i.featured).map(ind => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {industryCards.map((ind) => {
               const Icon = ind.icon;
               return (
-                <div key={ind.id} className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col">
-                  <div className="flex items-start justify-between mb-6">
+                <div
+                  key={ind.id}
+                  className="rounded-2xl bg-white border border-[#E2E8F0] hover:border-[#2563EB] shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-video bg-[#020617] border-b border-[#E2E8F0] overflow-hidden">
+                    <img
+                      src={ind.visualSrc}
+                      alt={ind.visualAlt}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div>
-                      <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest ${ind.lightBg} ${ind.textColor} border ${ind.borderColor} mb-3`}>
-                        <Icon className="w-3 h-3" /> {ind.eyebrow}
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${ind.accentBadge}`}>
+                          <Icon className="w-3 h-3" />
+                          <span>10 Capabilities</span>
+                        </span>
                       </div>
-                      <h3 className="text-2xl font-extrabold text-slate-900 font-heading">{ind.title}</h3>
+                      <h3 className="text-lg font-extrabold text-[#020617] font-heading mb-1.5">
+                        {ind.name}
+                      </h3>
+                      <p className="text-xs text-slate-600 leading-relaxed mb-3">
+                        {ind.description}
+                      </p>
+                      <div className="space-y-1">
+                        {ind.challenges.map((c, cIdx) => (
+                          <div key={cIdx} className="flex items-start gap-1.5 text-[11px] text-slate-700">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0 mt-0.5" />
+                            <span>{c}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className={`w-12 h-12 rounded-2xl ${ind.accentColor} flex items-center justify-center shrink-0`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                  </div>
-                  <div className="mb-4">
-                    <div className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider mb-2">The Challenge</div>
-                    <p className="text-sm text-slate-600 leading-relaxed">{ind.problem}</p>
-                  </div>
-                  <div className="mb-6">
-                    <div className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider mb-2">The Approach</div>
-                    <p className="text-sm text-slate-600 leading-relaxed">{ind.solution}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {ind.useCases.map(uc => (
-                      <span key={uc} className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold ${ind.lightBg} ${ind.textColor} border ${ind.borderColor}`}>{uc}</span>
-                    ))}
-                  </div>
-                  <div className="mt-auto">
-                    <Link to={ind.path} className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl ${ind.accentColor} text-white text-sm font-bold hover:opacity-90 transition-opacity`}>
-                      Explore {ind.label} Solutions <ArrowRight className="w-4 h-4" />
+
+                    <Link
+                      to={ind.path}
+                      className="inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-[#2563EB] text-white text-xs font-bold transition-colors"
+                    >
+                      <span>Explore Industry</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
               );
             })}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {industries.filter(i => !i.featured).map(ind => {
-              const Icon = ind.icon;
-              return (
-                <Link key={ind.id} to={ind.path} className="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col">
-                  <div className={`w-10 h-10 rounded-xl ${ind.accentColor} flex items-center justify-center mb-4`}>
-                    <Icon className="w-5 h-5 text-white" />
-                  </div>
-                  <div className={`text-[10px] font-mono font-bold uppercase tracking-widest ${ind.textColor} mb-1`}>{ind.label}</div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">{ind.title}</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed flex-1">{ind.problem.substring(0, 100)}...</p>
-                  <div className={`inline-flex items-center gap-1 mt-4 text-xs font-bold ${ind.textColor}`}>
-                    View Pathway <ChevronRight className="w-3.5 h-3.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      {/* ── SECTION 3: HOW IT WORKS ── */}
-      <section id="how-it-works" className="py-10 sm:py-14 bg-white scroll-mt-24">
+      {/* ── SECTION 4: HOW PROFITMACHINES SUPPORTS DIFFERENT BUSINESS MODELS ── */}
+      <section className="py-8 sm:py-10 bg-slate-50 border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-              <Activity className="w-3.5 h-3.5" /> Revenue Engineering Process
+          <div className="max-w-3xl mb-6">
+            <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#2563EB] mb-2">
+              Connected Commercial Architecture
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-              From Market Signals to Measurable Business Decisions.
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading tracking-tight mb-2">
+              How ProfitMachines Supports Different Business Models
             </h2>
-            <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto">
-              A structured six-stage process that applies across all industries — adapted to the specific data, workflow, and governance requirements of each business.
+            <p className="text-sm sm:text-base text-slate-600">
+              Eight interconnected revenue capabilities adapt to your industry’s buyer journey, contract structure, and operational maturity.
             </p>
           </div>
-          {/* Horizontal workflow */}
-          <div className="relative">
-            {/* Connector line (desktop) */}
-            <div className="hidden lg:block absolute top-10 left-[8.33%] right-[8.33%] h-px bg-slate-200 z-0" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
-              {workflowSteps.map((step, i) => {
-                const Icon = step.icon;
-                return (
-                  <div key={step.step} className="relative flex flex-col items-center text-center z-10">
-                    <div className={`w-16 h-16 rounded-2xl ${step.color} flex flex-col items-center justify-center mb-4 shadow-sm border border-white`}>
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <div className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest mb-1">{step.step}</div>
-                    <div className="text-sm font-extrabold text-slate-900 mb-2">{step.label}</div>
-                    <p className="text-xs text-slate-500 leading-relaxed">{step.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <div className="mt-12 p-6 rounded-2xl bg-slate-50 border border-slate-200">
-            <p className="text-sm text-slate-600 text-center leading-relaxed max-w-4xl mx-auto">
-              <strong className="text-slate-900">Important:</strong> This process is a framework, not a fixed sequence. Depending on the organization's starting point, data availability, and business priorities, some stages may be completed quickly while others require longer investigation. The process adapts to fit the actual conditions — not a predetermined timeline.
-            </p>
-          </div>
-        </div>
-      </section>
 
-      {/* ── SECTION 4: CAPABILITIES ── */}
-      <section id="capabilities" className="py-10 sm:py-14 bg-slate-50 scroll-mt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-              <Network className="w-3.5 h-3.5" /> Connected Capabilities
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-              Industry Expertise Connected to Revenue Execution.
-            </h2>
-            <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto">
-              Industry-specific workflows connect to ProfitMachines' broader capability areas. Each offering can support different kinds of industry challenges depending on the business model and context.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {capabilities.map(cap => {
-              const Icon = cap.icon;
-              return (
-                <Link key={cap.title} to={cap.path} className="group bg-white rounded-2xl border border-slate-200 p-6 hover:shadow-md hover:border-blue-300 transition-all flex flex-col">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-sm font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">{cap.title}</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed flex-1">{cap.desc}</p>
-                  <div className="flex flex-wrap gap-1 mt-4">
-                    {cap.sectors.map(s => (
-                      <span key={s} className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-mono font-semibold">{s}</span>
-                    ))}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 6: APPROACH ── */}
-      <section id="approach" className="py-10 sm:py-14 bg-white scroll-mt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-              <Settings className="w-3.5 h-3.5" /> Implementation
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-              Start With the Highest-Value Opportunity.
-            </h2>
-            <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto">
-              A four-stage approach that prioritizes measurable impact before scaling. Scope, timing, integration requirements, and expected value depend on the specific organization.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { step: '01', title: 'Diagnose', desc: 'Understand the current revenue system: data availability, workflow bottlenecks, team capacity, system integrations, and the specific constraints that limit performance.', icon: Search, color: 'bg-blue-600' },
-              { step: '02', title: 'Prioritize', desc: 'Identify a high-value, measurable use case. Evaluate business impact, data readiness, implementation complexity, risk, and strategic fit before committing resources.', icon: BarChart3, color: 'bg-indigo-600' },
-              { step: '03', title: 'Implement', desc: 'Configure the relevant workflows, integrations, governance controls, and human oversight mechanisms. Establish the baseline measurement before deployment.', icon: Settings, color: 'bg-violet-600' },
-              { step: '04', title: 'Evaluate & Expand', desc: 'Compare results against the pre-implementation baseline. Document what worked, what limitations emerged, and whether the use case justifies expansion or adjustment.', icon: TrendingUp, color: 'bg-emerald-600' },
-            ].map(stage => {
-              const Icon = stage.icon;
-              return (
-                <div key={stage.step} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                  <div className={`w-10 h-10 rounded-xl ${stage.color} flex items-center justify-center mb-4`}>
-                    <Icon className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest mb-1">Stage {stage.step}</div>
-                  <h3 className="text-base font-extrabold text-slate-900 mb-3">{stage.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{stage.desc}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {capabilityPillars.map((pillar, idx) => (
+              <Link
+                key={idx}
+                to={pillar.link}
+                className="group p-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#2563EB] transition-all flex flex-col justify-between gap-2"
+              >
+                <div>
+                  <h3 className="text-sm font-bold text-[#020617] group-hover:text-[#2563EB] transition-colors mb-1">
+                    {pillar.name}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{pillar.summary}</p>
                 </div>
-              );
-            })}
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2563EB]">
+                  <span>View Offering</span>
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── SECTION 7: FAQ ── */}
-      <section id="faq" className="py-10 sm:py-14 bg-slate-50 scroll-mt-24">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-              <HelpCircle className="w-3.5 h-3.5" /> Common Questions
+      {/* ── SECTION 5: INDUSTRY TRANSFORMATION APPROACH ── */}
+      <section className="py-8 sm:py-10 bg-[#020617] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-6">
+            <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#10B981] mb-2">
+              Structured Transformation Flow
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-              Frequently Asked Questions
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-heading tracking-tight mb-2">
+              A Practical Path From Diagnosis to Measurable Execution
             </h2>
+            <p className="text-sm sm:text-base text-slate-300">
+              Engagements are scoped to the specific commercial priorities and operational readiness of each organization rather than forcing a one-size-fits-all sequence.
+            </p>
           </div>
-          <div className="space-y-3">
-            {faqs.map((faq, i) => (
-              <div key={i} className="rounded-2xl border border-slate-200 overflow-hidden">
-                <button
-                  onClick={() => setActiveFaq(activeFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between px-6 py-4 text-left bg-white hover:bg-slate-50 transition-colors"
-                >
-                  <span className="text-sm font-bold text-slate-900 pr-4">{faq.q}</span>
-                  <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${activeFaq === i ? 'rotate-90' : ''}`} />
-                </button>
-                {activeFaq === i && (
-                  <div className="px-6 pb-5 bg-white">
-                    <p className="text-sm text-slate-600 leading-relaxed">{faq.a}</p>
-                  </div>
-                )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {transformationSteps.map((st) => (
+              <div key={st.step} className="p-4 rounded-xl bg-[#0F172A] border border-slate-800">
+                <div className="text-xs font-mono font-bold text-[#10B981] mb-1.5">STAGE {st.step}</div>
+                <h3 className="text-sm font-bold text-white mb-1">{st.title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{st.detail}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── SECTION 7: METRICS ── */}
-      <section id="metrics" className="py-10 sm:py-14 bg-white scroll-mt-24">
+      {/* ── SECTION 6: CONNECTED CAPABILITY ECOSYSTEM ── */}
+      <section className="py-8 sm:py-10 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-mono text-xs font-bold uppercase tracking-widest mb-4">
-                <BarChart3 className="w-3.5 h-3.5" /> KPI Framework
+              <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#2563EB] mb-1.5">
+                Platform Ecosystem
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-4">
-                Measure the Outcomes That Matter to Your Business.
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading tracking-tight">
+                Connected Across the ProfitMachines Platform
               </h2>
-              <p className="text-base text-slate-600 leading-relaxed mb-6">
-                Metric selection depends on the business model, available data, baseline performance, and desired outcome. The right KPI for a B2B SaaS company differs from the right KPI for a consumer retail brand — even if both are tracking "revenue growth."
-              </p>
-              <div className="space-y-3">
-                {[
-                  { label: 'Pipeline Conversion', value: '18.6%', period: 'Trailing 90 Days', delta: '+6.4 pts' },
-                  { label: 'Customer Acquisition Cost', value: '$850', period: 'Blended LTM', delta: '-38% CAC' },
-                  { label: 'Sales Cycle Duration', value: '42 days', period: 'Stage 1 to Close', delta: '-34 days' },
-                  { label: 'Retention Rate (NRR)', value: '128.4%', period: 'Annualized Cohort', delta: '+14.2% YoY' },
-                  { label: 'Forecast Variance', value: '4.8%', period: 'Quarterly Close', delta: '±1.8% band' },
-                ].map(m => (
-                  <div key={m.label} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-slate-900">{m.label}</span>
-                      <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-semibold">{m.delta}</span>
-                    </div>
-                    <div className="flex items-baseline gap-2 my-1">
-                      <span className="text-xl font-extrabold font-mono text-blue-600">{m.value}</span>
-                      <span className="text-[10px] font-mono text-slate-500">Scope: {m.period}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
-            <div className="bg-slate-950 rounded-3xl p-6 border border-slate-800">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-bold text-white">Revenue Operations Dashboard</span>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-400/10 border border-emerald-400/30 px-2 py-1 rounded-full">Enterprise Telemetry</span>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {kpiExamples.map(kpi => (
-                  <div key={kpi.label} className="bg-slate-900 rounded-xl p-4 border border-slate-800">
-                    <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1">{kpi.label}</div>
-                    <div className="text-xl font-extrabold font-mono text-white mb-0.5">{kpi.value}</div>
-                    <div className="text-xs font-mono text-emerald-400">{kpi.change}</div>
-                    <div className="text-[10px] text-slate-500 mt-1">{kpi.note}</div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {[
+              { title: 'ProfitMachines Offerings', desc: 'Eight modular revenue transformation offerings and 80 commercial capabilities.', path: '/offerings', icon: Layers },
+              { title: 'AI-Native Sales', desc: 'Autonomous prospecting, deal execution, and customer growth systems.', path: '/ai-native-sales', icon: Zap },
+              { title: 'Growth & Acceleration Science', desc: 'Quantitative diagnostics, proprietary growth models, and executive telemetry.', path: '/growth-science', icon: Eye },
+              { title: 'Global Business Acceleration', desc: 'Cross-border market access, partner ecosystems, and global revenue engines.', path: '/global-scaling', icon: Globe },
+              { title: 'Resources Hub', desc: 'Industry playbooks, functional guides, and commercial architecture briefs.', path: '/resources-hub', icon: BookOpen },
+              { title: 'Case Studies', desc: 'Documented commercial transformation engagements across enterprise sectors.', path: '/case-studies', icon: ShieldCheck }
+            ].map((eco) => {
+              const Icon = eco.icon;
+              return (
+                <Link
+                  key={eco.path}
+                  to={eco.path}
+                  className="group p-4 rounded-xl bg-slate-50 hover:bg-white border border-[#E2E8F0] hover:border-[#2563EB] transition-all flex items-start gap-3"
+                >
+                  <div className="w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                    <Icon className="w-4 h-4" />
                   </div>
-                ))}
-              </div>
-            </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#020617] group-hover:text-[#2563EB] transition-colors">
+                      {eco.title}
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-snug">{eco.desc}</p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      
-      {/* ── FINAL CTA ── */}
-      <section className="py-10 sm:py-14 bg-slate-950">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-xs font-bold uppercase tracking-widest mb-6">
-            <Sparkles className="w-3.5 h-3.5" /> Revenue Discovery
+      {/* ── SECTION 7: INDUSTRY VERTICALS DIRECTORY (ALTERNATING TWO-COLUMN) ── */}
+      <section id="industry-verticals" className="py-10 sm:py-12 bg-slate-50 border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-3xl">
+            <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#2563EB] mb-1.5">
+              Industry Verticals Directory · 01–06
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading tracking-tight">
+              Commercial Challenges, Context &amp; Offering Impacts by Vertical
+            </h2>
+            <p className="text-sm text-slate-600 mt-1.5">
+              Examine how ProfitMachines addresses specific business situations, operational pain points, and measurable commercial outcomes across all six approved industry verticals.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-heading mb-4 leading-tight">
-            Find the Revenue Opportunities Hidden in Your Operating Model.
+
+          <div className="space-y-6">
+            {industryVerticalDetails.map((vert, idx) => {
+              const isReversed = idx % 2 === 1;
+              return (
+                <article
+                  key={vert.id}
+                  className="rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+                >
+                  {/* Industry Content Column */}
+                  <div
+                    className={`lg:col-span-6 space-y-4 ${
+                      isReversed ? 'lg:order-2' : 'lg:order-1'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="px-2.5 py-1 rounded-md bg-[#020617] text-white font-mono text-xs font-bold">
+                        {vert.num}
+                      </span>
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#2563EB]">
+                        {vert.name}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-[#020617] font-heading leading-snug">
+                      {vert.headline}
+                    </h3>
+
+                    <p className="text-sm text-slate-600 leading-relaxed">{vert.description}</p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                      <div className="p-4 rounded-xl bg-slate-50 border border-[#E2E8F0]">
+                        <div className="text-[11px] font-mono font-bold uppercase text-[#020617] mb-2">
+                          Business Situations
+                        </div>
+                        <ul className="space-y-1.5 text-xs text-slate-600">
+                          {vert.situations.map((sit) => (
+                            <li key={sit} className="flex items-start gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0 mt-1.5" />
+                              <span>{sit}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                        <div className="text-[11px] font-mono font-bold uppercase text-emerald-800 mb-2">
+                          Business Benefits
+                        </div>
+                        <ul className="space-y-1.5 text-xs text-emerald-950">
+                          {vert.benefits.map((ben) => (
+                            <li key={ben} className="flex items-start gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0 mt-0.5" />
+                              <span>{ben}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="pt-2">
+                      <Link
+                        to={vert.path}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#020617] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors"
+                      >
+                        <span>Explore {vert.name}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Industry Context & Impact Panel */}
+                  <div
+                    className={`lg:col-span-6 rounded-2xl bg-[#020617] text-white p-5 sm:p-6 border border-slate-800 space-y-4 ${
+                      isReversed ? 'lg:order-1' : 'lg:order-2'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#10B981]">
+                        Industry Context &amp; Impact
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        Vertical {vert.num} · {vert.name}
+                      </span>
+                    </div>
+
+                    <div>
+                      <div className="text-[11px] font-mono font-bold uppercase text-amber-400 mb-2">
+                        Industry-Specific Pain Points
+                      </div>
+                      <ul className="space-y-1.5 text-xs text-slate-300">
+                        {vert.painPoints.map((pp) => (
+                          <li key={pp} className="flex items-start gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 mt-1.5" />
+                            <span>{pp}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono font-bold uppercase text-blue-400">
+                          Offering Impacts &amp; Measurement Focus
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">
+                          Key Performance Indicators
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {vert.offeringImpacts.map((imp) => (
+                          <div
+                            key={imp.kpiName}
+                            className="p-3.5 rounded-xl bg-[#0F172A] border border-slate-800 space-y-1"
+                          >
+                            <div className="text-[10px] font-mono font-bold uppercase text-[#10B981]">
+                              {imp.offering}
+                            </div>
+                            <div className="text-xs font-extrabold text-white">{imp.kpiName}</div>
+                            <p className="text-[11px] text-slate-300 leading-relaxed">
+                              {imp.kpiMeasure}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── SECTION 8: CONVERSION ── */}
+      <section className="py-8 sm:py-10 bg-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#020617] font-heading tracking-tight mb-3">
+            Find the Right Growth Opportunities for Your Business
           </h2>
-          <p className="text-lg text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
-            Identify the friction, data gaps, workflow bottlenecks, and commercial opportunities that matter most to your business — before committing to a solution.
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto mb-6">
+            Explore the capabilities relevant to your business model and discover how ProfitMachines can help strengthen your commercial growth strategy.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/book-consultation" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm tracking-wide shadow-lg shadow-blue-600/30 transition-all hover:-translate-y-0.5">
-              Book a Consultation <ArrowRight className="w-4 h-4" />
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#explore-industries"
+              className="px-5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[#020617] text-sm font-bold transition-colors"
+            >
+              Explore Industries
+            </a>
+            <Link
+              to="/offerings"
+              className="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold transition-colors"
+            >
+              Explore Offerings
             </Link>
-            <Link to="/offerings" className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-sm tracking-wide transition-all hover:-translate-y-0.5">
-              Explore Offerings <ArrowUpRight className="w-4 h-4" />
+            <Link
+              to="/book-consultation"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold transition-colors shadow-md shadow-blue-600/20"
+            >
+              <span>Book Consultation</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
       </section>
-
     </div>
   );
 }

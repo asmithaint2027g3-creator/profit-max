@@ -46,9 +46,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "product-opportunity-intelligence",
-      "slug": "product-opportunity-intelligence",
-      "title": "Product Opportunity Intelligence",
+      "id": "commercial-feature-monetization-matrix",
+      "slug": "commercial-feature-monetization-matrix",
+      "title": "Commercial Feature Monetization Matrix",
       "businessQuestion": "Where are the highest-margin, unmet commercial opportunities in your product ecosystem?",
       "explanation": "Synthesizes telemetry, customer feature requests, market demand signals, and competitive voids to identify high-revenue product extensions.",
       "topics": [
@@ -131,9 +131,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "customer-need-discovery",
-      "slug": "customer-need-discovery",
-      "title": "Customer Need Discovery",
+      "id": "feature-to-revenue-sensitivity-simulation",
+      "slug": "feature-to-revenue-sensitivity-simulation",
+      "title": "Feature-to-Revenue Sensitivity Simulation",
       "businessQuestion": "What latent, unarticulated problems do your enterprise customers experience that they are willing to pay to solve?",
       "explanation": "Uncovers deep operational friction through observational research, behavioral telemetry, customer advisory councils, and jobs-to-be-done analysis.",
       "topics": [
@@ -216,9 +216,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "product-market-fit-intelligence",
-      "slug": "product-market-fit-intelligence",
-      "title": "Product-Market Fit Intelligence",
+      "id": "usage-based-consumption-expansion",
+      "slug": "usage-based-consumption-expansion",
+      "title": "Usage-Based Consumption Expansion",
       "businessQuestion": "How quantitatively strong is your product-market fit across specific customer segments and industry verticals?",
       "explanation": "Measures empirical PMF signals—Sean Ellis score, organic expansion velocity, retention curves, and NPS—to isolate ideal target segments.",
       "topics": [
@@ -301,9 +301,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "innovation-portfolio-strategy",
-      "slug": "innovation-portfolio-strategy",
-      "title": "Innovation Portfolio Strategy",
+      "id": "data-asset-commercialization-framework",
+      "slug": "data-asset-commercialization-framework",
+      "title": "Data Asset Commercialization Framework",
       "businessQuestion": "How do you balance R&D capital allocation between core product enhancements, adjacent expansions, and transformational bets?",
       "explanation": "Applies the 70/20/10 innovation framework, stage-gate governance, and risk-adjusted return modeling to manage corporate product investment portfolios.",
       "topics": [
@@ -386,9 +386,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "new-revenue-stream-discovery",
-      "slug": "new-revenue-stream-discovery",
-      "title": "New Revenue Stream Discovery",
+      "id": "api-and-developer-platform-monetization",
+      "slug": "api-and-developer-platform-monetization",
+      "title": "API & Developer Platform Monetization",
       "businessQuestion": "What new monetization vectors (data monetization, embedded finance, developer platforms) can you unlock from your core assets?",
       "explanation": "Explores adjacent commercial models—embedded payments, proprietary benchmark data monetization, marketplace platforms, and professional certification.",
       "topics": [
@@ -471,9 +471,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "product-led-growth-engineering",
-      "slug": "product-led-growth-engineering",
-      "title": "Product-Led Growth Engineering",
+      "id": "white-label-revenue-multipliers",
+      "slug": "white-label-revenue-multipliers",
+      "title": "White-Label Revenue Multipliers",
       "businessQuestion": "How do you design frictionless self-serve onboarding, in-product virality, and automated product-qualified lead (PQL) handoffs?",
       "explanation": "Builds freemium/reverse-trial funnels, in-app activation loops, usage milestones, and algorithmic routing that converts users into enterprise buyers.",
       "topics": [
@@ -556,9 +556,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "market-expansion-strategy",
-      "slug": "market-expansion-strategy",
-      "title": "Market Expansion Strategy",
+      "id": "product-led-expansion-telemetry",
+      "slug": "product-led-expansion-telemetry",
+      "title": "Product-Led Expansion Telemetry",
       "businessQuestion": "How do you systematically enter new geographic territories, market segments, and industry verticals without operational fragmentation?",
       "explanation": "Evaluates international localization, regulatory compliance, channel partnerships, and verticalized GTM playbooks to conquer new markets.",
       "topics": [
@@ -641,9 +641,9 @@ export const page08ProductInnovationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "product-revenue-optimization",
-      "slug": "product-revenue-optimization",
-      "title": "Product Revenue Optimization",
+      "id": "next-gen-commercial-product-roadmap",
+      "slug": "next-gen-commercial-product-roadmap",
+      "title": "Next-Gen Commercial Product Roadmap",
       "businessQuestion": "How do you maximize the lifetime commercial yield of every customer through in-product monetization nudges and feature optimization?",
       "explanation": "Combines telemetry-driven monetization triggers, feature retirement analysis, and dynamic paywall engineering to maximize revenue per user.",
       "topics": [

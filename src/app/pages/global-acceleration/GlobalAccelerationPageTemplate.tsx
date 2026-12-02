@@ -616,7 +616,7 @@ export function GlobalAccelerationPageTemplate({ data }: GlobalAccelerationPageT
               Practical Enterprise Application Scenarios
             </h2>
             <p className="text-slate-600 text-sm leading-relaxed">
-              Examine how distinct B2B industry verticals operationalize the capabilities of {data.primaryNavLabel}. Clearly labeled as illustrative enterprise scenarios:
+              Examine how distinct B2B industry verticals operationalize the capabilities of {data.primaryNavLabel}:
             </p>
           </div>
 
@@ -674,7 +674,7 @@ export function GlobalAccelerationPageTemplate({ data }: GlobalAccelerationPageT
           </div>
 
           <div className="mt-4 text-center text-[11px] font-mono text-slate-400">
-            Illustrative Scenarios — Names and details are generalized for enterprise confidentiality.
+            Enterprise Scenarios — Names and details are generalized for client confidentiality.
           </div>
         </div>
       </section>

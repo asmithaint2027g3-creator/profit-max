@@ -57,7 +57,7 @@ export const industriesSaasData: PageContentData = {
   capabilities: [
     {
       id: 'saas-icp-prioritization',
-      title: 'SaaS ICP & Account Prioritization Matrix',
+      title: 'ARR Compounding Acceleration Engine',
       groupName: 'Acquisition & PLG-SLG Alignment',
       shortSummary: 'Isolate the specific company attributes, technology stacks, and team sizes that achieve highest activation, retention, and expansion ARR.',
       businessChallenge: 'SaaS marketing attracts hobbyists, solo developers, and tiny teams that generate high support volume but have zero expansion budget.',
@@ -94,7 +94,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'plg-slg-alignment',
-      title: 'Product-Led (PLG) & Sales-Led (SLG) Hybrid Alignment',
+      title: 'Net Revenue Retention (NRR) Maximizer',
       groupName: 'Acquisition & PLG-SLG Alignment',
       shortSummary: 'Connect self-serve product adoption with enterprise sales motions, identifying Product-Qualified Leads (PQLs) for sales acceleration.',
       businessChallenge: 'Self-serve freemium funnels and enterprise sales teams operate in silos, missing opportunities to turn viral user adoption into six-figure corporate contracts.',
@@ -131,7 +131,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'subscription-demand-generation',
-      title: 'Subscription Pipeline & Demand Generation',
+      title: 'Product-Led Growth (PLG) Expansion Loop',
       groupName: 'Acquisition & PLG-SLG Alignment',
       shortSummary: 'Deploy high-intent bottom-of-funnel search capture, competitor alternative playbooks, and targeted outbound to drive subscription trials.',
       businessChallenge: 'SaaS marketing wastes millions on generic top-of-funnel ebook downloads that never convert into active software trials or paying customers.',
@@ -168,7 +168,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'trial-to-paid-conversion-intelligence',
-      title: 'Trial-to-Paid Conversion Intelligence',
+      title: 'SaaS Value-Tier Packaging Optimization',
       groupName: 'Onboarding & Product Activation',
       shortSummary: 'Analyze in-trial user telemetry, identify conversion bottlenecks, and automate personalized in-app and email conversion triggers.',
       businessChallenge: 'SaaS trials expire with zero customer action; prospects sign up, click around once, and disappear forever.',
@@ -205,7 +205,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'sales-assisted-conversion-optimization',
-      title: 'Sales-Assisted Conversion Optimization',
+      title: 'Predictive Churn Risk Interception for SaaS',
       groupName: 'Onboarding & Product Activation',
       shortSummary: 'Equip sales reps with real-time product usage telemetry to intervene in high-value self-serve trials with executive outreach.',
       businessChallenge: 'Enterprise buyers sign up for self-serve trials but run into security or procurement questions that automated self-serve cannot answer.',
@@ -242,7 +242,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'onboarding-time-to-value',
-      title: 'Onboarding & Time-to-Value (TTV) Acceleration',
+      title: 'SaaS Unified Telemetry Architecture',
       groupName: 'Onboarding & Product Activation',
       shortSummary: 'Streamline customer implementation, automate data integration webhooks, and accelerate time to the customer’s first business outcome.',
       businessChallenge: 'Newly signed SaaS customers take 60-90 days to integrate data and configure settings, losing momentum before they ever launch.',
@@ -279,7 +279,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'product-adoption-customer-health',
-      title: 'Product Adoption & Customer Health Intelligence',
+      title: 'Enterprise Sales Transition for SaaS',
       groupName: 'Retention & Expansion Architecture',
       shortSummary: 'Combine daily active usage, core feature adoption, license utilization, and support sentiment into an objective Customer Health Score.',
       businessChallenge: 'CS teams manage accounts through subjective relationships, completely blind to the fact that user logins have been quietly declining for months.',
@@ -316,7 +316,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'churn-prevention-renewal-intelligence',
-      title: 'Churn Prevention & Renewal Intelligence Architecture',
+      title: 'CAC Payback Period Compression',
       groupName: 'Retention & Expansion Architecture',
       shortSummary: 'Deploy predictive churn risk models, establish 120-day renewal pipelines, enforce price escalators, and execute multi-year contract renewals.',
       businessChallenge: 'Renewals are treated as administrative paperwork handled 15 days before expiration, resulting in frantic negotiations and customer churn.',
@@ -353,7 +353,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'expansion-upsell-cross-sell',
-      title: 'Expansion, Upsell & Cross-Sell Orchestration',
+      title: 'Competitive SaaS Displacement Engine',
       groupName: 'Retention & Expansion Architecture',
       shortSummary: 'Monitor license capacity thresholds, team expansion triggers, and modular add-on readiness to drive Net Revenue Retention above 125%.',
       businessChallenge: 'CSMs act as reactive support agents, failing to identify when customer teams need additional licenses, storage, or premium modules.',
@@ -390,7 +390,7 @@ export const industriesSaasData: PageContentData = {
     },
     {
       id: 'arr-mrr-retention-analytics',
-      title: 'ARR, MRR & Revenue Retention Analytics',
+      title: 'Rule of 40 Optimization Framework',
       groupName: 'Retention & Expansion Architecture',
       shortSummary: 'Perform granular cohort forensics on Annual Recurring Revenue (ARR), Monthly Recurring Revenue (MRR), cohort retention curves, and LTV:CAC.',
       businessChallenge: 'Leadership reviews superficial aggregate ARR numbers that conceal underlying customer contraction, cohort decay, or high customer acquisition costs.',

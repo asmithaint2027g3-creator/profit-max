@@ -1,253 +1,473 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
 import {
-  ArrowRight, Workflow, Compass, CheckCircle2, ChevronRight, Globe, Layers
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  Layers,
+  Target,
+  TrendingUp,
+  AlertTriangle,
+  Milestone,
+  Briefcase,
+  Globe2,
+  BarChart3,
 } from 'lucide-react';
 import { gtmTransformationData } from '../../../data/offerings/gtmTransformationData';
-import { GtmTransformationVisual } from '../../components/offerings/visuals/OfferingVisuals';
+import { submenuKpisById } from '../../../data/offerings/submenuKpis';
 import OfferingsIntakeForm from '../../components/forms/OfferingsIntakeForm';
-import {
-  useCapabilityHashNavigation,
-  CapabilityBusinessDetail,
-  CategoryUsersAndKpis
-} from '../../components/offerings/CapabilityExplorerUtils';
+import { CategoryUsersAndKpis } from '../../components/offerings/CapabilityExplorerUtils';
+
+const EXECUTION_FRAMEWORK = [
+  {
+    step: '01',
+    title: 'Market Selection',
+    detail: 'Beachhead ICP scoring, segment economics & whitespace prioritization',
+    icon: Compass,
+  },
+  {
+    step: '02',
+    title: 'Territory & Capacity',
+    detail: 'Role alignment, packaging tiers & value-based price realization',
+    icon: Target,
+  },
+  {
+    step: '03',
+    title: 'Channel & Partner Mix',
+    detail: 'Direct, partner-sourced & cross-border route-to-market design',
+    icon: Globe2,
+  },
+  {
+    step: '04',
+    title: 'Commercial Governance',
+    detail: 'Launch readiness, cross-functional handoffs & milestone cadence',
+    icon: BarChart3,
+  },
+];
+
+const OPERATING_PILLARS = [
+  {
+    code: 'PILLAR 01',
+    title: 'ICP Alignment & Value Positioning',
+    summary:
+      'Concentrate commercial capacity on highest-win-rate buyer segments with differentiated executive narratives.',
+    focus: ['Segment Prioritization', 'Value Proposition', 'Role Playbooks'],
+  },
+  {
+    code: 'PILLAR 02',
+    title: 'Product & Commercial Packaging',
+    summary:
+      'Restructure pricing tiers, packaging logic, and launch readiness so new offers capture full economic value.',
+    focus: ['Commercial Packaging', 'Launch Readiness', 'Price Realization'],
+  },
+  {
+    code: 'PILLAR 03',
+    title: 'Channel & Market Entry Strategy',
+    summary:
+      'Architect capital-efficient direct, partner, and international expansion routes with clear unit economics.',
+    focus: ['Partner Ecosystems', 'Market Entry', 'Cross-Border Scale'],
+  },
+  {
+    code: 'PILLAR 04',
+    title: 'Cross-Functional GTM Execution',
+    summary:
+      'Synchronize marketing, sales, and customer success operating models with bi-weekly governance checkpoints.',
+    focus: ['Operating Model', 'Handoff Workflows', 'GTM Governance'],
+  },
+];
 
 export default function GtmTransformation() {
   const data = gtmTransformationData;
-  const { expandedCapId, setExpandedCapId, scrollToSection } = useCapabilityHashNavigation(data);
-  const [activePillar, setActivePillar] = useState<'positioning' | 'packaging' | 'channels' | 'enablement'>('positioning');
-
-  const selectedCap = data.capabilities.find((c) => c.id === expandedCapId) || data.capabilities[0];
-
-  const navItems = [
-    { id: 'gtm-strategy', label: 'GTM Strategy' },
-    { id: 'operating-model', label: 'Operating Model' },
-    { id: 'alignment', label: 'Alignment' },
-    { id: 'market-entry', label: 'Market Entry' },
-    { id: 'capabilities', label: 'Roadmap' },
-    { id: 'execution', label: 'Execution' }
-  ];
-
-  const pillarDetails = {
-    positioning: {
-      title: 'ICP Alignment & Value Positioning',
-      detail: 'Translate product capabilities into clear commercial value propositions tailored to executive buyers.',
-      deliverables: ['Target segment prioritization matrix', 'Differentiated value positioning framework', 'Role-specific messaging playbooks']
-    },
-    packaging: {
-      title: 'Product & Commercial Packaging',
-      detail: 'Align pricing tiers, packaging boundaries, and commercial terms with how enterprise buyers derive value.',
-      deliverables: ['Tier & packaging architecture', 'Commercial discounting guardrails', 'Expansion-ready upgrade paths']
-    },
-    channels: {
-      title: 'Channel & Market Entry Strategy',
-      detail: 'Coordinate direct sales, partner ecosystems, and regional expansion under one unified commercial plan.',
-      deliverables: ['Partner & co-sell readiness criteria', 'Market entry sequencing & localization', 'Channel conflict prevention rules']
-    },
-    enablement: {
-      title: 'Cross-Functional GTM Execution',
-      detail: 'Align product, marketing, sales, and customer success around shared launch milestones and operating cadences.',
-      deliverables: ['Launch readiness scorecard', 'Cross-functional workflow handoffs', 'Executive operating review cadence']
-    }
-  };
+  const heroImage = data.heroVisual?.imageSrc || '/images/hero-end-to-end-transformation.png';
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans">
-      {/* ── EDITORIAL EXECUTIVE HERO ── */}
-      <section id="gtm-strategy" className="bg-[#020617] text-white pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-slate-800">
+    <div className="min-h-screen bg-white text-[#020617]">
+      {/* 1. IMAGE-LEFT / CONTENT-RIGHT STRATEGIC EDITORIAL HERO */}
+      <section className="relative bg-white border-b border-slate-200/80 pt-24 pb-14 lg:pt-28 lg:pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mb-6">
-            <Link to="/offerings" className="hover:text-blue-400 transition-colors">Offerings</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-            <span className="text-blue-400 font-bold">{data.title}</span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-400 block">
-                Executive Strategy & Transformation Roadmap
-              </span>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading leading-[1.1]">
-                Align Strategy, Positioning and Cross-Functional GTM Execution.
-              </h1>
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-                Unify market entry planning, value proposition design, commercial packaging, and team operating models so new initiatives scale cleanly.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  to="/book-consultation"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-blue-500 text-white text-sm font-bold transition-all"
-                >
-                  <span>Book Consultation</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <a
-                  href="#operating-model"
-                  onClick={(e) => scrollToSection(e, 'operating-model')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-sm font-bold transition-all"
-                >
-                  <span>Explore Operating Model</span>
-                </a>
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left: Framed Visual */}
             <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden border border-slate-700 shadow-2xl bg-slate-900 aspect-[16/10]">
+              <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
                 <img
-                  src="/images/offerings/gtm-transformation.jpg"
-                  alt="Executive go-to-market strategy and transformation roadmap diagram"
-                  className="w-full h-full object-cover"
+                  src={heroImage}
+                  alt={data.heroVisual?.altText || 'GTM Transformation Strategic Architecture'}
+                  className="w-full h-[300px] sm:h-[360px] lg:h-[400px] object-cover"
                 />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── STRATEGIC GTM OPERATING MODEL & ALIGNMENT ── */}
-      <section id="operating-model" className="py-8 sm:py-10 bg-slate-50 border-b border-slate-200 scroll-mt-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-6">
-              <GtmTransformationVisual />
-            </div>
-            <div id="alignment" className="lg:col-span-6 space-y-5 scroll-mt-28">
-              <span className="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-widest block">
-                Cross-Functional Alignment Model
-              </span>
-              <h2 className="text-3xl font-extrabold text-slate-900 font-heading">
-                Four Pillars of a Cohesive Go-to-Market System
-              </h2>
-
-              <div className="flex flex-wrap gap-2">
-                {([
-                  { key: 'positioning', label: 'Positioning' },
-                  { key: 'packaging', label: 'Packaging' },
-                  { key: 'channels', label: 'Channels' },
-                  { key: 'enablement', label: 'Execution' }
-                ] as const).map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    onClick={() => setActivePillar(p.key)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      activePillar === p.key
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-                <h3 className="text-xl font-bold text-slate-900 font-heading">{pillarDetails[activePillar].title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{pillarDetails[activePillar].detail}</p>
-                <div className="space-y-2 pt-2">
-                  {pillarDetails[activePillar].deliverables.map((d) => (
-                    <div key={d} className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                      <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
-                      <span>{d}</span>
-                    </div>
-                  ))}
+                <div className="bg-white/95 backdrop-blur-sm border-t border-slate-200 px-5 py-3.5 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#020617]">
+                      {data.heroVisual?.badgeText || 'GTM Engine: Calibrated'}
+                    </span>
+                  </div>
+                  <span className="text-xs font-medium text-slate-600">
+                    {data.pageNumber || 'OFFERING 05'} · 10 Core Capabilities
+                  </span>
                 </div>
               </div>
             </div>
+
+            {/* Right: Strategic Headline & CTAs */}
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-semibold uppercase tracking-wider mb-4">
+                <Layers className="w-3.5 h-3.5" />
+                <span>{data.eyebrow}</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-[#020617] leading-[1.15] mb-4">
+                {data.headlineHighlight}
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-6">
+                {data.description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 mb-7">
+                <a
+                  href="#consultation-form"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm"
+                >
+                  <span>Request GTM Blueprint</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="#capabilities-architecture"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white border border-slate-300 text-[#020617] text-sm font-semibold hover:bg-slate-50 transition-colors"
+                >
+                  <span>Explore 10 Capabilities</span>
+                </a>
+              </div>
+
+              {data.targetAudience && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex items-start gap-3">
+                  <Briefcase className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
+                  <div className="text-xs sm:text-sm text-slate-600 leading-snug">
+                    <span className="font-semibold text-[#020617]">Built for: </span>
+                    {data.targetAudience.primary}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── MARKET ENTRY DECISION FRAMEWORK ── */}
-      <section id="market-entry" className="py-12 sm:py-14 bg-white border-b border-slate-200 scroll-mt-28">
+      {/* 2. MARKET-TO-REVENUE EXECUTION FRAMEWORK & 4 OPERATING PILLARS */}
+      <section className="bg-slate-50/70 border-b border-slate-200/80 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-8">
-            <span className="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-widest block mb-2">
-              Market Entry & Transformation Roadmap
-            </span>
-            <h2 className="text-3xl font-extrabold text-slate-900 font-heading">
-              Phased Execution From Strategy to Field Adoption
-            </h2>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB] mb-1.5">
+                Market-to-Revenue Execution Framework
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#020617]">
+                From Strategic Positioning to Field Execution
+              </h2>
+            </div>
+            <p className="text-sm text-slate-600 max-w-md">
+              A synchronized four-stage architecture connecting market selection, commercial packaging, channel mix, and operating governance.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-            {data.workflow.map((step) => (
-              <div key={step.stepNumber} className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-mono font-bold text-[#2563EB] mb-2">PHASE {step.stepNumber}</div>
-                <h3 className="text-base font-bold text-slate-900 mb-2">{step.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{step.objective}</p>
+          {/* 4-Stage Visual Flow */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            {EXECUTION_FRAMEWORK.map((stage, idx) => {
+              const Icon = stage.icon;
+              return (
+                <div
+                  key={stage.step}
+                  className="relative bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between shadow-xs"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="text-xs font-bold tracking-wider text-slate-400">
+                        STAGE {stage.step}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-[#020617] mb-1.5">{stage.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{stage.detail}</p>
+                  </div>
+                  {idx < EXECUTION_FRAMEWORK.length - 1 && (
+                    <div className="hidden lg:flex items-center justify-end mt-3 text-[#2563EB]">
+                      <ArrowRight className="w-4 h-4 opacity-60" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 4 Operating Pillars (All Visible, Zero Tabs) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+            {OPERATING_PILLARS.map((pillar) => (
+              <div
+                key={pillar.code}
+                className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB]">
+                    {pillar.code}
+                  </span>
+                  <h3 className="text-base font-bold text-[#020617] mt-1 mb-2">{pillar.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">{pillar.summary}</p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
+                  {pillar.focus.map((item) => (
+                    <span
+                      key={item}
+                      className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-50 text-slate-700 border border-slate-200/80"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CAPABILITY EXPLORER (2-COLUMN EDITORIAL CARDS, ALL 10 ANCHORS) ── */}
-      <section id="capabilities" className="py-8 sm:py-10 bg-slate-50 border-b border-slate-200 scroll-mt-28">
+      {/* 3. EXECUTIVE KPI HIGHLIGHTS + STRATEGIC CHALLENGES SPLIT */}
+      <section className="bg-white border-b border-slate-200/80 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-8">
-            <span className="text-xs font-mono font-bold text-[#2563EB] uppercase tracking-widest block mb-2">
-              GTM Transformation Capabilities
-            </span>
-            <h2 className="text-3xl font-extrabold text-slate-900 font-heading">
-              Ten GTM Transformation Capabilities
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left 5 Cols: 2x2 Executive KPI Highlights (Compact, Zero Dead Space) */}
+            <div className="lg:col-span-5 space-y-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB] mb-1.5">
+                  Executive Impact Benchmarks
+                </p>
+                <h2 className="text-2xl font-bold text-[#020617]">
+                  Measurable GTM Velocity
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {data.keyStats.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        {stat.label}
+                      </span>
+                      <TrendingUp className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    </div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-[#2563EB] tracking-tight mb-1.5">
+                      {stat.metric}
+                    </div>
+                    <p className="text-xs text-slate-600 leading-snug">{stat.context}</p>
+                  </div>
+                ))}
+              </div>
+              {data.targetAudience?.executives && (
+                <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB] mb-1">
+                    Executive Mandate
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#020617] leading-relaxed">
+                    {data.targetAudience.executives}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Right 7 Cols: 3 Concise Strategic Challenges */}
+            <div className="lg:col-span-7 space-y-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB] mb-1.5">
+                  Commercial Friction Solved
+                </p>
+                <h2 className="text-2xl font-bold text-[#020617]">
+                  Why GTM Pivots Stall Without Execution Architecture
+                </h2>
+              </div>
+              <div className="space-y-3.5">
+                {data.challenges.map((challenge) => (
+                  <div
+                    key={challenge.id}
+                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 p-2 rounded-lg bg-blue-50 text-[#2563EB] shrink-0">
+                        <AlertTriangle className="w-4 h-4" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <h3 className="text-base font-bold text-[#020617]">{challenge.title}</h3>
+                        <p className="text-sm text-slate-600 leading-relaxed">
+                          {challenge.situation}
+                        </p>
+                        <p className="text-xs sm:text-sm text-[#020617] font-medium pt-1">
+                          <span className="text-[#2563EB] font-semibold">Decision Required: </span>
+                          {challenge.requiredExecutiveDecision}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. ALL 10 GTM CAPABILITIES (DIRECTLY VISIBLE, CONCISE, KPI CARDS, ZERO FORMULAS) */}
+      <section id="capabilities-architecture" className="bg-slate-50/70 border-b border-slate-200/80 py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB] mb-1.5">
+              GTM Capability Architecture
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#020617] mb-2">
+              10 Integrated Go-to-Market Capabilities
             </h2>
+            <p className="text-sm sm:text-base text-slate-600">
+              Every capability pairs concrete commercial deliverables with executive KPI targets—ready for immediate field deployment.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
-            {data.capabilities.map((cap, idx) => {
-              const isSelected = selectedCap.id === cap.id;
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            {data.capabilities.map((cap, index) => {
+              const capKpis = submenuKpisById[cap.id] || [];
               return (
-                <button
+                <div
                   key={cap.id}
                   id={cap.id}
-                  type="button"
-                  onClick={() => setExpandedCapId(cap.id)}
-                  className={`p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-3 scroll-mt-32 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-md'
-                      : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400'
-                  }`}
+                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-xs scroll-mt-24"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className={`text-xs font-mono font-bold shrink-0 ${isSelected ? 'text-blue-300' : 'text-slate-400'}`}>
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="text-sm font-bold truncate">{cap.title}</span>
+                  <div>
+                    <div className="flex items-start justify-between gap-4 mb-3">
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#2563EB] text-white text-xs font-bold shrink-0">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <h3 className="text-lg font-bold text-[#020617] leading-snug">
+                          {cap.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                      {cap.shortSummary || cap.businessValue}
+                    </p>
+
+                    {cap.deliverables && cap.deliverables.length > 0 && (
+                      <div className="mb-5">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                          Key Deliverables
+                        </div>
+                        <ul className="space-y-1.5">
+                          {cap.deliverables.map((deliv) => (
+                            <li
+                              key={deliv}
+                              className="flex items-start gap-2 text-xs sm:text-sm text-slate-700"
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                              <span>{deliv}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
-                </button>
+
+                  {/* Capability KPI Value Cards (Zero Formulas) */}
+                  {capKpis.length > 0 && (
+                    <div className="pt-4 border-t border-slate-100">
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                          Key Performance Indicators
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {capKpis.map((kpi) => (
+                          <div
+                            key={kpi.name}
+                            className="rounded-xl bg-slate-50 border border-slate-200/90 p-3.5 flex flex-col justify-between"
+                          >
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 leading-snug">
+                              {kpi.name}
+                            </div>
+                            <div>
+                              <div className="text-lg font-extrabold text-[#2563EB] leading-tight">
+                                {kpi.illustrativeValue}
+                              </div>
+                              {kpi.unit && (
+                                <div className="text-[11px] font-medium text-slate-500 mt-0.5">
+                                  {kpi.unit}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
+        </div>
+      </section>
 
-          <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm">
-            <h3 className="text-2xl font-extrabold text-slate-900 font-heading mb-4">
-              {selectedCap.title}
-            </h3>
-            <CapabilityBusinessDetail cap={selectedCap} />
+      {/* 5. 4-PHASE STRATEGIC TRANSFORMATION ROADMAP */}
+      <section className="bg-white border-b border-slate-200/80 py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#2563EB] mb-1.5">
+                Structured Rollout Cadence
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#020617]">
+                4-Phase GTM Transformation Roadmap
+              </h2>
+            </div>
+            <p className="text-sm text-slate-600 max-w-md">
+              Sequenced execution milestones with executive decision gates from strategic assessment through live commercial governance.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+            {data.workflow.map((step) => (
+              <div
+                key={step.stepNumber}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-md bg-blue-50 text-[#2563EB] text-xs font-bold uppercase tracking-wider border border-blue-100">
+                      {step.stepNumber} · {step.phase}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-500">{step.duration}</span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#020617] mb-2">{step.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">{step.objective}</p>
+                </div>
+
+                <div className="pt-3 border-t border-slate-200/80 flex items-start gap-2">
+                  <Milestone className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                  <span className="text-xs font-semibold text-[#020617]">
+                    {step.outputDeliverable}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── TARGET USERS & KPI MEASUREMENT FRAMEWORK ── */}
-      <section className="py-8 sm:py-10 bg-[#020617] text-white border-b border-slate-800">
+      {/* 6. CORE KPIs & CONSULTATION INTAKE */}
+      <section className="bg-slate-50/70 border-b border-slate-200/80 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <CategoryUsersAndKpis data={data} theme="dark" layoutStyle="executive-rows" />
+          <CategoryUsersAndKpis data={data} theme="light" layoutStyle="grouped-cards" />
         </div>
       </section>
 
-      {/* ── EXECUTION & CONVERSION ── */}
-      <section id="execution" className="py-8 sm:py-10 bg-white scroll-mt-28">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-6">
-          <h2 className="text-3xl font-extrabold text-slate-900 font-heading mb-3">
-            Design Your Go-to-Market Transformation
-          </h2>
-          <p className="text-base text-slate-600">
-            Schedule a strategy session to align your value proposition, commercial packaging, and market-entry roadmap.
-          </p>
-        </div>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="consultation-form" className="bg-white py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <OfferingsIntakeForm pageContext={data.title} defaultObjective={data.title} />
         </div>
       </section>

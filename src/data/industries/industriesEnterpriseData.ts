@@ -57,7 +57,7 @@ export const industriesEnterpriseData: PageContentData = {
   capabilities: [
     {
       id: 'enterprise-account-intelligence',
-      title: 'Enterprise Account Intelligence & Hierarchy Mapping',
+      title: 'Fortune 500 Multi-BU Sales Alignment',
       groupName: 'Account Penetration & Matrix Strategy',
       shortSummary: 'Consolidate global corporate hierarchies, subsidiary family trees, regional procurement centers, and executive decision-makers into unified profiles.',
       businessChallenge: 'Enterprise account teams lack visibility into complex global corporate holding structures, treating regional subsidiaries as completely unrelated entities.',
@@ -94,7 +94,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'strategic-account-growth',
-      title: 'Strategic Account-Based Growth Architecture',
+      title: 'Global Enterprise Account Governance',
       groupName: 'Account Penetration & Matrix Strategy',
       shortSummary: 'Coordinate dedicated executive account teams, bespoke enterprise value roadmaps, and multi-year strategic expansion initiatives.',
       businessChallenge: 'Fortune 500 accounts are managed with generic transactional sales playbooks, failing to position the company as a strategic transformation partner.',
@@ -131,7 +131,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'buying-committee-executive-engagement',
-      title: 'Buying Committee & Executive Engagement Architecture',
+      title: 'Enterprise Procurement Optimization',
       groupName: 'Account Penetration & Matrix Strategy',
       shortSummary: 'Map multi-stakeholder consensus requirements, engage C-suite decision-makers, and align procurement, legal, and infosec gatekeepers early.',
       businessChallenge: 'Enterprise deals stall for months in legal, security, or procurement reviews because sellers fail to engage corporate gatekeepers until the end of the pursuit.',
@@ -168,7 +168,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'multi-team-revenue-orchestration',
-      title: 'Multi-Team Revenue Orchestration',
+      title: 'Cross-Border Enterprise GTM Orchestration',
       groupName: 'Enterprise RevOps & Systems',
       shortSummary: 'Synchronize global marketing, regional sales pods, professional services, customer success, and finance into one unified operating cadence.',
       businessChallenge: 'Different departments operate with disjointed goals and conflicting software tools, dropping the ball during critical customer handoffs.',
@@ -205,7 +205,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'global-account-division-expansion',
-      title: 'Global Account & Division Expansion Playbooks',
+      title: 'Enterprise Executive Access Engine',
       groupName: 'Account Penetration & Matrix Strategy',
       shortSummary: 'Replicate enterprise customer success across international corridors, operating divisions, and newly acquired business units.',
       businessChallenge: 'A vendor wins a major contract in North America, but European and Asian operating divisions of the same client have never heard of them.',
@@ -242,7 +242,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'enterprise-sales-intelligence',
-      title: 'Enterprise Opportunity & Deal Health Telemetry',
+      title: 'Multi-Region Enterprise Pricing Governance',
       groupName: 'Deal Governance & Operations',
       shortSummary: 'Deploy Bayesian deal-health telemetry to monitor stakeholder engagement, meeting recency, legal milestones, and slippage risk across complex pursuits.',
       businessChallenge: 'Enterprise sales forecasts rely on subjective AE intuition, resulting in multi-million-dollar deal push-outs on the final day of the quarter.',
@@ -279,7 +279,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'revops-crm-integration',
-      title: 'Enterprise RevOps & Multi-CRM Architecture',
+      title: 'Enterprise Digital Transformation Strategy',
       groupName: 'Enterprise RevOps & Systems',
       shortSummary: 'Architect enterprise Salesforce instances, harmonize multi-subsidiary CRM databases, automate CPQ quoting, and enforce global data hygiene.',
       businessChallenge: 'Acquired subsidiaries and regional divisions use separate CRM instances with duplicate accounts, fragmented pipeline stages, and conflicting numbers.',
@@ -316,7 +316,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'forecasting-executive-telemetry',
-      title: 'Executive Telemetry & Board Reporting Cockpits',
+      title: 'Global Commercial Compliance Architecture',
       groupName: 'Deal Governance & Operations',
       shortSummary: 'Deliver real-time C-suite cockpits consolidating global pipeline, margin health, division attainment, and forecast certainty into one view.',
       businessChallenge: 'CEOs spend days before board meetings reconciling conflicting spreadsheets from regional division leaders and functional heads.',
@@ -353,7 +353,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'ai-workflow-automation-governance',
-      title: 'Governed Enterprise AI Workflow Architecture',
+      title: 'Enterprise RevOps Standardization',
       groupName: 'AI Governance & Scaling',
       shortSummary: 'Deploy autonomous AI agents, proposal automation, and sales copilots with strict data privacy, role-based tool permissions, and auditability.',
       businessChallenge: 'Enterprise CISOs and legal councils block AI deployment across sales and revenue teams due to data leakage and regulatory liability fears.',
@@ -390,7 +390,7 @@ export const industriesEnterpriseData: PageContentData = {
     },
     {
       id: 'customer-portfolio-growth-retention',
-      title: 'Customer Portfolio Growth & Multi-Year Retention',
+      title: 'Executive Enterprise Value Proof Model',
       groupName: 'Retention & Account Expansion',
       shortSummary: 'Monitor enterprise portfolio health, coordinate executive business reviews, enforce multi-year renewal commitments, and maximize account lifetime value.',
       businessChallenge: 'Enterprise customer churn is catastrophic; losing a single seven-figure enterprise account wipes out quarterly growth and damages market reputation.',

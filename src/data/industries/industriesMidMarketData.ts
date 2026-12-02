@@ -57,7 +57,7 @@ export const industriesMidMarketData: PageContentData = {
   capabilities: [
     {
       id: 'growth-opportunity-icp-discovery',
-      title: 'Growth Opportunity & ICP Discovery',
+      title: 'Capital-Efficient Scale Architecture',
       groupName: 'Market Expansion & Targeting',
       shortSummary: 'Isolate high-margin customer profiles, identify underserved niche sectors, and eliminate wasted sales pursuit on low-yield accounts.',
       businessChallenge: 'Mid-market companies attempt to serve every customer who asks for a quote, spreading resources thin across low-margin custom projects.',
@@ -94,7 +94,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'market-expansion-planning',
-      title: 'Market Expansion & Adjacent Segment Planning',
+      title: 'Mid-Market Sales Team Professionalization',
       groupName: 'Market Expansion & Targeting',
       shortSummary: 'Assess adjacent geographic markets, complementary industry verticals, and new service packages with agile, low-risk test footprints.',
       businessChallenge: 'Scaling businesses hit a growth plateau in their core market and rush blindly into new territories without assessing local competition or demand.',
@@ -131,7 +131,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'target-account-coverage',
-      title: 'Target Account Coverage & Territory Architecture',
+      title: 'High-Velocity Demand Generation Engine',
       groupName: 'Market Expansion & Targeting',
       shortSummary: 'Balance sales territories, prioritize named accounts by purchasing urgency, and ensure complete market penetration across sales teams.',
       businessChallenge: 'Territories are assigned haphazardly, resulting in sales reps cherry-picking a few favorite accounts while hundreds of high-potential prospects sit untouched.',
@@ -168,7 +168,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'repeatable-demand-generation',
-      title: 'Repeatable Demand Generation Engines',
+      title: 'Mid-Market Pricing Modernization',
       groupName: 'Demand Generation & Outbound',
       shortSummary: 'Build steady, multi-channel inbound and outbound pipeline engines that replace feast-or-famine referral cycles with predictable deal flow.',
       businessChallenge: 'Mid-market businesses rely entirely on word-of-mouth and partner referrals, experiencing severe revenue droughts whenever referrals slow down.',
@@ -205,7 +205,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'ai-assisted-sales-productivity',
-      title: 'AI-Assisted Sales Productivity & Copilots',
+      title: 'Customer Churn Prevention Playbook',
       groupName: 'Sales Execution & Process Standardization',
       shortSummary: 'Equip sales reps with automated meeting transcription, CRM logging, follow-up email drafting, and instant account research dossiers.',
       businessChallenge: 'Mid-market reps drown in manual administration, spending less than 35% of their working hours actively selling to prospects.',
@@ -242,7 +242,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'crm-workflow-automation',
-      title: 'CRM & RevOps Workflow Automation',
+      title: 'RevOps Stack Acceleration',
       groupName: 'Operational Scaling & Automation',
       shortSummary: 'Automate repetitive tasks, proposal generation, discount approvals, contract signing triggers, and billing handoffs across modern stacks.',
       businessChallenge: 'Mid-market operations are held together with spreadsheets, manual emails, and copy-pasting between disconnected software tools.',
@@ -279,7 +279,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'pipeline-forecast-visibility',
-      title: 'Pipeline & Forecast Visibility Architecture',
+      title: 'Competitive Moat Expansion Strategy',
       groupName: 'Sales Execution & Process Standardization',
       shortSummary: 'Establish objective pipeline coverage metrics, stage-weighted calculations, deal inspection cadences, and Bayesian forecast projections.',
       businessChallenge: 'Leadership manages the business using optimistic rep gut feelings, resulting in sudden quarter-end revenue misses and cash flow panics.',
@@ -316,7 +316,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'sales-capacity-process-optimization',
-      title: 'Sales Capacity & Process Standardization',
+      title: 'Enterprise Upmarket Transition OS',
       groupName: 'Sales Execution & Process Standardization',
       shortSummary: 'Standardize sales stages, enforce verifiable exit gates (MEDDPICC), remove approval bottlenecks, and optimize seller capacity.',
       businessChallenge: 'Newly hired sales reps take 9 months to reach productivity and each rep follows their own chaotic, unrepeatable sales process.',
@@ -353,7 +353,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'customer-retention-expansion',
-      title: 'Customer Retention & Account Expansion Engines',
+      title: 'Mid-Market Quota Attainment Maximizer',
       groupName: 'Operational Scaling & Automation',
       shortSummary: 'Accelerate customer time-to-value, detect early churn warning signals, establish 90-day renewal cadences, and expand existing contracts.',
       businessChallenge: 'Mid-market businesses focus all their energy on new sales, neglecting existing accounts until they receive an unexpected cancellation notice.',
@@ -390,7 +390,7 @@ export const industriesMidMarketData: PageContentData = {
     },
     {
       id: 'growth-performance-profitability-analytics',
-      title: 'Growth Performance & Profitability Analytics',
+      title: 'Mid-Market Valuation Multiple Accelerator',
       groupName: 'Operational Scaling & Automation',
       shortSummary: 'Connect marketing spend, sales execution, customer delivery costs, and gross margins into unified executive profitability scorecards.',
       businessChallenge: 'Leadership reviews accounting P&Ls weeks after the month closes, unable to connect specific commercial initiatives to operating cash flow.',

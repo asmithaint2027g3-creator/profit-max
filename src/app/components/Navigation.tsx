@@ -354,6 +354,363 @@ const offeringsVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
     }
 };
 
+const industriesVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
+    'b2b': {
+        title: 'B2B Businesses',
+        purpose: 'Complex buying committees & multi-stakeholder revenue systems',
+        sentence: 'Map enterprise buying committees, compress long sales cycles, and orchestrate account-based growth across high-value B2B pipelines.',
+        imageSrc: '/images/hero-profit-pool.png',
+        imageAlt: 'Enterprise buying committee and account relationship visualization',
+        ctaText: 'Explore B2B Businesses',
+        icon: Target
+    },
+    'enterprise': {
+        title: 'Enterprise Organizations',
+        purpose: 'Multi-business-unit alignment & global commercial governance',
+        sentence: 'Align multi-division sales teams, standardize global revenue operations, and govern complex enterprise procurement and pricing.',
+        imageSrc: '/images/hero-end-to-end-transformation.png',
+        imageAlt: 'Global enterprise commercial operating architecture',
+        ctaText: 'Explore Enterprise Organizations',
+        icon: Building2
+    },
+    'b2c': {
+        title: 'B2C & Consumer-Facing Businesses',
+        purpose: 'Omnichannel consumer conversion & lifetime value compounding',
+        sentence: 'Connect omnichannel acquisition, dynamic pricing elasticity, and retention loops to grow repeat consumer revenue.',
+        imageSrc: '/images/industry-retail.png',
+        imageAlt: 'Consumer journey and omnichannel conversion visualization',
+        ctaText: 'Explore B2C Businesses',
+        icon: ShoppingBag
+    },
+    'midmarket': {
+        title: 'Mid-Market & Scaling Businesses',
+        purpose: 'Commercial scaling & operational maturity',
+        sentence: 'Professionalize sales execution, modernize pricing, and build repeatable RevOps foundations for upmarket expansion.',
+        imageSrc: '/images/hero-revenue-acceleration.png',
+        imageAlt: 'Commercial scaling and operational maturity visualization',
+        ctaText: 'Explore Mid-Market',
+        icon: Zap
+    },
+    'startups': {
+        title: 'Startups & Scaleups',
+        purpose: 'Zero-to-one validation & repeatable pipeline growth',
+        sentence: 'Validate ideal customer profiles, transition from founder-led to team-led sales, and build durable early cohort retention.',
+        imageSrc: '/images/hero-data-intelligence.png',
+        imageAlt: 'Startup growth and go-to-market validation journey',
+        ctaText: 'Explore Startups & Scaleups',
+        icon: Rocket
+    },
+    'saas': {
+        title: 'SaaS & Recurring-Revenue Businesses',
+        purpose: 'ARR compounding, NRR expansion & unit economics',
+        sentence: 'Accelerate product-led and sales-led conversion, prevent churn early, and optimize Rule of 40 recurring-revenue performance.',
+        imageSrc: '/images/industry-saas.png',
+        imageAlt: 'Recurring revenue and customer lifecycle architecture',
+        ctaText: 'Explore SaaS & Recurring Revenue',
+        icon: Layers
+    }
+};
+
+const aiSalesVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
+    'revenue-intelligence': {
+        title: 'Revenue Intelligence',
+        purpose: 'Understand buyers, accounts & market signals before outreach',
+        sentence: 'Combine buyer intent, account context, buying committee roles, and displacement signals so sales teams focus on active opportunities.',
+        imageSrc: '/images/hero-profit-pool.png',
+        imageAlt: 'Buyer intelligence and enterprise account relationship visualization',
+        ctaText: 'Explore Revenue Intelligence',
+        icon: Radar
+    },
+    'autonomous-pipeline-generation': {
+        title: 'Autonomous Pipeline Generation',
+        purpose: 'Discover ICP accounts, enrich leads & build qualified pipeline',
+        sentence: 'Automate account discovery, ICP verification, enrichment, and inbound routing so qualified opportunities reach sales faster.',
+        imageSrc: '/images/demand-pulse-dashboard.png',
+        imageAlt: 'Account discovery and lead qualification workflow visualization',
+        ctaText: 'Explore Pipeline Generation',
+        icon: Target
+    },
+    'autonomous-sales-engagement': {
+        title: 'Autonomous Sales Engagement',
+        purpose: 'Deliver relevant, multi-threaded buyer communication',
+        sentence: 'Coordinate personalized messaging, objection responses, meeting briefs, and localized follow-ups across every buying stakeholder.',
+        imageSrc: '/images/offerings/demand-engineering.jpg',
+        imageAlt: 'Personalized sales engagement workspace visualization',
+        ctaText: 'Explore Sales Engagement',
+        icon: Mail
+    },
+    'intelligent-sales-agents': {
+        title: 'Intelligent Sales Agents',
+        purpose: 'Assist reps with research, call copilot, contracts & CRM sync',
+        sentence: 'Deploy specialized AI assistants for prospecting, live call support, contract review, and CRM updates with clear human oversight.',
+        imageSrc: '/images/hero-agentic-ai.png',
+        imageAlt: 'AI sales agent collaboration and human-in-the-loop workflow',
+        ctaText: 'Explore Intelligent Sales Agents',
+        icon: Bot
+    },
+    'revenue-acceleration': {
+        title: 'Revenue Acceleration',
+        purpose: 'Prevent deal slippage, align buyers & compress sales cycles',
+        sentence: 'Spot stalled opportunities early, score deal readiness, and keep multi-buyer evaluations moving toward predictable close dates.',
+        imageSrc: '/images/hero-revenue-acceleration.png',
+        imageAlt: 'Sales pipeline progression and deal momentum visualization',
+        ctaText: 'Explore Revenue Acceleration',
+        icon: TrendingUp
+    },
+    'pricing-intelligence': {
+        title: 'Pricing Intelligence',
+        purpose: 'Optimize tiers, govern discounts & protect deal margins',
+        sentence: 'Align packaging with willingness to pay, govern discretionary discounting, and defend commercial margins during procurement.',
+        imageSrc: '/images/offerings/growth-intelligence.jpg',
+        imageAlt: 'Pricing tiers, value comparison, and margin analysis visualization',
+        ctaText: 'Explore Pricing Intelligence',
+        icon: DollarSign
+    },
+    'ecosystem-revenue-growth': {
+        title: 'Ecosystem Revenue Growth',
+        purpose: 'Grow co-selling, reseller yield & marketplace revenue',
+        sentence: 'Match co-sell opportunities, prevent channel conflict, and streamline deal registration across resellers, GSIs, and marketplaces.',
+        imageSrc: '/images/offerings/gtm-transformation.jpg',
+        imageAlt: 'Connected commercial partner network and co-selling map',
+        ctaText: 'Explore Ecosystem Growth',
+        icon: Network
+    },
+    'customer-growth-intelligence': {
+        title: 'Customer Growth Intelligence',
+        purpose: 'Prevent churn, protect renewals & expand net retention',
+        sentence: 'Track product consumption surges, executive champion shifts, and cross-sell propensity to compound Net Revenue Retention.',
+        imageSrc: '/images/offerings/customer-growth.jpg',
+        imageAlt: 'Customer lifecycle, expansion, and retention intelligence visual',
+        ctaText: 'Explore Customer Growth',
+        icon: HeartPulse
+    },
+    'autonomous-gtm-command-center': {
+        title: 'Autonomous GTM Command Center',
+        purpose: 'Unify revenue telemetry, capacity & executive forecasting',
+        sentence: 'Connect marketing, sales, and customer success telemetry into board-ready forecasts, stack optimization, and AI orchestration.',
+        imageSrc: '/images/home-hero-dashboard.png',
+        imageAlt: 'Executive GTM revenue operations command interface',
+        ctaText: 'Explore GTM Command Center',
+        icon: Gauge
+    }
+};
+
+const growthScienceVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
+    'revenue-physics': {
+        title: 'Revenue Mechanics & Flow Laboratory',
+        purpose: 'Model how pipeline volume, win rate, deal size, cycle duration, and capacity interact.',
+        sentence: 'Deconstruct revenue generation into deterministic stages, friction zones, and capacity limits.',
+        imageSrc: '/images/growth-science/revenue-physics.jpg',
+        imageAlt: 'Revenue physics mechanics and pipeline flow laboratory visual',
+        ctaText: 'Explore Revenue Physics',
+        icon: Activity
+    },
+    'revenue-intelligence': {
+        title: 'Commercial Performance Investigation',
+        purpose: 'Investigate funnel telemetry, buyer cohorts, attribution, and win/loss evidence.',
+        sentence: 'Connect data sources, observed patterns, and commercial insights into management decisions.',
+        imageSrc: '/images/growth-science/revenue-intelligence.jpg',
+        imageAlt: 'Commercial performance investigation and attribution workspace',
+        ctaText: 'Explore Revenue Intelligence',
+        icon: LineChart
+    },
+    'revenue-potential-discovery': {
+        title: 'Market & Account Opportunity Studio',
+        purpose: 'Identify untapped market segments, territory white space, and expansion headroom.',
+        sentence: 'Map TAM/SAM/SOM boundaries, customer expansion matrices, and pricing headroom.',
+        imageSrc: '/images/growth-science/revenue-potential-discovery.jpg',
+        imageAlt: 'Market and account opportunity discovery studio visual',
+        ctaText: 'Explore Potential Discovery',
+        icon: Compass
+    },
+    'revenue-leakage-recovery': {
+        title: 'Revenue Forensics & Recovery Audit',
+        purpose: 'Audit where commercial value is lost across discounting, scope, billing, and churn.',
+        sentence: 'Trace pocket-price waterfalls, contract SLAs, unbilled usage, and governed recovery workflows.',
+        imageSrc: '/images/growth-science/revenue-leakage-recovery.jpg',
+        imageAlt: 'Revenue forensics waterfall and leakage recovery audit',
+        ctaText: 'Explore Leakage & Recovery',
+        icon: ShieldCheck
+    },
+    'revenue-bundling-offer-engineering': {
+        title: 'Commercial Offer & Packaging Studio',
+        purpose: 'Structure products, value metrics, tiers, bundles, and contract terms for buyer clarity.',
+        sentence: 'Design modular solution packaging, tier differentiation, and willingness-calibrated offers.',
+        imageSrc: '/images/growth-science/revenue-bundling-offer.jpg',
+        imageAlt: 'Commercial offer architecture and packaging design studio',
+        ctaText: 'Explore Offer Engineering',
+        icon: Layers
+    },
+    'value-capture-engineering': {
+        title: 'Value-to-Revenue Architecture',
+        purpose: 'Align customer business outcomes with monetization models, price floors, and CFO proof.',
+        sentence: 'Connect delivered customer value to durable commercial agreements and margin protection.',
+        imageSrc: '/images/growth-science/value-capture-engineering.jpg',
+        imageAlt: 'Economic value capture and monetization architecture',
+        ctaText: 'Explore Value Capture',
+        icon: Scale
+    },
+    'product-innovation-revenue-expansion': {
+        title: 'Product-to-Revenue Innovation Lab',
+        purpose: 'Turn product features, usage, APIs, and data assets into scalable expansion lines.',
+        sentence: 'Evaluate feature monetization sensitivity, usage expansion journeys, and commercial roadmaps.',
+        imageSrc: '/images/growth-science/product-innovation.jpg',
+        imageAlt: 'Product innovation and revenue expansion portfolio lab',
+        ctaText: 'Explore Product Innovation',
+        icon: Sparkles
+    },
+    'revenue-acceleration': {
+        title: 'Deal Momentum & Execution Control',
+        purpose: 'Remove commercial delays, track buying consensus, and keep active deals moving.',
+        sentence: 'Monitor deal velocity timelines, slippage signals, rep capacity, and closing workflows.',
+        imageSrc: '/images/growth-science/revenue-acceleration.jpg',
+        imageAlt: 'Deal momentum control room and velocity timeline',
+        ctaText: 'Explore Revenue Acceleration',
+        icon: TrendingUp
+    },
+    'executive-revenue-command-center': {
+        title: 'Executive Revenue Decision Environment',
+        purpose: 'Unify business-unit performance, forecast scenarios, capacity, and capital efficiency.',
+        sentence: 'Support C-suite and board decisions with structured scenario assumptions and intervention signals.',
+        imageSrc: '/images/growth-science/executive-command-center.jpg',
+        imageAlt: 'Executive revenue command center and scenario studio',
+        ctaText: 'Explore Command Center',
+        icon: Gauge
+    }
+};
+
+const globalScalingVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
+    'global-market-access': {
+        title: 'Cross-Border Market Entry & Access',
+        purpose: 'Evaluate regulatory readiness, localization scope, and commercial entry sequencing across regions.',
+        sentence: 'Structure compliant international market entry with localized GTM positioning and clear milestone gates.',
+        imageSrc: '/images/hero-end-to-end-transformation.png',
+        imageAlt: 'Cross-border market access and international expansion',
+        ctaText: 'Explore Market Access',
+        icon: Globe
+    },
+    'global-demand-networks': {
+        title: 'Multi-Region Demand Orchestration',
+        purpose: 'Build localized demand generation across regional buyer cohorts and cultural buying norms.',
+        sentence: 'Coordinate regional ABM, localized messaging, and intent capture across target territories.',
+        imageSrc: '/images/demand-pulse-dashboard.png',
+        imageAlt: 'Global demand network orchestration visual',
+        ctaText: 'Explore Demand Networks',
+        icon: Radar
+    },
+    'export-growth-engine': {
+        title: 'Export Commercial Growth Engine',
+        purpose: 'Scale international distribution, cross-border B2B trade, and regional buyer acquisition.',
+        sentence: 'Turn export readiness into repeatable cross-border pipeline and structured distributor execution.',
+        imageSrc: '/images/offerings/sales-acceleration.jpg',
+        imageAlt: 'Export growth engine and cross-border commercial distribution',
+        ctaText: 'Explore Export Growth',
+        icon: Rocket
+    },
+    'strategic-partner-ecosystems': {
+        title: 'Global Partner & Alliance Ecosystems',
+        purpose: 'Accelerate regional reach through resellers, systems integrators, and cloud alliances.',
+        sentence: 'Coordinate partner onboarding, conflict-free deal registration, and shared co-sell attribution.',
+        imageSrc: '/images/offerings/gtm-transformation.jpg',
+        imageAlt: 'Global strategic partner and co-selling ecosystem',
+        ctaText: 'Explore Partner Ecosystems',
+        icon: Network
+    },
+    'global-supply-networks': {
+        title: 'Commercial Supply & Fulfillment Alignment',
+        purpose: 'Connect regional demand signals with delivery capacity, lead times, and partner fulfillment.',
+        sentence: 'Eliminate cross-border delivery bottlenecks that erode margin and customer retention.',
+        imageSrc: '/images/industry-manufacturing.png',
+        imageAlt: 'Global commercial supply and fulfillment network alignment',
+        ctaText: 'Explore Supply Networks',
+        icon: Layers
+    },
+    'global-revenue-engines': {
+        title: 'Localized Revenue & Pricing Engines',
+        purpose: 'Standardize regional sales execution, multi-currency pricing, and localized deal governance.',
+        sentence: 'Protect global gross margins across currencies, tax regimes, and regional discount bands.',
+        imageSrc: '/images/offerings/revenue-operations.jpg',
+        imageAlt: 'Global revenue engine and multi-currency pricing governance',
+        ctaText: 'Explore Revenue Engines',
+        icon: DollarSign
+    },
+    'global-capital-finance': {
+        title: 'Cross-Border Capital & Unit Economics',
+        purpose: 'Model regional CAC payback, FX exposure, and working-capital efficiency before scaling.',
+        sentence: 'Ensure international expansion deploys capital into high-return territories with clear payback discipline.',
+        imageSrc: '/images/offerings/profit-pool-discovery.jpg',
+        imageAlt: 'Global capital efficiency and cross-border unit economics',
+        ctaText: 'Explore Capital & Finance',
+        icon: Scale
+    },
+    'ai-powered-expansion': {
+        title: 'AI-Accelerated Global Scaling',
+        purpose: 'Deploy multilingual intelligence, automated localization, and cross-border telemetry.',
+        sentence: 'Scale regional commercial execution faster with governed AI workflows and local oversight.',
+        imageSrc: '/images/hero-agentic-ai.png',
+        imageAlt: 'AI-powered global commercial expansion architecture',
+        ctaText: 'Explore AI Expansion',
+        icon: Cpu
+    }
+};
+
+const resourcesHubVisualShowcase: Record<string, OfferingVisualShowcaseConfig> = {
+    'industry-functional-intelligence': {
+        title: 'Industry & Functional Intelligence',
+        purpose: 'Explore vertical playbooks and functional revenue guides tailored to B2B, Enterprise, and SaaS teams.',
+        sentence: 'Access structured commercial intelligence across buying committees, pricing models, and GTM functions.',
+        imageSrc: '/images/industry-saas.png',
+        imageAlt: 'Industry and functional commercial intelligence library',
+        ctaText: 'Explore Industry Guides',
+        icon: Building2
+    },
+    'case-studies-success-stories': {
+        title: 'Case Studies & Commercial Dossiers',
+        purpose: 'Examine documented commercial transformation engagements and architectural implementation briefs.',
+        sentence: 'Review practical business situations, analytical methods, and operational governance designs.',
+        imageSrc: '/images/company-hero.png',
+        imageAlt: 'Commercial transformation case studies and engagement dossiers',
+        ctaText: 'Explore Case Studies',
+        icon: BookOpen
+    },
+    'sales-gtm-revenue-growth': {
+        title: 'Sales, GTM & Revenue Growth Playbooks',
+        purpose: 'Operational guides for pipeline generation, deal execution, RevOps alignment, and NRR expansion.',
+        sentence: 'Equip revenue leaders with practical execution frameworks across every stage of the funnel.',
+        imageSrc: '/images/offerings/customer-growth.jpg',
+        imageAlt: 'Sales and GTM revenue growth playbooks',
+        ctaText: 'Explore GTM Playbooks',
+        icon: TrendingUp
+    },
+    'analytics-decision-science': {
+        title: 'Analytics & Decision Science Library',
+        purpose: 'Dive into revenue equations, cohort telemetry, attribution caveats, and leakage audit methods.',
+        sentence: 'Understand the analytical formulas and empirical models behind durable commercial growth.',
+        imageSrc: '/images/hero-data-intelligence.png',
+        imageAlt: 'Analytics and revenue decision science library',
+        ctaText: 'Explore Decision Science',
+        icon: BarChart3
+    },
+    'ai-automation-operational-excellence': {
+        title: 'AI, Automation & Governance Frameworks',
+        purpose: 'Learn how AI sales agents, approval gates, and human-in-the-loop controls operate safely.',
+        sentence: 'Design governed AI workflows that accelerate execution while preserving commercial accountability.',
+        imageSrc: '/images/offerings/ai-trust-governance.jpg',
+        imageAlt: 'AI automation and operational governance frameworks',
+        ctaText: 'Explore AI Frameworks',
+        icon: ShieldCheck
+    },
+    'strategy-frameworks-business-tools': {
+        title: 'Strategy Frameworks & Business Tools',
+        purpose: 'Use interactive diagnostics, KPI libraries, and commercial planning tools for leadership decisions.',
+        sentence: 'Evaluate pipeline coverage, pricing guardrails, and growth readiness with structured tools.',
+        imageSrc: '/images/outcomes-metrics.png',
+        imageAlt: 'Commercial strategy frameworks and interactive business tools',
+        ctaText: 'Explore Strategy Tools',
+        icon: Sliders
+    }
+};
+
 export default function Navigation() {
     const location = useLocation();
     const { user, isAuthenticated, logout } = useAuth();
@@ -502,7 +859,7 @@ export default function Navigation() {
                             cards: [
                                 {
                                     title: "Buyer Intelligence",
-                                    description: "Surfaces dark-funnel buying surges, vendor comparison activity, and solution research.",
+                                    description: "Understand which buyers are active and what priorities drive their evaluation.",
                                     path: "/ai-native-sales/revenue-intelligence#buyer-intelligence",
                                     badge: "Intent Velocity",
                                     icon: Activity,
@@ -510,7 +867,7 @@ export default function Navigation() {
                                 },
                                 {
                                     title: "Account Intelligence",
-                                    description: "Synthesizes enterprise 10-Ks, technographic stacks, and strategic initiatives.",
+                                    description: "Synthesize company context, tech stack, and commercial opportunity per account.",
                                     path: "/ai-native-sales/revenue-intelligence#account-intelligence",
                                     badge: "Account 360",
                                     icon: Layers,
@@ -518,7 +875,7 @@ export default function Navigation() {
                                 },
                                 {
                                     title: "Buying Committee Intelligence",
-                                    description: "Maps economic buyers, technical evaluators, champions, and consensus gaps.",
+                                    description: "Map economic buyers, technical evaluators, champions, and decision roles.",
                                     path: "/ai-native-sales/revenue-intelligence#buying-committee-intelligence",
                                     badge: "Stakeholder Graph",
                                     icon: Users,
@@ -526,7 +883,7 @@ export default function Navigation() {
                                 },
                                 {
                                     title: "Market Signal Intelligence",
-                                    description: "Monitors macro market indicators, regulatory enforcement, and competitor triggers.",
+                                    description: "Track expansion triggers, leadership changes, and industry shifts.",
                                     path: "/ai-native-sales/revenue-intelligence#market-signal-intelligence",
                                     badge: "Macro Telemetry",
                                     icon: ShieldCheck,
@@ -540,33 +897,33 @@ export default function Navigation() {
                             icon: LineChart,
                             cards: [
                                 {
-                                    title: "Intent Data Intelligence",
-                                    description: "Analyzes programmatic content surges, whitepaper downloads, and search velocity.",
-                                    path: "/ai-native-sales/revenue-intelligence#intent-data-intelligence",
+                                    title: "Competitor Displacement Radar",
+                                    description: "Spot accounts evaluating alternatives or approaching incumbent renewals.",
+                                    path: "/ai-native-sales/revenue-intelligence#competitor-displacement-radar",
                                     badge: "Surge Scoring",
                                     icon: Zap,
                                     tags: ["In-Market","Surges"]
                                 },
                                 {
-                                    title: "Customer 360 Intelligence",
-                                    description: "Unifies fragmented CRM records, billing telemetry, and executive interactions.",
-                                    path: "/ai-native-sales/revenue-intelligence#customer-360-intelligence",
+                                    title: "Dark-Funnel Intent Capture",
+                                    description: "Connect anonymous research activity to target accounts before formal RFPs.",
+                                    path: "/ai-native-sales/revenue-intelligence#dark-funnel-intent-capture",
                                     badge: "Unified 360",
                                     icon: Target,
                                     tags: ["Relationship Graph","Unified Data"]
                                 },
                                 {
-                                    title: "Competitive Intelligence",
-                                    description: "Live battlecards, feature vulnerability analyses, and pricing displacement matrices.",
-                                    path: "/ai-native-sales/revenue-intelligence#competitive-intelligence",
+                                    title: "Executive Relationship Graph",
+                                    description: "Map leadership connections and warm executive paths into target accounts.",
+                                    path: "/ai-native-sales/revenue-intelligence#executive-relationship-graph",
                                     badge: "Battlecards AI",
                                     icon: AlertTriangle,
                                     tags: ["Displacement","Win Rate"]
                                 },
                                 {
-                                    title: "Revenue Forecast Intelligence",
-                                    description: "Deterministic forecast models evaluating deal progression velocity and committee engagement.",
-                                    path: "/ai-native-sales/revenue-intelligence#revenue-forecast-intelligence",
+                                    title: "Predictive Churn Telemetry",
+                                    description: "Detect early drops in account engagement and renewal risk signals.",
+                                    path: "/ai-native-sales/revenue-intelligence#predictive-churn-telemetry",
                                     badge: "Forecast ML",
                                     icon: TrendingUp,
                                     tags: ["Predictability","Pipeline Risk"]
@@ -591,33 +948,33 @@ export default function Navigation() {
                             icon: Target,
                             cards: [
                                 {
-                                    title: "ICP Discovery Engine",
-                                    description: "Analyzes closed-won opportunities and retention data to reverse-engineer mathematical ICP definitions.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#icp-discovery-engine",
+                                    title: "Autonomous Account Prospecting",
+                                    description: "Discover and prioritize accounts matching your ideal customer profile.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#autonomous-account-prospecting",
                                     badge: "Neural ICP Match",
                                     icon: Target,
                                     tags: ["Ideal Customer","Clustering"]
                                 },
                                 {
-                                    title: "Target Account Identification",
-                                    description: "Identifies, verifies, and prioritizes target enterprise accounts using deterministic propensity scoring.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#target-account-identification",
+                                    title: "Signal-Triggered Inbound Routing",
+                                    description: "Route high-intent inbound leads to the right owner within minutes.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#signal-triggered-inbound-routing",
                                     badge: "Account Selection",
                                     icon: Layers,
                                     tags: ["Propensity","Target Accounts"]
                                 },
                                 {
-                                    title: "AI Prospect Research",
-                                    description: "Compiles in-depth executive dossiers summarizing strategic objectives and technical viewpoints.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#ai-prospect-research",
+                                    title: "Dynamic ICP Verification",
+                                    description: "Verify firmographic, technographic, and commercial fit before outreach.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#dynamic-icp-verification",
                                     badge: "Executive Profiler",
                                     icon: Users,
                                     tags: ["Executive Briefs","Research"]
                                 },
                                 {
-                                    title: "Lead Discovery Engine",
-                                    description: "Uncovers verified decision-makers inside target accounts with direct contact coordinates.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#lead-discovery-engine",
+                                    title: "Multi-Channel Cold Outreach Orchestration",
+                                    description: "Coordinate email, social, and call touchpoints across target accounts.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#multi-channel-cold-outreach-orchestration",
                                     badge: "Entity Enrichment",
                                     icon: Zap,
                                     tags: ["Direct Dials","Deliverability"]
@@ -630,33 +987,33 @@ export default function Navigation() {
                             icon: Bot,
                             cards: [
                                 {
-                                    title: "Pipeline Generation AI",
-                                    description: "Coordinates end-to-end outbound pipeline creation workflows from account selection to scheduling.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#pipeline-generation-ai",
+                                    title: "Self-Optimizing Prospecting Sequences",
+                                    description: "Adapt outreach branching based on prospect engagement and replies.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#self-optimizing-prospecting-sequences",
                                     badge: "Qualified Pipeline",
                                     icon: TrendingUp,
                                     tags: ["Predictable Pipeline","Meetings"]
                                 },
                                 {
-                                    title: "AI Prospecting Swarm",
-                                    description: "Deploys coordinated swarms of specialized micro-agents collaborating on target accounts.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#ai-prospecting-swarm",
+                                    title: "High-Intent Lead Enrichment",
+                                    description: "Turn incomplete prospect records into actionable sales context.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#high-intent-lead-enrichment",
                                     badge: "Agentic Swarms",
                                     icon: Bot,
                                     tags: ["Agent Swarms","Multi-Agent"]
                                 },
                                 {
-                                    title: "Lead Qualification Intelligence",
-                                    description: "Evaluates conversation transcripts and telemetry to score BANT and MEDDPICC criteria objectively.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#lead-qualification-intelligence",
+                                    title: "Automated Meeting Booking Swarm",
+                                    description: "Coordinate qualification and calendar scheduling for interested buyers.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#automated-meeting-booking-swarm",
                                     badge: "Objective BANT",
                                     icon: CheckCircle2,
                                     tags: ["MEDDPICC","Verification"]
                                 },
                                 {
-                                    title: "Pipeline Acceleration Engine",
-                                    description: "Monitors pipeline stage dwell times, identifying bottlenecks and triggering re-engagement plays.",
-                                    path: "/ai-native-sales/autonomous-pipeline-generation#pipeline-acceleration-engine",
+                                    title: "Zero-Decay Lead Handoff",
+                                    description: "Transfer full research and conversation context cleanly to sales owners.",
+                                    path: "/ai-native-sales/autonomous-pipeline-generation#zero-decay-lead-handoff",
                                     badge: "Velocity Booster",
                                     icon: Activity,
                                     tags: ["Bottlenecks","Progression"]
@@ -681,33 +1038,33 @@ export default function Navigation() {
                             icon: Zap,
                             cards: [
                                 {
-                                    title: "Hyper-Personalization Engine",
-                                    description: "Generates persona-specific commercial messaging grounded in real-time corporate filings.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#hyper-personalization-engine",
+                                    title: "Hyper-Personalized Account Messaging",
+                                    description: "Tailor outreach to each account’s business priorities and role context.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#hyper-personalized-account-messaging",
                                     badge: "Contextual Synthesis",
                                     icon: Sparkles,
                                     tags: ["Persona Copy","Relevance"]
                                 },
                                 {
-                                    title: "Autonomous Email Engagement",
-                                    description: "Governed email workflows adapting cadence frequency and tone based on buyer telemetry.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#autonomous-email-engagement",
+                                    title: "Multi-Threaded Stakeholder Outreach",
+                                    description: "Engage economic, technical, and operational buyers in parallel.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#multi-threaded-stakeholder-outreach",
                                     badge: "Governed Inboxing",
                                     icon: Mail,
                                     tags: ["Inbox Health","Smart Cadence"]
                                 },
                                 {
-                                    title: "AI Sales Outreach",
-                                    description: "Coordinates multi-touch outreach campaigns synchronizing email, phone, and social touches.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#ai-sales-outreach",
+                                    title: "Dynamic Objection Handling Engine",
+                                    description: "Equip teams with clear, evidence-based responses to buyer concerns.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#dynamic-objection-handling-engine",
                                     badge: "Multi-Touch",
                                     icon: Network,
                                     tags: ["Omnichannel","Sequence"]
                                 },
                                 {
-                                    title: "Conversation Intelligence",
-                                    description: "Transcribes, analyzes, and summarizes sales calls in real time, extracting action items.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#conversation-intelligence",
+                                    title: "Buyer Cadence Adaptation",
+                                    description: "Adjust outreach timing and channel mix to match buyer responsiveness.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#buyer-cadence-adaptation",
                                     badge: "Live Transcription",
                                     icon: Radio,
                                     tags: ["Call Insights","Next Steps"]
@@ -720,33 +1077,33 @@ export default function Navigation() {
                             icon: Users,
                             cards: [
                                 {
-                                    title: "Multichannel Engagement",
-                                    description: "Unifies buyer touchpoints across all digital channels into a singular conversation thread.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#multichannel-engagement",
+                                    title: "Context-Aware Meeting Prep Briefs",
+                                    description: "Deliver concise account, stakeholder, and agenda briefs before calls.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#context-aware-meeting-prep-briefs",
                                     badge: "Unified Touchpoints",
                                     icon: MessageSquare,
                                     tags: ["Cross-Channel","Continuity"]
                                 },
                                 {
-                                    title: "Buyer Enablement Engine",
-                                    description: "Provisions personalized Digital Sales Rooms with mutual action plans and interactive ROI models.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#buyer-enablement-engine",
+                                    title: "Automated Follow-Up Generation",
+                                    description: "Draft structured post-call recaps and next-step commitments quickly.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#automated-follow-up-generation",
                                     badge: "Digital Sales Rooms",
                                     icon: FolderGit2,
                                     tags: ["DSRs","Champion Enablement"]
                                 },
                                 {
-                                    title: "Stakeholder Consensus Acceleration",
-                                    description: "Maps conflicting committee priorities and recommends compromise frameworks to build consensus.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#stakeholder-consensus-acceleration",
+                                    title: "Cross-Corridor Language Localization",
+                                    description: "Adapt commercial messaging accurately across regional business languages.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#cross-corridor-language-localization",
                                     badge: "Consensus AI",
                                     icon: Users,
                                     tags: ["Stakeholder Alignment","De-Risk"]
                                 },
                                 {
-                                    title: "Intelligent Follow-Up Automation",
-                                    description: "Generates context-aware follow-up packages containing exact meeting summaries within minutes.",
-                                    path: "/ai-native-sales/autonomous-sales-engagement#intelligent-follow-up-automation",
+                                    title: "Executive Ghostwriting Assistant",
+                                    description: "Draft concise executive-to-executive outreach for senior deal sponsors.",
+                                    path: "/ai-native-sales/autonomous-sales-engagement#executive-ghostwriting-assistant",
                                     badge: "Smart Cadences",
                                     icon: Clock,
                                     tags: ["Turnaround","Action Items"]
@@ -771,33 +1128,33 @@ export default function Navigation() {
                             icon: Bot,
                             cards: [
                                 {
-                                    title: "AI SDR Agent",
-                                    description: "Executes early-stage prospecting workflows, enriches inbounds, and drafts personalized outreach.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#ai-sdr-agent",
+                                    title: "Autonomous SDR Swarm",
+                                    description: "Coordinate account research, qualification, and initial outreach with human oversight.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#autonomous-sdr-swarm",
                                     badge: "Inbound/Outbound",
                                     icon: Bot,
                                     tags: ["Speed to Lead","Qualification"]
                                 },
                                 {
-                                    title: "AI BDR Agent",
-                                    description: "Conducts deep-dive account development across tier-1 enterprise targets and executive mapping.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#ai-bdr-agent",
+                                    title: "In-Call Real-Time Meeting Copilot",
+                                    description: "Surface relevant battlecards, pricing rules, and discovery prompts live.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#in-call-real-time-meeting-copilot",
                                     badge: "Strategic BDR",
                                     icon: Target,
                                     tags: ["Enterprise Accounts","Blueprints"]
                                 },
                                 {
-                                    title: "Account Executive Agent",
-                                    description: "Synthesizes pre-call briefs, tracks stakeholder commitments, and drafts tailored proposal decks.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#account-executive-agent",
+                                    title: "Technical Solution Architect Agent",
+                                    description: "Organize technical requirements, integration scope, and architecture notes.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#technical-solution-architect-agent",
                                     badge: "Deal Co-Pilot",
                                     icon: Sparkles,
                                     tags: ["Proposal Drafting","Co-Piloting"]
                                 },
                                 {
-                                    title: "Revenue Strategist Agent",
-                                    description: "Simulates revenue scenarios, evaluates territory potential, and recommends resource allocation.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#revenue-strategist-agent",
+                                    title: "Deal Progression Orchestrator",
+                                    description: "Track mutual action plan tasks and flag stalled stage transitions.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#deal-progression-orchestrator",
                                     badge: "Strategic Advisory",
                                     icon: TrendingUp,
                                     tags: ["Territory Planning","Scenario Sim"]
@@ -810,33 +1167,33 @@ export default function Navigation() {
                             icon: Cpu,
                             cards: [
                                 {
-                                    title: "Sales Research Agent",
-                                    description: "Monitors global patent filings, IT job postings, and regulatory triggers to uncover hidden hooks.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#sales-research-agent",
+                                    title: "Contract Review & Redline Agent",
+                                    description: "Flag non-standard terms and route redlines for legal and human approval.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#contract-review-redline-agent",
                                     badge: "Deep Research",
                                     icon: Radar,
                                     tags: ["Early Triggers","Patents & 10-K"]
                                 },
                                 {
-                                    title: "Sales Operations Agent",
-                                    description: "Maintains pristine CRM data hygiene, automates lead-to-account routing, and audits approvals.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#sales-operations-agent",
+                                    title: "Competitive Objection Counter-Agent",
+                                    description: "Prepare verified competitive comparisons during active evaluations.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#competitive-objection-counter-agent",
                                     badge: "RevOps Automation",
                                     icon: Database,
                                     tags: ["Data Hygiene","Routing"]
                                 },
                                 {
-                                    title: "Deal Intelligence Agent",
-                                    description: "Scans active enterprise opportunities for silent failure patterns and unengaged economic buyers.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#deal-intelligence-agent",
+                                    title: "Post-Call CRM Auto-Log & Sync",
+                                    description: "Capture call summaries, next steps, and stakeholder updates into CRM.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#post-call-crm-auto-log-sync",
                                     badge: "Risk Radar",
                                     icon: AlertTriangle,
                                     tags: ["Deal Health","Slippage Prevention"]
                                 },
                                 {
-                                    title: "Autonomous Learning Agent",
-                                    description: "Synthesizes wins and losses across conversations, codifying top-performer techniques into playbooks.",
-                                    path: "/ai-native-sales/intelligent-sales-agents#autonomous-learning-agent",
+                                    title: "Executive Deal Coach",
+                                    description: "Review deal health and suggest next-best actions for complex opportunities.",
+                                    path: "/ai-native-sales/intelligent-sales-agents#executive-deal-coach",
                                     badge: "Continuous Learning",
                                     icon: BrainCircuit,
                                     tags: ["Playbook Codification","Ramp Acceleration"]
@@ -861,33 +1218,33 @@ export default function Navigation() {
                             icon: TrendingUp,
                             cards: [
                                 {
-                                    title: "Opportunity Intelligence",
-                                    description: "Synthesizes engagement telemetry, interaction frequency, and stage velocity into Deal Health Scores.",
-                                    path: "/ai-native-sales/revenue-acceleration#opportunity-intelligence",
+                                    title: "Sales Cycle Compression Algorithms",
+                                    description: "Identify and remove bottlenecks that lengthen enterprise deal cycles.",
+                                    path: "/ai-native-sales/revenue-acceleration#sales-cycle-compression-algorithms",
                                     badge: "Deal Anatomy",
                                     icon: Activity,
                                     tags: ["Health Scoring","Velocity Index"]
                                 },
                                 {
-                                    title: "Deal Risk Intelligence",
-                                    description: "Monitors active opportunities for silent risk signatures: unengaged economic buyers and stalled momentum.",
-                                    path: "/ai-native-sales/revenue-acceleration#deal-risk-intelligence",
+                                    title: "Deal Slippage Early-Warning Radar",
+                                    description: "Spot stalled buyer activity and missing exit criteria before quarter-end.",
+                                    path: "/ai-native-sales/revenue-acceleration#deal-slippage-early-warning-radar",
                                     badge: "Risk Telemetry",
                                     icon: AlertTriangle,
                                     tags: ["Deal War Rooms","Slippage Defense"]
                                 },
                                 {
-                                    title: "Sales Process Optimization",
-                                    description: "Identifies systemic bottlenecks across discovery, evaluation, and procurement to streamline stages.",
-                                    path: "/ai-native-sales/revenue-acceleration#sales-process-optimization",
+                                    title: "Multi-Buyer Consensus Engine",
+                                    description: "Align economic, technical, and procurement stakeholders around shared value.",
+                                    path: "/ai-native-sales/revenue-acceleration#multi-buyer-consensus-engine",
                                     badge: "Friction Removal",
                                     icon: ShieldCheck,
                                     tags: ["Cycle Compression","Throughput"]
                                 },
                                 {
-                                    title: "Next Best Action Engine",
-                                    description: "Delivers daily, algorithmic action recommendations tailored to each active opportunity.",
-                                    path: "/ai-native-sales/revenue-acceleration#next-best-action-engine",
+                                    title: "High-Velocity Pipeline Stage Transitions",
+                                    description: "Enforce clear stage exit gates to keep qualified deals moving.",
+                                    path: "/ai-native-sales/revenue-acceleration#high-velocity-pipeline-stage-transitions",
                                     badge: "Action Guidance",
                                     icon: Zap,
                                     tags: ["Prescriptive Next Steps","Impact"]
@@ -900,33 +1257,33 @@ export default function Navigation() {
                             icon: BarChart3,
                             cards: [
                                 {
-                                    title: "Pipeline Velocity Optimization",
-                                    description: "Applies the Revenue Velocity Equation to isolate and optimize levers holding back ARR growth.",
-                                    path: "/ai-native-sales/revenue-acceleration#pipeline-velocity-optimization",
+                                    title: "Dynamic Deal Scoring & Prioritization",
+                                    description: "Rank open opportunities by close readiness and commercial fit.",
+                                    path: "/ai-native-sales/revenue-acceleration#dynamic-deal-scoring-prioritization",
                                     badge: "Velocity Formula",
                                     icon: TrendingUp,
                                     tags: ["Revenue / Day","Win Rate Lift"]
                                 },
                                 {
-                                    title: "Sales Performance Intelligence",
-                                    description: "Analyzes call recordings and pipeline habits across the team to deliver individualized coaching.",
-                                    path: "/ai-native-sales/revenue-acceleration#sales-performance-intelligence",
+                                    title: "Forecasting Accuracy Optimizer",
+                                    description: "Improve commit reliability using stage velocity and stakeholder engagement.",
+                                    path: "/ai-native-sales/revenue-acceleration#forecasting-accuracy-optimizer",
                                     badge: "Rep Coaching AI",
                                     icon: Users,
                                     tags: ["Skill Diagnostics","Quota Attainment"]
                                 },
                                 {
-                                    title: "Revenue Operations Intelligence",
-                                    description: "Monitors the cross-functional revenue engine, identifying lead handoff leaks and billing discrepancies.",
-                                    path: "/ai-native-sales/revenue-acceleration#revenue-operations-intelligence",
+                                    title: "Win-Loss Analytical Telemetry",
+                                    description: "Analyze why deals win or stall across segments, competitors, and pricing.",
+                                    path: "/ai-native-sales/revenue-acceleration#win-loss-analytical-telemetry",
                                     badge: "RevOps Telemetry",
                                     icon: Cpu,
                                     tags: ["Data Alignment","Leakage Elimination"]
                                 },
                                 {
-                                    title: "Revenue Forecast Optimization",
-                                    description: "Combines stage conversion regressions and buyer telemetry into high-confidence revenue predictions.",
-                                    path: "/ai-native-sales/revenue-acceleration#revenue-forecast-optimization",
+                                    title: "Automated Pipeline Hygiene Guard",
+                                    description: "Keep close dates, next steps, and deal stages accurate in CRM.",
+                                    path: "/ai-native-sales/revenue-acceleration#automated-pipeline-hygiene-guard",
                                     badge: "Predictive Commit",
                                     icon: LineChart,
                                     tags: ["<3% Variance","Predictability"]
@@ -951,33 +1308,33 @@ export default function Navigation() {
                             icon: DollarSign,
                             cards: [
                                 {
-                                    title: "Pricing Strategy Intelligence",
-                                    description: "Evaluates customer usage telemetry and willingness-to-pay benchmarks to structure pricing tiers.",
-                                    path: "/ai-native-sales/pricing-intelligence#pricing-strategy-intelligence",
+                                    title: "Dynamic Willingness-to-Pay Estimation",
+                                    description: "Assess how different buyer segments value capabilities and outcomes.",
+                                    path: "/ai-native-sales/pricing-intelligence#dynamic-willingness-to-pay-estimation",
                                     badge: "Packaging & Tiers",
                                     icon: Layers,
                                     tags: ["Value Metrics","Margin Protection"]
                                 },
                                 {
-                                    title: "Dynamic Pricing Intelligence",
-                                    description: "Recommends deal-specific pricing parameters based on account firmographics and competitive pressure.",
-                                    path: "/ai-native-sales/pricing-intelligence#dynamic-pricing-intelligence",
+                                    title: "Value-Based Discount Governance",
+                                    description: "Pair pricing concessions with reciprocal commercial commitments.",
+                                    path: "/ai-native-sales/pricing-intelligence#value-based-discount-governance",
                                     badge: "Contextual Pricing",
                                     icon: Activity,
                                     tags: ["Target Bands","Win Rates"]
                                 },
                                 {
-                                    title: "Price Optimization Engine",
-                                    description: "Measures market price elasticity across industries and modules, identifying rate optimization opportunities.",
-                                    path: "/ai-native-sales/pricing-intelligence#price-optimization-engine",
+                                    title: "Multi-Tier Packaging Optimization",
+                                    description: "Structure good-better-best tiers that encourage natural expansion.",
+                                    path: "/ai-native-sales/pricing-intelligence#multi-tier-packaging-optimization",
                                     badge: "Elasticity Modeling",
                                     icon: TrendingUp,
                                     tags: ["Price Elasticity","ARR Expansion"]
                                 },
                                 {
-                                    title: "Value-Based Pricing",
-                                    description: "Constructs bespoke economic business cases translating operational improvements into verified ROI.",
-                                    path: "/ai-native-sales/pricing-intelligence#value-based-pricing",
+                                    title: "Cross-Border FX & Price Harmonization",
+                                    description: "Maintain consistent regional pricing corridors across currencies.",
+                                    path: "/ai-native-sales/pricing-intelligence#cross-border-fx-price-harmonization",
                                     badge: "ROI Architecture",
                                     icon: BarChart3,
                                     tags: ["Financial Business Cases","CFO Models"]
@@ -990,33 +1347,33 @@ export default function Navigation() {
                             icon: ShieldCheck,
                             cards: [
                                 {
-                                    title: "Deal Desk Intelligence",
-                                    description: "Automates custom term reviews, checks margin thresholds, and grants algorithmic approvals.",
-                                    path: "/ai-native-sales/pricing-intelligence#deal-desk-intelligence",
+                                    title: "Contract Expansion Yield Modeling",
+                                    description: "Model multi-year contract value and seat/usage expansion paths.",
+                                    path: "/ai-native-sales/pricing-intelligence#contract-expansion-yield-modeling",
                                     badge: "Automated Approvals",
                                     icon: Zap,
                                     tags: ["Sub-4hr Approvals","Concessions"]
                                 },
                                 {
-                                    title: "Discount Governance",
-                                    description: "Enforces give-get negotiation rules requiring high-value customer commitments for any price cut.",
-                                    path: "/ai-native-sales/pricing-intelligence#discount-governance",
+                                    title: "Automated Price Escalation Enforcer",
+                                    description: "Track renewal uplift clauses and prevent silent margin erosion.",
+                                    path: "/ai-native-sales/pricing-intelligence#automated-price-escalation-enforcer",
                                     badge: "Margin Protection",
                                     icon: ShieldCheck,
                                     tags: ["Give-Get Rules","Margin Discipline"]
                                 },
                                 {
-                                    title: "Commercial Proposal Intelligence",
-                                    description: "Automates configure-price-quote (CPQ) workflows to generate error-free commercial proposals.",
-                                    path: "/ai-native-sales/pricing-intelligence#commercial-proposal-intelligence",
+                                    title: "Margin Defense Against Procurement",
+                                    description: "Equip sales teams with ROI proof and concession guardrails during negotiations.",
+                                    path: "/ai-native-sales/pricing-intelligence#margin-defense-against-procurement",
                                     badge: "CPQ Automation",
                                     icon: FileText,
                                     tags: ["Instant Order Forms","Zero Error"]
                                 },
                                 {
-                                    title: "Revenue Leakage Detection",
-                                    description: "Audits billing records, product usage telemetry, and contract addenda to detect uncollected revenue.",
-                                    path: "/ai-native-sales/pricing-intelligence#revenue-leakage-detection",
+                                    title: "Competitive Pricing Telemetry",
+                                    description: "Monitor competitor packaging shifts to position value effectively.",
+                                    path: "/ai-native-sales/pricing-intelligence#competitive-pricing-telemetry",
                                     badge: "Leakage Audit",
                                     icon: AlertTriangle,
                                     tags: ["Unbilled Usage","Recovered ARR"]
@@ -1041,33 +1398,33 @@ export default function Navigation() {
                             icon: Network,
                             cards: [
                                 {
-                                    title: "Partner Intelligence",
-                                    description: "Maps the global partner landscape, assessing partner vertical depth and certified consultant capacity.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#partner-intelligence",
+                                    title: "Partner Co-Selling Opportunity Matching",
+                                    description: "Match open target accounts with complementary ecosystem partners.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#partner-co-selling-opportunity-matching",
                                     badge: "Alliance Mapping",
                                     icon: Network,
                                     tags: ["System Integrators","Capability"]
                                 },
                                 {
-                                    title: "Partner Discovery Engine",
-                                    description: "Discovers and scores prospective ecosystem partners across target industries and customer overlap.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#partner-discovery-engine",
+                                    title: "Channel Conflict Resolution Engine",
+                                    description: "Maintain clear account ownership and rules between direct and partner teams.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#channel-conflict-resolution-engine",
                                     badge: "Partner Identification",
                                     icon: Radar,
                                     tags: ["Recruitment Queue","Overlap"]
                                 },
                                 {
-                                    title: "Channel Sales Intelligence",
-                                    description: "Real-time visibility into channel pipeline generation, certification progress, and deal velocity.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#channel-sales-intelligence",
+                                    title: "Reseller Yield Maximizer",
+                                    description: "Focus enablement and incentives on highest-performing reseller partners.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#reseller-yield-maximizer",
                                     badge: "Channel Telemetry",
                                     icon: LineChart,
                                     tags: ["Reseller Health","Deal Reg"]
                                 },
                                 {
-                                    title: "Partner Recruitment Automation",
-                                    description: "Automates partner onboarding journeys: NDA exchanges, agreement sign-offs, and training paths.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#partner-recruitment-automation",
+                                    title: "Automated Deal Registration Pipeline",
+                                    description: "Streamline partner deal submission, validation, and attribution.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#automated-deal-registration-pipeline",
                                     badge: "Onboarding Workflows",
                                     icon: ShieldCheck,
                                     tags: ["Sub-14d Onboarding","Certification"]
@@ -1080,33 +1437,33 @@ export default function Navigation() {
                             icon: Users,
                             cards: [
                                 {
-                                    title: "Co-Selling Intelligence",
-                                    description: "Facilitates zero-knowledge account mapping to identify mutual accounts and introduce field reps.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#co-selling-intelligence",
+                                    title: "Global System Integrator Network Mapping",
+                                    description: "Map GSI practice relationships across enterprise target accounts.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#global-system-integrator-network-mapping",
                                     badge: "Account Overlap AI",
                                     icon: Users,
                                     tags: ["Cross-Company Overlap","Field Co-Sell"]
                                 },
                                 {
-                                    title: "Ecosystem Pipeline Generation",
-                                    description: "Orchestrates partner co-marketing campaigns and joint lead distribution workflows.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#ecosystem-pipeline-generation",
+                                    title: "Hyperscaler Marketplace Co-Sell OS",
+                                    description: "Coordinate cloud marketplace private offers and co-sell workflows.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#hyperscaler-marketplace-co-sell-os",
                                     badge: "Partner-Sourced ARR",
                                     icon: TrendingUp,
                                     tags: ["Co-Marketing","Lower CAC"]
                                 },
                                 {
-                                    title: "Partner Performance Intelligence",
-                                    description: "Measures genuine partner influence, sourcing contribution, and customer implementation quality.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#partner-performance-intelligence",
+                                    title: "Distributor Margin Optimization",
+                                    description: "Align distributor rebates and tier margins with net-new growth.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#distributor-margin-optimization",
                                     badge: "Ecosystem Scorecard",
                                     icon: BarChart3,
                                     tags: ["Contribution Index","Commission ROI"]
                                 },
                                 {
-                                    title: "Ecosystem Revenue Optimization",
-                                    description: "Coordinates cloud marketplace private offers and customer cloud commit drawdowns.",
-                                    path: "/ai-native-sales/ecosystem-revenue-growth#ecosystem-revenue-optimization",
+                                    title: "Partner Capability Scoring & Health",
+                                    description: "Evaluate partner readiness, certification, and pipeline contribution.",
+                                    path: "/ai-native-sales/ecosystem-revenue-growth#partner-capability-scoring-health",
                                     badge: "Holistic Ecosystem",
                                     icon: Sparkles,
                                     tags: ["AWS/Azure/GCP Commits","Fast Closing"]
@@ -1131,33 +1488,33 @@ export default function Navigation() {
                             icon: Users,
                             cards: [
                                 {
-                                    title: "Customer 360 Intelligence",
-                                    description: "Synthesizes billing history, active feature adoption, support escalations, and executive relationships.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#customer-360-intelligence",
+                                    title: "Account Expansion Propensity Models",
+                                    description: "Identify existing customers ready for additional seats or modules.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#account-expansion-propensity-models",
                                     badge: "Unified Truth",
                                     icon: Target,
                                     tags: ["Single Source of Truth","Telemetry"]
                                 },
                                 {
-                                    title: "Customer Health Intelligence",
-                                    description: "Calculates dynamic, telemetry-driven Customer Health Scores combining utilization and engagement.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#customer-health-intelligence",
+                                    title: "Automated Cross-Sell Recommender",
+                                    description: "Surface relevant adjacent products based on current customer usage.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#automated-cross-sell-recommender",
                                     badge: "Predictive Health",
                                     icon: Activity,
                                     tags: ["Objective Health","Zero Blind Spots"]
                                 },
                                 {
-                                    title: "Customer Retention Intelligence",
-                                    description: "Orchestrates the 180-day automated renewal journey, tracking notice windows and executive alignment.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#customer-retention-intelligence",
+                                    title: "Pre-Emptive Churn Risk Interception",
+                                    description: "Flag declining adoption or sponsor changes well ahead of renewal.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#pre-emptive-churn-risk-interception",
                                     badge: "Renewal Safeguards",
                                     icon: ShieldCheck,
                                     tags: ["96%+ GRR","Early Execution"]
                                 },
                                 {
-                                    title: "Churn Prediction Intelligence",
-                                    description: "Identifies early churn risk signatures (executive departures, declining usage depth) 6-12 months out.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#churn-prediction-intelligence",
+                                    title: "NRR Compounding Simulator",
+                                    description: "Model how expansion, contraction, and churn shape net retention.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#nrr-compounding-simulator",
                                     badge: "Churn Radar",
                                     icon: AlertTriangle,
                                     tags: ["Early Warnings","Retention Swarms"]
@@ -1170,33 +1527,33 @@ export default function Navigation() {
                             icon: TrendingUp,
                             cards: [
                                 {
-                                    title: "Cross-Sell Intelligence",
-                                    description: "Analyzes operational pain points and peer adoption patterns to recommend targeted cross-sell modules.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#cross-sell-intelligence",
+                                    title: "Executive Champion Tracking Radar",
+                                    description: "Monitor stakeholder transitions and executive sponsorship continuity.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#executive-champion-tracking-radar",
                                     badge: "Product Affinity",
                                     icon: Layers,
                                     tags: ["Multi-Product","Synergy"]
                                 },
                                 {
-                                    title: "Upsell Opportunity Intelligence",
-                                    description: "Monitors real-time capacity consumption, forecasting when accounts will exceed provisioned limits.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#upsell-opportunity-intelligence",
+                                    title: "Automated Renewal Protection Workflows",
+                                    description: "Start structured renewal readiness and value reviews 120 days early.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#automated-renewal-protection-workflows",
                                     badge: "Capacity Expansion",
                                     icon: Zap,
                                     tags: ["Proactive Upgrades","Zero Lockouts"]
                                 },
                                 {
-                                    title: "Customer Expansion Engine",
-                                    description: "Maps global parent and subsidiary corporate hierarchies, uncovering sister divisions for expansion.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#customer-expansion-engine",
+                                    title: "Product Consumption Surge Triggers",
+                                    description: "Alert account teams when usage approaches tier or capacity limits.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#product-consumption-surge-triggers",
                                     badge: "Land & Expand",
                                     icon: Network,
                                     tags: ["Divisional Piggybacking","Account Multiplier"]
                                 },
                                 {
-                                    title: "Customer Lifetime Value Optimization",
-                                    description: "Models customer lifetime value across segments, optimizing customer success resource allocation.",
-                                    path: "/ai-native-sales/customer-growth-intelligence#customer-lifetime-value-optimization",
+                                    title: "Advocacy & Referral Generator",
+                                    description: "Identify satisfied customers for case references and peer referrals.",
+                                    path: "/ai-native-sales/customer-growth-intelligence#advocacy-referral-generator",
                                     badge: "LTV Maximization",
                                     icon: BarChart3,
                                     tags: ["128%+ NRR","LTV:CAC 6.8x"]
@@ -1221,33 +1578,33 @@ export default function Navigation() {
                             icon: Cpu,
                             cards: [
                                 {
-                                    title: "GTM Strategy Intelligence",
-                                    description: "Synthesizes market demand trends, regulatory shifts, and competitor strategies into strategic roadmaps.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#gtm-strategy-intelligence",
+                                    title: "Unified Revenue Telemetry HUD",
+                                    description: "Bring pipeline, conversion, retention, and margin into one executive view.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#unified-revenue-telemetry-hud",
                                     badge: "Strategic Vision",
                                     icon: Radar,
                                     tags: ["Market Foresight","Capital Allocation"]
                                 },
                                 {
-                                    title: "GTM Planning Engine",
-                                    description: "Simulates revenue scenarios, models territory capacity, and optimizes quota distribution.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#gtm-planning-engine",
+                                    title: "Continuous Commercial Friction Audit",
+                                    description: "Pinpoint where handoffs, stages, or systems slow down revenue flow.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#continuous-commercial-friction-audit",
                                     badge: "Dynamic Modeling",
                                     icon: BarChart3,
                                     tags: ["Territory Balance","Sub-5d Planning"]
                                 },
                                 {
-                                    title: "GTM Execution Orchestration",
-                                    description: "Orchestrates cross-functional workflows, synchronizing campaign launches, lead handoffs, and onboarding.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#gtm-execution-orchestration",
+                                    title: "Quota Capacity & Ramp Modeling",
+                                    description: "Align sales headcount, ramp timelines, and territory coverage with targets.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#quota-capacity-ramp-modeling",
                                     badge: "Unified Execution",
                                     icon: Network,
                                     tags: ["Cross-Team Handoffs","Time-to-Value"]
                                 },
                                 {
-                                    title: "Marketing-to-Sales Alignment",
-                                    description: "Enforces shared SLAs: verifies lead qualification objectively and routes leads in seconds.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#marketing-to-sales-alignment",
+                                    title: "Board-Ready Forecast Generator",
+                                    description: "Produce reconciled scenario forecasts backed by live pipeline data.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#board-ready-forecast-generator",
                                     badge: "SLA Enforcement",
                                     icon: ShieldCheck,
                                     tags: ["15-min Response","Zero Finger Pointing"]
@@ -1260,33 +1617,33 @@ export default function Navigation() {
                             icon: Sparkles,
                             cards: [
                                 {
-                                    title: "Revenue Command Center",
-                                    description: "Interactive mission control dashboard visualizing live pipeline, conversion velocity, and commits.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#revenue-command-center",
+                                    title: "Commercial Stack Cost Optimizer",
+                                    description: "Identify overlapping sales tools and consolidate underused software spend.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#commercial-stack-cost-optimizer",
                                     badge: "Real-Time Mission Control",
                                     icon: Activity,
                                     tags: ["Live Telemetry","Zero Lag"]
                                 },
                                 {
-                                    title: "GTM Performance Intelligence",
-                                    description: "Performs multi-touch revenue attribution across touchpoints, measuring true CAC payback and LTV.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#gtm-performance-intelligence",
+                                    title: "AI Agent Swarm Orchestrator",
+                                    description: "Coordinate specialized AI workflows with clear permissions and human gates.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#ai-agent-swarm-orchestrator",
                                     badge: "Attribution & ROI",
                                     icon: LineChart,
                                     tags: ["Multi-Touch CAC","Programmatic ROI"]
                                 },
                                 {
-                                    title: "Autonomous Workflow Orchestration",
-                                    description: "Executes event-driven workflows across CRM, billing, email, and analytics tools seamlessly.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#autonomous-workflow-orchestration",
+                                    title: "Cross-Functional Goal Alignment Tracker",
+                                    description: "Keep marketing, sales, and customer success aligned on shared targets.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#cross-functional-goal-alignment-tracker",
                                     badge: "Event-Driven GTM",
                                     icon: Cpu,
                                     tags: ["Zero Data Drag","Background Execution"]
                                 },
                                 {
-                                    title: "Revenue Decision Intelligence",
-                                    description: "Delivers executive decision-support models evaluating complex trade-offs between growth and profitability.",
-                                    path: "/ai-native-sales/autonomous-gtm-command-center#revenue-decision-intelligence",
+                                    title: "Executive Strategic Decision Copilot",
+                                    description: "Support leadership resource allocation decisions with driver-based models.",
+                                    path: "/ai-native-sales/autonomous-gtm-command-center#executive-strategic-decision-copilot",
                                     badge: "Executive Copilot",
                                     icon: Sparkles,
                                     tags: ["Prescriptive AI","Valuation Expansion"]
@@ -1322,9 +1679,9 @@ export default function Navigation() {
                                         icon: Activity,
                                         "cards": [
                                                   {
-                                                            "title": "Revenue Architecture",
+                                                            "title": "Pipeline Velocity Mechanics",
                                                             "description": "Deconstruct revenue into deterministic flow equations, driver mapping, and causal levers.",
-                                                            "path": "/growth-science/revenue-physics#revenue-architecture",
+                                                            "path": "/growth-science/revenue-physics#pipeline-velocity-mechanics",
                                                             "badge": "Driver Mapping",
                                                             icon: Activity,
                                                             "tags": [
@@ -1333,9 +1690,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Velocity Modeling",
+                                                            "title": "Friction & Conversion Drag Quantification",
                                                             "description": "Model and accelerate the four parametric components of the revenue velocity equation.",
-                                                            "path": "/growth-science/revenue-physics#revenue-velocity-modeling",
+                                                            "path": "/growth-science/revenue-physics#friction-and-conversion-drag-quantification",
                                                             "badge": "Velocity Formula",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -1344,9 +1701,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Friction Diagnostics",
+                                                            "title": "Decay Curves & Lead Response Physics",
                                                             "description": "Isolate hidden pipeline friction, lead qualification decay, and stage latency points.",
-                                                            "path": "/growth-science/revenue-physics#revenue-friction-diagnostics",
+                                                            "path": "/growth-science/revenue-physics#decay-curves-and-lead-response-physics",
                                                             "badge": "Friction Audit",
                                                             icon: AlertTriangle,
                                                             "tags": [
@@ -1355,9 +1712,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Growth Constraint Analysis",
+                                                            "title": "Revenue Momentum & Inertia Modeling",
                                                             "description": "Identify binding operational bottlenecks capping company growth using the Theory of Constraints.",
-                                                            "path": "/growth-science/revenue-physics#growth-constraint-analysis",
+                                                            "path": "/growth-science/revenue-physics#revenue-momentum-and-inertia-modeling",
                                                             "badge": "Bottleneck Theory",
                                                             icon: Target,
                                                             "tags": [
@@ -1373,9 +1730,9 @@ export default function Navigation() {
                                         icon: LineChart,
                                         "cards": [
                                                   {
-                                                            "title": "Revenue Flow Optimization",
+                                                            "title": "Capacity-Constraint Yield Limits",
                                                             "description": "Synchronize marketing demand generation, sales execution, and customer success delivery.",
-                                                            "path": "/growth-science/revenue-physics#revenue-flow-optimization",
+                                                            "path": "/growth-science/revenue-physics#capacity-constraint-yield-limits",
                                                             "badge": "Flow Efficiency",
                                                             icon: Workflow,
                                                             "tags": [
@@ -1384,9 +1741,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Profit Pool Dynamics",
+                                                            "title": "Sales Force Thermodynamic Output",
                                                             "description": "Locate defensible profit pools across customer segments and eliminate negative contribution margin.",
-                                                            "path": "/growth-science/revenue-physics#profit-pool-dynamics",
+                                                            "path": "/growth-science/revenue-physics#sales-force-thermodynamic-output",
                                                             "badge": "Margin Stack",
                                                             icon: DollarSign,
                                                             "tags": [
@@ -1395,9 +1752,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Predictability Modeling",
+                                                            "title": "Compound Expansion Velocity Physics",
                                                             "description": "Stochastic pipeline modeling and Bayesian probabilities delivering <5% quarterly forecast variance.",
-                                                            "path": "/growth-science/revenue-physics#revenue-predictability-modeling",
+                                                            "path": "/growth-science/revenue-physics#compound-expansion-velocity-physics",
                                                             "badge": "<4.5% Variance",
                                                             icon: LineChart,
                                                             "tags": [
@@ -1406,9 +1763,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue System Design",
+                                                            "title": "Critical Path Stage-Gating Laws",
                                                             "description": "Architect self-compounding commercial flywheels with unified data models and governance.",
-                                                            "path": "/growth-science/revenue-physics#revenue-system-design",
+                                                            "path": "/growth-science/revenue-physics#critical-path-stage-gating-laws",
                                                             "badge": "Operating OS",
                                                             icon: Cpu,
                                                             "tags": [
@@ -1434,9 +1791,9 @@ export default function Navigation() {
                                         icon: Radar,
                                         "cards": [
                                                   {
-                                                            "title": "Revenue Data Intelligence",
+                                                            "title": "Forensic Funnel Telemetry",
                                                             "description": "Consolidate and normalize multi-source transaction, CRM, and usage data into verified truth.",
-                                                            "path": "/growth-science/revenue-intelligence#revenue-data-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#forensic-funnel-telemetry",
                                                             "badge": "Data Hygiene",
                                                             icon: Database,
                                                             "tags": [
@@ -1445,9 +1802,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Customer Economics Intelligence",
+                                                            "title": "Multi-Touch Signal Attribution",
                                                             "description": "Measure fully loaded CAC, LTV:CAC ratios, and cohort retention decay curves.",
-                                                            "path": "/growth-science/revenue-intelligence#customer-economics-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#multi-touch-signal-attribution",
                                                             "badge": "LTV:CAC 4.5x",
                                                             icon: Scale,
                                                             "tags": [
@@ -1456,9 +1813,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Market Intelligence",
+                                                            "title": "Predictive Pipeline Cohort Tracking",
                                                             "description": "Track macroeconomic shifts, regulatory compliance mandates, and segment growth rates.",
-                                                            "path": "/growth-science/revenue-intelligence#market-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#predictive-pipeline-cohort-tracking",
                                                             "badge": "TAM Sensing",
                                                             icon: Globe,
                                                             "tags": [
@@ -1467,9 +1824,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Demand Intelligence",
+                                                            "title": "Dark-Funnel Traffic De-Anonymization",
                                                             "description": "Capture first-party intent surges, dark-funnel buying signals, and content research activity.",
-                                                            "path": "/growth-science/revenue-intelligence#demand-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#dark-funnel-traffic-de-anonymization",
                                                             "badge": "Intent Velocity",
                                                             icon: Radar,
                                                             "tags": [
@@ -1485,9 +1842,9 @@ export default function Navigation() {
                                         icon: BarChart3,
                                         "cards": [
                                                   {
-                                                            "title": "Pipeline Intelligence",
+                                                            "title": "Buyer Velocity Benchmarking",
                                                             "description": "Inspect deal progression health, stage stagnation hazards, and opportunity decay velocity.",
-                                                            "path": "/growth-science/revenue-intelligence#pipeline-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#buyer-velocity-benchmarking",
                                                             "badge": "Pipeline Health",
                                                             icon: Activity,
                                                             "tags": [
@@ -1496,9 +1853,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Performance Intelligence",
+                                                            "title": "Deal Slip Forensics & Telemetry",
                                                             "description": "Benchmark rep quota attainment, conversion efficiency, and territory pacing curves.",
-                                                            "path": "/growth-science/revenue-intelligence#revenue-performance-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#deal-slip-forensics-and-telemetry",
                                                             "badge": "Quota Pacing",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -1507,9 +1864,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Competitive Revenue Intelligence",
+                                                            "title": "Win-Loss Decision Graph",
                                                             "description": "Monitor competitor pricing changes, displacement patterns, and win-loss drivers.",
-                                                            "path": "/growth-science/revenue-intelligence#competitive-revenue-intelligence",
+                                                            "path": "/growth-science/revenue-intelligence#win-loss-decision-graph",
                                                             "badge": "Battlecards AI",
                                                             icon: AlertTriangle,
                                                             "tags": [
@@ -1518,9 +1875,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Executive Revenue Insights",
+                                                            "title": "Executive Attribution HUD",
                                                             "description": "Deliver board-grade revenue briefings, forecast variance telemetry, and strategic early warnings.",
-                                                            "path": "/growth-science/revenue-intelligence#executive-revenue-insights",
+                                                            "path": "/growth-science/revenue-intelligence#executive-attribution-hud",
                                                             "badge": "Board Briefings",
                                                             icon: Sparkles,
                                                             "tags": [
@@ -1546,9 +1903,9 @@ export default function Navigation() {
                                         icon: Compass,
                                         "cards": [
                                                   {
-                                                            "title": "Total Addressable Market Discovery",
+                                                            "title": "TAM/SAM/SOM Algorithmic Slicing",
                                                             "description": "Bottom-up mathematical TAM reconstruction based on verified customer willingness-to-pay.",
-                                                            "path": "/growth-science/revenue-potential-discovery#total-addressable-market-discovery",
+                                                            "path": "/growth-science/revenue-potential-discovery#tam-sam-som-algorithmic-slicing",
                                                             "badge": "Bottom-Up TAM",
                                                             icon: Globe,
                                                             "tags": [
@@ -1557,9 +1914,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Serviceable Market Analysis",
+                                                            "title": "Latent Account Capacity Modeling",
                                                             "description": "Isolate SAM and SOM segments based on operational delivery and regulatory fit.",
-                                                            "path": "/growth-science/revenue-potential-discovery#serviceable-market-analysis",
+                                                            "path": "/growth-science/revenue-potential-discovery#latent-account-capacity-modeling",
                                                             "badge": "Realistic SAM",
                                                             icon: Target,
                                                             "tags": [
@@ -1568,9 +1925,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "White Space Intelligence",
+                                                            "title": "Uncaptured Pricing Headroom Finder",
                                                             "description": "Identify unserved buyer personas, adjacent verticals, and uncontested market niches.",
-                                                            "path": "/growth-science/revenue-potential-discovery#white-space-intelligence",
+                                                            "path": "/growth-science/revenue-potential-discovery#uncaptured-pricing-headroom-finder",
                                                             "badge": "Profit Pools",
                                                             icon: Sparkles,
                                                             "tags": [
@@ -1579,9 +1936,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Untapped Demand Discovery",
+                                                            "title": "Territory White-Space Mapping",
                                                             "description": "Detect latent buyer search interest, unfulfilled RFP categories, and dark-funnel demand.",
-                                                            "path": "/growth-science/revenue-potential-discovery#untapped-demand-discovery",
+                                                            "path": "/growth-science/revenue-potential-discovery#territory-white-space-mapping",
                                                             "badge": "Latent Demand",
                                                             icon: Radar,
                                                             "tags": [
@@ -1597,9 +1954,9 @@ export default function Navigation() {
                                         icon: LineChart,
                                         "cards": [
                                                   {
-                                                            "title": "Customer Potential Mapping",
+                                                            "title": "Product Cross-Sell Frontier Analysis",
                                                             "description": "Calculate expansion headroom, multi-division sprawl, and latent ARR across installed accounts.",
-                                                            "path": "/growth-science/revenue-potential-discovery#customer-potential-mapping",
+                                                            "path": "/growth-science/revenue-potential-discovery#product-cross-sell-frontier-analysis",
                                                             "badge": "Expansion Map",
                                                             icon: Users,
                                                             "tags": [
@@ -1608,9 +1965,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Market Opportunity Prioritization",
+                                                            "title": "Market Adjacency Exploitation Score",
                                                             "description": "Rank emerging market wedges using RICE frameworks and risk-adjusted capital return models.",
-                                                            "path": "/growth-science/revenue-potential-discovery#market-opportunity-prioritization",
+                                                            "path": "/growth-science/revenue-potential-discovery#market-adjacency-exploitation-score",
                                                             "badge": "RICE Matrix",
                                                             icon: Scale,
                                                             "tags": [
@@ -1619,9 +1976,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Opportunity Modeling",
+                                                            "title": "Customer Cohort Capacity Index",
                                                             "description": "Construct Monte Carlo simulations evaluating revenue capture potential under execution variants.",
-                                                            "path": "/growth-science/revenue-potential-discovery#revenue-opportunity-modeling",
+                                                            "path": "/growth-science/revenue-potential-discovery#customer-cohort-capacity-index",
                                                             "badge": "Monte Carlo",
                                                             icon: Calculator,
                                                             "tags": [
@@ -1630,9 +1987,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Growth Potential Forecasting",
+                                                            "title": "Executive Growth Potential Brief",
                                                             "description": "Multi-year forward ARR trajectory modeling combining TAM capture, cohort decay, and expansion.",
-                                                            "path": "/growth-science/revenue-potential-discovery#growth-potential-forecasting",
+                                                            "path": "/growth-science/revenue-potential-discovery#executive-growth-potential-brief",
                                                             "badge": "3-Year Runway",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -1658,9 +2015,9 @@ export default function Navigation() {
                                         icon: Radar,
                                         "cards": [
                                                   {
-                                                            "title": "Revenue Leakage Diagnostics",
+                                                            "title": "Forensic Margin Leak Detection",
                                                             "description": "Conduct automated full-lifecycle audits from lead capture to invoice reconciliation.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#revenue-leakage-diagnostics",
+                                                            "path": "/growth-science/revenue-leakage-recovery#forensic-margin-leak-detection",
                                                             "badge": "Full Lifecycle",
                                                             icon: Radar,
                                                             "tags": [
@@ -1669,9 +2026,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Pricing Leakage Detection",
+                                                            "title": "Rampant Discounting Suppression Engine",
                                                             "description": "Uncover rogue sales discounting, unapproved rebate stacking, and pocket price erosion.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#pricing-leakage-detection",
+                                                            "path": "/growth-science/revenue-leakage-recovery#rampant-discounting-suppression-engine",
                                                             "badge": "Pocket Margin",
                                                             icon: DollarSign,
                                                             "tags": [
@@ -1680,9 +2037,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Customer Churn Leakage",
+                                                            "title": "Contract SLA Penalty Mitigation",
                                                             "description": "Predict silent account disengagement and license contraction 120 days before cancellation.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#customer-churn-leakage",
+                                                            "path": "/growth-science/revenue-leakage-recovery#contract-sla-penalty-mitigation",
                                                             "badge": "GRR 93%+",
                                                             icon: Users,
                                                             "tags": [
@@ -1691,9 +2048,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Pipeline Leakage Analysis",
+                                                            "title": "Post-Close Scope Creep Monetization",
                                                             "description": "Audit deal stage stagnation, multi-quarter slippage, and phantom pipeline bloat.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#pipeline-leakage-analysis",
+                                                            "path": "/growth-science/revenue-leakage-recovery#post-close-scope-creep-monetization",
                                                             "badge": "Funnel Audit",
                                                             icon: Activity,
                                                             "tags": [
@@ -1709,9 +2066,9 @@ export default function Navigation() {
                                         icon: ShieldCheck,
                                         "cards": [
                                                   {
-                                                            "title": "Conversion Loss Diagnostics",
+                                                            "title": "Unbilled Usage & Feature Capture",
                                                             "description": "Isolate legal redline friction, procurement stalls, and technical evaluation drop-offs.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#conversion-loss-diagnostics",
+                                                            "path": "/growth-science/revenue-leakage-recovery#unbilled-usage-and-feature-capture",
                                                             "badge": "Late-Stage Win",
                                                             icon: AlertTriangle,
                                                             "tags": [
@@ -1720,9 +2077,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Margin Erosion Analysis",
+                                                            "title": "Payment Failure & Involuntary Churn Recovery",
                                                             "description": "Calculate activity-based cost-to-serve per account to eliminate margin-negative contracts.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#margin-erosion-analysis",
+                                                            "path": "/growth-science/revenue-leakage-recovery#payment-failure-and-involuntary-churn-recovery",
                                                             "badge": "Cost-to-Serve",
                                                             icon: Scale,
                                                             "tags": [
@@ -1731,9 +2088,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Recovery Engineering",
+                                                            "title": "Partner Incentive Leakage Audit",
                                                             "description": "Deploy retroactive entitlement billing audits, modern contracts, and smart dunning.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#revenue-recovery-engineering",
+                                                            "path": "/growth-science/revenue-leakage-recovery#partner-incentive-leakage-audit",
                                                             "badge": "Cash Recovery",
                                                             icon: RefreshCw,
                                                             "tags": [
@@ -1742,9 +2099,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Leakage Prevention Intelligence",
+                                                            "title": "Autonomous Revenue Remediation Suite",
                                                             "description": "Embed real-time CPQ discount guardrails and telemetry anomaly alerts to prevent future loss.",
-                                                            "path": "/growth-science/revenue-leakage-recovery#leakage-prevention-intelligence",
+                                                            "path": "/growth-science/revenue-leakage-recovery#autonomous-revenue-remediation-suite",
                                                             "badge": "Zero Leakage",
                                                             icon: ShieldCheck,
                                                             "tags": [
@@ -1770,9 +2127,9 @@ export default function Navigation() {
                                         icon: Layers,
                                         "cards": [
                                                   {
-                                                            "title": "Product Bundling Strategy",
+                                                            "title": "Value-Metric Architectural Design",
                                                             "description": "Structure pure and mixed bundles that elevate average contract value by 40%+ without cannibalization.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#product-bundling-strategy",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#value-metric-architectural-design",
                                                             "badge": "+41% ACV",
                                                             icon: Layers,
                                                             "tags": [
@@ -1781,9 +2138,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Service Bundling Architecture",
+                                                            "title": "Multi-Product Bundle Yield Optimizer",
                                                             "description": "Wrap rapid onboarding accelerators and premium SLAs around software to turn services into profit.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#service-bundling-architecture",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#multi-product-bundle-yield-optimizer",
                                                             "badge": "Services 45% GM",
                                                             icon: Sparkles,
                                                             "tags": [
@@ -1792,9 +2149,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Offer Design Intelligence",
+                                                            "title": "Loss-Leader Decoy Pricing Models",
                                                             "description": "Synthesize commercial risk reversal, structured payment terms, and 3-tier proposals.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#offer-design-intelligence",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#loss-leader-decoy-pricing-models",
                                                             "badge": "Offer Win 52%",
                                                             icon: FileText,
                                                             "tags": [
@@ -1803,9 +2160,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Value Proposition Engineering",
+                                                            "title": "Platform vs Add-On Tier Engineering",
                                                             "description": "Translate technical platform features into quantified CFO business cases and Cost of Inaction models.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#value-proposition-engineering",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#platform-vs-add-on-tier-engineering",
                                                             "badge": "CFO Business Case",
                                                             icon: Target,
                                                             "tags": [
@@ -1821,9 +2178,9 @@ export default function Navigation() {
                                         icon: DollarSign,
                                         "cards": [
                                                   {
-                                                            "title": "Cross-Sell Offer Design",
+                                                            "title": "Contract Term Leverage & Upfront Cash Deals",
                                                             "description": "Mine product affinity patterns and deploy co-termed bridge pricing to expand wallet share.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#cross-sell-offer-design",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#contract-term-leverage-and-upfront-cash-deals",
                                                             "badge": "Cross-Sell 44%",
                                                             icon: GitMerge,
                                                             "tags": [
@@ -1832,9 +2189,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Upsell Offer Architecture",
+                                                            "title": "Modular Solution Packaging Matrix",
                                                             "description": "Align value metrics with customer business growth to achieve automated 30%+ annual contract expansion.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#upsell-offer-architecture",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#modular-solution-packaging-matrix",
                                                             "badge": "+34% Expansion",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -1843,9 +2200,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Packaging Optimization",
+                                                            "title": "Buyer Willingness Calibration Framework",
                                                             "description": "Group capabilities into clean Good/Better/Best editions with distinct target buyer personas.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#packaging-optimization",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#buyer-willingness-calibration-framework",
                                                             "badge": "Tier Alignment",
                                                             icon: Sliders,
                                                             "tags": [
@@ -1854,9 +2211,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Commercial Offer Optimization",
+                                                            "title": "Executive Packaging Strategy Blueprint",
                                                             "description": "Deploy algorithmic discount guidance and automated deal desk workflows to protect margins.",
-                                                            "path": "/growth-science/revenue-bundling-offer-engineering#commercial-offer-optimization",
+                                                            "path": "/growth-science/revenue-bundling-offer-engineering#executive-packaging-strategy-blueprint",
                                                             "badge": "Deal Desk <4h",
                                                             icon: ShieldCheck,
                                                             "tags": [
@@ -1882,9 +2239,9 @@ export default function Navigation() {
                                         icon: DollarSign,
                                         "cards": [
                                                   {
-                                                            "title": "Value-Based Pricing Architecture",
+                                                            "title": "Monetization Architecture Auditing",
                                                             "description": "Price based on quantified customer economic value rather than cost-plus or competitor benchmarks.",
-                                                            "path": "/growth-science/value-capture-engineering#value-based-pricing-architecture",
+                                                            "path": "/growth-science/value-capture-engineering#monetization-architecture-auditing",
                                                             "badge": "WTP Science",
                                                             icon: DollarSign,
                                                             "tags": [
@@ -1893,9 +2250,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Customer Value Quantification",
+                                                            "title": "Outcome-Based Contract Mechanics",
                                                             "description": "Track customer production telemetry to prove verified 5x+ ROI in dollars before renewal.",
-                                                            "path": "/growth-science/value-capture-engineering#customer-value-quantification",
+                                                            "path": "/growth-science/value-capture-engineering#outcome-based-contract-mechanics",
                                                             "badge": "6.4x ROI Proven",
                                                             icon: Calculator,
                                                             "tags": [
@@ -1904,9 +2261,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Value Realization Intelligence",
+                                                            "title": "Enterprise Value-Share Formulation",
                                                             "description": "Monitor post-sale onboarding milestones and feature adoption depth to eliminate year-1 churn.",
-                                                            "path": "/growth-science/value-capture-engineering#value-realization-intelligence",
+                                                            "path": "/growth-science/value-capture-engineering#enterprise-value-share-formulation",
                                                             "badge": "Adoption Depth",
                                                             icon: CheckCircle2,
                                                             "tags": [
@@ -1915,9 +2272,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Margin Optimization",
+                                                            "title": "Procurement Counter-Negotiation Scripts",
                                                             "description": "Deconstruct unit economics and attribute cloud hosting costs per account to protect EBITDA.",
-                                                            "path": "/growth-science/value-capture-engineering#margin-optimization",
+                                                            "path": "/growth-science/value-capture-engineering#procurement-counter-negotiation-scripts",
                                                             "badge": "77%+ Gross Margin",
                                                             icon: Scale,
                                                             "tags": [
@@ -1933,9 +2290,9 @@ export default function Navigation() {
                                         icon: BarChart3,
                                         "cards": [
                                                   {
-                                                            "title": "Price Realization Engineering",
+                                                            "title": "Price Floor Protection Guardrails",
                                                             "description": "Plug price waterfall leaks, govern deal exceptions, and compress Days Sales Outstanding (DSO).",
-                                                            "path": "/growth-science/value-capture-engineering#price-realization-engineering",
+                                                            "path": "/growth-science/value-capture-engineering#price-floor-protection-guardrails",
                                                             "badge": "Pocket Price 84%",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -1944,9 +2301,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Contract Value Optimization",
+                                                            "title": "Expansion-Triggered Auto-Escalation",
                                                             "description": "Structure 3-year contract ramps with mandatory CPI indexation clauses to lock in expansion ARR.",
-                                                            "path": "/growth-science/value-capture-engineering#contract-value-optimization",
+                                                            "path": "/growth-science/value-capture-engineering#expansion-triggered-auto-escalation",
                                                             "badge": "3-Year Ramps",
                                                             icon: FileText,
                                                             "tags": [
@@ -1955,9 +2312,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Monetization Strategy",
+                                                            "title": "Switching Cost Defensibility Engineering",
                                                             "description": "Deploy hybrid subscription + usage consumption architectures to drive 128%+ Net Retention.",
-                                                            "path": "/growth-science/value-capture-engineering#monetization-strategy",
+                                                            "path": "/growth-science/value-capture-engineering#switching-cost-defensibility-engineering",
                                                             "badge": "Hybrid NRR 128%",
                                                             icon: Workflow,
                                                             "tags": [
@@ -1966,9 +2323,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Value Capture Analytics",
+                                                            "title": "CFO Economic Proof Package",
                                                             "description": "Provide executive leadership with real-time deal desk BI dashboards and predictive margin forecasts.",
-                                                            "path": "/growth-science/value-capture-engineering#value-capture-analytics",
+                                                            "path": "/growth-science/value-capture-engineering#cfo-economic-proof-package",
                                                             "badge": "Live Pricing BI",
                                                             icon: LineChart,
                                                             "tags": [
@@ -1994,9 +2351,9 @@ export default function Navigation() {
                                         icon: Sparkles,
                                         "cards": [
                                                   {
-                                                            "title": "Product Opportunity Intelligence",
+                                                            "title": "Commercial Feature Monetization Matrix",
                                                             "description": "Prioritize engineering sprints based on committed pipeline revenue rather than squeaky wheels.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#product-opportunity-intelligence",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#commercial-feature-monetization-matrix",
                                                             "badge": "Revenue Weighted",
                                                             icon: Sparkles,
                                                             "tags": [
@@ -2005,9 +2362,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Customer Need Discovery",
+                                                            "title": "Feature-to-Revenue Sensitivity Simulation",
                                                             "description": "Uncover deep workflow friction using behavioral telemetry, rage click analysis, and pre-code LOIs.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#customer-need-discovery",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#feature-to-revenue-sensitivity-simulation",
                                                             "badge": "Pre-Code LOIs",
                                                             icon: Compass,
                                                             "tags": [
@@ -2016,9 +2373,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Product-Market Fit Intelligence",
+                                                            "title": "Usage-Based Consumption Expansion",
                                                             "description": "Segment quantitative PMF scores and cohort retention curves to isolate high-affinity customer tiers.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#product-market-fit-intelligence",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#usage-based-consumption-expansion",
                                                             "badge": "PMF Score 68%",
                                                             icon: CheckCircle2,
                                                             "tags": [
@@ -2027,9 +2384,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Innovation Portfolio Strategy",
+                                                            "title": "Data Asset Commercialization Framework",
                                                             "description": "Manage R&D investments using 70/20/10 capital allocation and rigorous stage-gate governance.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#innovation-portfolio-strategy",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#data-asset-commercialization-framework",
                                                             "badge": "70/20/10 R&D",
                                                             icon: Layers,
                                                             "tags": [
@@ -2045,9 +2402,9 @@ export default function Navigation() {
                                         icon: TrendingUp,
                                         "cards": [
                                                   {
-                                                            "title": "New Revenue Stream Discovery",
+                                                            "title": "API & Developer Platform Monetization",
                                                             "description": "Unlock high-margin adjacent revenue streams: embedded payments, benchmark data, and API ecosystems.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#new-revenue-stream-discovery",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#api-and-developer-platform-monetization",
                                                             "badge": "Embedded Finance",
                                                             icon: DollarSign,
                                                             "tags": [
@@ -2056,9 +2413,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Product-Led Growth Engineering",
+                                                            "title": "White-Label Revenue Multipliers",
                                                             "description": "Engineer frictionless onboarding, viral loops, and automated Product-Qualified Lead (PQL) handoffs.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#product-led-growth-engineering",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#white-label-revenue-multipliers",
                                                             "badge": "PQL Win 48%",
                                                             icon: Zap,
                                                             "tags": [
@@ -2067,9 +2424,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Market Expansion Strategy",
+                                                            "title": "Product-Led Expansion Telemetry",
                                                             "description": "Conquer international geographies and specialized vertical sectors with localized compliance and SI channels.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#market-expansion-strategy",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#product-led-expansion-telemetry",
                                                             "badge": "Global Scale",
                                                             icon: Globe,
                                                             "tags": [
@@ -2078,9 +2435,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Product Revenue Optimization",
+                                                            "title": "Next-Gen Commercial Product Roadmap",
                                                             "description": "Deploy dynamic contextual in-app paywalls and deprecate technical bloatware to maximize yield.",
-                                                            "path": "/growth-science/product-innovation-revenue-expansion#product-revenue-optimization",
+                                                            "path": "/growth-science/product-innovation-revenue-expansion#next-gen-commercial-product-roadmap",
                                                             "badge": "Paywall Lift",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -2106,9 +2463,9 @@ export default function Navigation() {
                                         icon: Zap,
                                         "cards": [
                                                   {
-                                                            "title": "Revenue Velocity Optimization",
+                                                            "title": "Sales Cadence Friction Elimination",
                                                             "description": "Optimize parametric revenue velocity to dramatically accelerate cash conversion cycles.",
-                                                            "path": "/growth-science/revenue-acceleration#revenue-velocity-optimization",
+                                                            "path": "/growth-science/revenue-acceleration#sales-cadence-friction-elimination",
                                                             "badge": "Velocity OS",
                                                             icon: Zap,
                                                             "tags": [
@@ -2117,9 +2474,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Sales Cycle Acceleration",
+                                                            "title": "Stage Progression Cycle Compression",
                                                             "description": "Compress enterprise deal duration by 50% using Mutual Action Plans and pre-approved legal terms.",
-                                                            "path": "/growth-science/revenue-acceleration#sales-cycle-acceleration",
+                                                            "path": "/growth-science/revenue-acceleration#stage-progression-cycle-compression",
                                                             "badge": "Cycle 68 Days",
                                                             icon: Clock,
                                                             "tags": [
@@ -2128,9 +2485,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Conversion Rate Engineering",
+                                                            "title": "Algorithmic Opportunity Ranking",
                                                             "description": "Enforce strict MEDDPICC objective gating and multi-threading to elevate enterprise win rates.",
-                                                            "path": "/growth-science/revenue-acceleration#conversion-rate-engineering",
+                                                            "path": "/growth-science/revenue-acceleration#algorithmic-opportunity-ranking",
                                                             "badge": "Win Rate 37%+",
                                                             icon: TrendingUp,
                                                             "tags": [
@@ -2139,9 +2496,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Pipeline Acceleration",
+                                                            "title": "Quarter-End Slip Insurance Protocol",
                                                             "description": "Un-stick stalled opportunities using executive peer-to-peer interventions and time-bound incentives.",
-                                                            "path": "/growth-science/revenue-acceleration#pipeline-acceleration",
+                                                            "path": "/growth-science/revenue-acceleration#quarter-end-slip-insurance-protocol",
                                                             "badge": "Stalled Deal Triage",
                                                             icon: Activity,
                                                             "tags": [
@@ -2157,9 +2514,9 @@ export default function Navigation() {
                                         icon: Scale,
                                         "cards": [
                                                   {
-                                                            "title": "Demand-to-Revenue Optimization",
+                                                            "title": "Consensus Stalling Diagnostic",
                                                             "description": "Align marketing attribution with closed cash and compress inbound lead response latency under 5 minutes.",
-                                                            "path": "/growth-science/revenue-acceleration#demand-to-revenue-optimization",
+                                                            "path": "/growth-science/revenue-acceleration#consensus-stalling-diagnostic",
                                                             "badge": "Instant Routing",
                                                             icon: Radar,
                                                             "tags": [
@@ -2168,9 +2525,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Customer Acquisition Optimization",
+                                                            "title": "Rep Capacity & Output Scaling Engine",
                                                             "description": "Compress CAC payback under 12 months and automate administrative tasks to boost AE selling capacity.",
-                                                            "path": "/growth-science/revenue-acceleration#customer-acquisition-optimization",
+                                                            "path": "/growth-science/revenue-acceleration#rep-capacity-and-output-scaling-engine",
                                                             "badge": "Payback <12mo",
                                                             icon: DollarSign,
                                                             "tags": [
@@ -2179,9 +2536,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Expansion Revenue Acceleration",
+                                                            "title": "High-Velocity Pipeline Telemetry",
                                                             "description": "Map account whitespace and forecast usage exhaustion to achieve 127%+ Net Revenue Retention.",
-                                                            "path": "/growth-science/revenue-acceleration#expansion-revenue-acceleration",
+                                                            "path": "/growth-science/revenue-acceleration#high-velocity-pipeline-telemetry",
                                                             "badge": "NRR 127%+",
                                                             icon: Users,
                                                             "tags": [
@@ -2190,9 +2547,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Growth Experimentation",
+                                                            "title": "Autonomous Closing Orchestrator",
                                                             "description": "Run weekly statistical A/B tests across outbound messaging, sales pitch decks, and pricing tiers.",
-                                                            "path": "/growth-science/revenue-acceleration#growth-experimentation",
+                                                            "path": "/growth-science/revenue-acceleration#autonomous-closing-orchestrator",
                                                             "badge": "Weekly Sprints",
                                                             icon: Sliders,
                                                             "tags": [
@@ -2218,9 +2575,9 @@ export default function Navigation() {
                                         icon: Cpu,
                                         "cards": [
                                                   {
-                                                            "title": "Executive Revenue Dashboard",
+                                                            "title": "Board-Level Revenue Cockpit",
                                                             "description": "Harmonize sales, finance, and marketing data into a single real-time verified source of truth.",
-                                                            "path": "/growth-science/executive-revenue-command-center#executive-revenue-dashboard",
+                                                            "path": "/growth-science/executive-revenue-command-center#board-level-revenue-cockpit",
                                                             "badge": "Real-Time BI",
                                                             icon: Cpu,
                                                             "tags": [
@@ -2229,9 +2586,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Performance Command",
+                                                            "title": "Forecasting Scenario Simulation Engine",
                                                             "description": "Track real-time pacing curves, quota attainment, and cross-functional revenue scorecards.",
-                                                            "path": "/growth-science/executive-revenue-command-center#revenue-performance-command",
+                                                            "path": "/growth-science/executive-revenue-command-center#forecasting-scenario-simulation-engine",
                                                             "badge": "Pacing Curves",
                                                             icon: Gauge,
                                                             "tags": [
@@ -2240,9 +2597,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Strategic Growth Planning",
+                                                            "title": "Commercial Burn & Capital Efficiency HUD",
                                                             "description": "Build bottoms-up sales capacity ramp models and balanced territories for predictable annual scaling.",
-                                                            "path": "/growth-science/executive-revenue-command-center#strategic-growth-planning",
+                                                            "path": "/growth-science/executive-revenue-command-center#commercial-burn-and-capital-efficiency-hud",
                                                             "badge": "Bottoms-Up Ramp",
                                                             icon: Target,
                                                             "tags": [
@@ -2251,9 +2608,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Revenue Forecast Intelligence",
+                                                            "title": "Multi-Unit RevOps Telemetry Core",
                                                             "description": "Run Monte Carlo stochastic simulations to deliver board-ready quarterly forecasts with <3% variance.",
-                                                            "path": "/growth-science/executive-revenue-command-center#revenue-forecast-intelligence",
+                                                            "path": "/growth-science/executive-revenue-command-center#multi-unit-revops-telemetry-core",
                                                             "badge": "<3% Variance",
                                                             icon: LineChart,
                                                             "tags": [
@@ -2269,9 +2626,9 @@ export default function Navigation() {
                                         icon: ShieldCheck,
                                         "cards": [
                                                   {
-                                                            "title": "Profitability Intelligence",
+                                                            "title": "Strategic Intervention Alert System",
                                                             "description": "Execute activity-based margin decomposition to identify negative-margin accounts and expand EBITDA.",
-                                                            "path": "/growth-science/executive-revenue-command-center#profitability-intelligence",
+                                                            "path": "/growth-science/executive-revenue-command-center#strategic-intervention-alert-system",
                                                             "badge": "EBITDA +18%",
                                                             icon: Scale,
                                                             "tags": [
@@ -2280,9 +2637,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Growth Scenario Modeling",
+                                                            "title": "Headcount & Quota Capacity Matrix",
                                                             "description": "Stress-test corporate runway and capital allocation under aggressive, expected, and recessionary conditions.",
-                                                            "path": "/growth-science/executive-revenue-command-center#growth-scenario-modeling",
+                                                            "path": "/growth-science/executive-revenue-command-center#headcount-and-quota-capacity-matrix",
                                                             "badge": "Stress-Testing",
                                                             icon: Sliders,
                                                             "tags": [
@@ -2291,9 +2648,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Strategic Decision Intelligence",
+                                                            "title": "Continuous Enterprise Valuation Monitor",
                                                             "description": "Apply expected monetary value decision trees, pre-mortem analysis, and game theory to high-stakes choices.",
-                                                            "path": "/growth-science/executive-revenue-command-center#strategic-decision-intelligence",
+                                                            "path": "/growth-science/executive-revenue-command-center#continuous-enterprise-valuation-monitor",
                                                             "badge": "Decision Trees",
                                                             icon: Sparkles,
                                                             "tags": [
@@ -2302,9 +2659,9 @@ export default function Navigation() {
                                                             ]
                                                   },
                                                   {
-                                                            "title": "Enterprise Growth Governance",
+                                                            "title": "Autonomous C-Suite Decision Support",
                                                             "description": "Automate global deal desk approval matrices and enforce ASC 606 revenue recognition auditability.",
-                                                            "path": "/growth-science/executive-revenue-command-center#enterprise-growth-governance",
+                                                            "path": "/growth-science/executive-revenue-command-center#autonomous-c-suite-decision-support",
                                                             "badge": "Audit Clean",
                                                             icon: ShieldCheck,
                                                             "tags": [
@@ -3587,22 +3944,22 @@ export default function Navigation() {
     };
 
     return (
-        <div ref={navRef} className="fixed top-0 left-0 right-0 z-50 select-none">
-            {/* ── TOP HORIZONTAL HEADER BAR (TEMPLATE A: THE MODERN ENTERPRISE) ── */}
-            <header className="h-16 lg:h-[72px] bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs px-3 sm:px-4 lg:px-4 xl:px-6 2xl:px-8 flex items-center justify-between transition-all relative z-50 max-w-[1920px] mx-auto w-full">
+        <div ref={navRef} className="fixed top-0 left-0 right-0 z-50 select-none bg-white border-b border-slate-200 shadow-xs">
+            {/* ── TOP HORIZONTAL HEADER BAR (CLEAN WHITE HIGH-CONTRAST ENTERPRISE HEADER) ── */}
+            <header className="h-16 lg:h-[72px] bg-white px-3 sm:px-4 lg:px-4 xl:px-6 2xl:px-8 flex items-center justify-between transition-all relative z-50 max-w-[1920px] mx-auto w-full">
                 {/* Left: Brand Logo */}
                 <div className="flex items-center gap-2 xl:gap-3 shrink-0">
                     <Link to="/" className="flex items-center gap-2 group shrink-0">
                         <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xs xl:text-sm shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform shrink-0">
                             PM
                         </div>
-                        <div className="text-sm sm:text-base xl:text-lg 2xl:text-xl font-extrabold tracking-tight text-slate-900 font-heading whitespace-nowrap">
-                            <span>Profit</span><span className="text-blue-600">Machines</span>
+                        <div className="text-sm sm:text-base xl:text-lg 2xl:text-xl font-extrabold tracking-tight text-[#020617] font-heading whitespace-nowrap">
+                            <span>Profit</span><span className="text-[#2563EB]">Machines</span>
                         </div>
                     </Link>
 
-                    <div className="hidden min-[1680px]:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50/80 border border-blue-200/60 text-blue-700 text-[10px] font-bold shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+                    <div className="hidden min-[1680px]:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-[10px] font-bold shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] animate-pulse" />
                         <span>Enterprise v2.4</span>
                     </div>
                 </div>
@@ -3623,10 +3980,10 @@ export default function Navigation() {
                                 <div
                                     className={`flex items-center rounded-xl text-xs xl:text-[12.5px] 2xl:text-sm font-semibold tracking-tight transition-all duration-150 whitespace-nowrap shrink-0 ${
                                         isDropdownOpen
-                                            ? 'bg-blue-50 text-blue-600 shadow-2xs font-bold'
+                                            ? 'bg-[#2563EB] text-white shadow-sm font-bold'
                                             : isCurrentActive
-                                                ? 'text-blue-600 font-bold bg-blue-50/60'
-                                                : 'text-slate-700 hover:text-blue-600 hover:bg-slate-50'
+                                                ? 'text-[#2563EB] font-bold bg-blue-50'
+                                                : 'text-[#020617] hover:text-[#2563EB] hover:bg-slate-100'
                                     }`}
                                 >
                                     <Link
@@ -3651,11 +4008,13 @@ export default function Navigation() {
                                                 }
                                             }}
                                             aria-label={`Toggle ${menu.name} dropdown`}
-                                            className="pr-1.5 py-1.5 xl:py-2 pl-0 text-slate-400 hover:text-blue-600 cursor-pointer transition-colors shrink-0"
+                                            className={`pr-1.5 py-1.5 xl:py-2 pl-0 cursor-pointer transition-colors shrink-0 ${
+                                                isDropdownOpen ? 'text-white' : 'text-slate-600 hover:text-[#2563EB]'
+                                            }`}
                                         >
                                             <ChevronDown
-                                                className={`w-3 h-3 transition-transform duration-200 opacity-60 shrink-0 ${
-                                                    isDropdownOpen ? 'rotate-180 text-blue-600 opacity-100' : ''
+                                                className={`w-3 h-3 transition-transform duration-200 shrink-0 ${
+                                                    isDropdownOpen ? 'rotate-180 text-white' : ''
                                                 }`}
                                             />
                                         </button>
@@ -3674,13 +4033,13 @@ export default function Navigation() {
                                 className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 xl:py-2 rounded-xl text-xs xl:text-[12.5px] 2xl:text-sm font-semibold tracking-tight transition-all duration-150 whitespace-nowrap shrink-0 ${
                                     location.pathname.startsWith('/sales-calculators')
                                         ? 'bg-blue-600 text-white shadow-sm font-bold'
-                                        : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
+                                        : 'text-[#020617] hover:text-[#2563EB] hover:bg-blue-50'
                                 }`}
                             >
-                                <Calculator className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                <Calculator className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
                                 <span className="hidden 2xl:inline">Sales Calculators</span>
                                 <span className="2xl:hidden">Calculators</span>
-                                <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-300/60">
+                                <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300/60">
                                     PRO
                                 </span>
                             </Link>
@@ -3694,20 +4053,20 @@ export default function Navigation() {
                     <button
                         type="button"
                         onClick={() => setSearchOpen(true)}
-                        className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/80 hover:border-slate-300 transition-all flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0 shadow-2xs cursor-pointer"
+                        className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#020617] border border-slate-300 hover:border-slate-400 transition-all flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                         aria-label="Search directory"
                     >
-                        <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
-                        <span className="hidden md:inline font-medium text-slate-400">Search</span>
-                        <kbd className="hidden 2xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 border border-slate-200 rounded">
+                        <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-700 shrink-0" />
+                        <span className="hidden md:inline font-semibold text-[#020617]">Search</span>
+                        <kbd className="hidden 2xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-700 bg-white border border-slate-300 rounded">
                             ⌘K
                         </kbd>
                     </button>
 
-                    {/* Book Strategic Consultation Button (Always visible when logged out, visible on wide screens when logged in) */}
+                    {/* Book Strategic Consultation Button */}
                     <Link
                         to="/book-consultation"
-                        className={`${isAuthenticated ? 'hidden 2xl:inline-flex' : 'hidden sm:inline-flex'} items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:from-blue-800 active:to-indigo-800 text-white font-bold text-xs xl:text-sm px-3 xl:px-4 py-2 sm:py-2.5 rounded-xl transition-all shadow-md shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-px whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[40px]`}
+                        className={`${isAuthenticated ? 'hidden 2xl:inline-flex' : 'hidden sm:inline-flex'} items-center gap-1.5 bg-[#2563EB] hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-xs xl:text-sm px-3 xl:px-4 py-2 sm:py-2.5 rounded-xl transition-all shadow-md shadow-blue-600/25 hover:-translate-y-px whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[40px]`}
                     >
                         <span className="whitespace-nowrap">Get Revenue Audit</span>
                         <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -3717,9 +4076,9 @@ export default function Navigation() {
                     {!isAuthenticated ? (
                         <Link
                             to="/sign-in"
-                            className="inline-flex items-center gap-1.5 bg-white hover:bg-blue-50 text-slate-800 hover:text-blue-600 border border-slate-300 hover:border-blue-500 font-bold text-xs xl:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl transition-all shadow-xs hover:shadow-sm hover:-translate-y-px whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[40px]"
+                            className="inline-flex items-center gap-1.5 bg-white hover:bg-blue-50 text-[#020617] hover:text-[#2563EB] border border-slate-300 hover:border-[#2563EB] font-bold text-xs xl:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl transition-all hover:-translate-y-px whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[40px]"
                         >
-                            <LogIn className="w-4 h-4 shrink-0 text-blue-600" />
+                            <LogIn className="w-4 h-4 shrink-0 text-[#2563EB]" />
                             <span>Sign In</span>
                         </Link>
                     ) : (
@@ -3729,16 +4088,16 @@ export default function Navigation() {
                                 <button
                                     type="button"
                                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                                    className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-slate-700 text-xs font-semibold transition-all shadow-2xs cursor-pointer"
+                                    className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-[#020617] text-xs font-semibold transition-all cursor-pointer"
                                     aria-label="User account menu"
                                 >
                                     <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-[11px] font-bold shadow-xs">
                                         {(user?.fullName || user?.userId || 'U').slice(0, 1).toUpperCase()}
                                     </div>
-                                    <span className="hidden sm:inline max-w-[90px] xl:max-w-[110px] truncate text-slate-800 font-bold">
+                                    <span className="hidden sm:inline max-w-[90px] xl:max-w-[110px] truncate text-[#020617] font-bold">
                                         {user?.userId || user?.fullName}
                                     </span>
-                                    <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${userMenuOpen ? 'rotate-180 text-blue-600' : ''}`} />
+                                    <ChevronDown className={`w-3.5 h-3.5 text-slate-600 transition-transform ${userMenuOpen ? 'rotate-180 text-[#2563EB]' : ''}`} />
                                 </button>
 
                                 {/* Dropdown Menu */}
@@ -3799,7 +4158,7 @@ export default function Navigation() {
                     <button
                         type="button"
                         onClick={() => setMobileOpen(!mobileOpen)}
-                        className="xl:hidden w-11 h-11 flex items-center justify-center rounded-xl text-slate-700 hover:text-blue-600 hover:bg-slate-100 transition-colors ml-0.5 sm:ml-1 shrink-0 cursor-pointer"
+                        className="xl:hidden w-11 h-11 flex items-center justify-center rounded-xl text-[#020617] hover:bg-slate-100 transition-colors ml-0.5 sm:ml-1 shrink-0 cursor-pointer"
                         aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
                         aria-expanded={mobileOpen}
                         aria-controls="mobile-navigation-drawer"
@@ -3818,7 +4177,23 @@ export default function Navigation() {
                 const displayBusinessImpacts = categoryConfig?.businessImpacts || activeConfig?.businessImpacts || [];
                 const allLinks = currentCategory?.columns ? currentCategory.columns.flatMap((col: any) => col.cards || []) : [];
                 const isOfferingsMenu = currentMenu.id === 'offerings';
-                const currentVisual = offeringsVisualShowcase[currentCategory.id] || offeringsVisualShowcase['profit-pool-discovery'];
+                const isIndustriesMenu = currentMenu.id === 'industries';
+                const isAiSalesMenu = currentMenu.id === 'ai-native-sales';
+                const isGrowthScienceMenu = currentMenu.id === 'growth-acceleration-science' || currentMenu.id === 'growth-science';
+                const isGlobalScalingMenu = currentMenu.id === 'global-business-accelerations';
+                const isResourcesHubMenu = currentMenu.id === 'resources-hub';
+                const isThreeZoneMenu = isOfferingsMenu || isIndustriesMenu || isAiSalesMenu || isGrowthScienceMenu || isGlobalScalingMenu || isResourcesHubMenu;
+                const currentVisual = isIndustriesMenu
+                    ? (industriesVisualShowcase[currentCategory.id] || industriesVisualShowcase['b2b'])
+                    : isAiSalesMenu
+                    ? (aiSalesVisualShowcase[currentCategory.id] || aiSalesVisualShowcase['revenue-intelligence'])
+                    : isGrowthScienceMenu
+                    ? (growthScienceVisualShowcase[currentCategory.id] || growthScienceVisualShowcase['revenue-physics'])
+                    : isGlobalScalingMenu
+                    ? (globalScalingVisualShowcase[currentCategory.id] || globalScalingVisualShowcase['global-market-access'])
+                    : isResourcesHubMenu
+                    ? (resourcesHubVisualShowcase[currentCategory.id] || resourcesHubVisualShowcase['industry-functional-intelligence'])
+                    : (offeringsVisualShowcase[currentCategory.id] || offeringsVisualShowcase['profit-pool-discovery']);
 
                 return (
                     <div
@@ -3838,11 +4213,11 @@ export default function Navigation() {
                         />
 
                         {/* Unified Compact Mega-Menu Container (ProfitMachines Slate/Blue Palette - ZERO EXCESS WHITESPACE) */}
-                        <div className={`${isOfferingsMenu ? 'max-w-[1360px]' : 'max-w-[1220px]'} mx-auto px-4 sm:px-6 lg:px-8 pt-1`}>
+                        <div className={`${isThreeZoneMenu ? 'max-w-[1360px]' : 'max-w-[1220px]'} mx-auto px-4 sm:px-6 lg:px-8 pt-1`}>
                             <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 ring-1 ring-slate-900/5 overflow-hidden flex flex-col">
                                 <div className="flex flex-col lg:flex-row items-stretch">
                                     {/* ── ZONE 1: LEFT CATEGORY NAVIGATION ── */}
-                                    <aside className={`w-full ${isOfferingsMenu ? 'lg:w-[270px] xl:w-[285px]' : 'lg:w-[260px] xl:w-[275px]'} bg-slate-50/95 text-slate-900 ${currentMenu.id === 'resources-hub' ? 'p-2.5 sm:p-3' : 'p-3 sm:p-3.5'} flex flex-col justify-between shrink-0 border-r border-slate-200/80`}>
+                                    <aside className={`w-full ${isThreeZoneMenu ? 'lg:w-[280px] xl:w-[305px]' : 'lg:w-[260px] xl:w-[275px]'} bg-slate-50/95 text-slate-900 ${currentMenu.id === 'resources-hub' ? 'p-2.5 sm:p-3' : 'p-3 sm:p-3.5'} flex flex-col justify-between shrink-0 border-r border-slate-200/80`}>
                                             <div className={`${currentMenu.categories.length > 7 ? 'space-y-1.5' : 'space-y-2'}`}>
                                                 {/* Section Label */}
                                                 <div>
@@ -3852,7 +4227,7 @@ export default function Navigation() {
                                                     <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-heading tracking-tight mt-0.5">
                                                         {currentMenu.name}
                                                     </h2>
-                                                    {currentMenu.id !== 'resources-hub' && !isOfferingsMenu && currentMenu.summary && (
+                                                    {currentMenu.id !== 'resources-hub' && !isThreeZoneMenu && currentMenu.summary && (
                                                         <p className="text-[11px] text-slate-500 mt-0.5 leading-snug line-clamp-2">
                                                             {currentMenu.summary}
                                                         </p>
@@ -3863,7 +4238,9 @@ export default function Navigation() {
                                                 <nav aria-label={`${currentMenu.name} categories`} className={`pt-0.5 ${currentMenu.categories.length > 7 ? "space-y-0.5" : "space-y-1"}`}>
                                                     {currentMenu.categories.map((cat, catIdx) => {
                                                         const isCatActive = currentCategory?.id === cat.id;
-                                                        const catVisual = isOfferingsMenu ? offeringsVisualShowcase[cat.id] : null;
+                                                        const catVisual = isThreeZoneMenu
+                                                            ? (isIndustriesMenu ? industriesVisualShowcase[cat.id] : isAiSalesMenu ? aiSalesVisualShowcase[cat.id] : isGrowthScienceMenu ? growthScienceVisualShowcase[cat.id] : isGlobalScalingMenu ? globalScalingVisualShowcase[cat.id] : isResourcesHubMenu ? resourcesHubVisualShowcase[cat.id] : offeringsVisualShowcase[cat.id])
+                                                            : null;
                                                         const CatIcon = catVisual?.icon || Layers;
 
                                                         return (
@@ -3884,14 +4261,14 @@ export default function Navigation() {
                                                                         if (prev) setActiveCategoryId(prev.id);
                                                                     }
                                                                 }}
-                                                                className={`w-full text-left group px-2.5 rounded-lg transition-all duration-150 flex items-center justify-between cursor-pointer border ${isOfferingsMenu ? 'py-1.5' : currentMenu.categories.length > 7 ? "py-1" : "py-1.5"} ${
+                                                                className={`w-full text-left group px-2.5 rounded-lg transition-all duration-150 flex items-center justify-between cursor-pointer border ${isThreeZoneMenu ? 'py-1.5' : currentMenu.categories.length > 7 ? "py-1" : "py-1.5"} ${
                                                                     isCatActive
                                                                         ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25'
                                                                         : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/90 border-transparent'
                                                                 }`}
                                                             >
                                                                 <div className="flex items-center gap-2 min-w-0 pr-1.5">
-                                                                    {isOfferingsMenu && (
+                                                                    {isThreeZoneMenu && (
                                                                         <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                                                                             isCatActive
                                                                                 ? 'bg-blue-500 text-white'
@@ -3929,14 +4306,14 @@ export default function Navigation() {
                                         </aside>
 
                                         {/* ── ZONE 2: MIDDLE CONTENT PANEL (CAPABILITIES GRID) ── */}
-                                        <main className={`flex-1 min-w-0 bg-white p-3.5 sm:p-4 flex flex-col justify-between ${isOfferingsMenu ? 'border-r border-slate-200/80' : ''}`}>
+                                        <main className={`flex-1 min-w-0 bg-white p-3.5 sm:p-4 flex flex-col gap-3 ${isThreeZoneMenu ? 'border-r border-slate-200/80' : 'justify-between'}`}>
                                             {/* Top Section: Header + Cards Grid */}
-                                            <div className="space-y-3">
+                                            <div className="space-y-2.5">
                                                 {/* Top Header Area */}
                                                 <div className="pb-2 border-b border-slate-100 shrink-0 flex items-center justify-between">
                                                     <div>
                                                         <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                                                            {isOfferingsMenu ? `CAPABILITIES (${allLinks.length})` : activeConfig.capabilitiesLabel}
+                                                            {isThreeZoneMenu ? `CAPABILITIES (${allLinks.length})` : activeConfig.capabilitiesLabel}
                                                         </span>
                                                         <h3 className="text-sm sm:text-base font-extrabold text-slate-900 font-heading tracking-tight">
                                                             {currentCategory.title}
@@ -3954,7 +4331,7 @@ export default function Navigation() {
                                                                 key={idx}
                                                                 to={card.path}
                                                                 onClick={() => handleSubMenuCardClick(card.path)}
-                                                                className={`group rounded-xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-blue-500 hover:shadow-xs transition-all duration-150 flex items-center gap-2.5 cursor-pointer ${isOfferingsMenu ? 'px-3 py-2.5' : 'p-2.5 sm:py-2.5 sm:px-3'}`}
+                                                                className={`group rounded-xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-blue-500 hover:shadow-xs transition-all duration-150 flex items-center gap-2.5 cursor-pointer ${isThreeZoneMenu ? (allLinks.length <= 8 ? 'px-3 py-2.5' : 'px-3 py-2') : 'p-2.5 sm:py-2.5 sm:px-3'}`}
                                                             >
                                                                 <div className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors shadow-2xs">
                                                                     <CardIcon className="w-3.5 h-3.5" />
@@ -3963,13 +4340,13 @@ export default function Navigation() {
                                                                     <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug break-words">
                                                                         {card.title}
                                                                     </span>
-                                                                    {!isOfferingsMenu && (card.badge || (card.tags && card.tags[0])) && (
+                                                                    {!isThreeZoneMenu && (card.badge || (card.tags && card.tags[0])) && (
                                                                         <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400 group-hover:text-blue-600 transition-colors mt-0.5 break-words">
                                                                             {card.badge || card.tags[0]}
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                                {isOfferingsMenu && (
+                                                                {isThreeZoneMenu && (
                                                                     <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
                                                                 )}
                                                             </Link>
@@ -3978,10 +4355,10 @@ export default function Navigation() {
                                                 </div>
                                             </div>
 
-                                            {/* Bottom Commercial Purpose Strip for Offerings (Zero Dead Whitespace) */}
-                                            {isOfferingsMenu && currentVisual && (
-                                                <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-600">
-                                                    <div className="flex items-center gap-1.5 min-w-0">
+                                            {/* Bottom Commercial Purpose Strip for 3-Zone Menus (Zero Dead Whitespace) */}
+                                            {isThreeZoneMenu && currentVisual && (
+                                                <div className="mt-auto p-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                                                    <div className="flex items-center gap-2 min-w-0">
                                                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                                         <span className="truncate">
                                                             <strong className="text-slate-800">Commercial Focus:</strong> {currentVisual.purpose}
@@ -3990,8 +4367,8 @@ export default function Navigation() {
                                                 </div>
                                             )}
 
-                                            {/* Bottom Summary Section for Non-Offerings Menus */}
-                                            {!isOfferingsMenu && (
+                                            {/* Bottom Summary Section for Other Menus */}
+                                            {!isThreeZoneMenu && (
                                                 <div className="mt-auto pt-2.5">
                                                     <div className="p-2.5 px-3 rounded-xl bg-blue-50/40 border border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs shrink-0">
                                                         <div className="space-y-0.5 text-[11px] text-slate-600">
@@ -4037,10 +4414,10 @@ export default function Navigation() {
                                         </main>
 
                                         {/* ── ZONE 3: CATEGORY-SPECIFIC VISUAL SHOWCASE (NO KPI CARDS, ZERO WHITESPACE) ── */}
-                                        {isOfferingsMenu && currentVisual && (
-                                            <aside className="w-full lg:w-[340px] xl:w-[375px] shrink-0 bg-slate-50/95 p-3.5 flex flex-col justify-between gap-2.5">
+                                        {isThreeZoneMenu && currentVisual && (
+                                            <aside className="w-full lg:w-[330px] xl:w-[360px] shrink-0 bg-slate-50/95 p-3.5 flex flex-col gap-3">
                                                 {/* Prominent Category Visual filling space cleanly */}
-                                                <div className="w-full flex-1 min-h-[180px] rounded-xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-900">
+                                                <div className="w-full flex-1 min-h-[195px] rounded-xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-900">
                                                     <img
                                                         src={currentVisual.imageSrc}
                                                         alt={currentVisual.imageAlt}

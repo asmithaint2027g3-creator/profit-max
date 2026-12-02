@@ -57,7 +57,7 @@ export const industriesB2CData: PageContentData = {
   capabilities: [
     {
       id: 'consumer-audience-segmentation',
-      title: 'Consumer Audience & Customer Segmentation',
+      title: 'High-Velocity Consumer Conversion Architecture',
       groupName: 'Audience & Demand Architecture',
       shortSummary: 'Organize consumer shoppers by purchase recency, frequency, monetary value (RFM), product category affinities, and lifetime value potential.',
       businessChallenge: 'Brands treat all consumer customers identically, sending the same email blasts and running the same ads to bargain hunters and VIP spenders alike.',
@@ -94,7 +94,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'high-intent-audience-discovery',
-      title: 'High-Intent Audience Discovery',
+      title: 'Customer Lifetime Value Maximization',
       groupName: 'Audience & Demand Architecture',
       shortSummary: 'Identify high-intent consumer shoppers using privacy-compliant search queries, category interest spikes, and lookalike audience modeling.',
       businessChallenge: 'Consumer brands waste 50%+ of their digital ad budgets showing ads to passive scrollers who have zero intention of buying.',
@@ -131,7 +131,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'omnichannel-demand-generation',
-      title: 'Omnichannel Demand Generation',
+      title: 'Omnichannel Consumer Acquisition Engine',
       groupName: 'Audience & Demand Architecture',
       shortSummary: 'Coordinate paid social, search, influencer partnerships, email, SMS, and offline retail channels into a cohesive acquisition engine.',
       businessChallenge: 'Marketing channels operate in isolated silos, showing contradictory messaging and competing internally for attribution credit.',
@@ -168,7 +168,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'customer-acquisition-optimization',
-      title: 'Customer Acquisition Cost (CAC) Optimization',
+      title: 'Dynamic Consumer Pricing Elasticity',
       groupName: 'Conversion & Checkout Architecture',
       shortSummary: 'Audit creative fatigue, landing page drop-offs, bid strategies, and channel unit economics to lower first-time acquisition costs.',
       businessChallenge: 'Ad creative fatigues within 10 days, causing cost-per-click to spike and paid campaigns to suddenly become unprofitable.',
@@ -205,7 +205,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'personalized-customer-journeys',
-      title: 'Personalized Customer Journeys & Recommendation Engines',
+      title: 'Consumer Retention Compounding',
       groupName: 'Conversion & Checkout Architecture',
       shortSummary: 'Serve individualized product recommendations, dynamic category collections, and personalized email/SMS follow-ups based on consented browsing.',
       businessChallenge: 'Shoppers land on e-commerce sites and face thousands of irrelevant products, getting overwhelmed and bouncing within 10 seconds.',
@@ -242,7 +242,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'offer-pricing-intelligence',
-      title: 'Offer & Pricing Intelligence Architecture',
+      title: 'Predictive Purchase Intent Interception',
       groupName: 'Conversion & Checkout Architecture',
       shortSummary: 'Optimize promotional offer structures, bundle packaging, subscription discounts, and dynamic price thresholds to protect gross margins.',
       businessChallenge: 'Brands slash prices with site-wide 30% discounts, sacrificing precious profit margin without testing whether smaller incentives convert just as well.',
@@ -279,7 +279,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'conversion-checkout-optimization',
-      title: 'Conversion & Checkout Friction Optimization',
+      title: 'High-Volume Customer Service Monetization',
       groupName: 'Conversion & Checkout Architecture',
       shortSummary: 'Audit mobile UI friction, streamline checkout steps, integrate accelerated digital wallets (Apple Pay, Shop Pay), and eliminate cart drops.',
       businessChallenge: 'Mobile shoppers encounter slow loading pages, complex 5-step checkout forms, and surprise shipping fees, causing 75%+ cart abandonment.',
@@ -316,7 +316,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'customer-retargeting-recovery',
-      title: 'Customer Retargeting & Abandoned Journey Recovery',
+      title: 'Consumer Brand Trust Architecture',
       groupName: 'Retention & Lifecycle Marketing',
       shortSummary: 'Deploy multi-channel abandoned cart and browse recovery cadences across SMS, email, and dynamic social retargeting.',
       businessChallenge: 'Brands send a single generic "You left something behind" email 24 hours later that gets lost in the customer’s spam folder.',
@@ -353,7 +353,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'repeat-purchase-retention-intelligence',
-      title: 'Repeat Purchase & Retention Intelligence',
+      title: 'Direct-to-Consumer Growth Engine',
       groupName: 'Retention & Lifecycle Marketing',
       shortSummary: 'Analyze consumption cycle replenishment timelines, predict replenishment needs, and automate subscription replenishment models.',
       businessChallenge: 'Brands treat all purchases as final transactions, leaving it entirely up to the customer to remember to re-order consumable products.',
@@ -390,7 +390,7 @@ export const industriesB2CData: PageContentData = {
     },
     {
       id: 'clv-campaign-roi',
-      title: 'Customer Lifetime Value (CLV) & Campaign ROI Analytics',
+      title: 'Consumer Commercial Telemetry Dashboard',
       groupName: 'Retention & Lifecycle Marketing',
       shortSummary: 'Perform granular cohort forensics connecting ad acquisition spend to 6, 12, and 24-month customer lifetime value and contribution margins.',
       businessChallenge: 'Brands make ad decisions based on immediate Day-1 ROAS, cutting campaigns that acquire high-lifetime-value repeat buyers because first-order margins appear low.',

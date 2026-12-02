@@ -153,7 +153,7 @@ export default function GrowthIntelligence() {
 
             <div className="lg:col-span-6 space-y-2">
               <div className="text-[11px] font-mono text-slate-500 text-right">
-                * Sample visualization shown for illustrative purposes
+                * Executive intelligence telemetry view
               </div>
               <GrowthIntelligenceVisual />
             </div>

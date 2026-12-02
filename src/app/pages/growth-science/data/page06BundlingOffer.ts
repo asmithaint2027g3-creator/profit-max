@@ -46,9 +46,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "product-bundling-strategy",
-      "slug": "product-bundling-strategy",
-      "title": "Product Bundling Strategy",
+      "id": "value-metric-architectural-design",
+      "slug": "value-metric-architectural-design",
+      "title": "Value-Metric Architectural Design",
       "businessQuestion": "How do you combine distinct software or product modules to maximize average contract value without cannibalizing standalone sales?",
       "explanation": "Designs pure, mixed, and leader-follower bundling structures that increase customer willingness-to-pay, reduce competitive displacement, and elevate average deal sizes.",
       "topics": [
@@ -131,9 +131,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "service-bundling-architecture",
-      "slug": "service-bundling-architecture",
-      "title": "Service Bundling Architecture",
+      "id": "multi-product-bundle-yield-optimizer",
+      "slug": "multi-product-bundle-yield-optimizer",
+      "title": "Multi-Product Bundle Yield Optimizer",
       "businessQuestion": "How do you wrap implementation, advisory, and customer success services around software to accelerate adoption and protect margins?",
       "explanation": "Architects high-margin professional services, premium SLAs, onboarding accelerators, and managed services bundles that de-risk customer deployments and expand recurring lifetime value.",
       "topics": [
@@ -216,9 +216,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "offer-design-intelligence",
-      "slug": "offer-design-intelligence",
-      "title": "Offer Design Intelligence",
+      "id": "loss-leader-decoy-pricing-models",
+      "slug": "loss-leader-decoy-pricing-models",
+      "title": "Loss-Leader Decoy Pricing Models",
       "businessQuestion": "What specific combination of price, terms, deliverables, and guarantees creates an irresistible enterprise commercial offer?",
       "explanation": "Synthesizes buyer psychology, commercial risk reversal, payment flexibility, and value assurances into high-converting enterprise proposals.",
       "topics": [
@@ -301,9 +301,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "value-proposition-engineering",
-      "slug": "value-proposition-engineering",
-      "title": "Value Proposition Engineering",
+      "id": "platform-vs-add-on-tier-engineering",
+      "slug": "platform-vs-add-on-tier-engineering",
+      "title": "Platform vs Add-On Tier Engineering",
       "businessQuestion": "How do you translate complex technical product features into quantified CFO-level financial outcomes?",
       "explanation": "Constructs auditable economic value models, total-cost-of-ownership comparisons, and operational ROI frameworks that withstand ruthless finance committee scrutiny.",
       "topics": [
@@ -386,9 +386,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "cross-sell-offer-design",
-      "slug": "cross-sell-offer-design",
-      "title": "Cross-Sell Offer Design",
+      "id": "contract-term-leverage-and-upfront-cash-deals",
+      "slug": "contract-term-leverage-and-upfront-cash-deals",
+      "title": "Contract Term Leverage & Upfront Cash Deals",
       "businessQuestion": "Which complementary products should be offered to existing accounts, and at what exact lifecycle moment?",
       "explanation": "Maps customer product adoption maturity, identifies logical expansion vectors, and engineers frictionless cross-sell packages that expand wallet share.",
       "topics": [
@@ -471,9 +471,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "upsell-offer-architecture",
-      "slug": "upsell-offer-architecture",
-      "title": "Upsell Offer Architecture",
+      "id": "modular-solution-packaging-matrix",
+      "slug": "modular-solution-packaging-matrix",
+      "title": "Modular Solution Packaging Matrix",
       "businessQuestion": "How do you design natural growth tiers and consumption metrics so accounts smoothly scale up contract value as they grow?",
       "explanation": "Aligns pricing value metrics with customer business growth, creating automated upgrade triggers, capacity expansion tiers, and enterprise unlock thresholds.",
       "topics": [
@@ -556,9 +556,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "packaging-optimization",
-      "slug": "packaging-optimization",
-      "title": "Packaging Optimization",
+      "id": "buyer-willingness-calibration-framework",
+      "slug": "buyer-willingness-calibration-framework",
+      "title": "Buyer Willingness Calibration Framework",
       "businessQuestion": "How do you group features into standard commercial tiers (Good, Better, Best) to maximize adoption and minimize sales friction?",
       "explanation": "Conducts feature preference clustering, conjoint sensitivity analysis, and packaging redesign to create clean, market-tested software editions.",
       "topics": [
@@ -641,9 +641,9 @@ export const page06BundlingOfferData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "commercial-offer-optimization",
-      "slug": "commercial-offer-optimization",
-      "title": "Commercial Offer Optimization",
+      "id": "executive-packaging-strategy-blueprint",
+      "slug": "executive-packaging-strategy-blueprint",
+      "title": "Executive Packaging Strategy Blueprint",
       "businessQuestion": "How do you continuously experiment with and optimize commercial terms, discount policies, and contract structures?",
       "explanation": "Deploys statistical experimentation, real-time win-loss feedback, and algorithmic discount optimization to maximize closed revenue and margin.",
       "topics": [

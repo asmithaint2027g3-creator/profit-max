@@ -46,9 +46,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "revenue-velocity-optimization",
-      "slug": "revenue-velocity-optimization",
-      "title": "Revenue Velocity Optimization",
+      "id": "sales-cadence-friction-elimination",
+      "slug": "sales-cadence-friction-elimination",
+      "title": "Sales Cadence Friction Elimination",
       "businessQuestion": "How fast does a single dollar of prospective pipeline convert into recognized cash in your bank account?",
       "explanation": "Models and optimizes the core revenue velocity equation: V = (Opportunities × Win Rate × Deal Value) ÷ Sales Cycle Length, accelerating enterprise cash compounding.",
       "topics": [
@@ -131,9 +131,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "sales-cycle-acceleration",
-      "slug": "sales-cycle-acceleration",
-      "title": "Sales Cycle Acceleration",
+      "id": "stage-progression-cycle-compression",
+      "slug": "stage-progression-cycle-compression",
+      "title": "Stage Progression Cycle Compression",
       "businessQuestion": "How do you cut 30% to 50% of the calendar days required to close complex enterprise deals?",
       "explanation": "Eliminates buyer inertia, streamlines legal/security approvals, enforces mutual action plans (MAPs), and aligns procurement milestones.",
       "topics": [
@@ -216,9 +216,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "conversion-rate-engineering",
-      "slug": "conversion-rate-engineering",
-      "title": "Conversion Rate Engineering",
+      "id": "algorithmic-opportunity-ranking",
+      "slug": "algorithmic-opportunity-ranking",
+      "title": "Algorithmic Opportunity Ranking",
       "businessQuestion": "How do you systematically raise win rates across every stage of the enterprise commercial funnel?",
       "explanation": "Deploys buyer intent verification, rigorous qualification frameworks (MEDDPICC), objection pre-emption, and competitive displacement strategies.",
       "topics": [
@@ -301,9 +301,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "pipeline-acceleration",
-      "slug": "pipeline-acceleration",
-      "title": "Pipeline Acceleration",
+      "id": "quarter-end-slip-insurance-protocol",
+      "slug": "quarter-end-slip-insurance-protocol",
+      "title": "Quarter-End Slip Insurance Protocol",
       "businessQuestion": "How do you un-stick stalled opportunities and accelerate active pipeline toward immediate contract execution?",
       "explanation": "Deploys executive sponsor alignment, pilot-to-production bridges, time-bound commercial incentives, and surgical deal interventions.",
       "topics": [
@@ -386,9 +386,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "demand-to-revenue-optimization",
-      "slug": "demand-to-revenue-optimization",
-      "title": "Demand-to-Revenue Optimization",
+      "id": "consensus-stalling-diagnostic",
+      "slug": "consensus-stalling-diagnostic",
+      "title": "Consensus Stalling Diagnostic",
       "businessQuestion": "How do you align marketing demand generation directly with closed cash flow rather than vanity lead metrics?",
       "explanation": "Connects top-of-funnel campaigns, attribution models, SDR qualification, and sales execution into a unified, high-yield revenue engine.",
       "topics": [
@@ -471,9 +471,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "customer-acquisition-optimization",
-      "slug": "customer-acquisition-optimization",
-      "title": "Customer Acquisition Optimization",
+      "id": "rep-capacity-and-output-scaling-engine",
+      "slug": "rep-capacity-and-output-scaling-engine",
+      "title": "Rep Capacity & Output Scaling Engine",
       "businessQuestion": "How do you drive down Customer Acquisition Cost (CAC) while scaling enterprise new logo volume?",
       "explanation": "Analyzes CAC payback periods, sales rep capacity utilization, channel efficiency, and marketing spend productivity to maximize acquisition ROI.",
       "topics": [
@@ -556,9 +556,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "expansion-revenue-acceleration",
-      "slug": "expansion-revenue-acceleration",
-      "title": "Expansion Revenue Acceleration",
+      "id": "high-velocity-pipeline-telemetry",
+      "slug": "high-velocity-pipeline-telemetry",
+      "title": "High-Velocity Pipeline Telemetry",
       "businessQuestion": "How do you engineer programmatic upsell and cross-sell motions to achieve 130%+ Net Revenue Retention (NRR)?",
       "explanation": "Builds account expansion playbooks, usage consumption monitoring, multi-division enterprise bridges, and executive sponsor renewals.",
       "topics": [
@@ -641,9 +641,9 @@ export const page09AccelerationData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "growth-experimentation",
-      "slug": "growth-experimentation",
-      "title": "Growth Experimentation",
+      "id": "autonomous-closing-orchestrator",
+      "slug": "autonomous-closing-orchestrator",
+      "title": "Autonomous Closing Orchestrator",
       "businessQuestion": "How do you establish a scientific, hypothesis-driven culture of rapid commercial experimentation across your GTM engine?",
       "explanation": "Runs statistical A/B tests across outbound messaging, pricing tiers, pitch decks, onboarding flows, and commercial proposals.",
       "topics": [

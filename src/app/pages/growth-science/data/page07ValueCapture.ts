@@ -46,9 +46,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
   ],
   "subSubmenus": [
     {
-      "id": "value-based-pricing-architecture",
-      "slug": "value-based-pricing-architecture",
-      "title": "Value-Based Pricing Architecture",
+      "id": "monetization-architecture-auditing",
+      "slug": "monetization-architecture-auditing",
+      "title": "Monetization Architecture Auditing",
       "businessQuestion": "How do you price based on customer economic value delivered rather than internal cost-plus or competitor benchmarks?",
       "explanation": "Constructs empirical willingness-to-pay boundaries, value metric alignments, and tiered monetization structures grounded in measurable customer ROI.",
       "topics": [
@@ -131,9 +131,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "customer-value-quantification",
-      "slug": "customer-value-quantification",
-      "title": "Customer Value Quantification",
+      "id": "outcome-based-contract-mechanics",
+      "slug": "outcome-based-contract-mechanics",
+      "title": "Outcome-Based Contract Mechanics",
       "businessQuestion": "How do you measure and prove the exact dollar ROI your customer receives from using your solution?",
       "explanation": "Builds transparent, interactive ROI models, customer telemetry dashboards, and financial proof frameworks that validate value before and after the sale.",
       "topics": [
@@ -216,9 +216,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "value-realization-intelligence",
-      "slug": "value-realization-intelligence",
-      "title": "Value Realization Intelligence",
+      "id": "enterprise-value-share-formulation",
+      "slug": "enterprise-value-share-formulation",
+      "title": "Enterprise Value-Share Formulation",
       "businessQuestion": "How do you track post-sale adoption to ensure clients actually achieve the outcomes promised during the sales cycle?",
       "explanation": "Bridges the chasm between sales promises and operational reality, monitoring feature adoption, workflow maturity, and user activation.",
       "topics": [
@@ -301,9 +301,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "margin-optimization",
-      "slug": "margin-optimization",
-      "title": "Margin Optimization",
+      "id": "procurement-counter-negotiation-scripts",
+      "slug": "procurement-counter-negotiation-scripts",
+      "title": "Procurement Counter-Negotiation Scripts",
       "businessQuestion": "How do you engineer maximum gross profit and EBITDA flow-through across every tier of your commercial operations?",
       "explanation": "Analyzes unit economics, cloud infrastructure cost-to-serve, support labor overhead, and pricing efficiency to optimize blended gross margins.",
       "topics": [
@@ -386,9 +386,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "price-realization-engineering",
-      "slug": "price-realization-engineering",
-      "title": "Price Realization Engineering",
+      "id": "price-floor-protection-guardrails",
+      "slug": "price-floor-protection-guardrails",
+      "title": "Price Floor Protection Guardrails",
       "businessQuestion": "How do you bridge the gap between target list prices and the actual cash collected in your bank account?",
       "explanation": "Controls the price waterfall, standardizes deal desk exception workflows, governs payment terms, and optimizes invoice realization.",
       "topics": [
@@ -471,9 +471,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "contract-value-optimization",
-      "slug": "contract-value-optimization",
-      "title": "Contract Value Optimization",
+      "id": "expansion-triggered-auto-escalation",
+      "slug": "expansion-triggered-auto-escalation",
+      "title": "Expansion-Triggered Auto-Escalation",
       "businessQuestion": "How do you negotiate and structure multi-year enterprise agreements that expand in value over time?",
       "explanation": "Architects multi-year commitments, contractual CPI indexation clauses, minimum volume commitments, and expansion ramp structures.",
       "topics": [
@@ -556,9 +556,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "monetization-strategy",
-      "slug": "monetization-strategy",
-      "title": "Monetization Strategy",
+      "id": "switching-cost-defensibility-engineering",
+      "slug": "switching-cost-defensibility-engineering",
+      "title": "Switching Cost Defensibility Engineering",
       "businessQuestion": "Which fundamental business model (subscription, usage, hybrid, marketplace) best captures the economic value you create?",
       "explanation": "Evaluates, tests, and deploys optimal business models—subscription, metered consumption, outcome-based, or hybrid models—to maximize enterprise valuation.",
       "topics": [
@@ -641,9 +641,9 @@ export const page07ValueCaptureData: GrowthCapabilityPageData = {
       }
     },
     {
-      "id": "value-capture-analytics",
-      "slug": "value-capture-analytics",
-      "title": "Value Capture Analytics",
+      "id": "cfo-economic-proof-package",
+      "slug": "cfo-economic-proof-package",
+      "title": "CFO Economic Proof Package",
       "businessQuestion": "How do you measure and report on the effectiveness of your entire pricing and monetization architecture in real-time?",
       "explanation": "Builds executive pricing dashboards, cohort price realization monitors, concession analytics, and predictive margin forecasting engines.",
       "topics": [

@@ -57,7 +57,14 @@ async function callAdminAppsScript(payload: Record<string, any>): Promise<any> {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload),
   });
-  return response.json();
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `Apps Script returned non-JSON response ("${text.slice(0, 120)}"). Ensure google-apps-script/Code.gs is pasted and deployed as a New Version in Google Apps Script.`
+    );
+  }
 }
 
 async function getAdminSheet() {

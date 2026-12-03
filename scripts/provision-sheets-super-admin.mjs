@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import { createInitialSuperAdminInSheets, isAdminSheetsConfigured } from '../api/_lib/google-sheets-admin.js';
 
-dotenv.config({ path: '.env.local' });
-dotenv.config({ path: '.env' });
+dotenv.config({ path: '.env.local', quiet: true });
+dotenv.config({ path: '.env', override: true, quiet: true });
 
 function generateStrongPassword(length = 20) {
   const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-';

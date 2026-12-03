@@ -6,6 +6,7 @@ import {
   sbUpdate,
   writeAdminAuditLog,
 } from '../supabase-admin.js';
+import { buildDateFilter, getRangeBounds } from './date-range.js';
 
 const TABLE_MAP = {
   leads: 'leads',
@@ -55,20 +56,96 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const filterStr = filters.length ? `&${filters.join('&')}` : '';
     const query = `?select=*${filterStr}&order=created_at.desc&limit=${pageSize}&offset=${offset}`;
+    const { fromIso, toIso } = getRangeBounds(
+      (req.query.range as string) || '30d',
+      req.query.from as string | undefined,
+      req.query.to as string | undefined
+    );
+    const df = buildDateFilter(fromIso, toIso);
 
-    const result = await sbSelect<any[]>(tableName, query, { countExact: true });
+    const [result, leadsAnalyticsRes, companiesRes, consultationsCountRes, diagnosticsCountRes] =
+      await Promise.all([
+        sbSelect<any[]>(tableName, query, { countExact: true }),
+        sbSelect<any[]>(
+          'leads',
+          `?select=id,company_id,status,source,submission_type,created_at&${df}&order=created_at.asc&limit=500`
+        ),
+        sbSelect<any[]>('companies', '?select=id,company_name,industry&limit=500'),
+        sbSelect('consultations', `?select=id&${df}`, { countExact: true }),
+        sbSelect('diagnostics', `?select=id&${df}`, { countExact: true }),
+      ]);
+
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error || `Failed to load ${dataset}.` });
     }
+
+    const companyMap = new Map<string, { name: string; industry: string }>();
+    for (const c of companiesRes.ok && Array.isArray(companiesRes.data) ? companiesRes.data : []) {
+      companyMap.set(c.id, { name: c.company_name || '', industry: c.industry || 'Unspecified' });
+    }
+
+    const leadRows = leadsAnalyticsRes.ok && Array.isArray(leadsAnalyticsRes.data) ? leadsAnalyticsRes.data : [];
+    const statusCounts: Record<string, number> = {
+      new: 0,
+      contacted: 0,
+      qualified: 0,
+      in_progress: 0,
+      converted: 0,
+      closed: 0,
+    };
+    const sourceMap = new Map<string, number>();
+    const industryMap = new Map<string, number>();
+    const trendMap = new Map<string, number>();
+
+    for (const r of leadRows) {
+      const st = String(r.status || 'new').toLowerCase();
+      statusCounts[st] = (statusCounts[st] || 0) + 1;
+      const src = r.source || r.submission_type || 'direct';
+      sourceMap.set(src, (sourceMap.get(src) || 0) + 1);
+      const comp = r.company_id ? companyMap.get(r.company_id) : null;
+      const ind = comp?.industry || 'Unspecified';
+      industryMap.set(ind, (industryMap.get(ind) || 0) + 1);
+      const day = (r.created_at || '').slice(0, 10);
+      if (day) trendMap.set(day, (trendMap.get(day) || 0) + 1);
+    }
+
+    const enrichedRecords = (result.data || []).map((rec) => {
+      const comp = rec.company_id ? companyMap.get(rec.company_id) : null;
+      return {
+        ...rec,
+        company_name: rec.company_name || comp?.name || null,
+        industry: rec.industry || comp?.industry || null,
+      };
+    });
 
     return res.status(200).json({
       configured: true,
       dataSource: `Supabase PostgreSQL (${tableName})`,
       dataset,
-      records: result.data || [],
-      total: result.count ?? (result.data?.length || 0),
+      records: enrichedRecords,
+      total: result.count ?? enrichedRecords.length,
       page,
       pageSize,
+      analytics: {
+        summary: {
+          totalLeads: leadRows.length,
+          newLeads: statusCounts.new,
+          qualifiedLeads: statusCounts.qualified,
+          convertedLeads: statusCounts.converted,
+          closedLeads: statusCounts.closed,
+          consultations: consultationsCountRes.ok ? consultationsCountRes.count ?? 0 : 0,
+          diagnostics: diagnosticsCountRes.ok ? diagnosticsCountRes.count ?? 0 : 0,
+        },
+        statusFunnel: Object.entries(statusCounts).map(([stage, count]) => ({ stage, count })),
+        sourceDistribution: Array.from(sourceMap.entries()).map(([name, value]) => ({ name, value })),
+        industryDistribution: Array.from(industryMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([name, value]) => ({ name, value })),
+        leadTrend: Array.from(trendMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, count]) => ({ date, count })),
+      },
     });
   }
 

@@ -7,6 +7,7 @@ import {
   sbUpdate,
   writeAdminAuditLog,
 } from '../supabase-admin.js';
+import { buildDateFilter, getRangeBounds } from './date-range.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!isSupabaseConfigured()) {
@@ -21,15 +22,97 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const guard = await requirePermission(req, res, 'apps.read');
     if (!guard) return;
 
-    const result = await sbSelect<any[]>('applications', '?order=created_at.desc');
-    if (!result.ok) {
-      return res.status(result.status).json({ error: result.error || 'Failed to load applications.' });
+    const { fromIso, toIso } = getRangeBounds(
+      (req.query.range as string) || '30d',
+      req.query.from as string | undefined,
+      req.query.to as string | undefined
+    );
+    const df = buildDateFilter(fromIso, toIso);
+
+    const [appsRes, accessRes, calcRes, diagRes, appLogsRes] = await Promise.all([
+      sbSelect<any[]>('applications', '?order=created_at.desc'),
+      sbSelect<any[]>('user_application_access', '?select=user_id,application_id,status'),
+      sbSelect<any[]>('calculator_runs', `?select=calculator_name,created_at&${df}&order=created_at.asc&limit=500`),
+      sbSelect<any[]>('diagnostics', `?select=primary_leakage_area,created_at&${df}&order=created_at.asc&limit=500`),
+      sbSelect<any[]>('audit_logs', `?select=metadata,created_at&event_category=eq.application_logs&${df}&order=created_at.desc&limit=500`),
+    ]);
+
+    if (!appsRes.ok) {
+      return res.status(appsRes.status).json({ error: appsRes.error || 'Failed to load applications.' });
     }
+
+    const apps = appsRes.data || [];
+    const accessRows = accessRes.ok && Array.isArray(accessRes.data) ? accessRes.data : [];
+    const calcRows = calcRes.ok && Array.isArray(calcRes.data) ? calcRes.data : [];
+    const diagRows = diagRes.ok && Array.isArray(diagRes.data) ? diagRes.data : [];
+    const appLogs = appLogsRes.ok && Array.isArray(appLogsRes.data) ? appLogsRes.data : [];
+
+    const usersPerApp = new Map<string, Set<string>>();
+    const uniqueUsers = new Set<string>();
+    for (const acc of accessRows) {
+      if (acc.status !== 'Active') continue;
+      uniqueUsers.add(acc.user_id);
+      if (!usersPerApp.has(acc.application_id)) usersPerApp.set(acc.application_id, new Set());
+      usersPerApp.get(acc.application_id)!.add(acc.user_id);
+    }
+
+    const usagePerApp = new Map<string, { count: number; lastActivity: string | null }>();
+    for (const log of appLogs) {
+      const appId = log.metadata?.applicationId || log.metadata?.application_id;
+      if (!appId) continue;
+      const cur = usagePerApp.get(appId) || { count: 0, lastActivity: null };
+      cur.count += 1;
+      if (!cur.lastActivity || log.created_at > cur.lastActivity) cur.lastActivity = log.created_at;
+      usagePerApp.set(appId, cur);
+    }
+
+    const calcTrendMap = new Map<string, number>();
+    const calcByNameMap = new Map<string, number>();
+    for (const c of calcRows) {
+      const day = (c.created_at || '').slice(0, 10);
+      if (day) calcTrendMap.set(day, (calcTrendMap.get(day) || 0) + 1);
+      if (c.calculator_name) {
+        calcByNameMap.set(c.calculator_name, (calcByNameMap.get(c.calculator_name) || 0) + 1);
+      }
+    }
+
+    const diagTrendMap = new Map<string, number>();
+    for (const d of diagRows) {
+      const day = (d.created_at || '').slice(0, 10);
+      if (day) diagTrendMap.set(day, (diagTrendMap.get(day) || 0) + 1);
+    }
+
+    const enrichedApps = apps.map((app) => ({
+      ...app,
+      uniqueUsers: usersPerApp.get(app.id)?.size ?? 0,
+      usageCount: usagePerApp.get(app.id)?.count ?? 0,
+      lastActivity: usagePerApp.get(app.id)?.lastActivity ?? null,
+    }));
 
     return res.status(200).json({
       configured: true,
-      dataSource: 'Supabase PostgreSQL (applications)',
-      applications: result.data || [],
+      dataSource: 'Supabase PostgreSQL (applications, calculator_runs, diagnostics)',
+      applications: enrichedApps,
+      summary: {
+        totalApplications: apps.length,
+        activeApplications: apps.filter((a) => a.status === 'Active').length,
+        restrictedApplications: apps.filter((a) => a.access_type === 'Role-Restricted').length,
+        uniqueAssignedUsers: uniqueUsers.size,
+        calculatorExecutions: calcRows.length,
+        diagnosticRuns: diagRows.length,
+      },
+      charts: {
+        calculatorTrend: Array.from(calcTrendMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, count]) => ({ date, count })),
+        diagnosticTrend: Array.from(diagTrendMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, count]) => ({ date, count })),
+        topCalculators: Array.from(calcByNameMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([name, count]) => ({ name, count })),
+      },
     });
   }
 

@@ -7,12 +7,14 @@ import {
 } from '../rbac.js';
 import {
   isSupabaseConfigured,
+  sbInsert,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
 } from '../supabase-admin.js';
 import { isAdminSheetsConfigured, listAdminUsersFromSheets } from '../google-sheets-admin.js';
 import { recordActivityEvent } from '../activity-logger.js';
+import { buildDateFilter, getRangeBounds } from './date-range.js';
 
 const SAFE_USER_FIELDS =
   'id,user_id,email,full_name,mobile,company,job_title,country,industry,headcount,role,account_status,email_verified,auth_provider,last_login_at,created_at,updated_at';
@@ -66,18 +68,107 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const filterStr = filters.length ? `&${filters.join('&')}` : '';
     const query = `?select=${SAFE_USER_FIELDS}${filterStr}&order=created_at.desc&limit=${pageSize}&offset=${offset}`;
 
-    const result = await sbSelect<any[]>('platform_users', query, { countExact: true });
+    const rangeBounds = getRangeBounds(
+      (req.query.range as string) || '30d',
+      req.query.from as string | undefined,
+      req.query.to as string | undefined
+    );
+    const [result, allUsersMetaRes, loginAuditRes, accessRes, appsListRes] = await Promise.all([
+      sbSelect<any[]>('platform_users', query, { countExact: true }),
+      sbSelect<any[]>(
+        'platform_users',
+        '?select=id,account_status,email_verified,industry,company,role,created_at&limit=500'
+      ),
+      sbSelect<any[]>(
+        'audit_logs',
+        `?select=event_name,created_at&event_name=in.(user_login_success,admin_login_success,USER_LOGIN_SUCCESS,ADMIN_LOGIN_SUCCESS)&${buildDateFilter(
+          rangeBounds.fromIso,
+          rangeBounds.toIso
+        )}&order=created_at.asc&limit=500`
+      ),
+      sbSelect<any[]>('user_application_access', '?select=id,user_id,application_id,access_level,status,created_at'),
+      sbSelect<any[]>('applications', '?select=id,name,slug,status'),
+    ]);
+
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error || 'Failed to load users.' });
+    }
+
+    const metaRows = allUsersMetaRes.ok && Array.isArray(allUsersMetaRes.data) ? allUsersMetaRes.data : [];
+    const regTrendMap = new Map<string, number>();
+    const statusMap = new Map<string, number>();
+    const industryMap = new Map<string, number>();
+    const companyMap = new Map<string, number>();
+    let verifiedCount = 0;
+    let unverifiedCount = 0;
+
+    for (const r of metaRows) {
+      const day = (r.created_at || '').slice(0, 10);
+      if (day) regTrendMap.set(day, (regTrendMap.get(day) || 0) + 1);
+      const st = r.account_status || 'Pending';
+      statusMap.set(st, (statusMap.get(st) || 0) + 1);
+      if (r.email_verified) verifiedCount++;
+      else unverifiedCount++;
+      if (r.industry) industryMap.set(r.industry, (industryMap.get(r.industry) || 0) + 1);
+      if (r.company) companyMap.set(r.company, (companyMap.get(r.company) || 0) + 1);
+    }
+
+    const loginTrendMap = new Map<string, number>();
+    for (const l of loginAuditRes.ok && Array.isArray(loginAuditRes.data) ? loginAuditRes.data : []) {
+      const day = (l.created_at || '').slice(0, 10);
+      if (day) loginTrendMap.set(day, (loginTrendMap.get(day) || 0) + 1);
+    }
+
+    const appsById = new Map<string, any>();
+    for (const a of appsListRes.ok && Array.isArray(appsListRes.data) ? appsListRes.data : []) {
+      appsById.set(a.id, a);
+    }
+    const accessByUser: Record<string, any[]> = {};
+    for (const acc of accessRes.ok && Array.isArray(accessRes.data) ? accessRes.data : []) {
+      if (acc.status !== 'Active') continue;
+      if (!accessByUser[acc.user_id]) accessByUser[acc.user_id] = [];
+      const app = appsById.get(acc.application_id);
+      accessByUser[acc.user_id].push({
+        id: acc.id,
+        applicationId: acc.application_id,
+        name: app?.name || 'Application',
+        slug: app?.slug || '',
+        accessLevel: acc.access_level,
+      });
     }
 
     return res.status(200).json({
       configured: true,
       dataSource: 'Supabase PostgreSQL (platform_users)',
-      users: result.data || [],
+      users: (result.data || []).map((u) => ({
+        ...u,
+        applications: accessByUser[u.id] || [],
+      })),
+      availableApplications: appsListRes.ok ? appsListRes.data || [] : [],
       total: result.count ?? (result.data?.length || 0),
       page,
       pageSize,
+      analytics: {
+        registrationTrend: Array.from(regTrendMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, count]) => ({ date, count })),
+        loginActivityTrend: Array.from(loginTrendMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([date, count]) => ({ date, count })),
+        verificationBreakdown: [
+          { name: 'Verified', value: verifiedCount },
+          { name: 'Pending', value: unverifiedCount },
+        ],
+        statusBreakdown: Array.from(statusMap.entries()).map(([name, value]) => ({ name, value })),
+        industryDistribution: Array.from(industryMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([name, value]) => ({ name, value })),
+        companyDistribution: Array.from(companyMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([name, value]) => ({ name, value })),
+      },
     });
   }
 
@@ -209,6 +300,67 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success: true,
       user: updateRes.data?.[0] || null,
     });
+  }
+
+  if (req.method === 'POST') {
+    const guard = await requirePermission(req, res, 'users.write');
+    if (!guard) return;
+
+    const { action, targetUserId, applicationId, accessLevel } = req.body || {};
+    if (!targetUserId || !applicationId) {
+      return res.status(400).json({ error: 'targetUserId and applicationId are required.' });
+    }
+
+    const existing = await sbSelect<any[]>(
+      'user_application_access',
+      `?user_id=eq.${encodeURIComponent(targetUserId)}&application_id=eq.${encodeURIComponent(applicationId)}&limit=1`
+    );
+
+    if (action === 'revoke_app_access') {
+      if (existing.ok && existing.data && existing.data.length > 0) {
+        const up = await sbUpdate('user_application_access', `?id=eq.${encodeURIComponent(existing.data[0].id)}`, {
+          status: 'Revoked',
+        });
+        if (!up.ok) return res.status(up.status).json({ error: up.error || 'Failed to revoke access.' });
+      }
+      await writeAdminAuditLog({
+        eventName: 'USER_APP_ACCESS_REVOKED',
+        actorUserId: guard.auth.userId,
+        targetType: 'user_application_access',
+        targetId: `${targetUserId}:${applicationId}`,
+        result: 'SUCCESS',
+      });
+      return res.status(200).json({ success: true });
+    }
+
+    const level = ['standard', 'manager', 'admin'].includes(accessLevel) ? accessLevel : 'standard';
+    if (existing.ok && existing.data && existing.data.length > 0) {
+      const up = await sbUpdate('user_application_access', `?id=eq.${encodeURIComponent(existing.data[0].id)}`, {
+        status: 'Active',
+        access_level: level,
+        granted_by: guard.auth.userId,
+      });
+      if (!up.ok) return res.status(up.status).json({ error: up.error || 'Failed to update access.' });
+    } else {
+      const ins = await sbInsert('user_application_access', {
+        user_id: targetUserId,
+        application_id: applicationId,
+        access_level: level,
+        status: 'Active',
+        granted_by: guard.auth.userId,
+      });
+      if (!ins.ok) return res.status(ins.status).json({ error: ins.error || 'Failed to grant access.' });
+    }
+
+    await writeAdminAuditLog({
+      eventName: 'USER_APP_ACCESS_GRANTED',
+      actorUserId: guard.auth.userId,
+      targetType: 'user_application_access',
+      targetId: `${targetUserId}:${applicationId}`,
+      result: 'SUCCESS',
+      metadata: { accessLevel: level },
+    });
+    return res.status(200).json({ success: true });
   }
 
   return res.status(405).json({ error: 'Method not allowed' });

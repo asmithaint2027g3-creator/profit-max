@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { hashPasswordSecure } from '../_lib/password.js';
+import { hashPasswordSecure } from '../password.js';
 import {
   isSupabaseConfigured,
   sbInsert,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
-} from '../_lib/supabase-admin.js';
-import { checkRateLimit } from '../_lib/rate-limiter.js';
+} from '../supabase-admin.js';
+import { checkRateLimit } from '../rate-limiter.js';
 
 function timingSafeMatch(provided: string, expected: string): boolean {
   const a = Buffer.from(provided);

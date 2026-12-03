@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requirePermission } from '../_lib/rbac.js';
-import { isSupabaseConfigured, sbSelect } from '../_lib/supabase-admin.js';
+import { requirePermission } from '../rbac.js';
+import { isSupabaseConfigured, sbSelect } from '../supabase-admin.js';
 
 function getRangeBounds(range: string, fromParam?: string, toParam?: string): { fromIso: string; toIso: string } {
   const now = new Date();

@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requirePermission } from '../_lib/rbac.js';
+import { requirePermission } from '../rbac.js';
 import {
   isSupabaseConfigured,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
-} from '../_lib/supabase-admin.js';
+} from '../supabase-admin.js';
 
 const TABLE_MAP = {
   leads: 'leads',

@@ -4,14 +4,14 @@ import {
   normalizeRole,
   PlatformRole,
   requirePermission,
-} from '../_lib/rbac.js';
+} from '../rbac.js';
 import {
   isSupabaseConfigured,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
-} from '../_lib/supabase-admin.js';
-import { isAdminSheetsConfigured, listAdminUsersFromSheets } from '../_lib/google-sheets-admin.js';
+} from '../supabase-admin.js';
+import { isAdminSheetsConfigured, listAdminUsersFromSheets } from '../google-sheets-admin.js';
 
 const SAFE_USER_FIELDS =
   'id,user_id,email,full_name,mobile,company,job_title,country,industry,headcount,role,account_status,email_verified,auth_provider,last_login_at,created_at,updated_at';

@@ -1,12 +1,12 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requirePermission } from '../_lib/rbac.js';
+import { requirePermission } from '../rbac.js';
 import {
   isSupabaseConfigured,
   sbInsert,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
-} from '../_lib/supabase-admin.js';
+} from '../supabase-admin.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!isSupabaseConfigured()) {

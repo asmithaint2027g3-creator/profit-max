@@ -3,16 +3,16 @@ import {
   ALL_ROLES,
   requirePermission,
   ROLE_PERMISSION_DEFAULTS,
-} from '../_lib/rbac.js';
+} from '../rbac.js';
 import {
   isSupabaseConfigured,
   sbInsert,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
-} from '../_lib/supabase-admin.js';
-import { getRedisClient } from '../_lib/redis.js';
-import { isAdminSheetsConfigured } from '../_lib/google-sheets-admin.js';
+} from '../supabase-admin.js';
+import { getRedisClient } from '../redis.js';
+import { isAdminSheetsConfigured } from '../google-sheets-admin.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const section = ((req.query.section as string) || 'integrations').trim();

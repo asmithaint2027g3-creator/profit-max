@@ -4024,27 +4024,6 @@ export default function Navigation() {
                         );
                     })}
 
-                    {/* Protected Sales Calculators Menu (Visible when Authenticated) */}
-                    {isAuthenticated && (
-                        <div className="relative h-full flex items-center shrink-0">
-                            <Link
-                                to="/sales-calculators"
-                                onClick={() => setActiveMenuId(null)}
-                                className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 xl:py-2 rounded-xl text-xs xl:text-[12.5px] 2xl:text-sm font-semibold tracking-tight transition-all duration-150 whitespace-nowrap shrink-0 ${
-                                    location.pathname.startsWith('/sales-calculators')
-                                        ? 'bg-blue-600 text-white shadow-sm font-bold'
-                                        : 'text-[#020617] hover:text-[#2563EB] hover:bg-blue-50'
-                                }`}
-                            >
-                                <Calculator className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-                                <span className="hidden 2xl:inline">Sales Calculators</span>
-                                <span className="2xl:hidden">Calculators</span>
-                                <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300/60">
-                                    PRO
-                                </span>
-                            </Link>
-                        </div>
-                    )}
                 </nav>
 
                 {/* Right: Actions */}
@@ -4642,30 +4621,6 @@ export default function Navigation() {
 
                         {/* Drawer Accordion List */}
                         <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 overscroll-contain">
-                            {/* Authenticated Sales Calculators Mobile Link */}
-                            {isAuthenticated && (
-                                <Link
-                                    to="/sales-calculators"
-                                    onClick={() => setMobileOpen(false)}
-                                    className={`rounded-xl border min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer select-none transition-all duration-150 ${
-                                        location.pathname.startsWith('/sales-calculators')
-                                            ? 'border-blue-500 bg-blue-50 text-blue-700 font-bold'
-                                            : 'border-blue-200 bg-blue-50/40 text-blue-900 hover:bg-blue-50'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                        <Calculator className="w-4 h-4 text-blue-600 shrink-0" />
-                                        <span className="text-xs sm:text-sm font-bold block font-heading">
-                                            Sales Calculators
-                                        </span>
-                                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-300/60">
-                                            PRO
-                                        </span>
-                                    </div>
-                                    <ArrowRight className="w-4 h-4 text-blue-500 shrink-0" />
-                                </Link>
-                            )}
-
                             {mainMenus.map((menu) => {
                                 const hasSubNav = menu.categories && menu.categories.length > 0;
                                 const isExpanded = mobileExpandedMenu === menu.id;

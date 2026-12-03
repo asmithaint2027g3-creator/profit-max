@@ -375,6 +375,7 @@ export const authService = {
       const apiRes = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           step: 'verify',
           verificationToken: params.verificationToken,

@@ -1,8 +1,16 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { v4 as uuidv4 } from 'uuid';
 import { hashPasswordSecure } from '../password.js';
 import { checkRateLimit } from '../rate-limiter.js';
 import { isSupabaseConfigured, sbInsert, sbSelect } from '../supabase-admin.js';
 import { generateCorrelationId, recordActivityEvent } from '../activity-logger.js';
+import { generateSessionId } from '../session-id.js';
+import { createRedisSession } from '../redis.js';
+import { signAccessToken } from '../jwt.js';
+import { setAuthCookies } from '../cookies.js';
+import { logSessionToGoogleSheets } from '../google-sheets-sessions.js';
+
+const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const PERSONAL_EMAIL_DOMAINS = new Set([
   'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'msn.com', 'aol.com',
@@ -227,9 +235,59 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ],
     }).catch(() => {});
 
+    let sessionCreated = false;
+    if (process.env.REDIS_URL) {
+      try {
+        const sessionId = generateSessionId();
+        const jwtId = uuidv4();
+        const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
+        const userAgent = String(req.headers['user-agent'] || '');
+
+        await createRedisSession(
+          {
+            session_id: sessionId,
+            user_id: userId,
+            jwt_jti: jwtId,
+            status: 'ACTIVE',
+            created_at: nowIso,
+            expires_at: expiresAt,
+            last_active: nowIso,
+            user_email: email,
+            role: 'USER',
+            ip_address: clientIp,
+            user_agent: userAgent,
+          },
+          SESSION_TTL_SECONDS
+        );
+
+        const accessToken = await signAccessToken({
+          userId,
+          sessionId,
+          jti: jwtId,
+          email,
+          role: 'USER',
+        });
+        setAuthCookies(res, accessToken, SESSION_TTL_SECONDS);
+        sessionCreated = true;
+
+        logSessionToGoogleSheets({
+          sessionId,
+          userId,
+          jwtId,
+          loginTime: nowIso,
+          expiresAt,
+          lastActive: nowIso,
+          status: 'ACTIVE',
+        }).catch(() => {});
+      } catch (sessErr: any) {
+        console.warn('[Register] Non-fatal Redis session creation skipped:', sessErr?.message || sessErr);
+      }
+    }
+
     return res.status(200).json({
       success: true,
       supabaseSynced,
+      sessionCreated,
       profile: {
         registrationId: scriptRes.registrationId || `PM-REG-${Date.now()}`,
         userId,

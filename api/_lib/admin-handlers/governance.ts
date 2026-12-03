@@ -13,6 +13,7 @@ import {
 } from '../supabase-admin.js';
 import { getRedisClient } from '../redis.js';
 import { isAdminSheetsConfigured } from '../google-sheets-admin.js';
+import { flushPendingSheetsEvents } from '../activity-logger.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const section = ((req.query.section as string) || 'integrations').trim();
@@ -41,37 +42,58 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const adminSheetsConfigured = isAdminSheetsConfigured();
+    let sheetsHealthy = false;
+    let sheetsError: string | null = null;
+    if (process.env.GOOGLE_SCRIPT_URL) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const sRes = await fetch(process.env.GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sheets_health_check' }),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        const sText = await sRes.text();
+        const sJson = sText ? JSON.parse(sText) : null;
+        sheetsHealthy = Boolean(sRes.ok && sJson && sJson.status === 'ok');
+        if (!sheetsHealthy) sheetsError = sJson?.message || `HTTP ${sRes.status}`;
+      } catch (e: any) {
+        sheetsError = e?.message || 'Apps Script health check failed';
+      }
+    }
 
     return res.status(200).json({
       configured: true,
       integrations: [
         {
           name: 'Google Sheets (Admin_Users Tab)',
-          status: adminSheetsConfigured ? 'Connected' : 'Not Connected',
-          dataSource: 'Temporary administrator authentication & RBAC credentials (scrypt)',
+          status: sheetsHealthy ? 'Connected' : adminSheetsConfigured ? 'Error' : 'Not Connected',
+          dataSource: 'Administrator authentication & centralized 10-tab operational logbook',
           configured: adminSheetsConfigured,
-          error: null,
+          error: sheetsError,
         },
         {
           name: 'Supabase PostgreSQL & Edge Functions',
-          status: supabaseHealthy ? 'Connected' : supabaseConfigured ? 'Error' : 'Postponed / Not Connected',
-          dataSource: 'Relational database (users, leads, consultations, apps, audit_logs)',
+          status: supabaseHealthy ? 'Connected' : supabaseConfigured ? 'Error' : 'Not Connected',
+          dataSource: 'Authoritative relational database (users, leads, consultations, apps, audit_logs)',
           configured: supabaseConfigured,
-          error: supabaseConfigured && !supabaseHealthy ? 'Unable to query Supabase REST API' : null,
+          error: supabaseConfigured && !supabaseHealthy ? 'Unable to query Supabase REST API or migrations not applied' : null,
         },
         {
           name: 'Redis Cloud',
           status: redisHealthy ? 'Connected' : process.env.REDIS_URL ? 'Error' : 'Not Connected',
-          dataSource: 'Session store, rate limiting, and transient cache',
+          dataSource: 'Session store, rate limiting, and retry queue',
           configured: Boolean(process.env.REDIS_URL),
           error: redisError,
         },
         {
           name: 'Google Sheets & Apps Script',
-          status: process.env.GOOGLE_SCRIPT_URL ? 'Configured' : 'Not Connected',
-          dataSource: 'Legacy user credentials fallback & session telemetry logs',
+          status: sheetsHealthy ? 'Connected' : process.env.GOOGLE_SCRIPT_URL ? 'Error' : 'Not Connected',
+          dataSource: 'User registrations, activity logbooks & session telemetry',
           configured: Boolean(process.env.GOOGLE_SCRIPT_URL),
-          error: null,
+          error: sheetsError,
         },
         {
           name: 'Google Analytics / Traffic Script',
@@ -89,6 +111,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         },
       ],
     });
+  }
+
+  if (section === 'flush-sheets-queue' && req.method === 'POST') {
+    const guard = await requirePermission(req, res, 'integrations.read');
+    if (!guard) return;
+    const flushed = await flushPendingSheetsEvents(20);
+    return res.status(200).json({ success: true, ...flushed });
   }
 
   if (section === 'roles') {

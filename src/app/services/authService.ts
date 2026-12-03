@@ -285,27 +285,67 @@ export const authService = {
       throw new Error(dupCheck.message || 'User ID, Business Email, or Mobile Phone already exists.');
     }
 
-    // 5. Send initiate_registration to Google Apps Script
-    const res = await dispatchWebhook({
-      action: 'initiate_registration',
-      fullName: data.fullName.trim(),
-      email: data.email.trim(),
-      mobile: data.mobile.trim(),
-      userId: data.userId.trim(),
-      company: data.company.trim(),
-      website: data.website ? data.website.trim() : '',
-      country: data.country.trim(),
-      state: data.state ? data.state.trim() : '',
-      city: data.city ? data.city.trim() : '',
-      industry: data.industry.trim(),
-      subIndustry: data.subIndustry ? data.subIndustry.trim() : '',
-      headcount: data.headcount.trim(),
-      operations: data.operations || [],
-      consent: data.consent,
-      honeypot: data.honeypot || '',
-      time_elapsed_ms: data.timeElapsedMs,
-      userAgent: navigator.userAgent
-    });
+    // 5. Send initiate_registration via backend /api/auth/register (falls back to Apps Script if offline)
+    let res: any = null;
+    try {
+      const apiRes = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          step: 'initiate',
+          fullName: data.fullName.trim(),
+          email: data.email.trim(),
+          mobile: data.mobile.trim(),
+          userId: data.userId.trim(),
+          company: data.company.trim(),
+          website: data.website ? data.website.trim() : '',
+          country: data.country.trim(),
+          state: data.state ? data.state.trim() : '',
+          city: data.city ? data.city.trim() : '',
+          industry: data.industry.trim(),
+          subIndustry: data.subIndustry ? data.subIndustry.trim() : '',
+          headcount: data.headcount.trim(),
+          operations: data.operations || [],
+          consent: data.consent,
+          honeypot: data.honeypot || '',
+          timeElapsedMs: data.timeElapsedMs,
+        }),
+      });
+      if (apiRes.status !== 404) {
+        const apiJson = await apiRes.json();
+        if (!apiRes.ok) {
+          throw new Error(apiJson.error || 'Registration rejected by security policy.');
+        }
+        res = apiJson;
+      }
+    } catch (apiErr: any) {
+      if (apiErr?.message && !/fetch|network|404/i.test(apiErr.message)) {
+        throw apiErr;
+      }
+    }
+
+    if (!res) {
+      res = await dispatchWebhook({
+        action: 'initiate_registration',
+        fullName: data.fullName.trim(),
+        email: data.email.trim(),
+        mobile: data.mobile.trim(),
+        userId: data.userId.trim(),
+        company: data.company.trim(),
+        website: data.website ? data.website.trim() : '',
+        country: data.country.trim(),
+        state: data.state ? data.state.trim() : '',
+        city: data.city ? data.city.trim() : '',
+        industry: data.industry.trim(),
+        subIndustry: data.subIndustry ? data.subIndustry.trim() : '',
+        headcount: data.headcount.trim(),
+        operations: data.operations || [],
+        consent: data.consent,
+        honeypot: data.honeypot || '',
+        time_elapsed_ms: data.timeElapsedMs,
+        userAgent: navigator.userAgent
+      });
+    }
 
     if (res && res.status === 'error') {
       throw new Error(res.message || 'Registration rejected by security policy.');
@@ -330,13 +370,44 @@ export const authService = {
     email: string;
     registrationData: RegisterPayload;
   }): Promise<UserProfile> {
-    const res = await dispatchWebhook({
-      action: 'verify_email_code',
-      verificationToken: params.verificationToken,
-      code: params.code.trim(),
-      email: params.email.trim(),
-      password: params.registrationData.password
-    });
+    let res: any = null;
+    try {
+      const apiRes = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          step: 'verify',
+          verificationToken: params.verificationToken,
+          code: params.code.trim(),
+          email: params.email.trim(),
+          registrationData: params.registrationData,
+        }),
+      });
+      if (apiRes.status !== 404) {
+        const apiJson = await apiRes.json();
+        if (!apiRes.ok) {
+          throw new Error(apiJson.error || 'Invalid or expired verification code.');
+        }
+        res = {
+          status: 'success',
+          registrationId: apiJson.profile?.registrationId,
+        };
+      }
+    } catch (apiErr: any) {
+      if (apiErr?.message && !/fetch|network|404/i.test(apiErr.message)) {
+        throw apiErr;
+      }
+    }
+
+    if (!res) {
+      res = await dispatchWebhook({
+        action: 'verify_email_code',
+        verificationToken: params.verificationToken,
+        code: params.code.trim(),
+        email: params.email.trim(),
+        password: params.registrationData.password
+      });
+    }
 
     if (res && res.status === 'error') {
       throw new Error(res.message || 'Invalid or expired verification code.');

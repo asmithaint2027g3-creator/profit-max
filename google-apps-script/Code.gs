@@ -235,6 +235,48 @@ var TAB_CONFIGS = {
   // 19. Temporary Google Sheets Admin Authentication Store
   "Admin_Users": [
     "admin_id", "username", "password_hash", "password_salt", "role", "status", "created_at", "updated_at", "last_login", "created_by"
+  ],
+
+  // 20-29. Centralized Operational & Security Logbook Tabs
+  "User_Registrations": [
+    "Event_ID", "User_ID", "Name", "Email", "Company", "Registration_Timestamp",
+    "Email_Verification_Status", "Account_Status", "Registration_Outcome", "Source"
+  ],
+  "User_Activity_Logs": [
+    "Event_ID", "User_ID", "Event_Type", "Action_Performed", "Application_Accessed",
+    "Page_Or_Feature_Accessed", "Timestamp", "Outcome", "Correlation_ID"
+  ],
+  "User_Login_Logs": [
+    "Event_ID", "User_ID", "Login_Timestamp", "Logout_Timestamp", "Authentication_Outcome",
+    "Session_Reference", "Device_Metadata", "Correlation_ID"
+  ],
+  "Admin_Activity_Logs": [
+    "Event_ID", "Admin_ID", "Admin_Identifier", "Action_Performed", "Target_Record_ID",
+    "Target_Entity", "Previous_Value", "New_Value", "Timestamp", "Outcome", "Correlation_ID"
+  ],
+  "Admin_Login_Logs": [
+    "Event_ID", "Admin_ID", "Login_Timestamp", "Logout_Timestamp", "Authentication_Outcome",
+    "Session_Reference", "Correlation_ID"
+  ],
+  "Role_Permission_Logs": [
+    "Event_ID", "Admin_ID", "Target_ID", "Previous_Role", "New_Role",
+    "Permission_Change", "Timestamp", "Outcome"
+  ],
+  "Security_Logs": [
+    "Event_ID", "Actor_ID", "Security_Event_Type", "Severity", "Description",
+    "Timestamp", "Outcome", "Correlation_ID"
+  ],
+  "Application_Logs": [
+    "Event_ID", "User_ID", "Application_ID", "Application_Name", "Access_Event",
+    "Timestamp", "Outcome"
+  ],
+  "Integration_Logs": [
+    "Event_ID", "Integration_Name", "Operation", "Status", "Error_Category",
+    "Timestamp", "Correlation_ID"
+  ],
+  "System_Error_Logs": [
+    "Event_ID", "Service_Or_API", "Error_Category", "Error_Message",
+    "Timestamp", "Severity", "Correlation_ID"
   ]
 };
 
@@ -585,6 +627,21 @@ function doPost(e) {
     if (action === "list_admin_users") {
       var ssAdmList = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
       return ContentService.createTextOutput(JSON.stringify(handleListAdminUsers(ssAdmList))).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "log_event") {
+      var ssLog = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+      return ContentService.createTextOutput(JSON.stringify(handleCentralizedLogEvent(ssLog, data))).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "sheets_health_check") {
+      var ssHealth = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "ok",
+        spreadsheetId: ssHealth.getId(),
+        spreadsheetName: ssHealth.getName(),
+        timestamp: new Date().toISOString()
+      })).setMimeType(ContentService.MimeType.JSON);
     }
 
     // 2. Extract user contact info
@@ -4989,6 +5046,50 @@ function handleListAdminUsers(ss) {
       };
     });
     return { status: "success", admins: admins };
+  } catch (err) {
+    return { status: "error", message: err.toString() };
+  }
+}
+
+function handleCentralizedLogEvent(ss, data) {
+  try {
+    var tabName = (data.tabName || "").toString().trim();
+    var headers = TAB_CONFIGS[tabName];
+    if (!headers || !headers.length) {
+      return { status: "error", message: "Unsupported log tab: " + tabName };
+    }
+
+    var sheet = ss.getSheetByName(tabName);
+    if (!sheet) {
+      sheet = ss.insertSheet(tabName);
+      sheet.appendRow(headers);
+      sheet.setFrozenRows(1);
+    } else if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+      sheet.setFrozenRows(1);
+    }
+
+    var rowValues = Array.isArray(data.row) ? data.row : [];
+    var eventId = (data.eventId || rowValues[0] || "").toString().trim();
+
+    if (eventId && sheet.getLastRow() > 1) {
+      var checkCount = Math.min(sheet.getLastRow() - 1, 200);
+      var startRow = sheet.getLastRow() - checkCount + 1;
+      var recentIds = sheet.getRange(startRow, 1, checkCount, 1).getValues();
+      for (var i = 0; i < recentIds.length; i++) {
+        if ((recentIds[i][0] || "").toString().trim() === eventId) {
+          return { status: "success", duplicate: true, eventId: eventId, tabName: tabName };
+        }
+      }
+    }
+
+    var paddedRow = headers.map(function(_, idx) {
+      var val = idx < rowValues.length ? rowValues[idx] : "";
+      return val === null || val === undefined ? "" : val;
+    });
+    sheet.appendRow(paddedRow);
+
+    return { status: "success", duplicate: false, eventId: eventId, tabName: tabName };
   } catch (err) {
     return { status: "error", message: err.toString() };
   }

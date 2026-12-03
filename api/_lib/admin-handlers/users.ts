@@ -12,6 +12,7 @@ import {
   writeAdminAuditLog,
 } from '../supabase-admin.js';
 import { isAdminSheetsConfigured, listAdminUsersFromSheets } from '../google-sheets-admin.js';
+import { recordActivityEvent } from '../activity-logger.js';
 
 const SAFE_USER_FIELDS =
   'id,user_id,email,full_name,mobile,company,job_title,country,industry,headcount,role,account_status,email_verified,auth_provider,last_login_at,created_at,updated_at';
@@ -158,6 +159,51 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ipAddress: clientIp,
       userAgent: req.headers['user-agent'],
     });
+
+    const nowIso = new Date().toISOString();
+    if (wantsRoleChange) {
+      await recordActivityEvent({
+        tabName: 'Role_Permission_Logs',
+        eventType: 'role_changed',
+        actorId: guard.auth.userId,
+        actorType: 'ADMIN',
+        targetEntity: 'platform_users',
+        targetRecordId: target.user_id,
+        outcome: 'SUCCESS',
+        row: [
+          `ROL-${Date.now()}`,
+          guard.auth.userId,
+          target.user_id,
+          target.role,
+          patch.role || target.role,
+          'role_updated',
+          nowIso,
+          'SUCCESS',
+        ],
+      }).catch(() => {});
+    }
+    await recordActivityEvent({
+      tabName: 'Admin_Activity_Logs',
+      eventType: wantsRoleChange ? 'admin_role_changed' : 'admin_user_status_changed',
+      actorId: guard.auth.userId,
+      actorType: 'ADMIN',
+      targetEntity: 'platform_users',
+      targetRecordId: target.user_id,
+      outcome: 'SUCCESS',
+      row: [
+        `ADM-${Date.now()}`,
+        guard.auth.userId,
+        guard.auth.userId,
+        wantsRoleChange ? 'UPDATE_USER_ROLE' : 'UPDATE_USER_STATUS',
+        target.user_id,
+        'platform_users',
+        wantsRoleChange ? target.role : target.account_status,
+        wantsRoleChange ? (patch.role || target.role) : (patch.account_status || target.account_status),
+        nowIso,
+        'SUCCESS',
+        '',
+      ],
+    }).catch(() => {});
 
     return res.status(200).json({
       success: true,

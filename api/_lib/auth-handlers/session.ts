@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { authenticateRequest } from '../_lib/auth-middleware.js';
-import { updateRedisSessionActivity } from '../_lib/redis.js';
+import { authenticateRequest } from '../auth-middleware.js';
+import { updateRedisSessionActivity } from '../redis.js';
 import {
   getRedirectPathForRole,
   ROLE_PERMISSION_DEFAULTS,
   resolveAuthoritativeRole,
-} from '../_lib/rbac.js';
+} from '../rbac.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');

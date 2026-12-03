@@ -1,20 +1,21 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { v4 as uuidv4 } from 'uuid';
-import { generateSessionId } from '../_lib/session-id.js';
-import { createRedisSession } from '../_lib/redis.js';
-import { logSessionToGoogleSheets } from '../_lib/google-sheets-sessions.js';
-import { signAccessToken } from '../_lib/jwt.js';
-import { setAuthCookies } from '../_lib/cookies.js';
-import { checkRateLimit } from '../_lib/rate-limiter.js';
-import { verifyPasswordSecure } from '../_lib/password.js';
+import { generateSessionId } from '../session-id.js';
+import { createRedisSession } from '../redis.js';
+import { logSessionToGoogleSheets } from '../google-sheets-sessions.js';
+import { signAccessToken } from '../jwt.js';
+import { setAuthCookies } from '../cookies.js';
+import { checkRateLimit } from '../rate-limiter.js';
+import { verifyPasswordSecure } from '../password.js';
 import {
   isSupabaseConfigured,
   sbSelect,
   sbUpdate,
   writeAdminAuditLog,
-} from '../_lib/supabase-admin.js';
-import { isAdminSheetsConfigured, verifyAdminFromSheets } from '../_lib/google-sheets-admin.js';
-import { getRedirectPathForRole, normalizeRole, PlatformRole } from '../_lib/rbac.js';
+} from '../supabase-admin.js';
+import { isAdminSheetsConfigured, verifyAdminFromSheets } from '../google-sheets-admin.js';
+import { getRedirectPathForRole, normalizeRole, PlatformRole } from '../rbac.js';
+import { recordActivityEvent } from '../activity-logger.js';
 
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days session lifetime in Redis
 
@@ -319,6 +320,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ipAddress: clientIp,
     userAgent,
   });
+
+  await recordActivityEvent({
+    tabName: role === 'USER' ? 'User_Login_Logs' : 'Admin_Login_Logs',
+    eventType: role === 'USER' ? 'user_login_success' : 'admin_login_success',
+    actorId: authenticatedUser.userId,
+    actorType: role === 'USER' ? 'USER' : 'ADMIN',
+    targetEntity: 'session',
+    targetRecordId: sessionId,
+    outcome: 'SUCCESS',
+    metadata: { role, authProvider },
+    row: role === 'USER'
+      ? [
+          `LGN-${Date.now()}`,
+          authenticatedUser.userId,
+          loginTime,
+          '',
+          'SUCCESS',
+          sessionId,
+          (userAgent || '').slice(0, 120),
+          jwtId,
+        ]
+      : [
+          `ADM-LGN-${Date.now()}`,
+          authenticatedUser.userId,
+          loginTime,
+          '',
+          'SUCCESS',
+          sessionId,
+          jwtId,
+        ],
+  }).catch(() => {});
 
   return res.status(200).json({
     success: true,

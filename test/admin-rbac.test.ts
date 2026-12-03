@@ -85,7 +85,7 @@ async function run() {
   console.log('  ✓ JWT signing & verification preserves authoritative role claim');
 
   // 6. Non-blocking Sheets telemetry & Redis config check in login.ts
-  const loginSrc = fs.readFileSync('api/auth/login.ts', 'utf8');
+  const loginSrc = fs.readFileSync('api/_lib/auth-handlers/login.ts', 'utf8');
   assert.ok(
     loginSrc.includes('Non-blocking Google Sheets session telemetry failed') &&
       !loginSrc.includes('SHEETS_AUDIT_FAILURE') &&
@@ -113,6 +113,29 @@ async function run() {
     'created_by',
   ]);
   console.log('  ✓ Admin_Users schema & separate password_salt/password_hash scrypt verification');
+
+  // 8. Centralized activity logger sensitive-data redaction
+  const { sanitizeLogValue, generateEventId, generateCorrelationId } = await import(
+    '../api/_lib/activity-logger.js'
+  );
+  const sanitized = sanitizeLogValue({
+    userId: 'pm_user_1',
+    password: 'SecretPassword123',
+    password_hash: 'scrypt$16384$...',
+    jwtToken: 'eyJhbGciOi...',
+    service_role_key: 'sb_secret_xyz',
+    nested: { salt: 'abc123', company: 'Acme Corp' },
+  }) as Record<string, any>;
+  assert.equal(sanitized.userId, 'pm_user_1');
+  assert.equal(sanitized.password, '[REDACTED]');
+  assert.equal(sanitized.password_hash, '[REDACTED]');
+  assert.equal(sanitized.jwtToken, '[REDACTED]');
+  assert.equal(sanitized.service_role_key, '[REDACTED]');
+  assert.equal(sanitized.nested.salt, '[REDACTED]');
+  assert.equal(sanitized.nested.company, 'Acme Corp');
+  assert.ok(generateEventId().startsWith('EVT-'));
+  assert.ok(generateCorrelationId().startsWith('cor_'));
+  console.log('  ✓ Activity logger redacts secrets, hashes, tokens & generates correlation IDs');
 
   console.log('=== ALL ADMIN RBAC TESTS PASSED ===');
 }

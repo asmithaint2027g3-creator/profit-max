@@ -1,8 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { extractAuthToken, clearAuthCookies } from '../_lib/cookies.js';
-import { verifyAccessToken } from '../_lib/jwt.js';
-import { revokeRedisSession } from '../_lib/redis.js';
-import { updateSessionInGoogleSheets } from '../_lib/google-sheets-sessions.js';
+import { extractAuthToken, clearAuthCookies } from '../cookies.js';
+import { verifyAccessToken } from '../jwt.js';
+import { revokeRedisSession } from '../redis.js';
+import { updateSessionInGoogleSheets } from '../google-sheets-sessions.js';
+import { recordActivityEvent } from '../activity-logger.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // CORS configuration
@@ -31,9 +32,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   let sessionId: string | null = null;
+  let userId = 'unknown';
+  let actorRole = 'USER';
   try {
     const claims = await verifyAccessToken(token);
     sessionId = claims.sid;
+    userId = claims.sub || 'unknown';
+    actorRole = claims.role || 'USER';
   } catch (err: any) {
     // Even if token verification expired, clear the cookie
     clearAuthCookies(res);
@@ -72,7 +77,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Non-fatal for logout completion since Redis session is already invalidated
   }
 
-  // 3. Clear HttpOnly and CSRF cookies
+  // 3. Record centralized logout event (non-blocking)
+  await recordActivityEvent({
+    tabName: actorRole === 'USER' ? 'User_Login_Logs' : 'Admin_Login_Logs',
+    eventType: actorRole === 'USER' ? 'user_logout' : 'admin_logout',
+    actorId: userId,
+    actorType: actorRole === 'USER' ? 'USER' : 'ADMIN',
+    targetEntity: 'session',
+    targetRecordId: sessionId,
+    outcome: 'SUCCESS',
+    row: actorRole === 'USER'
+      ? [`LGT-${Date.now()}`, userId, '', revokedAt, 'LOGOUT_REVOKED', sessionId, '', '']
+      : [`ADM-LGT-${Date.now()}`, userId, '', revokedAt, 'LOGOUT_REVOKED', sessionId, ''],
+  }).catch(() => {});
+
+  // 4. Clear HttpOnly and CSRF cookies
   clearAuthCookies(res);
 
   return res.status(200).json({

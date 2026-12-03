@@ -17,7 +17,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   const auth = await authenticateRequest(req);
-  if (!auth.success) {
+  if ('error' in auth) {
     return res.status(auth.status).json({
       authenticated: false,
       error: auth.error,

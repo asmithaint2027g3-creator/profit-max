@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { withAuth, AuthenticatedContext } from '../_lib/auth-middleware';
+import { withAuth, AuthenticatedContext } from '../_lib/auth-middleware.js';
 
 /**
  * Example Protected Enterprise Endpoint

@@ -164,7 +164,7 @@ export function withAuth(
 ) {
   return async (req: VercelRequest, res: VercelResponse) => {
     const authResult = await authenticateRequest(req);
-    if (!authResult.success) {
+    if ('error' in authResult) {
       return res.status(authResult.status).json({
         error: authResult.error,
         code: authResult.code

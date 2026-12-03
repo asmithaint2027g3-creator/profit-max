@@ -151,7 +151,7 @@ export async function requirePermission(
   permission: Permission
 ): Promise<{ auth: AuthenticatedContext; role: PlatformRole } | null> {
   const authRes = await authenticateRequest(req);
-  if (!authRes.success) {
+  if ('error' in authRes) {
     res.status(authRes.status).json({
       error: authRes.error,
       code: authRes.code,

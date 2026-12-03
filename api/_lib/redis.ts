@@ -95,7 +95,7 @@ export async function getRedisSession(sessionId: string): Promise<RedisSessionDa
     const raw = await client.get(key);
 
     if (!raw) return null;
-    return JSON.parse(raw) as RedisSessionData;
+    return JSON.parse(String(raw)) as RedisSessionData;
   } catch (err: any) {
     console.error('[Redis Cloud] Failed to retrieve session:', err.message || err);
     throw err;

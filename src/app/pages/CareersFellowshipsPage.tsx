@@ -559,6 +559,22 @@ export default function CareersFellowshipsPage() {
               />
             </div>
 
+            <div className="space-y-1">
+              <Label htmlFor="resume" className="text-xs font-bold text-slate-700">
+                Resume / CV (PDF, DOC, DOCX)
+              </Label>
+              <Input
+                id="resume"
+                name="resume"
+                type="file"
+                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="text-xs file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+              />
+              <p className="text-[11px] text-slate-500">
+                Optional. Max 5 MB. Uploaded securely via signed storage ticket.
+              </p>
+            </div>
+
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 flex items-center gap-2">
               <Lock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               <span>100% Confidential. Your submission will never be shared externally.</span>

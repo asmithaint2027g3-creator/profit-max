@@ -59,7 +59,8 @@ async function main() {
         email: `${uid}@admin.profitmachines.local`,
         full_name: uid,
         role: adm.role || 'ADMIN',
-        account_status: adm.status === 'Active' ? 'Active' : 'Suspended',
+        account_status:
+          String(adm.status || '').trim().toUpperCase() === 'ACTIVE' ? 'Active' : 'Suspended',
         email_verified: true,
         password_hash: placeholderHash,
         auth_provider: 'google_sheets_sync',

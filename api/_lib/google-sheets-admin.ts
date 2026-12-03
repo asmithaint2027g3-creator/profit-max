@@ -38,15 +38,33 @@ export function getAdminSheetsConfig(): AdminSheetConfig | null {
   return { spreadsheetId, clientEmail, privateKey };
 }
 
+export function getAdminAppsScriptUrl(): string | null {
+  const url = (process.env.GOOGLE_SCRIPT_URL || '').trim();
+  return url || null;
+}
+
 export function isAdminSheetsConfigured(): boolean {
-  return getAdminSheetsConfig() !== null;
+  return getAdminSheetsConfig() !== null || getAdminAppsScriptUrl() !== null;
+}
+
+async function callAdminAppsScript(payload: Record<string, any>): Promise<any> {
+  const scriptUrl = getAdminAppsScriptUrl();
+  if (!scriptUrl) {
+    throw new Error('GOOGLE_SCRIPT_URL is not configured.');
+  }
+  const response = await fetch(scriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  });
+  return response.json();
 }
 
 async function getAdminSheet() {
   const cfg = getAdminSheetsConfig();
   if (!cfg) {
     throw new Error(
-      'Google Sheets Admin_Users configuration missing (GOOGLE_SHEETS_SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY).'
+      'Google Sheets Service Account configuration missing (GOOGLE_SHEETS_SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY).'
     );
   }
 
@@ -93,45 +111,78 @@ export async function verifyAdminFromSheets(
   }
 
   const cleanUsername = username.trim().toLowerCase();
-  const sheet = await getAdminSheet();
-  const rows = await sheet.getRows();
 
-  const match = rows.find(
-    (r) => String(r.get('username') || '').trim().toLowerCase() === cleanUsername
-  );
+  // Mode 1: Direct Google Service Account
+  if (getAdminSheetsConfig()) {
+    const sheet = await getAdminSheet();
+    const rows = await sheet.getRows();
+    const match = rows.find(
+      (r) => String(r.get('username') || '').trim().toLowerCase() === cleanUsername
+    );
+    if (!match) return { configured: true, found: false, valid: false };
 
-  if (!match) {
+    const status = String(match.get('status') || '').trim().toUpperCase();
+    if (status !== 'ACTIVE') return { configured: true, found: true, valid: false, inactive: true };
+
+    const storedHash = String(match.get('password_hash') || '').trim();
+    const storedSalt = String(match.get('password_salt') || '').trim();
+    const passwordValid = await verifyPasswordWithSalt(password, storedSalt, storedHash);
+    if (!passwordValid) return { configured: true, found: true, valid: false };
+
+    const now = new Date().toISOString();
+    match.set('last_login', now);
+    match.set('updated_at', now);
+    await match.save().catch(() => {});
+
+    return {
+      configured: true,
+      found: true,
+      valid: true,
+      admin: {
+        adminId: String(match.get('admin_id') || ''),
+        username: String(match.get('username') || cleanUsername),
+        role: normalizeRole(String(match.get('role') || 'USER')),
+        status,
+      },
+    };
+  }
+
+  // Mode 2: Apps Script Webhook (GOOGLE_SCRIPT_URL)
+  const res = await callAdminAppsScript({
+    action: 'get_admin_user',
+    username: cleanUsername,
+  });
+  if (!res || res.status !== 'success' || !res.found || !res.admin) {
     return { configured: true, found: false, valid: false };
   }
 
-  const status = String(match.get('status') || '').trim().toUpperCase();
+  const status = String(res.admin.status || '').trim().toUpperCase();
   if (status !== 'ACTIVE') {
     return { configured: true, found: true, valid: false, inactive: true };
   }
 
-  const storedHash = String(match.get('password_hash') || '').trim();
-  const storedSalt = String(match.get('password_salt') || '').trim();
-  const passwordValid = await verifyPasswordWithSalt(password, storedSalt, storedHash);
-
+  const passwordValid = await verifyPasswordWithSalt(
+    password,
+    String(res.admin.password_salt || ''),
+    String(res.admin.password_hash || '')
+  );
   if (!passwordValid) {
     return { configured: true, found: true, valid: false };
   }
 
-  const now = new Date().toISOString();
-  match.set('last_login', now);
-  match.set('updated_at', now);
-  await match.save().catch(() => {});
-
-  const role = normalizeRole(String(match.get('role') || 'USER'));
+  callAdminAppsScript({
+    action: 'update_admin_last_login',
+    username: cleanUsername,
+  }).catch(() => {});
 
   return {
     configured: true,
     found: true,
     valid: true,
     admin: {
-      adminId: String(match.get('admin_id') || ''),
-      username: String(match.get('username') || cleanUsername),
-      role,
+      adminId: String(res.admin.admin_id || ''),
+      username: String(res.admin.username || cleanUsername),
+      role: normalizeRole(String(res.admin.role || 'USER')),
       status,
     },
   };
@@ -152,19 +203,35 @@ export async function listAdminUsersFromSheets(): Promise<
 > {
   if (!isAdminSheetsConfigured()) return [];
 
-  const sheet = await getAdminSheet();
-  const rows = await sheet.getRows();
-  return rows.map((r) => ({
-    id: String(r.get('admin_id') || ''),
-    user_id: String(r.get('username') || ''),
-    email: String(r.get('username') || ''),
-    full_name: String(r.get('username') || ''),
+  if (getAdminSheetsConfig()) {
+    const sheet = await getAdminSheet();
+    const rows = await sheet.getRows();
+    return rows.map((r) => ({
+      id: String(r.get('admin_id') || ''),
+      user_id: String(r.get('username') || ''),
+      email: String(r.get('username') || ''),
+      full_name: String(r.get('username') || ''),
+      company: 'ProfitMachines Admin',
+      role: normalizeRole(String(r.get('role') || 'ADMIN')),
+      account_status:
+        String(r.get('status') || 'ACTIVE').toUpperCase() === 'ACTIVE' ? 'Active' : 'Suspended',
+      last_login_at: String(r.get('last_login') || '') || null,
+      created_at: String(r.get('created_at') || new Date().toISOString()),
+    }));
+  }
+
+  const res = await callAdminAppsScript({ action: 'list_admin_users' });
+  const admins = res?.status === 'success' && Array.isArray(res.admins) ? res.admins : [];
+  return admins.map((a: any) => ({
+    id: String(a.admin_id || ''),
+    user_id: String(a.username || ''),
+    email: String(a.username || ''),
+    full_name: String(a.username || ''),
     company: 'ProfitMachines Admin',
-    role: normalizeRole(String(r.get('role') || 'ADMIN')),
-    account_status:
-      String(r.get('status') || 'ACTIVE').toUpperCase() === 'ACTIVE' ? 'Active' : 'Suspended',
-    last_login_at: String(r.get('last_login') || '') || null,
-    created_at: String(r.get('created_at') || new Date().toISOString()),
+    role: normalizeRole(String(a.role || 'ADMIN')),
+    account_status: String(a.status || 'ACTIVE').toUpperCase() === 'ACTIVE' ? 'Active' : 'Suspended',
+    last_login_at: a.last_login || null,
+    created_at: String(a.created_at || new Date().toISOString()),
   }));
 }
 
@@ -173,33 +240,50 @@ export async function createInitialSuperAdminInSheets(params: {
   password: string;
   createdBy?: string;
 }): Promise<{ adminId: string; username: string; role: 'SUPER_ADMIN' }> {
-  const sheet = await getAdminSheet();
-  const rows = await sheet.getRows();
-
-  const existingSuper = rows.find(
-    (r) => String(r.get('role') || '').trim().toUpperCase() === 'SUPER_ADMIN'
-  );
-  if (existingSuper) {
-    throw new Error('A SUPER_ADMIN already exists in Admin_Users.');
-  }
-
   const cleanUsername = params.username.trim();
   const { salt, hash } = await hashPasswordWithSalt(params.password);
   const now = new Date().toISOString();
   const adminId = `PM-ADM-${Date.now()}`;
 
-  await sheet.addRow({
+  if (getAdminSheetsConfig()) {
+    const sheet = await getAdminSheet();
+    const rows = await sheet.getRows();
+    const existingSuper = rows.find(
+      (r) => String(r.get('role') || '').trim().toUpperCase() === 'SUPER_ADMIN'
+    );
+    if (existingSuper) {
+      throw new Error('A SUPER_ADMIN already exists in Admin_Users.');
+    }
+
+    await sheet.addRow({
+      admin_id: adminId,
+      username: cleanUsername,
+      password_hash: hash,
+      password_salt: salt,
+      role: 'SUPER_ADMIN',
+      status: 'ACTIVE',
+      created_at: now,
+      updated_at: now,
+      last_login: '',
+      created_by: params.createdBy || 'initial_provision_script',
+    });
+
+    return { adminId, username: cleanUsername, role: 'SUPER_ADMIN' };
+  }
+
+  const res = await callAdminAppsScript({
+    action: 'create_admin_user',
     admin_id: adminId,
     username: cleanUsername,
     password_hash: hash,
     password_salt: salt,
     role: 'SUPER_ADMIN',
-    status: 'ACTIVE',
-    created_at: now,
-    updated_at: now,
-    last_login: '',
     created_by: params.createdBy || 'initial_provision_script',
   });
+
+  if (!res || res.status !== 'success') {
+    throw new Error(res?.message || 'Apps Script failed to create SUPER_ADMIN.');
+  }
 
   return { adminId, username: cleanUsername, role: 'SUPER_ADMIN' };
 }

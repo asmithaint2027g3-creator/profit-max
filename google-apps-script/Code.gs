@@ -230,6 +230,11 @@ var TAB_CONFIGS = {
   // 18. Security Session Audit Logs (Redis Cloud + JWT Session Synchronization)
   "Session_Logs": [
     "Session_ID", "User_ID", "JWT_ID", "Login_Time", "Expires_At", "Last_Active", "Status", "Revoked_At"
+  ],
+
+  // 19. Temporary Google Sheets Admin Authentication Store
+  "Admin_Users": [
+    "admin_id", "username", "password_hash", "password_salt", "role", "status", "created_at", "updated_at", "last_login", "created_by"
   ]
 };
 
@@ -560,6 +565,26 @@ function doPost(e) {
       var ssCheck = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
       var checkResult = handleCheckUserExists(ssCheck, data);
       return ContentService.createTextOutput(JSON.stringify(checkResult)).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "get_admin_user") {
+      var ssAdmGet = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+      return ContentService.createTextOutput(JSON.stringify(handleGetAdminUser(ssAdmGet, data))).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "create_admin_user") {
+      var ssAdmCreate = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+      return ContentService.createTextOutput(JSON.stringify(handleCreateAdminUser(ssAdmCreate, data))).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "update_admin_last_login") {
+      var ssAdmLogin = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+      return ContentService.createTextOutput(JSON.stringify(handleUpdateAdminLastLogin(ssAdmLogin, data))).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "list_admin_users") {
+      var ssAdmList = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+      return ContentService.createTextOutput(JSON.stringify(handleListAdminUsers(ssAdmList))).setMimeType(ContentService.MimeType.JSON);
     }
 
     // 2. Extract user contact info
@@ -4822,4 +4847,149 @@ function sendAdminLoginNotification(loginData) {
     name: EMAIL_CONFIG.name,
     replyTo: EMAIL_CONFIG.replyTo
   });
+}
+
+// =========================================================================================
+// 13. TEMPORARY ADMIN_USERS AUTHENTICATION HANDLERS (SALTED SCRYPT HASHES ONLY)
+// =========================================================================================
+
+function ensureAdminUsersSheet(ss) {
+  var sheet = findSheetFlexible(ss, "Admin_Users");
+  var headers = TAB_CONFIGS["Admin_Users"];
+  if (!sheet) {
+    sheet = ss.insertSheet("Admin_Users");
+    sheet.getRange(1, 1, 1, headers.length)
+      .setValues([headers])
+      .setFontWeight("bold")
+      .setBackground("#0f172a")
+      .setFontColor("#ffffff");
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length)
+      .setValues([headers])
+      .setFontWeight("bold")
+      .setBackground("#0f172a")
+      .setFontColor("#ffffff");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function handleGetAdminUser(ss, data) {
+  try {
+    var username = (data.username || "").toString().trim().toLowerCase();
+    if (!username) return { status: "error", message: "Missing username" };
+
+    var sheet = ensureAdminUsersSheet(ss);
+    var lastRow = sheet.getLastRow();
+    if (lastRow <= 1) return { status: "success", found: false };
+
+    var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var rowUser = (rows[i][1] || "").toString().trim().toLowerCase();
+      if (rowUser === username) {
+        return {
+          status: "success",
+          found: true,
+          admin: {
+            admin_id: rows[i][0],
+            username: rows[i][1],
+            password_hash: rows[i][2],
+            password_salt: rows[i][3],
+            role: rows[i][4],
+            status: rows[i][5]
+          }
+        };
+      }
+    }
+    return { status: "success", found: false };
+  } catch (err) {
+    return { status: "error", message: err.toString() };
+  }
+}
+
+function handleCreateAdminUser(ss, data) {
+  try {
+    var username = (data.username || "").toString().trim();
+    var passwordHash = (data.password_hash || "").toString().trim();
+    var passwordSalt = (data.password_salt || "").toString().trim();
+    var role = (data.role || "SUPER_ADMIN").toString().trim().toUpperCase();
+    var createdBy = (data.created_by || "provision_script").toString().trim();
+
+    if (!username || !passwordHash || !passwordSalt) {
+      return { status: "error", message: "username, password_hash, and password_salt are required" };
+    }
+
+    var sheet = ensureAdminUsersSheet(ss);
+    var lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+      for (var i = 0; i < rows.length; i++) {
+        if ((rows[i][4] || "").toString().trim().toUpperCase() === "SUPER_ADMIN" && role === "SUPER_ADMIN") {
+          return { status: "error", code: "SUPER_ADMIN_EXISTS", message: "SUPER_ADMIN already exists in Admin_Users." };
+        }
+        if ((rows[i][1] || "").toString().trim().toLowerCase() === username.toLowerCase()) {
+          return { status: "error", code: "USERNAME_EXISTS", message: "Admin username already exists." };
+        }
+      }
+    }
+
+    var now = new Date().toISOString();
+    var adminId = data.admin_id || ("PM-ADM-" + Date.now());
+    sheet.appendRow([
+      adminId, username, passwordHash, passwordSalt, role, "ACTIVE", now, now, "", createdBy
+    ]);
+
+    return { status: "success", admin_id: adminId, username: username, role: role };
+  } catch (err) {
+    return { status: "error", message: err.toString() };
+  }
+}
+
+function handleUpdateAdminLastLogin(ss, data) {
+  try {
+    var username = (data.username || "").toString().trim().toLowerCase();
+    if (!username) return { status: "error", message: "Missing username" };
+
+    var sheet = ensureAdminUsersSheet(ss);
+    var lastRow = sheet.getLastRow();
+    if (lastRow <= 1) return { status: "success", updated: false };
+
+    var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    var now = new Date().toISOString();
+    for (var i = 0; i < rows.length; i++) {
+      if ((rows[i][1] || "").toString().trim().toLowerCase() === username) {
+        var rowNum = i + 2;
+        sheet.getRange(rowNum, 8).setValue(now);
+        sheet.getRange(rowNum, 9).setValue(now);
+        return { status: "success", updated: true };
+      }
+    }
+    return { status: "success", updated: false };
+  } catch (err) {
+    return { status: "error", message: err.toString() };
+  }
+}
+
+function handleListAdminUsers(ss) {
+  try {
+    var sheet = ensureAdminUsersSheet(ss);
+    var lastRow = sheet.getLastRow();
+    if (lastRow <= 1) return { status: "success", admins: [] };
+
+    var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    var admins = rows.map(function(r) {
+      return {
+        admin_id: r[0],
+        username: r[1],
+        role: r[4],
+        status: r[5],
+        created_at: r[6],
+        last_login: r[8] || null
+      };
+    });
+    return { status: "success", admins: admins };
+  } catch (err) {
+    return { status: "error", message: err.toString() };
+  }
 }

@@ -31,8 +31,10 @@ import {
   Percent,
   Info
 } from 'lucide-react';
+import ResourceDocumentUpload, { InputMode, InputModeToggle } from '../documents/ResourceDocumentUpload';
 
 export default function MarketingDebtDashboard() {
+  const [inputMode, setInputMode] = useState<InputMode>('manual');
   // ── 1. INTERACTIVE MODEL CONTROLS STATE ──
   const [potentialRevenue, setPotentialRevenue] = useState<number>(10000000); // $10M
   const [contributionMarginPct, setContributionMarginPct] = useState<number>(45); // 45%
@@ -215,14 +217,27 @@ export default function MarketingDebtDashboard() {
               Interactive Scenario Controls (Adjust Assumptions)
             </span>
           </div>
-          <button
-            onClick={handleReset}
-            className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-300 text-xs font-mono font-semibold transition-all cursor-pointer shadow-2xs"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Illustrative Defaults</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <InputModeToggle compact mode={inputMode} onChange={setInputMode} />
+            <button
+              onClick={handleReset}
+              className="self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-300 text-xs font-mono font-semibold transition-all cursor-pointer shadow-2xs"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Illustrative Defaults</span>
+            </button>
+          </div>
         </div>
+
+        {inputMode === 'document' && (
+          <div className="pt-4">
+            <ResourceDocumentUpload
+              resourceType="dashboard"
+              resourceId="marketing-debt-revenue-gap"
+              resourceName="Marketing Debt -> Revenue Gap Dashboard"
+            />
+          </div>
+        )}
 
         {/* Sliders Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 pt-4">

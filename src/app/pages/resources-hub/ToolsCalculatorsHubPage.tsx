@@ -41,10 +41,12 @@ import {
   ToolMetadata
 } from '../../../data/toolsCalculatorsHubData';
 import { trackEvent } from '../../../lib/analytics';
+import ResourceDocumentUpload, { InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
 
 export default function ToolsCalculatorsHubPage() {
   const location = useLocation();
   const { toolSlug } = useParams<{ toolSlug?: string }>();
+  const [toolInputModes, setToolInputModes] = useState<Record<string, InputMode>>({});
   const [activeAnchor, setActiveAnchor] = useState('revenue-performance');
 
   // Interactive Tools State
@@ -485,6 +487,13 @@ export default function ToolsCalculatorsHubPage() {
               </span>
             </div>
 
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['revenue-calculator'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'revenue-calculator': next }))} />
+              {(toolInputModes['revenue-calculator'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="revenue-calculator" resourceName="Revenue Calculator" />
+              )}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Inputs Column */}
               <div className="lg:col-span-7 space-y-4 text-xs font-mono">
@@ -634,6 +643,13 @@ export default function ToolsCalculatorsHubPage() {
               </div>
             </div>
 
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['sales-velocity-calculator'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'sales-velocity-calculator': next }))} />
+              {(toolInputModes['sales-velocity-calculator'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="sales-velocity-calculator" resourceName="Sales Velocity Calculator" />
+              )}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Inputs */}
               <div className="lg:col-span-7 space-y-4 text-xs font-mono">
@@ -766,6 +782,13 @@ export default function ToolsCalculatorsHubPage() {
               <span className="text-xs font-mono px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
                 Target: LTV:CAC ≥ 3:1
               </span>
+            </div>
+
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['cac-ltv-calculator'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'cac-ltv-calculator': next }))} />
+              {(toolInputModes['cac-ltv-calculator'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="cac-ltv-calculator" resourceName="CAC / LTV Calculator" />
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -917,6 +940,13 @@ export default function ToolsCalculatorsHubPage() {
               </span>
             </div>
 
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['roi-calculator'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'roi-calculator': next }))} />
+              {(toolInputModes['roi-calculator'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="roi-calculator" resourceName="ROI Calculator" />
+              )}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Inputs */}
               <div className="lg:col-span-7 space-y-4 text-xs font-mono">
@@ -1055,6 +1085,13 @@ export default function ToolsCalculatorsHubPage() {
               </div>
             </div>
 
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['ai-readiness-assessment'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'ai-readiness-assessment': next }))} />
+              {(toolInputModes['ai-readiness-assessment'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="ai-readiness-assessment" resourceName="AI Readiness Assessment" />
+              )}
+            </div>
+
             {/* Questions Grid across 6 Dimensions */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
@@ -1118,6 +1155,13 @@ export default function ToolsCalculatorsHubPage() {
                 <span className="text-[10px] font-mono text-teal-800 uppercase font-bold block">Automation Index</span>
                 <span className="text-2xl font-black text-teal-950 font-mono">{overallAutoScore} / 5.0</span>
               </div>
+            </div>
+
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['automation-readiness-assessment'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'automation-readiness-assessment': next }))} />
+              {(toolInputModes['automation-readiness-assessment'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="automation-readiness-assessment" resourceName="Automation Readiness Assessment" />
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1184,6 +1228,13 @@ export default function ToolsCalculatorsHubPage() {
                 <span className="text-[10px] font-mono text-rose-800 uppercase font-bold block">Annual Cost of Waste</span>
                 <span className="text-2xl font-black text-rose-950 font-mono">${annualizedCostOfWaste.toLocaleString()}/yr</span>
               </div>
+            </div>
+
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['lean-waste-assessment'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'lean-waste-assessment': next }))} />
+              {(toolInputModes['lean-waste-assessment'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="lean-waste-assessment" resourceName="Lean Waste Assessment" />
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -1313,6 +1364,13 @@ export default function ToolsCalculatorsHubPage() {
               </div>
             </div>
 
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['sales-process-automation-assessment'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'sales-process-automation-assessment': next }))} />
+              {(toolInputModes['sales-process-automation-assessment'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="sales-process-automation-assessment" resourceName="Sales Process Automation Assessment" />
+              )}
+            </div>
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
               {[
                 { key: 'capture', label: '1. Lead Capture Automation' },
@@ -1357,6 +1415,13 @@ export default function ToolsCalculatorsHubPage() {
                 <span className="text-xl font-black text-amber-950 font-heading">{gtmTier}</span>
                 <span className="text-[10px] font-mono text-slate-500 block">Score: {overallGtmScore} / 5.0</span>
               </div>
+            </div>
+
+            <div className="space-y-4">
+              <InputModeToggle compact mode={toolInputModes['gtm-maturity-assessment'] || 'manual'} onChange={(next) => setToolInputModes((p) => ({ ...p, 'gtm-maturity-assessment': next }))} />
+              {(toolInputModes['gtm-maturity-assessment'] || 'manual') === 'document' && (
+                <ResourceDocumentUpload resourceType="tool" resourceId="gtm-maturity-assessment" resourceName="GTM Maturity Assessment" />
+              )}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">

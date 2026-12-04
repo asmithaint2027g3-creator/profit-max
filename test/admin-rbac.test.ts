@@ -137,6 +137,35 @@ async function run() {
   assert.ok(generateCorrelationId().startsWith('cor_'));
   console.log('  ✓ Activity logger redacts secrets, hashes, tokens & generates correlation IDs');
 
+  // 9. Document upload validation & magic-byte signature verification
+  const { validateDocumentMetadata, verifyFileSignature } = await import(
+    '../api/_lib/document-validation.js'
+  );
+  assert.equal(
+    validateDocumentMetadata({ filename: 'report.pdf', mimeType: 'application/pdf', fileSizeBytes: 1024 }).valid,
+    true
+  );
+  assert.equal(
+    validateDocumentMetadata({ filename: 'sheet.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileSizeBytes: 2048 }).valid,
+    true
+  );
+  assert.equal(
+    validateDocumentMetadata({ filename: 'malware.exe', mimeType: 'application/octet-stream', fileSizeBytes: 512 }).valid,
+    false
+  );
+  assert.equal(
+    validateDocumentMetadata({ filename: 'huge.pdf', mimeType: 'application/pdf', fileSizeBytes: 20 * 1024 * 1024 }).valid,
+    false
+  );
+  assert.equal(verifyFileSignature('pdf', new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])), true);
+  assert.equal(verifyFileSignature('pdf', new Uint8Array([0x00, 0x01, 0x02, 0x03])), false);
+  assert.equal(verifyFileSignature('png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d])), true);
+  assert.equal(verifyFileSignature('jpg', new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), true);
+  assert.equal(verifyFileSignature('xlsx', new Uint8Array([0x50, 0x4b, 0x03, 0x04])), true);
+  assert.equal(verifyFileSignature('csv', new Uint8Array([0x61, 0x2c, 0x62, 0x0a])), true);
+  assert.equal(verifyFileSignature('csv', new Uint8Array([0x00, 0x61, 0x62, 0x0a])), false);
+  console.log('  ✓ Document upload metadata validation & magic-byte file signature checks');
+
   console.log('=== ALL ADMIN RBAC TESTS PASSED ===');
 }
 

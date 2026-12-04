@@ -8,8 +8,10 @@ import {
   UserCheck,
   Building2,
   ShieldCheck,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import ResourceDocumentUpload from '../components/documents/ResourceDocumentUpload';
 
 export default function Workspace() {
   const { user, role } = useAuth();
@@ -64,40 +66,55 @@ export default function Workspace() {
           </Link>
 
           <Link
-            to="/resources-hub"
+            to="/resources-hub/analytics-decision-science#advanced-analytical-models"
+            className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
+          >
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
+                <BarChart3 className="w-5 h-5" />
+              </div>
+              <h2 className="text-lg font-bold text-[#020617] mb-1.5">Marketing Debt &amp; 25 Models</h2>
+              <p className="text-sm text-slate-600">
+                Access the Marketing Debt → Revenue Gap dashboard and all 25 quantitative models.
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
+              Open Models <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+
+          <Link
+            to="/resources-hub/tools-calculators-hub"
             className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
           >
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
                 <BookOpen className="w-5 h-5" />
               </div>
-              <h2 className="text-lg font-bold text-[#020617] mb-1.5">Resources &amp; Playbooks</h2>
+              <h2 className="text-lg font-bold text-[#020617] mb-1.5">9 Business Tools &amp; Calculators</h2>
               <p className="text-sm text-slate-600">
-                Explore executive frameworks, industry playbooks, and commercial intelligence briefs.
+                Run Revenue, Velocity, CAC/LTV, ROI, and readiness diagnostics with document uploads.
               </p>
             </div>
             <span className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
-              Browse Hub <ArrowRight className="w-3.5 h-3.5" />
+              Open Tools Hub <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </Link>
+        </div>
 
-          <Link
-            to="/book-consultation"
-            className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
-          >
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
-                <Compass className="w-5 h-5" />
-              </div>
-              <h2 className="text-lg font-bold text-[#020617] mb-1.5">Advisory &amp; Audits</h2>
-              <p className="text-sm text-slate-600">
-                Schedule a commercial diagnostic or executive architecture review with ProfitMachines.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
-              Book Consultation <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-[#020617]">My Business Documents</h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Private documents uploaded across your Business Tools, Analytical Models, and Dashboards.
+            </p>
+          </div>
+          <ResourceDocumentUpload
+            resourceType="dashboard"
+            resourceId="marketing-debt-revenue-gap"
+            resourceName="Workspace Documents"
+            showAllUserDocuments={true}
+          />
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-wrap items-center gap-6 text-sm text-slate-600">

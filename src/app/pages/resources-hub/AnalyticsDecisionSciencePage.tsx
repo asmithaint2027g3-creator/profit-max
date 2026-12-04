@@ -9,12 +9,14 @@ import {
 import { trackEvent } from '../../../lib/analytics';
 import { MATHEMATICAL_MODELS } from '../../../data/advancedAnalyticalToolsData';
 import MarketingDebtDashboard from '../../components/dashboards/MarketingDebtDashboard';
+import ResourceDocumentUpload, { InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
 
 export default function AnalyticsDecisionSciencePage() {
   const location = useLocation();
   const [selectedModelCategory, setSelectedModelCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedModelNumber, setExpandedModelNumber] = useState<string | null>('01');
+  const [modelInputModes, setModelInputModes] = useState<Record<string, InputMode>>({});
 
   useEffect(() => {
     document.title = 'Analytics & Decision Science | ProfitMachines Resources';
@@ -352,8 +354,29 @@ export default function AnalyticsDecisionSciencePage() {
                     </div>
 
                     {isExpanded && (
-                      <div className="px-6 pb-6 pt-2 border-t border-slate-100 space-y-4 text-xs">
-                        {/* Variables Definition */}
+                      <div className="px-6 pb-6 pt-3 border-t border-slate-100 space-y-4 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-slate-500 uppercase text-[10px]">
+                            Input Method · Model {m.number}
+                          </span>
+                          <InputModeToggle
+                            compact
+                            mode={modelInputModes[m.number] || 'manual'}
+                            onChange={(next) =>
+                              setModelInputModes((prev) => ({ ...prev, [m.number]: next }))
+                            }
+                          />
+                        </div>
+
+                        {(modelInputModes[m.number] || 'manual') === 'document' ? (
+                          <ResourceDocumentUpload
+                            resourceType="model"
+                            resourceId={`model-${m.number}`}
+                            resourceName={`Model ${m.number}: ${m.name}`}
+                          />
+                        ) : (
+                          <>
+                            {/* Variables Definition */}
                         <div className="space-y-2">
                           <div className="font-mono font-bold text-slate-500 uppercase text-[10px]">
                             Equation Variables & Units:
@@ -393,6 +416,8 @@ export default function AnalyticsDecisionSciencePage() {
                             Executive Takeaway: {m.exampleCalculation.interpretation}
                           </div>
                         </div>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

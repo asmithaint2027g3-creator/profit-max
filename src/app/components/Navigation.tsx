@@ -4116,20 +4116,6 @@ export default function Navigation() {
                                     </div>
                                 )}
                             </div>
-
-                            {/* Direct User-Friendly Sign Out Button */}
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setUserMenuOpen(false);
-                                    logout();
-                                }}
-                                className="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 hover:text-rose-800 border border-rose-200 hover:border-rose-300 font-bold text-xs xl:text-sm px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl transition-all shadow-2xs hover:shadow-xs cursor-pointer whitespace-nowrap min-h-[38px] sm:min-h-[40px]"
-                                title="Sign out of your account"
-                            >
-                                <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600 shrink-0" />
-                                <span>Sign Out</span>
-                            </button>
                         </div>
                     )}
 

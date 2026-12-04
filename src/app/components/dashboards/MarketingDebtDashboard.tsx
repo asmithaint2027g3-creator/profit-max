@@ -31,9 +31,11 @@ import {
   Percent,
   Info
 } from 'lucide-react';
-import ResourceDocumentUpload, { InputMode, InputModeToggle } from '../documents/ResourceDocumentUpload';
+import { useAuth } from '../../context/AuthContext';
+import ResourceDocumentUpload, { AuthRequiredGate, InputMode, InputModeToggle } from '../documents/ResourceDocumentUpload';
 
 export default function MarketingDebtDashboard() {
+  const { isAuthenticated } = useAuth();
   const [inputMode, setInputMode] = useState<InputMode>('manual');
   // ── 1. INTERACTIVE MODEL CONTROLS STATE ──
   const [potentialRevenue, setPotentialRevenue] = useState<number>(10000000); // $10M
@@ -209,6 +211,11 @@ export default function MarketingDebtDashboard() {
       </div>
 
       {/* ── INTERACTIVE CONTROLS COCKPIT ── */}
+      {!isAuthenticated ? (
+        <div className="p-6 bg-slate-50/90 border-b border-blue-100/80">
+          <AuthRequiredGate resourceName="Marketing Debt -> Revenue Gap Interactive Scenario Controls" />
+        </div>
+      ) : (
       <div className="p-5 sm:p-6 bg-slate-50/90 border-b border-blue-100/80">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
@@ -405,6 +412,7 @@ export default function MarketingDebtDashboard() {
           </div>
         </div>
       </div>
+      )}
 
       <div className="p-6 sm:p-8 space-y-8 bg-white">
 

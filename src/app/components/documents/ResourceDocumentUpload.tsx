@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
@@ -55,6 +55,28 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function AuthRequiredGate({ resourceName }: { resourceName: string }) {
+  const location = useLocation();
+  const redirectTarget = encodeURIComponent(`${location.pathname}${location.hash || ''}`);
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center space-y-2.5">
+      <Lock className="w-5 h-5 text-[#2563EB] mx-auto" />
+      <div className="text-xs sm:text-sm font-bold text-[#020617]">
+        Sign in required to access {resourceName}
+      </div>
+      <p className="text-xs text-slate-600 max-w-md mx-auto">
+        Both Manual Input calculations and private Business Document uploads require an authenticated ProfitMachines account.
+      </p>
+      <Link
+        to={`/sign-in?redirect=${redirectTarget}`}
+        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700"
+      >
+        Sign In to Continue
+      </Link>
+    </div>
+  );
 }
 
 export function InputModeToggle({
@@ -281,23 +303,7 @@ export default function ResourceDocumentUpload({
   };
 
   if (!isAuthenticated) {
-    return (
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-center space-y-2.5">
-        <Lock className="w-5 h-5 text-[#2563EB] mx-auto" />
-        <div className="text-xs font-bold text-[#020617]">
-          Sign in required for private business document uploads
-        </div>
-        <p className="text-xs text-slate-600 max-w-md mx-auto">
-          Uploaded business documents are stored in private, user-isolated storage. Sign in to upload PDF, XLSX, CSV, DOCX, PNG, or JPG files for {resourceName}.
-        </p>
-        <Link
-          to="/sign-in"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700"
-        >
-          Sign In to Upload
-        </Link>
-      </div>
-    );
+    return <AuthRequiredGate resourceName={resourceName} />;
   }
 
   return (

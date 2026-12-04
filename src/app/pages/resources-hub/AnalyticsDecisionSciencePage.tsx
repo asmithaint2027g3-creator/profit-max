@@ -9,9 +9,11 @@ import {
 import { trackEvent } from '../../../lib/analytics';
 import { MATHEMATICAL_MODELS } from '../../../data/advancedAnalyticalToolsData';
 import MarketingDebtDashboard from '../../components/dashboards/MarketingDebtDashboard';
-import ResourceDocumentUpload, { InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
+import { useAuth } from '../../context/AuthContext';
+import ResourceDocumentUpload, { AuthRequiredGate, InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
 
 export default function AnalyticsDecisionSciencePage() {
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [selectedModelCategory, setSelectedModelCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -355,6 +357,10 @@ export default function AnalyticsDecisionSciencePage() {
 
                     {isExpanded && (
                       <div className="px-6 pb-6 pt-3 border-t border-slate-100 space-y-4 text-xs">
+                        {!isAuthenticated ? (
+                          <AuthRequiredGate resourceName={`Model ${m.number}: ${m.name}`} />
+                        ) : (
+                          <>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono font-bold text-slate-500 uppercase text-[10px]">
                             Input Method · Model {m.number}
@@ -416,6 +422,8 @@ export default function AnalyticsDecisionSciencePage() {
                             Executive Takeaway: {m.exampleCalculation.interpretation}
                           </div>
                         </div>
+                          </>
+                        )}
                           </>
                         )}
                       </div>

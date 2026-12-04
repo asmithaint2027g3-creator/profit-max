@@ -41,9 +41,11 @@ import {
   ToolMetadata
 } from '../../../data/toolsCalculatorsHubData';
 import { trackEvent } from '../../../lib/analytics';
-import ResourceDocumentUpload, { InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
+import { useAuth } from '../../context/AuthContext';
+import ResourceDocumentUpload, { AuthRequiredGate, InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
 
 export default function ToolsCalculatorsHubPage() {
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
   const { toolSlug } = useParams<{ toolSlug?: string }>();
   const [toolInputModes, setToolInputModes] = useState<Record<string, InputMode>>({});
@@ -457,6 +459,14 @@ export default function ToolsCalculatorsHubPage() {
       </section>
 
       {/* ── SECTION 04: CATEGORY 01 — REVENUE PERFORMANCE CALCULATORS ── */}
+      {!isAuthenticated ? (
+        <section className="py-16 bg-white border-b border-slate-200">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <AuthRequiredGate resourceName="all 9 Business Tools & Calculators" />
+          </div>
+        </section>
+      ) : (
+        <>
       <section id="revenue-performance" className="scroll-mt-24 py-20 lg:py-24 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           
@@ -1467,6 +1477,8 @@ export default function ToolsCalculatorsHubPage() {
 
         </div>
       </section>
+        </>
+      )}
 
       {/* ── SECTION 10: HOW TO USE THESE TOOLS (4-STEP PROCESS) ── */}
       <section className="py-20 lg:py-24 bg-white border-b border-slate-200">

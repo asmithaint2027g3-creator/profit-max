@@ -9,16 +9,14 @@ import {
 import { trackEvent } from '../../../lib/analytics';
 import { MATHEMATICAL_MODELS } from '../../../data/advancedAnalyticalToolsData';
 import MarketingDebtDashboard from '../../components/dashboards/MarketingDebtDashboard';
-import { useAuth } from '../../context/AuthContext';
-import ResourceDocumentUpload, { AuthRequiredGate, InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
+import { ANALYTICAL_MODEL_SCHEMAS } from '../../../lib/modelSchemas';
+import AnalyticalModelCalculator from '../../components/models/AnalyticalModelCalculator';
 
 export default function AnalyticsDecisionSciencePage() {
-  const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [selectedModelCategory, setSelectedModelCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedModelNumber, setExpandedModelNumber] = useState<string | null>('01');
-  const [modelInputModes, setModelInputModes] = useState<Record<string, InputMode>>({});
 
   useEffect(() => {
     document.title = 'Analytics & Decision Science | ProfitMachines Resources';
@@ -59,7 +57,6 @@ export default function AnalyticsDecisionSciencePage() {
     const matchesSearch =
       searchQuery === '' ||
       m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.equation.toLowerCase().includes(searchQuery.toLowerCase()) ||
       m.businessProblem.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
@@ -315,12 +312,13 @@ export default function AnalyticsDecisionSciencePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {filteredModels.map((m) => {
                 const isExpanded = expandedModelNumber === m.number;
+                const schema = ANALYTICAL_MODEL_SCHEMAS.find((s) => s.modelNumber === m.number);
                 return (
                   <div
                     key={m.number}
                     className={`rounded-2xl border transition-all ${
                       isExpanded
-                        ? 'bg-white border-blue-500 shadow-xl'
+                        ? 'md:col-span-2 bg-white border-blue-500 shadow-xl'
                         : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
                     }`}
                   >
@@ -329,22 +327,28 @@ export default function AnalyticsDecisionSciencePage() {
                       className="p-6 cursor-pointer flex items-start justify-between gap-3 select-none"
                     >
                       <div className="space-y-2 flex-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-mono font-bold text-xs flex items-center justify-center">
                             {m.number}
                           </span>
                           <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                            {m.categoryLabel}
+                            {schema?.category || m.categoryLabel}
                           </span>
+                          {schema?.enabled ? (
+                            <span className="px-2.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              Interactive Calculator
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                              Specification Review Required — Calculation Disabled
+                            </span>
+                          )}
                         </div>
                         <h3 className="text-base sm:text-lg font-bold text-slate-900 font-heading hover:text-blue-600 transition-colors">
                           {m.name}
                         </h3>
-                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-emerald-400 font-bold overflow-x-auto shadow-2xs">
-                          {m.equation}
-                        </div>
                         <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                          {m.businessProblem}
+                          {schema?.businessSummary || m.businessProblem}
                         </p>
                       </div>
 
@@ -355,77 +359,9 @@ export default function AnalyticsDecisionSciencePage() {
                       />
                     </div>
 
-                    {isExpanded && (
-                      <div className="px-6 pb-6 pt-3 border-t border-slate-100 space-y-4 text-xs">
-                        {!isAuthenticated ? (
-                          <AuthRequiredGate resourceName={`Model ${m.number}: ${m.name}`} />
-                        ) : (
-                          <>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono font-bold text-slate-500 uppercase text-[10px]">
-                            Input Method · Model {m.number}
-                          </span>
-                          <InputModeToggle
-                            compact
-                            mode={modelInputModes[m.number] || 'manual'}
-                            onChange={(next) =>
-                              setModelInputModes((prev) => ({ ...prev, [m.number]: next }))
-                            }
-                          />
-                        </div>
-
-                        {(modelInputModes[m.number] || 'manual') === 'document' ? (
-                          <ResourceDocumentUpload
-                            resourceType="model"
-                            resourceId={`model-${m.number}`}
-                            resourceName={`Model ${m.number}: ${m.name}`}
-                          />
-                        ) : (
-                          <>
-                            {/* Variables Definition */}
-                        <div className="space-y-2">
-                          <div className="font-mono font-bold text-slate-500 uppercase text-[10px]">
-                            Equation Variables & Units:
-                          </div>
-                          <div className="grid grid-cols-1 gap-1.5">
-                            {m.variables.map((v, vIdx) => (
-                              <div key={vIdx} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 text-[11px]">
-                                <div>
-                                  <span className="font-mono font-bold text-blue-700">{v.symbol}</span>
-                                  <span className="text-slate-800 font-semibold"> · {v.name}: </span>
-                                  <span className="text-slate-600">{v.description}</span>
-                                </div>
-                                <span className="font-mono text-slate-500 font-bold shrink-0">{v.unit}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Step by Step Calculation */}
-                        <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200 space-y-2">
-                          <div className="font-mono font-bold text-emerald-800 uppercase text-[10px]">
-                            Example Calculation & Operational Step-Through:
-                          </div>
-                          <div className="space-y-1 text-slate-700 font-mono text-[11px]">
-                            {m.exampleCalculation.steps.map((st, stIdx) => (
-                              <div key={stIdx} className="flex items-start gap-1.5">
-                                <span className="text-slate-400">[{stIdx + 1}]</span>
-                                <span>{st}</span>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
-                            <span className="font-bold text-slate-900 font-heading">Result:</span>
-                            <span className="font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">{m.exampleCalculation.result}</span>
-                          </div>
-                          <div className="text-[11px] text-slate-600 italic">
-                            Executive Takeaway: {m.exampleCalculation.interpretation}
-                          </div>
-                        </div>
-                          </>
-                        )}
-                          </>
-                        )}
+                    {isExpanded && schema && (
+                      <div className="px-6 pb-6 pt-4 border-t border-slate-100">
+                        <AnalyticalModelCalculator schema={schema} />
                       </div>
                     )}
                   </div>

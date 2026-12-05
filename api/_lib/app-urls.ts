@@ -7,13 +7,13 @@ export const DEFAULT_APP_URLS: Record<AppClientId, string> = {
     process.env.DIGITAL_PRESENCE_URL || 'https://profit-max-delta.vercel.app'
   ).replace(/\/+$/, ''),
   admin: (
-    process.env.ADMIN_APP_URL || 'https://profit-max-delta-admin.vercel.app'
+    process.env.ADMIN_APP_URL || 'https://profit-max-admin.vercel.app'
   ).replace(/\/+$/, ''),
   tools: (
-    process.env.TOOLS_APP_URL || 'https://profit-max-delta-tools.vercel.app'
+    process.env.TOOLS_APP_URL || 'https://profit-max-tools.vercel.app'
   ).replace(/\/+$/, ''),
   analytics: (
-    process.env.ANALYTICS_APP_URL || 'https://profit-max-delta-analytics.vercel.app'
+    process.env.ANALYTICS_APP_URL || 'https://profit-max-analytics.vercel.app'
   ).replace(/\/+$/, ''),
 };
 

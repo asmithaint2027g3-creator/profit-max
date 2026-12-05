@@ -185,7 +185,7 @@ export function AnalyticsDashboard({ user, role, entitlements, appUrls }: Props)
         <div className="flex items-center gap-3 text-xs">
           {entitlements.toolsAccess && (
             <a
-              href={appUrls.tools || 'https://profit-max-delta-tools.vercel.app'}
+              href={appUrls.tools || 'https://profit-max-tools.vercel.app'}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-[#2563EB] font-semibold hover:bg-blue-100"

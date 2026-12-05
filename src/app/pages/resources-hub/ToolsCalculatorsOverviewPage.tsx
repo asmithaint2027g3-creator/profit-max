@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 const TOOLS_APP_URL =
-  (import.meta as any).env?.VITE_TOOLS_APP_URL || 'https://profit-max-delta-tools.vercel.app';
+  (import.meta as any).env?.VITE_TOOLS_APP_URL || 'https://profit-max-tools.vercel.app';
 
 interface ToolProductCard {
   id: string;
@@ -255,7 +255,7 @@ export default function ToolsCalculatorsOverviewPage() {
                     <div className="text-[11px] uppercase tracking-wider text-blue-400 font-semibold">
                       Tools Application Overview
                     </div>
-                    <div className="text-sm font-bold mt-0.5">profit-max-delta-tools.vercel.app</div>
+                    <div className="text-sm font-bold mt-0.5">profit-max-tools.vercel.app</div>
                   </div>
                   <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
                     9 Live Suites

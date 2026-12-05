@@ -46,23 +46,23 @@ function createMockRes() {
 }
 
 async function runTests() {
-  // 1. Proposed Vercel deployment URLs & allowlist
+  // 1. Actual Vercel deployment URLs & allowlist
   assert.equal(DEFAULT_APP_URLS.digital_presence, 'https://profit-max-delta.vercel.app');
-  assert.equal(DEFAULT_APP_URLS.admin, 'https://profit-max-delta-admin.vercel.app');
-  assert.equal(DEFAULT_APP_URLS.tools, 'https://profit-max-delta-tools.vercel.app');
-  assert.equal(DEFAULT_APP_URLS.analytics, 'https://profit-max-delta-analytics.vercel.app');
+  assert.equal(DEFAULT_APP_URLS.admin, 'https://profit-max-admin.vercel.app');
+  assert.equal(DEFAULT_APP_URLS.tools, 'https://profit-max-tools.vercel.app');
+  assert.equal(DEFAULT_APP_URLS.analytics, 'https://profit-max-analytics.vercel.app');
 
   const origins = getAllowedAppOrigins();
-  assert.ok(origins.has('https://profit-max-delta-admin.vercel.app'));
-  assert.ok(origins.has('https://profit-max-delta-tools.vercel.app'));
-  assert.ok(origins.has('https://profit-max-delta-analytics.vercel.app'));
+  assert.ok(origins.has('https://profit-max-admin.vercel.app'));
+  assert.ok(origins.has('https://profit-max-tools.vercel.app'));
+  assert.ok(origins.has('https://profit-max-analytics.vercel.app'));
 
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-delta-admin.vercel.app/auth/callback', 'admin'),
+    isAllowedRedirectUri('https://profit-max-admin.vercel.app/auth/callback', 'admin'),
     true
   );
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-delta-tools.vercel.app/auth/callback', 'admin'),
+    isAllowedRedirectUri('https://profit-max-tools.vercel.app/auth/callback', 'admin'),
     false,
     'Tools redirect URI must not be accepted for admin client_id'
   );
@@ -136,15 +136,15 @@ async function runTests() {
   assert.equal(unauthCalc.getStatus(), 401, 'Direct /api/calculator must reject unauthenticated requests');
 
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-delta-tools.vercel.app/auth/callback', 'tools'),
+    isAllowedRedirectUri('https://profit-max-tools.vercel.app/auth/callback', 'tools'),
     true
   );
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-delta-analytics.vercel.app/auth/callback', 'analytics'),
+    isAllowedRedirectUri('https://profit-max-analytics.vercel.app/auth/callback', 'analytics'),
     true
   );
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-delta-analytics.vercel.app/auth/callback', 'tools'),
+    isAllowedRedirectUri('https://profit-max-analytics.vercel.app/auth/callback', 'tools'),
     false,
     'Analytics redirect URI must not be accepted for tools client_id'
   );

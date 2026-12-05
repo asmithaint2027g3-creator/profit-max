@@ -3976,6 +3976,7 @@ export default function Navigation() {
                                 key={menu.id}
                                 className="relative h-full flex items-center shrink-0"
                                 onMouseEnter={hasSubNav ? () => handleMenuMouseEnter(menu.id) : undefined}
+                                onMouseLeave={hasSubNav ? handleMenuMouseLeave : undefined}
                             >
                                 <div
                                     className={`flex items-center rounded-xl text-xs xl:text-[12.5px] 2xl:text-sm font-semibold tracking-tight transition-all duration-150 whitespace-nowrap shrink-0 ${
@@ -4163,22 +4164,25 @@ export default function Navigation() {
                 return (
                     <div
                         className="hidden xl:block fixed left-0 right-0 top-16 lg:top-[72px] z-40 transition-all duration-200 animate-in fade-in slide-in-from-top-2"
-                        onMouseEnter={() => {
-                            if (closeTimeoutRef.current) {
-                                clearTimeout(closeTimeoutRef.current);
-                                closeTimeoutRef.current = null;
-                            }
-                        }}
-                        onMouseLeave={handleMenuMouseLeave}
                     >
-                        {/* Backdrop click dismisser */}
+                        {/* Backdrop click & hover-out dismisser */}
                         <div
                             className="fixed inset-0 bg-slate-900/20 backdrop-blur-2xs -z-10"
+                            onMouseEnter={handleMenuMouseLeave}
                             onClick={() => setActiveMenuId(null)}
                         />
 
                         {/* Unified Compact Mega-Menu Container (ProfitMachines Slate/Blue Palette - ZERO EXCESS WHITESPACE) */}
-                        <div className={`${isThreeZoneMenu ? 'max-w-[1360px]' : 'max-w-[1220px]'} mx-auto px-4 sm:px-6 lg:px-8 pt-1`}>
+                        <div
+                            className={`${isThreeZoneMenu ? 'max-w-[1360px]' : 'max-w-[1220px]'} mx-auto px-4 sm:px-6 lg:px-8 pt-1`}
+                            onMouseEnter={() => {
+                                if (closeTimeoutRef.current) {
+                                    clearTimeout(closeTimeoutRef.current);
+                                    closeTimeoutRef.current = null;
+                                }
+                            }}
+                            onMouseLeave={handleMenuMouseLeave}
+                        >
                             <div className="bg-white rounded-2xl shadow-xl border border-slate-200/90 ring-1 ring-slate-900/5 overflow-hidden flex flex-col">
                                 <div className="flex flex-col lg:flex-row items-stretch">
                                     {/* ── ZONE 1: LEFT CATEGORY NAVIGATION ── */}

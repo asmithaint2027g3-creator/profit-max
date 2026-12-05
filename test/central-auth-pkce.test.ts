@@ -232,6 +232,31 @@ async function runTests() {
   });
   assert.deepEqual(suspendedSuper, { adminAccess: false, toolsAccess: false, analyticsAccess: false });
 
+  // 7. App intent routing hints strictly bounded by backend entitlements
+  const dualRequestedTools = resolvePostLoginDestination(
+    'USER',
+    { adminAccess: false, toolsAccess: true, analyticsAccess: true },
+    undefined,
+    'tools'
+  );
+  assert.equal(dualRequestedTools.url, 'https://profit-max-tools.vercel.app');
+
+  const dualRequestedAnalytics = resolvePostLoginDestination(
+    'USER',
+    { adminAccess: false, toolsAccess: true, analyticsAccess: true },
+    undefined,
+    'analytics'
+  );
+  assert.equal(dualRequestedAnalytics.url, 'https://profit-max-analytics.vercel.app');
+
+  const unauthorizedRequestedAnalytics = resolvePostLoginDestination(
+    'USER',
+    { adminAccess: false, toolsAccess: true, analyticsAccess: false },
+    undefined,
+    'analytics'
+  );
+  assert.equal(unauthorizedRequestedAnalytics.targetType, 'access_denied');
+
   console.log('=== ALL CENTRAL AUTH & PKCE TESTS PASSED ===');
 }
 

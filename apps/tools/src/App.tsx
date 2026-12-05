@@ -58,8 +58,13 @@ function ToolsRouterRoot() {
   const [session, setSession] = useState<SessionState | null>(null);
 
   useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const toolParam = sp.get('tool');
+    if (toolParam) {
+      sessionStorage.setItem('pm_tools_target_tool', toolParam);
+    }
     fetchSession().then((s) => {
-      if (!s.authenticated && new URLSearchParams(window.location.search).get('sso') === '1') {
+      if (!s.authenticated && sp.get('sso') === '1') {
         startPkceLogin();
         return;
       }

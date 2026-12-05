@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Calculator,
   Gauge,
@@ -45,11 +45,29 @@ import { useAuth } from '../../context/AuthContext';
 import ResourceDocumentUpload, { AuthRequiredGate, InputMode, InputModeToggle } from '../../components/documents/ResourceDocumentUpload';
 
 export default function ToolsCalculatorsHubPage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, entitlements, appUrls } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const { toolSlug } = useParams<{ toolSlug?: string }>();
   const [toolInputModes, setToolInputModes] = useState<Record<string, InputMode>>({});
   const [activeAnchor, setActiveAnchor] = useState('revenue-performance');
+
+  const handleOpenInteractiveTool = (idx: number) => {
+    const toolId = `tool-0${idx + 1}`;
+    if (!isAuthenticated) {
+      navigate(`/sign-in?app=tools&item=${toolId}`);
+      return;
+    }
+    if (entitlements.toolsAccess) {
+      const base =
+        appUrls?.tools ||
+        (import.meta as any).env?.VITE_TOOLS_APP_URL ||
+        'https://profit-max-tools.vercel.app';
+      window.location.href = `${base}?sso=1&tool=${toolId}`;
+      return;
+    }
+    navigate('/workspace?denied=tools');
+  };
 
   // Interactive Tools State
   // ── TOOL 01: REVENUE CALCULATOR STATE ──
@@ -410,7 +428,7 @@ export default function ToolsCalculatorsHubPage() {
               return (
                 <div
                   key={tool.id}
-                  onClick={() => scrollToAnchor(tool.categoryAnchor)}
+                  onClick={() => handleOpenInteractiveTool(idx)}
                   className="p-6 rounded-3xl bg-white border border-slate-200/90 hover:border-blue-400 hover:shadow-xl hover:shadow-blue-900/5 transition-all flex flex-col justify-between group cursor-pointer relative overflow-hidden"
                 >
                   <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600" />
@@ -462,7 +480,10 @@ export default function ToolsCalculatorsHubPage() {
       {!isAuthenticated ? (
         <section className="py-16 bg-white border-b border-slate-200">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <AuthRequiredGate resourceName="all 9 Business Tools & Calculators" />
+            <AuthRequiredGate
+              resourceName="all 9 Business Tools & Calculators"
+              appIntent="tools"
+            />
           </div>
         </section>
       ) : (

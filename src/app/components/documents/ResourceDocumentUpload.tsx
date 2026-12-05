@@ -57,9 +57,19 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function AuthRequiredGate({ resourceName }: { resourceName: string }) {
+export function AuthRequiredGate({
+  resourceName,
+  appIntent,
+  itemId,
+}: {
+  resourceName: string;
+  appIntent?: 'tools' | 'analytics';
+  itemId?: string;
+}) {
   const location = useLocation();
-  const redirectTarget = encodeURIComponent(`${location.pathname}${location.hash || ''}`);
+  const signInHref = appIntent
+    ? `/sign-in?app=${appIntent}${itemId ? `&item=${encodeURIComponent(itemId)}` : ''}`
+    : `/sign-in?redirect=${encodeURIComponent(`${location.pathname}${location.hash || ''}`)}`;
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center space-y-2.5">
       <Lock className="w-5 h-5 text-[#2563EB] mx-auto" />
@@ -67,10 +77,10 @@ export function AuthRequiredGate({ resourceName }: { resourceName: string }) {
         Sign in required to access {resourceName}
       </div>
       <p className="text-xs text-slate-600 max-w-md mx-auto">
-        Both Manual Input calculations and private Business Document uploads require an authenticated ProfitMachines account.
+        Both Manual Input calculations and private Business Document uploads require an authenticated ProfitMachines account with assigned application access.
       </p>
       <Link
-        to={`/sign-in?redirect=${redirectTarget}`}
+        to={signInHref}
         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700"
       >
         Sign In to Continue

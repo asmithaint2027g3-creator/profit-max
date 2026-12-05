@@ -84,7 +84,8 @@ export interface PostLoginDestination {
 export function resolvePostLoginDestination(
   role: PlatformRole,
   entitlements: AppEntitlements,
-  appUrls: Record<AppClientId, string> = DEFAULT_APP_URLS
+  appUrls: Record<AppClientId, string> = DEFAULT_APP_URLS,
+  requestedApp?: AppClientId | null
 ): PostLoginDestination {
   const isAdminRole =
     role === 'SUPER_ADMIN' ||
@@ -93,6 +94,20 @@ export function resolvePostLoginDestination(
     role === 'SALES_MANAGER' ||
     role === 'CONTENT_MANAGER' ||
     role === 'ANALYST';
+
+  // If user explicitly requested a specific satellite app and holds its entitlement, honor it
+  if (requestedApp === 'tools') {
+    if (entitlements.toolsAccess) {
+      return { targetType: 'external_app', clientId: 'tools', url: appUrls.tools };
+    }
+    return { targetType: 'access_denied', clientId: 'tools', url: '/workspace?denied=tools' };
+  }
+  if (requestedApp === 'analytics') {
+    if (entitlements.analyticsAccess) {
+      return { targetType: 'external_app', clientId: 'analytics', url: appUrls.analytics };
+    }
+    return { targetType: 'access_denied', clientId: 'analytics', url: '/workspace?denied=analytics' };
+  }
 
   if (isAdminRole && entitlements.adminAccess) {
     return { targetType: 'external_app', clientId: 'admin', url: appUrls.admin };

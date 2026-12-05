@@ -60,8 +60,13 @@ function AnalyticsRouterRoot() {
   const [session, setSession] = useState<SessionState | null>(null);
 
   useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const modelParam = sp.get('model');
+    if (modelParam) {
+      sessionStorage.setItem('pm_analytics_target_model', modelParam.padStart(2, '0'));
+    }
     fetchSession().then((s) => {
-      if (!s.authenticated && new URLSearchParams(window.location.search).get('sso') === '1') {
+      if (!s.authenticated && sp.get('sso') === '1') {
         startPkceLogin();
         return;
       }

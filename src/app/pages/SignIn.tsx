@@ -22,7 +22,7 @@ import { trackEvent } from '../../lib/analytics';
 export default function SignIn() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated, postLoginDestination, resetPassword } = useAuth();
+  const { login, isAuthenticated, entitlements, appUrls, postLoginDestination, resetPassword } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -42,6 +42,8 @@ export default function SignIn() {
   // Read redirect destination or PKCE SSO parameters
   const searchParams = new URLSearchParams(location.search);
   const explicitRedirect = searchParams.get('redirect');
+  const appIntent = searchParams.get('app') as 'tools' | 'analytics' | null;
+  const itemParam = searchParams.get('item');
   const pkceClientId = searchParams.get('client_id');
   const pkceRedirectUri = searchParams.get('redirect_uri');
   const pkceChallenge = searchParams.get('code_challenge');
@@ -59,7 +61,30 @@ export default function SignIn() {
   };
 
   const navigateByEntitlements = React.useCallback(
-    (dest: { targetType: string; url: string } | null | undefined) => {
+    (
+      dest: { targetType: string; url: string } | null | undefined,
+      userEnts = entitlements,
+      urls = appUrls
+    ) => {
+      if (appIntent === 'tools') {
+        if (userEnts.toolsAccess) {
+          const base = urls.tools || 'https://profit-max-tools.vercel.app';
+          window.location.href = `${base}?sso=1${itemParam ? `&tool=${encodeURIComponent(itemParam)}` : ''}`;
+          return;
+        }
+        navigate('/workspace?denied=tools', { replace: true });
+        return;
+      }
+      if (appIntent === 'analytics') {
+        if (userEnts.analyticsAccess) {
+          const base = urls.analytics || 'https://profit-max-analytics.vercel.app';
+          window.location.href = `${base}?sso=1${itemParam ? `&model=${encodeURIComponent(itemParam)}` : ''}`;
+          return;
+        }
+        navigate('/workspace?denied=analytics', { replace: true });
+        return;
+      }
+
       if (dest?.targetType === 'external_app' && dest.url) {
         window.location.href = `${dest.url}?sso=1`;
         return;
@@ -70,7 +95,7 @@ export default function SignIn() {
       }
       navigate('/workspace', { replace: true });
     },
-    [explicitRedirect, navigate]
+    [appIntent, itemParam, entitlements, appUrls, explicitRedirect, navigate]
   );
 
   const completePkceAuthorize = React.useCallback(async () => {
@@ -137,7 +162,11 @@ export default function SignIn() {
         await completePkceAuthorize();
         return;
       }
-      navigateByEntitlements(loggedIn?.postLoginDestination);
+      navigateByEntitlements(
+        loggedIn?.postLoginDestination,
+        loggedIn?.entitlements || entitlements,
+        loggedIn?.appUrls || appUrls
+      );
     } catch (err: any) {
       console.error('Sign In error:', err);
       setError(err.message || 'Invalid User ID/Email or Password. Please verify your credentials.');

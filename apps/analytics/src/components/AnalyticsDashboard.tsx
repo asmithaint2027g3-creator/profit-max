@@ -60,7 +60,16 @@ const CATEGORIES = [
 ];
 
 export function AnalyticsDashboard({ user, role, entitlements, appUrls }: Props) {
-  const [selectedModelNumber, setSelectedModelNumber] = useState<string>('01');
+  const [selectedModelNumber, setSelectedModelNumber] = useState<string>(() => {
+    const sp = new URLSearchParams(window.location.search).get('model');
+    const stored = sessionStorage.getItem('pm_analytics_target_model');
+    const candidate = (sp || stored || '').padStart(2, '0');
+    if (stored) sessionStorage.removeItem('pm_analytics_target_model');
+    if (candidate && ANALYTICAL_MODEL_SCHEMAS.some((m) => m.modelNumber === candidate)) {
+      return candidate;
+    }
+    return '01';
+  });
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
 

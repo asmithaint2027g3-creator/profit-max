@@ -26,7 +26,14 @@ interface Props {
 }
 
 export function ToolsDashboard({ user, role, entitlements, appUrls }: Props) {
-  const [selectedToolId, setSelectedToolId] = useState<string>(VERIFIED_TOOLS[0].id);
+  const [selectedToolId, setSelectedToolId] = useState<string>(() => {
+    const sp = new URLSearchParams(window.location.search).get('tool');
+    const stored = sessionStorage.getItem('pm_tools_target_tool');
+    const candidate = sp || stored;
+    if (stored) sessionStorage.removeItem('pm_tools_target_tool');
+    if (candidate && VERIFIED_TOOLS.some((t) => t.id === candidate)) return candidate;
+    return VERIFIED_TOOLS[0].id;
+  });
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [inputsByTool, setInputsByTool] = useState<Record<string, Record<string, number>>>(() => {

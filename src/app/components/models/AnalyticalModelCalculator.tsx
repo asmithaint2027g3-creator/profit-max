@@ -87,7 +87,7 @@ function buildApiPayload(schema: ModelUiSchema, rawInputs: Record<string, any>):
 }
 
 export default function AnalyticalModelCalculator({ schema }: { schema: ModelUiSchema }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, entitlements, appUrls } = useAuth();
   const [inputMode, setInputMode] = useState<InputMode>('manual');
   const [inputs, setInputs] = useState<Record<string, any>>(() =>
     JSON.parse(JSON.stringify(schema.defaultInputs || {}))
@@ -113,7 +113,37 @@ export default function AnalyticalModelCalculator({ schema }: { schema: ModelUiS
   }
 
   if (!isAuthenticated) {
-    return <AuthRequiredGate resourceName={`Model ${schema.modelNumber}: ${schema.name}`} />;
+    return (
+      <AuthRequiredGate
+        resourceName={`Model ${schema.modelNumber}: ${schema.name}`}
+        appIntent="analytics"
+        itemId={schema.modelNumber}
+      />
+    );
+  }
+
+  const analyticsAppBase =
+    appUrls?.analytics ||
+    (import.meta as any).env?.VITE_ANALYTICS_APP_URL ||
+    'https://profit-max-analytics.vercel.app';
+
+  if (!entitlements.analyticsAccess) {
+    return (
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-center space-y-2">
+        <div className="text-xs sm:text-sm font-bold text-[#020617]">
+          Analytics Permission Required for Model {schema.modelNumber}: {schema.name}
+        </div>
+        <p className="text-xs text-slate-700 max-w-md mx-auto">
+          Your account does not currently have assigned <code>analytics_access</code> permission.
+        </p>
+        <a
+          href="/workspace?denied=analytics"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+        >
+          View Account Access
+        </a>
+      </div>
+    );
   }
 
   const handleCalculate = async () => {

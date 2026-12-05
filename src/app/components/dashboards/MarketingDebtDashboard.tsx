@@ -213,7 +213,10 @@ export default function MarketingDebtDashboard() {
       {/* ── INTERACTIVE CONTROLS COCKPIT ── */}
       {!isAuthenticated ? (
         <div className="p-6 bg-slate-50/90 border-b border-blue-100/80">
-          <AuthRequiredGate resourceName="Marketing Debt -> Revenue Gap Interactive Scenario Controls" />
+          <AuthRequiredGate
+          resourceName="Marketing Debt -> Revenue Gap Interactive Scenario Controls"
+          appIntent="analytics"
+        />
         </div>
       ) : (
       <div className="p-5 sm:p-6 bg-slate-50/90 border-b border-blue-100/80">

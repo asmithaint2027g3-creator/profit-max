@@ -15,6 +15,7 @@ import ResourceDocumentUpload from '../components/documents/ResourceDocumentUplo
 
 export default function Workspace() {
   const { user, role, entitlements, appUrls } = useAuth();
+  const deniedApp = new URLSearchParams(window.location.search).get('denied');
 
   useEffect(() => {
     document.title = 'Enterprise Workspace | ProfitMachines';
@@ -59,6 +60,14 @@ export default function Workspace() {
             </p>
           </div>
         </div>
+
+        {/* Access Denied Notice for Requested Unpermitted Application */}
+        {deniedApp && (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900">
+            <strong>Access Denied:</strong> Your account does not currently have assigned{' '}
+            <code>{deniedApp === 'tools' ? 'tools_access' : 'analytics_access'}</code> permission. Only your authorized applications are shown below.
+          </div>
+        )}
 
         {/* Authorized Applications Launcher */}
         {authorizedApps.length > 0 ? (

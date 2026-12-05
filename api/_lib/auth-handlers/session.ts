@@ -7,7 +7,7 @@ import {
   resolveAuthoritativeRole,
 } from '../rbac.js';
 import { applyCorsHeaders, DEFAULT_APP_URLS } from '../app-urls.js';
-import { getUserEntitlements } from '../app-entitlements.js';
+import { getUserEntitlements, resolvePostLoginDestination } from '../app-entitlements.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'GET, OPTIONS');
@@ -27,7 +27,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { context } = auth;
   const role = await resolveAuthoritativeRole(context);
   const entitlements = await getUserEntitlements(context.userId, role);
-  const redirectTo = getRedirectPathForRole(role);
+  const postLoginDestination = resolvePostLoginDestination(role, entitlements, DEFAULT_APP_URLS);
+  const redirectTo = postLoginDestination.url;
   const permissions = ROLE_PERMISSION_DEFAULTS[role] || [];
   const now = new Date().toISOString();
 
@@ -36,6 +37,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   return res.status(200).json({
     authenticated: true,
     redirectTo,
+    postLoginDestination,
     permissions,
     entitlements,
     appUrls: DEFAULT_APP_URLS,

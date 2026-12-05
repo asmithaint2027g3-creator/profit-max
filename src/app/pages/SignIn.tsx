@@ -22,7 +22,7 @@ import { trackEvent } from '../../lib/analytics';
 export default function SignIn() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated, isAdmin, resetPassword } = useAuth();
+  const { login, isAuthenticated, postLoginDestination, resetPassword } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -49,8 +49,29 @@ export default function SignIn() {
   const pkceState = searchParams.get('state');
   const isPkceRequest = Boolean(pkceClientId && pkceRedirectUri && pkceChallenge);
 
-  const defaultDestination = isAdmin ? '/admin' : '/workspace';
-  const redirectUrl = explicitRedirect || defaultDestination;
+  const isLegacyCalculatorOrAnalyticsRedirect = (url: string | null): boolean => {
+    if (!url) return false;
+    return (
+      url.includes('/resources-hub/tools-calculators') ||
+      url.includes('/resources-hub/analytics-decision-science') ||
+      url.includes('/sales-calculators')
+    );
+  };
+
+  const navigateByEntitlements = React.useCallback(
+    (dest: { targetType: string; url: string } | null | undefined) => {
+      if (dest?.targetType === 'external_app' && dest.url) {
+        window.location.href = `${dest.url}?sso=1`;
+        return;
+      }
+      if (explicitRedirect && !isLegacyCalculatorOrAnalyticsRedirect(explicitRedirect)) {
+        navigate(explicitRedirect, { replace: true });
+        return;
+      }
+      navigate('/workspace', { replace: true });
+    },
+    [explicitRedirect, navigate]
+  );
 
   const completePkceAuthorize = React.useCallback(async () => {
     if (!isPkceRequest) return;
@@ -88,10 +109,10 @@ export default function SignIn() {
       if (isPkceRequest) {
         completePkceAuthorize();
       } else {
-        navigate(redirectUrl, { replace: true });
+        navigateByEntitlements(postLoginDestination);
       }
     }
-  }, [isAuthenticated, isPkceRequest, completePkceAuthorize, navigate, redirectUrl]);
+  }, [isAuthenticated, isPkceRequest, completePkceAuthorize, navigateByEntitlements, postLoginDestination]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,16 +131,13 @@ export default function SignIn() {
     trackEvent({ eventName: 'LOGIN_ATTEMPT', category: 'AUTH' });
 
     try {
-      const loggedIn = await login(identifier, password);
+      const loggedIn = (await login(identifier, password)) as any;
       trackEvent({ eventName: 'LOGIN_SUCCESS', category: 'AUTH' });
       if (isPkceRequest) {
         await completePkceAuthorize();
         return;
       }
-      const role = (loggedIn.role || 'USER').toUpperCase();
-      const isRoleAdmin = ['SUPER_ADMIN', 'ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST'].includes(role);
-      const dest = explicitRedirect || (isRoleAdmin ? '/admin' : '/workspace');
-      navigate(dest, { replace: true });
+      navigateByEntitlements(loggedIn?.postLoginDestination);
     } catch (err: any) {
       console.error('Sign In error:', err);
       setError(err.message || 'Invalid User ID/Email or Password. Please verify your credentials.');

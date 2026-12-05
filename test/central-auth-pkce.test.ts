@@ -7,6 +7,8 @@ import {
 import {
   deriveDefaultEntitlementsForRole,
   hasEntitlement,
+  resolveEntitlementsFromRows,
+  resolvePostLoginDestination,
 } from '../api/_lib/app-entitlements.js';
 import {
   computeS256Challenge,
@@ -159,6 +161,76 @@ async function runTests() {
     unauthModelsGet.res
   );
   assert.equal(unauthModelsGet.getStatus(), 401, 'Direct GET /api/models must reject unauthenticated requests');
+
+  // 5. Post-login destination resolver across all 5 user scenarios
+  const toolsOnlyDest = resolvePostLoginDestination('USER', {
+    adminAccess: false,
+    toolsAccess: true,
+    analyticsAccess: false,
+  });
+  assert.equal(toolsOnlyDest.targetType, 'external_app');
+  assert.equal(toolsOnlyDest.url, 'https://profit-max-tools.vercel.app');
+
+  const analyticsOnlyDest = resolvePostLoginDestination('USER', {
+    adminAccess: false,
+    toolsAccess: false,
+    analyticsAccess: true,
+  });
+  assert.equal(analyticsOnlyDest.targetType, 'external_app');
+  assert.equal(analyticsOnlyDest.url, 'https://profit-max-analytics.vercel.app');
+
+  const dualDest = resolvePostLoginDestination('USER', {
+    adminAccess: false,
+    toolsAccess: true,
+    analyticsAccess: true,
+  });
+  assert.equal(dualDest.targetType, 'launcher');
+  assert.equal(dualDest.url, '/workspace');
+
+  const adminDest = resolvePostLoginDestination('ADMIN', {
+    adminAccess: true,
+    toolsAccess: false,
+    analyticsAccess: false,
+  });
+  assert.equal(adminDest.targetType, 'external_app');
+  assert.equal(adminDest.url, 'https://profit-max-admin.vercel.app');
+
+  const noPermDest = resolvePostLoginDestination('USER', {
+    adminAccess: false,
+    toolsAccess: false,
+    analyticsAccess: false,
+  });
+  assert.equal(noPermDest.targetType, 'access_denied');
+
+  // 6. Least-privilege role defaults & explicit revocation precedence
+  for (const r of ['ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST', 'USER'] as const) {
+    const def = deriveDefaultEntitlementsForRole(r);
+    assert.deepEqual(def, { adminAccess: false, toolsAccess: false, analyticsAccess: false }, `${r} must not receive automatic access`);
+  }
+
+  // Revocation on platform_users when application_permissions is unavailable
+  const revokedAdmin = resolveEntitlementsFromRows({
+    role: 'ADMIN',
+    permRow: null,
+    userRow: { admin_access: false, tools_access: false, analytics_access: false, account_status: 'Active' },
+  });
+  assert.equal(revokedAdmin.adminAccess, false, 'Revoked ADMIN must not regain adminAccess via role fallback');
+
+  // Explicit grant on platform_users
+  const grantedAdmin = resolveEntitlementsFromRows({
+    role: 'ADMIN',
+    permRow: null,
+    userRow: { admin_access: true, tools_access: false, analytics_access: false, account_status: 'Active' },
+  });
+  assert.equal(grantedAdmin.adminAccess, true);
+
+  // Suspended account revokes all access even for SUPER_ADMIN
+  const suspendedSuper = resolveEntitlementsFromRows({
+    role: 'SUPER_ADMIN',
+    permRow: { admin_access: true, tools_access: true, analytics_access: true },
+    userRow: { admin_access: true, tools_access: true, analytics_access: true, account_status: 'Suspended' },
+  });
+  assert.deepEqual(suspendedSuper, { adminAccess: false, toolsAccess: false, analyticsAccess: false });
 
   console.log('=== ALL CENTRAL AUTH & PKCE TESTS PASSED ===');
 }

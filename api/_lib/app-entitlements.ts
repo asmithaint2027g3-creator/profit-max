@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { authenticateRequest, AuthenticatedContext } from './auth-middleware.js';
+import { AppClientId, DEFAULT_APP_URLS } from './app-urls.js';
 import { isSupabaseConfigured, sbSelect } from './supabase-admin.js';
 import { normalizeRole, PlatformRole } from './rbac.js';
 
@@ -12,35 +13,18 @@ export interface AppEntitlements {
 export type RequiredApp = 'admin' | 'tools' | 'analytics';
 
 export function deriveDefaultEntitlementsForRole(role: PlatformRole): AppEntitlements {
-  if (
-    role === 'SUPER_ADMIN' ||
-    role === 'ADMIN' ||
-    role === 'OPERATIONS_MANAGER' ||
-    role === 'SALES_MANAGER' ||
-    role === 'CONTENT_MANAGER' ||
-    role === 'ANALYST'
-  ) {
+  if (role === 'SUPER_ADMIN') {
     return { adminAccess: true, toolsAccess: false, analyticsAccess: false };
   }
   return { adminAccess: false, toolsAccess: false, analyticsAccess: false };
 }
 
-export async function getUserEntitlements(
-  userId: string,
-  role: PlatformRole
-): Promise<AppEntitlements> {
-  const defaults = deriveDefaultEntitlementsForRole(role);
-  if (!isSupabaseConfigured()) {
-    return defaults;
-  }
-
-  const [permRes, userRes] = await Promise.all([
-    sbSelect<any[]>('application_permissions', `?user_id=eq.${encodeURIComponent(userId)}&limit=1`),
-    sbSelect<any[]>('platform_users', `?user_id=eq.${encodeURIComponent(userId)}&select=admin_access,tools_access,analytics_access,account_status&limit=1`),
-  ]);
-
-  const permRow = Array.isArray(permRes.data) && permRes.data[0] ? permRes.data[0] : null;
-  const userRow = Array.isArray(userRes.data) && userRes.data[0] ? userRes.data[0] : null;
+export function resolveEntitlementsFromRows(params: {
+  role: PlatformRole;
+  permRow: Record<string, any> | null;
+  userRow: Record<string, any> | null;
+}): AppEntitlements {
+  const { role, permRow, userRow } = params;
 
   if (userRow && userRow.account_status && userRow.account_status !== 'Active') {
     return { adminAccess: false, toolsAccess: false, analyticsAccess: false };
@@ -62,7 +46,26 @@ export async function getUserEntitlements(
     };
   }
 
-  return defaults;
+  return deriveDefaultEntitlementsForRole(role);
+}
+
+export async function getUserEntitlements(
+  userId: string,
+  role: PlatformRole
+): Promise<AppEntitlements> {
+  if (!isSupabaseConfigured()) {
+    return deriveDefaultEntitlementsForRole(role);
+  }
+
+  const [permRes, userRes] = await Promise.all([
+    sbSelect<any[]>('application_permissions', `?user_id=eq.${encodeURIComponent(userId)}&limit=1`),
+    sbSelect<any[]>('platform_users', `?user_id=eq.${encodeURIComponent(userId)}&select=admin_access,tools_access,analytics_access,account_status&limit=1`),
+  ]);
+
+  const permRow = permRes.ok && Array.isArray(permRes.data) && permRes.data[0] ? permRes.data[0] : null;
+  const userRow = userRes.ok && Array.isArray(userRes.data) && userRes.data[0] ? userRes.data[0] : null;
+
+  return resolveEntitlementsFromRows({ role, permRow, userRow });
 }
 
 export function hasEntitlement(entitlements: AppEntitlements, app: RequiredApp): boolean {
@@ -70,6 +73,40 @@ export function hasEntitlement(entitlements: AppEntitlements, app: RequiredApp):
   if (app === 'tools') return entitlements.toolsAccess;
   if (app === 'analytics') return entitlements.analyticsAccess;
   return false;
+}
+
+export interface PostLoginDestination {
+  targetType: 'external_app' | 'launcher' | 'access_denied';
+  clientId: AppClientId;
+  url: string;
+}
+
+export function resolvePostLoginDestination(
+  role: PlatformRole,
+  entitlements: AppEntitlements,
+  appUrls: Record<AppClientId, string> = DEFAULT_APP_URLS
+): PostLoginDestination {
+  const isAdminRole =
+    role === 'SUPER_ADMIN' ||
+    role === 'ADMIN' ||
+    role === 'OPERATIONS_MANAGER' ||
+    role === 'SALES_MANAGER' ||
+    role === 'CONTENT_MANAGER' ||
+    role === 'ANALYST';
+
+  if (isAdminRole && entitlements.adminAccess) {
+    return { targetType: 'external_app', clientId: 'admin', url: appUrls.admin };
+  }
+  if (entitlements.toolsAccess && entitlements.analyticsAccess) {
+    return { targetType: 'launcher', clientId: 'digital_presence', url: '/workspace' };
+  }
+  if (entitlements.toolsAccess) {
+    return { targetType: 'external_app', clientId: 'tools', url: appUrls.tools };
+  }
+  if (entitlements.analyticsAccess) {
+    return { targetType: 'external_app', clientId: 'analytics', url: appUrls.analytics };
+  }
+  return { targetType: 'access_denied', clientId: 'digital_presence', url: '/workspace' };
 }
 
 export async function requireAppEntitlement(

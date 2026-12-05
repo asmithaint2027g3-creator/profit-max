@@ -14,12 +14,33 @@ import { useAuth } from '../context/AuthContext';
 import ResourceDocumentUpload from '../components/documents/ResourceDocumentUpload';
 
 export default function Workspace() {
-  const { user, role } = useAuth();
+  const { user, role, entitlements, appUrls } = useAuth();
 
   useEffect(() => {
     document.title = 'Enterprise Workspace | ProfitMachines';
     window.scrollTo(0, 0);
   }, []);
+
+  const authorizedApps = [
+    entitlements.adminAccess && {
+      name: 'ProfitMachines Admin Console',
+      description: 'Super Admin & Administrative governance console.',
+      url: `${appUrls.admin || 'https://profit-max-admin.vercel.app'}?sso=1`,
+      badge: 'Admin Access',
+    },
+    entitlements.toolsAccess && {
+      name: 'ProfitMachines Tools',
+      description: '9 verified Business Calculators and AI Sales Diagnostics.',
+      url: `${appUrls.tools || 'https://profit-max-tools.vercel.app'}?sso=1`,
+      badge: 'Tools Access',
+    },
+    entitlements.analyticsAccess && {
+      name: 'ProfitMachines Intelligence',
+      description: '25 Advanced Revenue & Growth Analytical Models.',
+      url: `${appUrls.analytics || 'https://profit-max-analytics.vercel.app'}?sso=1`,
+      badge: 'Analytics Access',
+    },
+  ].filter(Boolean) as Array<{ name: string; description: string; url: string; badge: string }>;
 
   return (
     <div className="min-h-screen bg-slate-50 text-[#020617] pt-24 pb-16">
@@ -28,7 +49,7 @@ export default function Workspace() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-semibold uppercase tracking-wider mb-3">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Authenticated Workspace · {role}</span>
+              <span>Authorized Account Launcher · {role}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#020617]">
               Welcome, {user?.fullName || user?.userId || 'Enterprise Member'}
@@ -37,14 +58,38 @@ export default function Workspace() {
               {user?.email} {user?.company ? `· ${user.company}` : ''}
             </p>
           </div>
-          <Link
-            to="/sales-calculators"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold shrink-0"
-          >
-            <span>Open Sales Calculators</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
+
+        {/* Authorized Applications Launcher */}
+        {authorizedApps.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {authorizedApps.map((app) => (
+              <a
+                key={app.name}
+                href={app.url}
+                className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold mb-3">
+                    {app.badge}
+                  </span>
+                  <h2 className="text-lg font-bold text-[#020617] mb-1.5">{app.name}</h2>
+                  <p className="text-sm text-slate-600">{app.description}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]">
+                  Launch Application <ArrowRight className="w-4 h-4" />
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-amber-200 bg-amber-50/60 p-6 space-y-2">
+            <h2 className="text-base font-bold text-[#020617]">Application Access Pending Authorization</h2>
+            <p className="text-sm text-slate-700">
+              Your account is verified and signed in, but you do not currently have assigned permissions for ProfitMachines Tools, Intelligence, or Admin Console. Please contact your ProfitMachines administrator to request application access.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <Link

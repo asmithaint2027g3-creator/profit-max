@@ -567,7 +567,11 @@ export const authService = {
         if (data && data.success && data.user) {
           const u = data.user;
           const now = new Date();
-          const profile: UserProfile = {
+          const profile: UserProfile & {
+            entitlements?: { adminAccess: boolean; toolsAccess: boolean; analyticsAccess: boolean };
+            appUrls?: Record<string, string>;
+            postLoginDestination?: { targetType: 'external_app' | 'launcher' | 'access_denied'; clientId: string; url: string };
+          } = {
             registrationId: u.registrationId || ('PM-REG-' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000)),
             fullName: u.fullName || cleanId,
             email: u.email || (cleanId.includes('@') ? cleanId : ''),
@@ -581,7 +585,10 @@ export const authService = {
             consentStatus: 'Accepted',
             registrationDate: u.registrationDate || now.toISOString(),
             accountStatus: (u.accountStatus as any) || 'Active',
-            role: (u.role as any) || 'USER'
+            role: (u.role as any) || 'USER',
+            entitlements: data.entitlements,
+            appUrls: data.appUrls,
+            postLoginDestination: data.postLoginDestination,
           };
 
           // Cache locally for offline state continuity

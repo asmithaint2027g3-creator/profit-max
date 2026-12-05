@@ -7,12 +7,19 @@ export interface AppEntitlements {
   analyticsAccess: boolean;
 }
 
+export interface PostLoginDestination {
+  targetType: 'external_app' | 'launcher' | 'access_denied';
+  clientId: string;
+  url: string;
+}
+
 interface AuthContextType {
   user: UserProfile | null;
   role: string;
   isAdmin: boolean;
   entitlements: AppEntitlements;
   appUrls: Record<string, string>;
+  postLoginDestination: PostLoginDestination | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (identifier: string, password: string) => Promise<UserProfile>;
@@ -36,6 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     analyticsAccess: false,
   });
   const [appUrls, setAppUrls] = useState<Record<string, string>>({});
+  const [postLoginDestination, setPostLoginDestination] = useState<PostLoginDestination | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const role = (user?.role || 'USER').toUpperCase();
@@ -62,6 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (active && data?.authenticated && data.user) {
             if (data.entitlements) setEntitlements(data.entitlements);
             if (data.appUrls) setAppUrls(data.appUrls);
+            if (data.postLoginDestination) setPostLoginDestination(data.postLoginDestination);
             setUser((prev) => ({
               ...(prev || ({} as UserProfile)),
               userId: data.user.userId,
@@ -85,7 +94,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (identifier: string, password: string): Promise<UserProfile> => {
-    const loggedInUser = await authService.login(identifier, password);
+    const loggedInUser = (await authService.login(identifier, password)) as any;
+    if (loggedInUser?.entitlements) setEntitlements(loggedInUser.entitlements);
+    if (loggedInUser?.appUrls) setAppUrls(loggedInUser.appUrls);
+    if (loggedInUser?.postLoginDestination) setPostLoginDestination(loggedInUser.postLoginDestination);
     setUser(loggedInUser);
     return loggedInUser;
   };
@@ -135,6 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         entitlements,
         appUrls,
+        postLoginDestination,
         isAuthenticated: !!user,
         isLoading,
         login,

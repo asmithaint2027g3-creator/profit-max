@@ -15,7 +15,7 @@ import {
 } from '../supabase-admin.js';
 import { isAdminSheetsConfigured, verifyAdminFromSheets } from '../google-sheets-admin.js';
 import { getRedirectPathForRole, normalizeRole, PlatformRole } from '../rbac.js';
-import { getUserEntitlements } from '../app-entitlements.js';
+import { getUserEntitlements, resolvePostLoginDestination } from '../app-entitlements.js';
 import { DEFAULT_APP_URLS } from '../app-urls.js';
 import { recordActivityEvent } from '../activity-logger.js';
 
@@ -355,10 +355,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }).catch(() => {});
 
   const entitlements = await getUserEntitlements(authenticatedUser.userId, role);
+  const postLoginDestination = resolvePostLoginDestination(role, entitlements, DEFAULT_APP_URLS);
 
   return res.status(200).json({
     success: true,
-    redirectTo,
+    redirectTo: postLoginDestination.url,
+    postLoginDestination,
     entitlements,
     appUrls: DEFAULT_APP_URLS,
     user: {

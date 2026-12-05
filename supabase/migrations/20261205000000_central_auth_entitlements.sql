@@ -10,10 +10,12 @@ alter table public.platform_users
   add column if not exists tools_access boolean not null default false,
   add column if not exists analytics_access boolean not null default false;
 
--- Grant admin_access = true ONLY to accounts already authorized as administrators
+-- Grant admin_access = true automatically ONLY to SUPER_ADMIN;
+-- ADMIN, OPERATIONS_MANAGER, SALES_MANAGER, CONTENT_MANAGER, ANALYST, and USER
+-- require explicit admin_access authorization.
 update public.platform_users
 set admin_access = true
-where upper(role) in ('SUPER_ADMIN', 'ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST');
+where upper(role) = 'SUPER_ADMIN';
 
 -- Preserve explicitly authorized Tools access from user_application_access (if present)
 update public.platform_users pu
@@ -84,3 +86,7 @@ create index if not exists idx_oauth_auth_codes_expires
 
 alter table public.application_permissions enable row level security;
 alter table public.oauth_auth_codes enable row level security;
+
+-- Least-privilege service_role grants (no DELETE or sequence privileges required)
+grant select, insert, update on table public.application_permissions to service_role;
+grant select, insert, update on table public.oauth_auth_codes to service_role;

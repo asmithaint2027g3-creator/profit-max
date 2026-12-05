@@ -19,6 +19,8 @@ import AutomationExcellenceHubPage from './pages/resources-hub/AutomationExcelle
 import ContinuousSalesImprovementHubPage from './pages/resources-hub/ContinuousSalesImprovementHubPage';
 import FrameworksTemplatesHubPage from './pages/resources-hub/FrameworksTemplatesHubPage';
 import ToolsCalculatorsHubPage from './pages/resources-hub/ToolsCalculatorsHubPage';
+const ToolsCalculatorsOverviewPage = lazy(() => import('./pages/resources-hub/ToolsCalculatorsOverviewPage'));
+const AdvancedAnalyticsOverviewPage = lazy(() => import('./pages/resources-hub/AdvancedAnalyticsOverviewPage'));
 
 const SignIn = lazy(() => import('./pages/SignIn'));
 const Register = lazy(() => import('./pages/Register'));
@@ -353,6 +355,7 @@ export default function App() {
               <Route path="/resources-hub/case-studies-success-stories" element={<CaseStudiesSuccessStoriesPage />} />
               <Route path="/resources-hub/sales-gtm-revenue-growth" element={<SalesGtmRevenueGrowthPage />} />
               <Route path="/resources-hub/analytics-decision-science" element={<AnalyticsDecisionSciencePage />} />
+              <Route path="/resources-hub/advanced-analytics" element={<AdvancedAnalyticsOverviewPage />} />
               <Route path="/resources-hub/ai-automation-operational-excellence" element={<AiAutomationOperationalExcellencePage />} />
               <Route path="/resources-hub/strategy-frameworks-business-tools" element={<StrategyFrameworksBusinessToolsPage />} />
               <Route path="/resources-hub/industry-resource-hubs" element={<IndustryResourceHubsPage />} />
@@ -367,7 +370,7 @@ export default function App() {
               <Route path="/resources-hub/frameworks-templates" element={<FrameworksTemplatesHubPage />} />
               <Route path="/resources-hub/tools-calculators-hub" element={<ToolsCalculatorsHubPage />} />
               <Route path="/resources-hub/tools-calculators-hub/:toolSlug" element={<ToolsCalculatorsHubPage />} />
-              <Route path="/resources-hub/tools-calculators" element={<ToolsCalculatorsHubPage />} />
+              <Route path="/resources-hub/tools-calculators" element={<ToolsCalculatorsOverviewPage />} />
               <Route path="/resources-hub/case-studies" element={<CaseStudiesHub />} />
               <Route path="/resources-hub/case-studies/by-industry" element={<ByIndustryCaseStudiesPage />} />
               <Route path="/resources-hub/case-studies/by-function" element={<ByFunctionCaseStudiesPage />} />

@@ -1,10 +1,12 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { applyCorsHeaders } from './_lib/app-urls.js';
 import overviewHandler from './_lib/admin-handlers/overview.js';
 import usersHandler from './_lib/admin-handlers/users.js';
 import applicationsHandler from './_lib/admin-handlers/applications.js';
 import leadsHandler from './_lib/admin-handlers/leads.js';
 import governanceHandler from './_lib/admin-handlers/governance.js';
 import bootstrapHandler from './_lib/admin-handlers/bootstrap.js';
+import linkedinGrowthHandler from './_lib/admin-handlers/linkedin-growth.js';
 
 type RouteHandler = (req: VercelRequest, res: VercelResponse) => Promise<unknown> | unknown;
 
@@ -15,6 +17,7 @@ const ADMIN_ROUTES: Record<string, RouteHandler> = {
   leads: leadsHandler,
   governance: governanceHandler,
   bootstrap: bootstrapHandler,
+  'linkedin-growth': linkedinGrowthHandler,
 };
 
 function resolveAdminRoute(req: VercelRequest): string {
@@ -35,6 +38,9 @@ function resolveAdminRoute(req: VercelRequest): string {
  * serverless function to stay within the Hobby plan 12-function limit).
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  applyCorsHeaders(req, res, 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+
   const route = resolveAdminRoute(req);
   const target = ADMIN_ROUTES[route];
   if (!target) {

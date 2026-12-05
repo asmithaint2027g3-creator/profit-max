@@ -6,12 +6,11 @@ import {
   ROLE_PERMISSION_DEFAULTS,
   resolveAuthoritativeRole,
 } from '../rbac.js';
+import { applyCorsHeaders, DEFAULT_APP_URLS } from '../app-urls.js';
+import { getUserEntitlements } from '../app-entitlements.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
+  applyCorsHeaders(req, res, 'GET, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -27,6 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { context } = auth;
   const role = await resolveAuthoritativeRole(context);
+  const entitlements = await getUserEntitlements(context.userId, role);
   const redirectTo = getRedirectPathForRole(role);
   const permissions = ROLE_PERMISSION_DEFAULTS[role] || [];
   const now = new Date().toISOString();
@@ -37,6 +37,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     authenticated: true,
     redirectTo,
     permissions,
+    entitlements,
+    appUrls: DEFAULT_APP_URLS,
     user: {
       userId: context.userId,
       email: context.email || context.session.user_email,

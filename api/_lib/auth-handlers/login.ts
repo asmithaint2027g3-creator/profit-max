@@ -15,6 +15,8 @@ import {
 } from '../supabase-admin.js';
 import { isAdminSheetsConfigured, verifyAdminFromSheets } from '../google-sheets-admin.js';
 import { getRedirectPathForRole, normalizeRole, PlatformRole } from '../rbac.js';
+import { getUserEntitlements } from '../app-entitlements.js';
+import { DEFAULT_APP_URLS } from '../app-urls.js';
 import { recordActivityEvent } from '../activity-logger.js';
 
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days session lifetime in Redis
@@ -352,9 +354,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ],
   }).catch(() => {});
 
+  const entitlements = await getUserEntitlements(authenticatedUser.userId, role);
+
   return res.status(200).json({
     success: true,
     redirectTo,
+    entitlements,
+    appUrls: DEFAULT_APP_URLS,
     user: {
       userId: authenticatedUser.userId,
       email: authenticatedUser.email,

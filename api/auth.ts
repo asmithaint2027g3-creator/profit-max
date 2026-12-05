@@ -4,6 +4,8 @@ import logoutHandler from './_lib/auth-handlers/logout.js';
 import sessionHandler from './_lib/auth-handlers/session.js';
 import testConnectionHandler from './_lib/auth-handlers/test-connection.js';
 import registerHandler from './_lib/auth-handlers/register.js';
+import authorizeHandler from './_lib/auth-handlers/authorize.js';
+import tokenHandler from './_lib/auth-handlers/token.js';
 
 type RouteHandler = (req: VercelRequest, res: VercelResponse) => Promise<unknown> | unknown;
 
@@ -13,6 +15,8 @@ const AUTH_ROUTES: Record<string, RouteHandler> = {
   session: sessionHandler,
   'test-connection': testConnectionHandler,
   register: registerHandler,
+  authorize: authorizeHandler,
+  token: tokenHandler,
 };
 
 function resolveAuthRoute(req: VercelRequest): string {

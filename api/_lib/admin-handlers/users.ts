@@ -14,16 +14,19 @@ import {
 } from '../supabase-admin.js';
 import { isAdminSheetsConfigured, listAdminUsersFromSheets } from '../google-sheets-admin.js';
 import { recordActivityEvent } from '../activity-logger.js';
+import { hashPasswordSecure } from '../password.js';
 import { buildDateFilter, getRangeBounds } from './date-range.js';
 
 const SAFE_USER_FIELDS =
-  'id,user_id,email,full_name,mobile,company,job_title,country,industry,headcount,role,account_status,email_verified,auth_provider,last_login_at,created_at,updated_at';
+  'id,user_id,email,full_name,mobile,company,job_title,country,industry,headcount,role,account_status,email_verified,admin_access,tools_access,analytics_access,auth_provider,last_login_at,created_at,updated_at';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!isSupabaseConfigured()) {
+    const perm = req.method === 'GET' ? 'users.read' : 'users.write';
+    const guard = await requirePermission(req, res, perm);
+    if (!guard) return;
+
     if (req.method === 'GET' && isAdminSheetsConfigured()) {
-      const guard = await requirePermission(req, res, 'users.read');
-      if (!guard) return;
       const admins = await listAdminUsersFromSheets();
       return res.status(200).json({
         configured: true,
@@ -173,13 +176,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'PATCH') {
-    const { targetUserId, role: nextRoleRaw, accountStatus } = req.body || {};
+    const {
+      targetUserId,
+      role: nextRoleRaw,
+      accountStatus,
+      adminAccess,
+      toolsAccess,
+      analyticsAccess,
+    } = req.body || {};
     if (!targetUserId || typeof targetUserId !== 'string') {
       return res.status(400).json({ error: 'targetUserId is required.' });
     }
 
     const wantsRoleChange = typeof nextRoleRaw === 'string' && nextRoleRaw.trim().length > 0;
-    const requiredPerm = wantsRoleChange ? 'users.promote_admin' : 'users.write';
+    const wantsAdminAccessChange = typeof adminAccess === 'boolean';
+    const requiredPerm = wantsRoleChange || wantsAdminAccessChange ? 'users.promote_admin' : 'users.write';
     const guard = await requirePermission(req, res, requiredPerm);
     if (!guard) return;
 
@@ -192,6 +203,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const target = existingRes.data[0];
+
+    if (normalizeRole(target.role) === 'SUPER_ADMIN' && guard.role !== 'SUPER_ADMIN') {
+      return res.status(403).json({
+        error: 'Only SUPER_ADMIN can modify a Super Admin account.',
+        code: 'SUPER_ADMIN_REQUIRED',
+      });
+    }
 
     // Prevent admins from modifying their own role or deactivating themselves
     if (target.user_id === guard.auth.userId) {
@@ -217,6 +235,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       patch.account_status = accountStatus;
     }
 
+    if (typeof adminAccess === 'boolean') {
+      if (guard.role !== 'SUPER_ADMIN') {
+        return res.status(403).json({ error: 'Only SUPER_ADMIN can modify admin_access.' });
+      }
+      patch.admin_access = adminAccess;
+    }
+    if (typeof toolsAccess === 'boolean') patch.tools_access = toolsAccess;
+    if (typeof analyticsAccess === 'boolean') patch.analytics_access = analyticsAccess;
+
     if (Object.keys(patch).length === 0) {
       return res.status(400).json({ error: 'No valid fields provided to update.' });
     }
@@ -228,6 +255,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     );
     if (!updateRes.ok) {
       return res.status(updateRes.status).json({ error: updateRes.error || 'Failed to update user.' });
+    }
+
+    if (
+      typeof adminAccess === 'boolean' ||
+      typeof toolsAccess === 'boolean' ||
+      typeof analyticsAccess === 'boolean'
+    ) {
+      const permPatch: Record<string, any> = {
+        granted_by: guard.auth.userId,
+        updated_at: new Date().toISOString(),
+      };
+      if (typeof adminAccess === 'boolean') permPatch.admin_access = adminAccess;
+      if (typeof toolsAccess === 'boolean') permPatch.tools_access = toolsAccess;
+      if (typeof analyticsAccess === 'boolean') permPatch.analytics_access = analyticsAccess;
+      await sbUpdate(
+        'application_permissions',
+        `?user_id=eq.${encodeURIComponent(target.user_id)}`,
+        permPatch
+      );
     }
 
     const clientIp =
@@ -303,10 +349,91 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'POST') {
+    const { action } = req.body || {};
+
+    if (action === 'create_admin') {
+      const guard = await requirePermission(req, res, 'users.promote_admin');
+      if (!guard) return;
+      if (guard.role !== 'SUPER_ADMIN') {
+        return res.status(403).json({
+          error: 'Only SUPER_ADMIN can create or authorize Admin accounts.',
+          code: 'SUPER_ADMIN_REQUIRED',
+        });
+      }
+
+      const {
+        userId: newUserId,
+        email,
+        fullName,
+        password,
+        role: adminRoleRaw,
+        toolsAccess,
+        analyticsAccess,
+      } = req.body || {};
+
+      const cleanUserId = String(newUserId || '').trim();
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanName = String(fullName || '').trim();
+      const normalizedAdminRole = normalizeRole(adminRoleRaw || 'ADMIN');
+
+      if (!cleanUserId || !cleanEmail || !cleanName || !password || String(password).length < 10) {
+        return res.status(400).json({
+          error: 'userId, email, fullName, and a password of at least 10 characters are required.',
+        });
+      }
+      if (!ALL_ROLES.includes(normalizedAdminRole) || normalizedAdminRole === 'USER') {
+        return res.status(400).json({ error: 'Valid administrative role is required.' });
+      }
+
+      const passwordHash = await hashPasswordSecure(String(password));
+      const nowIso = new Date().toISOString();
+      const ins = await sbInsert('platform_users', {
+        user_id: cleanUserId,
+        email: cleanEmail,
+        full_name: cleanName,
+        role: normalizedAdminRole,
+        account_status: 'Active',
+        email_verified: true,
+        admin_access: true,
+        tools_access: Boolean(toolsAccess),
+        analytics_access: Boolean(analyticsAccess),
+        password_hash: passwordHash,
+        auth_provider: 'supabase',
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
+      if (!ins.ok) {
+        return res.status(ins.status || 400).json({ error: ins.error || 'Unable to create admin account.' });
+      }
+
+      await sbInsert('application_permissions', {
+        user_id: cleanUserId,
+        admin_access: true,
+        tools_access: Boolean(toolsAccess),
+        analytics_access: Boolean(analyticsAccess),
+        granted_by: guard.auth.userId,
+      });
+
+      await writeAdminAuditLog({
+        eventName: 'SUPER_ADMIN_CREATED_ADMIN',
+        actorUserId: guard.auth.userId,
+        targetType: 'platform_users',
+        targetId: cleanUserId,
+        result: 'SUCCESS',
+        metadata: {
+          role: normalizedAdminRole,
+          toolsAccess: Boolean(toolsAccess),
+          analyticsAccess: Boolean(analyticsAccess),
+        },
+      });
+
+      return res.status(201).json({ success: true, userId: cleanUserId, role: normalizedAdminRole });
+    }
+
     const guard = await requirePermission(req, res, 'users.write');
     if (!guard) return;
 
-    const { action, targetUserId, applicationId, accessLevel } = req.body || {};
+    const { targetUserId, applicationId, accessLevel } = req.body || {};
     if (!targetUserId || !applicationId) {
       return res.status(400).json({ error: 'targetUserId and applicationId are required.' });
     }

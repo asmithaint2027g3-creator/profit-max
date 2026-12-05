@@ -200,12 +200,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           role: 'USER',
           account_status: 'Active',
           email_verified: true,
+          admin_access: false,
+          tools_access: false,
+          analytics_access: false,
           password_hash: passwordHash,
           auth_provider: 'supabase',
           created_at: nowIso,
           updated_at: nowIso,
         });
         supabaseSynced = ins.ok;
+        if (ins.ok) {
+          await sbInsert('application_permissions', {
+            user_id: userId,
+            admin_access: false,
+            tools_access: false,
+            analytics_access: false,
+            granted_by: 'public_registration',
+          });
+        }
       } else if (existing.ok && Array.isArray(existing.data) && existing.data.length > 0) {
         supabaseSynced = true;
       }

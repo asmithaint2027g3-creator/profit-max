@@ -13,6 +13,7 @@ import {
   Plug,
   Settings,
   ShieldCheck,
+  Share2,
   Users,
   X,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ import {
   RolesPermissionsPanel,
   WebsiteAnalyticsPanel,
 } from './AdminGovernancePanels';
+import { LinkedInGrowthPanel } from './LinkedInGrowthPanel';
 
 export type AdminTab =
   | 'overview'
@@ -39,6 +41,7 @@ export type AdminTab =
   | 'applications'
   | 'leads'
   | 'enquiries'
+  | 'linkedin-growth'
   | 'analytics'
   | 'content'
   | 'roles'
@@ -52,6 +55,7 @@ const NAV_ITEMS: Array<{ id: AdminTab; label: string; icon: React.ComponentType<
   { id: 'applications', label: 'Application Management', icon: Boxes },
   { id: 'leads', label: 'Lead Management', icon: BarChart3 },
   { id: 'enquiries', label: 'Enquiries & Consultations', icon: Inbox },
+  { id: 'linkedin-growth', label: 'LinkedIn Page Growth', icon: Share2 },
   { id: 'analytics', label: 'Website Analytics', icon: Activity },
   { id: 'content', label: 'Content Management', icon: FileText },
   { id: 'roles', label: 'Roles & Permissions', icon: Lock },
@@ -91,6 +95,7 @@ export default function AdminDashboard() {
   const [appsData, setAppsData] = useState<any>(null);
   const [leadsData, setLeadsData] = useState<any>(null);
   const [govData, setGovData] = useState<any>(null);
+  const [linkedinGrowthData, setLinkedinGrowthData] = useState<any>(null);
 
   const loadSection = useCallback(
     async (activeTab: AdminTab, extra?: Record<string, string>) => {
@@ -126,6 +131,11 @@ export default function AdminDashboard() {
           const json = await res.json();
           if (!res.ok) throw new Error(json.error || 'Failed to load leads');
           setLeadsData(json);
+        } else if (activeTab === 'linkedin-growth') {
+          res = await fetch('/api/admin/linkedin-growth', { credentials: 'include' });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load LinkedIn Page Growth');
+          setLinkedinGrowthData(json);
         } else {
           const qs = new URLSearchParams({ ...baseRange, ...(extra || {}), section: activeTab });
           res = await fetch(`/api/admin/governance?${qs}`, { credentials: 'include' });
@@ -313,6 +323,13 @@ export default function AdminDashboard() {
                   ...(p?.status ? { status: p.status } : {}),
                 })
               }
+            />
+          )}
+          {tab === 'linkedin-growth' && (
+            <LinkedInGrowthPanel
+              data={linkedinGrowthData}
+              loading={loading}
+              onReload={() => loadSection('linkedin-growth')}
             />
           )}
           {tab === 'analytics' && <WebsiteAnalyticsPanel data={govData} loading={loading} />}

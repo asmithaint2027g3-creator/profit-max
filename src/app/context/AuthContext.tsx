@@ -1,10 +1,18 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService, UserProfile, RegisterPayload } from '../services/authService';
 
+export interface AppEntitlements {
+  adminAccess: boolean;
+  toolsAccess: boolean;
+  analyticsAccess: boolean;
+}
+
 interface AuthContextType {
   user: UserProfile | null;
   role: string;
   isAdmin: boolean;
+  entitlements: AppEntitlements;
+  appUrls: Record<string, string>;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (identifier: string, password: string) => Promise<UserProfile>;
@@ -22,6 +30,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [entitlements, setEntitlements] = useState<AppEntitlements>({
+    adminAccess: false,
+    toolsAccess: false,
+    analyticsAccess: false,
+  });
+  const [appUrls, setAppUrls] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
 
   const role = (user?.role || 'USER').toUpperCase();
@@ -46,6 +60,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (res.ok) {
           const data = await res.json();
           if (active && data?.authenticated && data.user) {
+            if (data.entitlements) setEntitlements(data.entitlements);
+            if (data.appUrls) setAppUrls(data.appUrls);
             setUser((prev) => ({
               ...(prev || ({} as UserProfile)),
               userId: data.user.userId,
@@ -117,6 +133,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         role,
         isAdmin,
+        entitlements,
+        appUrls,
         isAuthenticated: !!user,
         isLoading,
         login,

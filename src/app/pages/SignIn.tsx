@@ -39,20 +39,59 @@ export default function SignIn() {
   const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
   const [isResetting, setIsResetting] = useState(false);
 
-  // Read redirect destination
+  // Read redirect destination or PKCE SSO parameters
   const searchParams = new URLSearchParams(location.search);
   const explicitRedirect = searchParams.get('redirect');
+  const pkceClientId = searchParams.get('client_id');
+  const pkceRedirectUri = searchParams.get('redirect_uri');
+  const pkceChallenge = searchParams.get('code_challenge');
+  const pkceMethod = searchParams.get('code_challenge_method') || 'S256';
+  const pkceState = searchParams.get('state');
+  const isPkceRequest = Boolean(pkceClientId && pkceRedirectUri && pkceChallenge);
+
   const defaultDestination = isAdmin ? '/admin' : '/workspace';
   const redirectUrl = explicitRedirect || defaultDestination;
+
+  const completePkceAuthorize = React.useCallback(async () => {
+    if (!isPkceRequest) return;
+    try {
+      const res = await fetch('/api/auth/authorize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          clientId: pkceClientId,
+          redirectUri: pkceRedirectUri,
+          codeChallenge: pkceChallenge,
+          codeChallengeMethod: pkceMethod,
+          state: pkceState,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Access denied for the requested application.');
+        return;
+      }
+      if (json.redirectUrl) {
+        window.location.href = json.redirectUrl;
+      }
+    } catch {
+      setError('Unable to complete cross-application authorization.');
+    }
+  }, [isPkceRequest, pkceClientId, pkceRedirectUri, pkceChallenge, pkceMethod, pkceState]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = 'Sign In | ProfitMachines Enterprise Access';
     trackEvent({ eventName: 'PAGE_VIEW_SIGN_IN', category: 'AUTH' });
     if (isAuthenticated) {
-      navigate(redirectUrl, { replace: true });
+      if (isPkceRequest) {
+        completePkceAuthorize();
+      } else {
+        navigate(redirectUrl, { replace: true });
+      }
     }
-  }, [isAuthenticated, navigate, redirectUrl]);
+  }, [isAuthenticated, isPkceRequest, completePkceAuthorize, navigate, redirectUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +112,10 @@ export default function SignIn() {
     try {
       const loggedIn = await login(identifier, password);
       trackEvent({ eventName: 'LOGIN_SUCCESS', category: 'AUTH' });
+      if (isPkceRequest) {
+        await completePkceAuthorize();
+        return;
+      }
       const role = (loggedIn.role || 'USER').toUpperCase();
       const isRoleAdmin = ['SUPER_ADMIN', 'ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST'].includes(role);
       const dest = explicitRedirect || (isRoleAdmin ? '/admin' : '/workspace');

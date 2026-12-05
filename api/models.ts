@@ -1,30 +1,41 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { authenticateRequest } from './_lib/auth-middleware.js';
+import { requireAppEntitlement } from './_lib/app-entitlements.js';
+import { applyCorsHeaders } from './_lib/app-urls.js';
 import { validateCsrf } from './_lib/cookies.js';
 import { checkRateLimit } from './_lib/rate-limiter.js';
-import { isSupabaseConfigured, sbInsert, writeAdminAuditLog } from './_lib/supabase-admin.js';
+import { isSupabaseConfigured, sbInsert, sbSelect, writeAdminAuditLog } from './_lib/supabase-admin.js';
 import { evaluateAnalyticalModel } from './_lib/model-engine/evaluators.js';
 import { DISABLED_SPEC_REVIEW_MODELS } from './_lib/model-engine/types.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
+  applyCorsHeaders(req, res, 'GET, POST, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const auth = await authenticateRequest(req);
-  if ('error' in auth) {
-    return res.status(auth.status).json({ error: auth.error, code: auth.code });
+  const guard = await requireAppEntitlement(req, res, 'analytics');
+  if (!guard) return;
+
+  if (req.method === 'GET') {
+    if (!isSupabaseConfigured()) {
+      return res.status(200).json({ configured: false, runs: [] });
+    }
+    const runsRes = await sbSelect<any[]>(
+      'calculator_runs',
+      `?visitor_id=eq.${encodeURIComponent(guard.auth.userId)}&calculator_name=like.model-*&order=created_at.desc&limit=25`
+    );
+    return res.status(200).json({
+      configured: true,
+      runs: Array.isArray(runsRes.data) ? runsRes.data : [],
+    });
   }
+
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   if (!validateCsrf(req)) {
     return res.status(403).json({ error: 'Invalid or missing CSRF token.', code: 'CSRF_INVALID' });
   }
 
-  const rl = await checkRateLimit(`model_calc:${auth.context.userId}`, 60, 60);
+  const rl = await checkRateLimit(`model_calc:${guard.auth.userId}`, 60, 60);
   if (!rl.allowed) {
     return res.status(429).json({
       error: 'Calculation rate limit exceeded. Please wait before running more calculations.',
@@ -52,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (isSupabaseConfigured()) {
       sbInsert('calculator_runs', {
-        visitor_id: auth.context.userId,
+        visitor_id: guard.auth.userId,
         calculator_name: `model-${code}:${result.modelName}`,
         input_parameters: result.normalizedInputs,
         calculated_results: {
@@ -65,7 +76,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       writeAdminAuditLog({
         eventName: 'ANALYTICAL_MODEL_EXECUTED',
-        actorUserId: auth.context.userId,
+        actorUserId: guard.auth.userId,
         targetType: 'analytical_model',
         targetId: `model-${code}`,
         result: 'SUCCESS',

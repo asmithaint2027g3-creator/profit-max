@@ -92,8 +92,8 @@ async function runTests() {
 
   const userEnt = deriveDefaultEntitlementsForRole('USER');
   assert.equal(userEnt.adminAccess, false, 'Normal USER must never default to adminAccess');
-  assert.equal(userEnt.toolsAccess, false, 'Normal USER must not default to toolsAccess');
-  assert.equal(userEnt.analyticsAccess, false, 'Normal USER must not default to analyticsAccess');
+  assert.equal(userEnt.toolsAccess, true, 'Normal USER receives toolsAccess automatically');
+  assert.equal(userEnt.analyticsAccess, true, 'Normal USER receives analyticsAccess automatically');
 
   assert.equal(hasEntitlement({ adminAccess: false, toolsAccess: true, analyticsAccess: false }, 'admin'), false);
   assert.equal(hasEntitlement({ adminAccess: false, toolsAccess: false, analyticsAccess: true }, 'analytics'), true);
@@ -203,7 +203,7 @@ async function runTests() {
   assert.equal(noPermDest.targetType, 'access_denied');
 
   // 6. Least-privilege role defaults & explicit revocation precedence
-  for (const r of ['ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST', 'USER'] as const) {
+  for (const r of ['ADMIN', 'OPERATIONS_MANAGER', 'SALES_MANAGER', 'CONTENT_MANAGER', 'ANALYST'] as const) {
     const def = deriveDefaultEntitlementsForRole(r);
     assert.deepEqual(def, { adminAccess: false, toolsAccess: false, analyticsAccess: false }, `${r} must not receive automatic access`);
   }

@@ -16,6 +16,9 @@ export function deriveDefaultEntitlementsForRole(role: PlatformRole): AppEntitle
   if (role === 'SUPER_ADMIN') {
     return { adminAccess: true, toolsAccess: false, analyticsAccess: false };
   }
+  if (role === 'USER') {
+    return { adminAccess: false, toolsAccess: true, analyticsAccess: true };
+  }
   return { adminAccess: false, toolsAccess: false, analyticsAccess: false };
 }
 

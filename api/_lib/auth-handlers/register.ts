@@ -201,8 +201,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           account_status: 'Active',
           email_verified: true,
           admin_access: false,
-          tools_access: false,
-          analytics_access: false,
+          tools_access: true,
+          analytics_access: true,
           password_hash: passwordHash,
           auth_provider: 'supabase',
           created_at: nowIso,
@@ -213,8 +213,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           await sbInsert('application_permissions', {
             user_id: userId,
             admin_access: false,
-            tools_access: false,
-            analytics_access: false,
+            tools_access: true,
+            analytics_access: true,
             granted_by: 'public_registration',
           });
         }

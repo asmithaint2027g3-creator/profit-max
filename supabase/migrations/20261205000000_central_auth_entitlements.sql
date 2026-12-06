@@ -7,8 +7,8 @@
 
 alter table public.platform_users
   add column if not exists admin_access boolean not null default false,
-  add column if not exists tools_access boolean not null default false,
-  add column if not exists analytics_access boolean not null default false;
+  add column if not exists tools_access boolean not null default true,
+  add column if not exists analytics_access boolean not null default true;
 
 -- Grant admin_access = true automatically ONLY to SUPER_ADMIN;
 -- ADMIN, OPERATIONS_MANAGER, SALES_MANAGER, CONTENT_MANAGER, ANALYST, and USER
@@ -46,8 +46,8 @@ create table if not exists public.application_permissions (
   id uuid primary key default gen_random_uuid(),
   user_id text not null unique,
   admin_access boolean not null default false,
-  tools_access boolean not null default false,
-  analytics_access boolean not null default false,
+  tools_access boolean not null default true,
+  analytics_access boolean not null default true,
   granted_by text,
   updated_at timestamptz not null default now(),
   created_at timestamptz not null default now()

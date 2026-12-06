@@ -812,8 +812,13 @@ export const authService = {
 
     // 1. Call Vercel Serverless Logout API to revoke Redis session
     try {
+      const csrfMatch = typeof document !== 'undefined'
+        ? document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith('pm_csrf_token='))
+        : undefined;
+      const csrfToken = csrfMatch ? decodeURIComponent(csrfMatch.slice('pm_csrf_token='.length).trim()) : '';
       fetch('/api/auth/logout', {
         method: 'POST',
+        headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : undefined,
         credentials: 'include',
         keepalive: true
       }).catch(e => console.warn('Server logout revocation call warning:', e));

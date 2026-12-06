@@ -68,7 +68,7 @@ export async function completePkceCallback(code: string, state: string | null): 
   sessionStorage.removeItem(PKCE_STATE_KEY);
   sessionStorage.removeItem(PKCE_VERIFIER_KEY);
 
-  if (!codeVerifier || (expectedState && state !== expectedState)) {
+  if (!codeVerifier || !expectedState || state !== expectedState) {
     return { ok: false, error: 'Invalid PKCE state or verifier. Please sign in again.' };
   }
 

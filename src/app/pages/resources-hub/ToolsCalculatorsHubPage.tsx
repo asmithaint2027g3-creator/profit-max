@@ -52,6 +52,22 @@ export default function ToolsCalculatorsHubPage() {
   const [toolInputModes, setToolInputModes] = useState<Record<string, InputMode>>({});
   const [activeAnchor, setActiveAnchor] = useState('revenue-performance');
 
+  const handleLaunchToolsApp = () => {
+    if (!isAuthenticated) {
+      navigate('/sign-in?app=tools');
+      return;
+    }
+    if (entitlements.toolsAccess) {
+      const base =
+        appUrls?.tools ||
+        (import.meta as any).env?.VITE_TOOLS_APP_URL ||
+        'https://profit-max-tools.vercel.app';
+      window.location.href = `${base}?sso=1`;
+      return;
+    }
+    navigate('/workspace?denied=tools');
+  };
+
   const handleOpenInteractiveTool = (idx: number) => {
     const toolId = `tool-0${idx + 1}`;
     if (!isAuthenticated) {
@@ -264,7 +280,7 @@ export default function ToolsCalculatorsHubPage() {
           {/* Action CTAs */}
           <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <button
-              onClick={() => scrollToAnchor('revenue-performance')}
+              onClick={handleLaunchToolsApp}
               className="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Explore Calculators</span>

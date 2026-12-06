@@ -1,20 +1,18 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  Calculator,
-  BookOpen,
   Compass,
   ArrowRight,
   UserCheck,
   Building2,
   ShieldCheck,
-  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ResourceDocumentUpload from '../components/documents/ResourceDocumentUpload';
 
 export default function Workspace() {
-  const { user, role, entitlements, appUrls } = useAuth();
+  const navigate = useNavigate();
+  const { user, role, entitlements, appUrls, isAuthenticated, isLoading } = useAuth();
   const deniedApp = new URLSearchParams(window.location.search).get('denied');
 
   useEffect(() => {
@@ -22,26 +20,40 @@ export default function Workspace() {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/sign-in?redirect=%2Fworkspace', { replace: true });
+    }
+  }, [isLoading, isAuthenticated, navigate]);
+
   const authorizedApps = [
     entitlements.adminAccess && {
-      name: 'ProfitMachines Admin Console',
+      name: 'Open ProfitMachines Admin Console',
       description: 'Super Admin & Administrative governance console.',
       url: `${appUrls.admin || 'https://profit-max-admin.vercel.app'}?sso=1`,
       badge: 'Admin Access',
     },
     entitlements.toolsAccess && {
-      name: 'ProfitMachines Tools',
+      name: 'Open ProfitMachines Tools',
       description: '9 verified Business Calculators and AI Sales Diagnostics.',
       url: `${appUrls.tools || 'https://profit-max-tools.vercel.app'}?sso=1`,
       badge: 'Tools Access',
     },
     entitlements.analyticsAccess && {
-      name: 'ProfitMachines Intelligence',
+      name: 'Open ProfitMachines Analytics',
       description: '25 Advanced Revenue & Growth Analytical Models.',
       url: `${appUrls.analytics || 'https://profit-max-analytics.vercel.app'}?sso=1`,
       badge: 'Analytics Access',
     },
   ].filter(Boolean) as Array<{ name: string; description: string; url: string; badge: string }>;
+
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-sm text-slate-600">
+        Verifying Enterprise Workspace session...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-[#020617] pt-24 pb-16">
@@ -99,62 +111,6 @@ export default function Workspace() {
             </p>
           </div>
         )}
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <Link
-            to="/sales-calculators"
-            className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
-          >
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
-                <Calculator className="w-5 h-5" />
-              </div>
-              <h2 className="text-lg font-bold text-[#020617] mb-1.5">Sales &amp; RevOps Calculators</h2>
-              <p className="text-sm text-slate-600">
-                Access quantitative margin, CAC payback, and pipeline velocity modeling tools.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
-              Launch Suite <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
-
-          <Link
-            to="/resources-hub/analytics-decision-science#advanced-analytical-models"
-            className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
-          >
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
-                <BarChart3 className="w-5 h-5" />
-              </div>
-              <h2 className="text-lg font-bold text-[#020617] mb-1.5">Marketing Debt &amp; 25 Models</h2>
-              <p className="text-sm text-slate-600">
-                Access the Marketing Debt → Revenue Gap dashboard and all 25 quantitative models.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
-              Open Models <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
-
-          <Link
-            to="/resources-hub/tools-calculators-hub"
-            className="bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-6 transition-colors flex flex-col justify-between gap-4"
-          >
-            <div>
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-4">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <h2 className="text-lg font-bold text-[#020617] mb-1.5">9 Business Tools &amp; Calculators</h2>
-              <p className="text-sm text-slate-600">
-                Run Revenue, Velocity, CAC/LTV, ROI, and readiness diagnostics with document uploads.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#2563EB] inline-flex items-center gap-1">
-              Open Tools Hub <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
-        </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
           <div>

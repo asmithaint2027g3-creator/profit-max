@@ -152,11 +152,26 @@ export function validateCsrf(req: VercelRequest): boolean {
 
   const cookies = parseCookies(cookieHeader);
   const cookieCsrf = cookies[CSRF_COOKIE_NAME];
-  if (!cookieCsrf) {
-    // If auth cookie is not present, CSRF is not required (e.g. initial login request)
+  const hasAuthCookie = Boolean(cookies[AUTH_COOKIE_NAME]);
+
+  // If neither CSRF cookie nor auth cookie is present (e.g. initial login or stateless Bearer call), allow
+  if (!cookieCsrf && !hasAuthCookie) {
     return true;
   }
 
-  const headerCsrf = req.headers['x-csrf-token'] || req.headers['x-xsrf-token'];
-  return cookieCsrf === headerCsrf;
+  // If auth cookie is present without a CSRF cookie, reject to prevent CSRF bypass
+  if (!cookieCsrf) {
+    return false;
+  }
+
+  const rawHeader = req.headers['x-csrf-token'] || req.headers['x-xsrf-token'];
+  const headerCsrf = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+  if (!headerCsrf || typeof headerCsrf !== 'string') {
+    return false;
+  }
+
+  const a = Buffer.from(cookieCsrf, 'utf8');
+  const b = Buffer.from(headerCsrf, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }

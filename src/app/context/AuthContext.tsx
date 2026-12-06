@@ -79,7 +79,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               role: data.user.role || 'USER',
               accountStatus: data.user.accountStatus || 'Active',
             }));
+          } else if (active) {
+            setUser(null);
+            setEntitlements({ adminAccess: false, toolsAccess: false, analyticsAccess: false });
+            setPostLoginDestination(null);
           }
+        } else if (active && res.status === 401) {
+          setUser(null);
+          setEntitlements({ adminAccess: false, toolsAccess: false, analyticsAccess: false });
+          setPostLoginDestination(null);
         }
       } catch (e) {
         console.warn('Auth initialization error:', e);

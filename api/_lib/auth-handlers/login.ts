@@ -16,7 +16,7 @@ import {
 import { isAdminSheetsConfigured, verifyAdminFromSheets } from '../google-sheets-admin.js';
 import { getRedirectPathForRole, normalizeRole, PlatformRole } from '../rbac.js';
 import { getUserEntitlements, resolvePostLoginDestination } from '../app-entitlements.js';
-import { DEFAULT_APP_URLS } from '../app-urls.js';
+import { applyCorsHeaders, DEFAULT_APP_URLS } from '../app-urls.js';
 import { recordActivityEvent } from '../activity-logger.js';
 
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days session lifetime in Redis
@@ -89,10 +89,7 @@ async function verifyCredentialsWithLegacyVault(identifier: string, password: st
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
+  applyCorsHeaders(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });

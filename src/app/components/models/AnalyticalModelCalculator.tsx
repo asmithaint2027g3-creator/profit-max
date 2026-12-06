@@ -229,15 +229,23 @@ export default function AnalyticalModelCalculator({ schema }: { schema: ModelUiS
       {/* Mode Toggle + Actions */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
         <InputModeToggle compact mode={inputMode} onChange={setInputMode} />
-        {inputMode === 'manual' && (
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+        <div className="flex items-center gap-2">
+          <a
+            href={`${analyticsAppBase}?sso=1&model=${encodeURIComponent(schema.modelNumber)}`}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-[11px] font-semibold text-white"
           >
-            <RotateCcw className="w-3 h-3" /> Reset Defaults
-          </button>
-        )}
+            Open in Analytics App
+          </a>
+          {inputMode === 'manual' && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+            >
+              <RotateCcw className="w-3 h-3" /> Reset Defaults
+            </button>
+          )}
+        </div>
       </div>
 
       {inputMode === 'document' ? (

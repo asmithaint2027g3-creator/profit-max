@@ -24,8 +24,10 @@ function AuthCallback() {
     }
     completePkceCallback(code, state).then((res) => {
       if (res.ok) {
-        window.location.replace('/');
+        const targetModel = sessionStorage.getItem('pm_analytics_target_model');
+        window.location.replace(targetModel ? `/?model=${encodeURIComponent(targetModel)}` : '/');
       } else {
+        sessionStorage.setItem('pm_analytics_sso_error', res.error || 'Authentication failed.');
         setError(res.error || 'Authentication failed.');
       }
     });
@@ -66,7 +68,11 @@ function AnalyticsRouterRoot() {
       sessionStorage.setItem('pm_analytics_target_model', modelParam.padStart(2, '0'));
     }
     fetchSession().then((s) => {
-      if (!s.authenticated && sp.get('sso') === '1') {
+      const priorError = sessionStorage.getItem('pm_analytics_sso_error');
+      if (priorError) {
+        sessionStorage.removeItem('pm_analytics_sso_error');
+      }
+      if (!s.authenticated && !priorError) {
         startPkceLogin();
         return;
       }

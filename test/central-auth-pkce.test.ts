@@ -10,11 +10,14 @@ import {
   resolveEntitlementsFromRows,
   resolvePostLoginDestination,
 } from '../api/_lib/app-entitlements.js';
+import { validateCsrf, AUTH_COOKIE_NAME, CSRF_COOKIE_NAME } from '../api/_lib/cookies.js';
 import {
   computeS256Challenge,
+  consumeAuthCode,
   generateAuthorizationCode,
   isValidCodeChallenge,
   isValidCodeVerifier,
+  storeAuthCode,
   verifyPkceChallenge,
 } from '../api/_lib/auth-handlers/pkce.js';
 import authorizeHandler from '../api/_lib/auth-handlers/authorize.js';
@@ -91,9 +94,11 @@ async function runTests() {
   assert.deepEqual(superAdminEnt, { adminAccess: true, toolsAccess: false, analyticsAccess: false });
 
   const userEnt = deriveDefaultEntitlementsForRole('USER');
-  assert.equal(userEnt.adminAccess, false, 'Normal USER must never default to adminAccess');
-  assert.equal(userEnt.toolsAccess, true, 'Normal USER receives toolsAccess automatically');
-  assert.equal(userEnt.analyticsAccess, true, 'Normal USER receives analyticsAccess automatically');
+  assert.deepEqual(
+    userEnt,
+    { adminAccess: false, toolsAccess: false, analyticsAccess: false },
+    'USER must default to least-privilege (no automatic access until assigned)'
+  );
 
   assert.equal(hasEntitlement({ adminAccess: false, toolsAccess: true, analyticsAccess: false }, 'admin'), false);
   assert.equal(hasEntitlement({ adminAccess: false, toolsAccess: false, analyticsAccess: true }, 'analytics'), true);
@@ -179,13 +184,21 @@ async function runTests() {
   assert.equal(analyticsOnlyDest.targetType, 'external_app');
   assert.equal(analyticsOnlyDest.url, 'https://profit-max-analytics.vercel.app');
 
-  const dualDest = resolvePostLoginDestination('USER', {
+  const dualUserDest = resolvePostLoginDestination('USER', {
     adminAccess: false,
     toolsAccess: true,
     analyticsAccess: true,
   });
-  assert.equal(dualDest.targetType, 'launcher');
-  assert.equal(dualDest.url, '/workspace');
+  assert.equal(dualUserDest.targetType, 'launcher');
+  assert.equal(dualUserDest.url, '/workspace');
+
+  const dualAnalystDest = resolvePostLoginDestination('ANALYST', {
+    adminAccess: false,
+    toolsAccess: true,
+    analyticsAccess: true,
+  });
+  assert.equal(dualAnalystDest.targetType, 'launcher');
+  assert.equal(dualAnalystDest.url, '/workspace');
 
   const adminDest = resolvePostLoginDestination('ADMIN', {
     adminAccess: true,
@@ -207,6 +220,21 @@ async function runTests() {
     const def = deriveDefaultEntitlementsForRole(r);
     assert.deepEqual(def, { adminAccess: false, toolsAccess: false, analyticsAccess: false }, `${r} must not receive automatic access`);
   }
+
+  // Explicit USER row in DB determines access (least privilege)
+  const ungrantedUser = resolveEntitlementsFromRows({
+    role: 'USER',
+    permRow: null,
+    userRow: { admin_access: false, tools_access: false, analytics_access: false, account_status: 'Active' },
+  });
+  assert.deepEqual(ungrantedUser, { adminAccess: false, toolsAccess: false, analyticsAccess: false });
+
+  const grantedToolsUser = resolveEntitlementsFromRows({
+    role: 'USER',
+    permRow: { admin_access: false, tools_access: true, analytics_access: false },
+    userRow: { admin_access: false, tools_access: false, analytics_access: false, account_status: 'Active' },
+  });
+  assert.deepEqual(grantedToolsUser, { adminAccess: false, toolsAccess: true, analyticsAccess: false });
 
   // Revocation on platform_users when application_permissions is unavailable
   const revokedAdmin = resolveEntitlementsFromRows({
@@ -256,6 +284,64 @@ async function runTests() {
     'analytics'
   );
   assert.equal(unauthorizedRequestedAnalytics.targetType, 'access_denied');
+
+  // 8. CSRF validation: missing, invalid, and valid tokens
+  assert.equal(
+    validateCsrf({
+      method: 'POST',
+      headers: { cookie: `${AUTH_COOKIE_NAME}=jwt_val; ${CSRF_COOKIE_NAME}=csrf_secret` },
+    } as any),
+    false,
+    'Test 8: Missing X-CSRF-Token header must be rejected'
+  );
+  assert.equal(
+    validateCsrf({
+      method: 'POST',
+      headers: { cookie: `${AUTH_COOKIE_NAME}=jwt_val` },
+    } as any),
+    false,
+    'Test 8b: Auth cookie without CSRF cookie must be rejected on mutating requests'
+  );
+  assert.equal(
+    validateCsrf({
+      method: 'POST',
+      headers: {
+        cookie: `${AUTH_COOKIE_NAME}=jwt_val; ${CSRF_COOKIE_NAME}=csrf_secret`,
+        'x-csrf-token': 'wrong_token_1',
+      },
+    } as any),
+    false,
+    'Test 9: Invalid X-CSRF-Token must be rejected'
+  );
+  assert.equal(
+    validateCsrf({
+      method: 'POST',
+      headers: {
+        cookie: `${AUTH_COOKIE_NAME}=jwt_val; ${CSRF_COOKIE_NAME}=csrf_secret`,
+        'x-csrf-token': 'csrf_secret',
+      },
+    } as any),
+    true,
+    'Test 10: Valid matching X-CSRF-Token permits request'
+  );
+
+  // 9. Authorization code single-use & expiry checks (when Redis/Supabase unavailable, verify expired rejection)
+  const expiredCode = generateAuthorizationCode();
+  await storeAuthCode({
+    code: expiredCode,
+    userId: 'test_user',
+    email: 'test@example.com',
+    fullName: 'Test User',
+    role: 'USER',
+    sessionId: 'sess_PM_test',
+    clientId: 'tools',
+    redirectUri: 'https://profit-max-tools.vercel.app/auth/callback',
+    codeChallenge: challenge,
+    codeChallengeMethod: 'S256',
+    expiresAt: new Date(Date.now() - 5000).toISOString(),
+  });
+  const expiredConsumed = await consumeAuthCode(expiredCode);
+  assert.equal(expiredConsumed, null, 'Test 12: Expired authorization code must be rejected');
 
   console.log('=== ALL CENTRAL AUTH & PKCE TESTS PASSED ===');
 }

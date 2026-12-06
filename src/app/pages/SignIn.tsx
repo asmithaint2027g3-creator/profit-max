@@ -19,10 +19,20 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../../lib/analytics';
 
+function getCsrfTokenFromCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie
+    .split(';')
+    .map((c) => c.trim())
+    .find((c) => c.startsWith('pm_csrf_token='));
+  if (!match) return null;
+  return decodeURIComponent(match.slice('pm_csrf_token='.length).trim()) || null;
+}
+
 export default function SignIn() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated, entitlements, appUrls, postLoginDestination, resetPassword } = useAuth();
+  const { login, isAuthenticated, isLoading, entitlements, appUrls, postLoginDestination, resetPassword } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -101,9 +111,13 @@ export default function SignIn() {
   const completePkceAuthorize = React.useCallback(async () => {
     if (!isPkceRequest) return;
     try {
+      const csrfToken = getCsrfTokenFromCookie();
       const res = await fetch('/api/auth/authorize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+        },
         credentials: 'include',
         body: JSON.stringify({
           clientId: pkceClientId,
@@ -115,6 +129,13 @@ export default function SignIn() {
       });
       const json = await res.json();
       if (!res.ok) {
+        if (res.status === 401) {
+          return;
+        }
+        if (res.status === 403 && json.code === 'APP_ENTITLEMENT_REQUIRED') {
+          navigate(`/workspace?denied=${encodeURIComponent(json.requiredApp || pkceClientId || '')}`, { replace: true });
+          return;
+        }
         setError(json.error || 'Access denied for the requested application.');
         return;
       }
@@ -130,14 +151,14 @@ export default function SignIn() {
     window.scrollTo(0, 0);
     document.title = 'Sign In | ProfitMachines Enterprise Access';
     trackEvent({ eventName: 'PAGE_VIEW_SIGN_IN', category: 'AUTH' });
-    if (isAuthenticated) {
+    if (!isLoading && isAuthenticated) {
       if (isPkceRequest) {
         completePkceAuthorize();
       } else {
         navigateByEntitlements(postLoginDestination);
       }
     }
-  }, [isAuthenticated, isPkceRequest, completePkceAuthorize, navigateByEntitlements, postLoginDestination]);
+  }, [isLoading, isAuthenticated, isPkceRequest, completePkceAuthorize, navigateByEntitlements, postLoginDestination]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

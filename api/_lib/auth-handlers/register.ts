@@ -8,6 +8,7 @@ import { generateSessionId } from '../session-id.js';
 import { createRedisSession } from '../redis.js';
 import { signAccessToken } from '../jwt.js';
 import { setAuthCookies } from '../cookies.js';
+import { applyCorsHeaders } from '../app-urls.js';
 import { logSessionToGoogleSheets } from '../google-sheets-sessions.js';
 
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -38,10 +39,7 @@ async function callAppsScript(payload: Record<string, unknown>): Promise<any> {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
+  applyCorsHeaders(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -201,8 +199,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           account_status: 'Active',
           email_verified: true,
           admin_access: false,
-          tools_access: true,
-          analytics_access: true,
+          tools_access: false,
+          analytics_access: false,
           password_hash: passwordHash,
           auth_provider: 'supabase',
           created_at: nowIso,
@@ -213,8 +211,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           await sbInsert('application_permissions', {
             user_id: userId,
             admin_access: false,
-            tools_access: true,
-            analytics_access: true,
+            tools_access: false,
+            analytics_access: false,
             granted_by: 'public_registration',
           });
         }

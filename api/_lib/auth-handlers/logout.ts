@@ -4,13 +4,10 @@ import { verifyAccessToken } from '../jwt.js';
 import { revokeRedisSession } from '../redis.js';
 import { updateSessionInGoogleSheets } from '../google-sheets-sessions.js';
 import { recordActivityEvent } from '../activity-logger.js';
+import { applyCorsHeaders } from '../app-urls.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // CORS configuration
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
+  applyCorsHeaders(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

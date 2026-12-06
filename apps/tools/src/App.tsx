@@ -24,8 +24,10 @@ function AuthCallback() {
     }
     completePkceCallback(code, state).then((res) => {
       if (res.ok) {
-        window.location.replace('/');
+        const targetTool = sessionStorage.getItem('pm_tools_target_tool');
+        window.location.replace(targetTool ? `/?tool=${encodeURIComponent(targetTool)}` : '/');
       } else {
+        sessionStorage.setItem('pm_tools_sso_error', res.error || 'Authentication failed.');
         setError(res.error || 'Authentication failed.');
       }
     });
@@ -64,7 +66,11 @@ function ToolsRouterRoot() {
       sessionStorage.setItem('pm_tools_target_tool', toolParam);
     }
     fetchSession().then((s) => {
-      if (!s.authenticated && sp.get('sso') === '1') {
+      const priorError = sessionStorage.getItem('pm_tools_sso_error');
+      if (priorError) {
+        sessionStorage.removeItem('pm_tools_sso_error');
+      }
+      if (!s.authenticated && !priorError) {
         startPkceLogin();
         return;
       }

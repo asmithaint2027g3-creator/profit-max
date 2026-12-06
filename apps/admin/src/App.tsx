@@ -27,6 +27,7 @@ function AuthCallback() {
       if (res.ok) {
         window.location.replace('/');
       } else {
+        sessionStorage.setItem('pm_admin_sso_error', res.error || 'Authentication failed.');
         setError(res.error || 'Authentication failed.');
       }
     });
@@ -60,7 +61,11 @@ function AdminRouterRoot() {
 
   useEffect(() => {
     fetchSession().then((s) => {
-      if (!s.authenticated && new URLSearchParams(window.location.search).get('sso') === '1') {
+      const priorError = sessionStorage.getItem('pm_admin_sso_error');
+      if (priorError) {
+        sessionStorage.removeItem('pm_admin_sso_error');
+      }
+      if (!s.authenticated && !priorError) {
         startPkceLogin();
         return;
       }

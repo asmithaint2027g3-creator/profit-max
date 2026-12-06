@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import {
   BarChart3, LineChart, PieChart, Activity, Sliders, Calculator,
   TrendingUp, CheckCircle2, ChevronRight, ArrowRight, ArrowUpRight,
@@ -14,9 +15,28 @@ import AnalyticalModelCalculator from '../../components/models/AnalyticalModelCa
 
 export default function AnalyticsDecisionSciencePage() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, entitlements, appUrls } = useAuth();
   const [selectedModelCategory, setSelectedModelCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedModelNumber, setExpandedModelNumber] = useState<string | null>('01');
+
+  const handleOpenModelInAnalytics = (modelNumber: string) => {
+    const normalized = modelNumber.padStart(2, '0');
+    if (!isAuthenticated) {
+      navigate(`/sign-in?app=analytics&item=${encodeURIComponent(normalized)}`);
+      return;
+    }
+    if (entitlements.analyticsAccess) {
+      const base =
+        appUrls?.analytics ||
+        (import.meta as any).env?.VITE_ANALYTICS_APP_URL ||
+        'https://profit-max-analytics.vercel.app';
+      window.location.href = `${base}?sso=1&model=${encodeURIComponent(normalized)}`;
+      return;
+    }
+    navigate('/workspace?denied=analytics');
+  };
 
   useEffect(() => {
     document.title = 'Analytics & Decision Science | ProfitMachines Resources';
@@ -350,6 +370,19 @@ export default function AnalyticsDecisionSciencePage() {
                         <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                           {schema?.businessSummary || m.businessProblem}
                         </p>
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenModelInAnalytics(m.number);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
+                          >
+                            <span>{isAuthenticated ? 'Open in Analytics App' : 'Sign In to Continue'}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <ChevronDown

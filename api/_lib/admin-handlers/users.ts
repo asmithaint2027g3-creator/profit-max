@@ -49,11 +49,70 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const guard = await requirePermission(req, res, 'users.read');
     if (!guard) return;
 
+    // Detailed single-user profile view
+    const detailId = ((req.query.detailId as string) || '').trim();
+    if (detailId) {
+      const userRes = await sbSelect<any[]>(
+        'platform_users',
+        `?id=eq.${encodeURIComponent(detailId)}&select=${SAFE_USER_FIELDS}&limit=1`
+      );
+      if (!userRes.ok || !userRes.data || userRes.data.length === 0) {
+        return res.status(404).json({ error: 'User profile not found.' });
+      }
+      const profile = userRes.data[0];
+      const [permRes, auditRes, calcRes, docsRes, appAccRes] = await Promise.all([
+        sbSelect<any[]>('application_permissions', `?user_id=eq.${encodeURIComponent(profile.user_id)}&limit=1`),
+        sbSelect<any[]>(
+          'audit_logs',
+          `?or=(metadata->>actorUserId.eq.${encodeURIComponent(profile.user_id)},metadata->>targetId.eq.${encodeURIComponent(profile.user_id)},metadata->>actorId.eq.${encodeURIComponent(profile.user_id)})&order=created_at.desc&limit=50`
+        ),
+        sbSelect<any[]>(
+          'calculator_runs',
+          `?visitor_id=eq.${encodeURIComponent(profile.user_id)}&order=created_at.desc&limit=50`
+        ),
+        sbSelect<any[]>(
+          'user_documents',
+          `?user_id=eq.${encodeURIComponent(profile.id)}&order=created_at.desc&limit=30`
+        ),
+        sbSelect<any[]>(
+          'user_application_access',
+          `?user_id=eq.${encodeURIComponent(profile.id)}`
+        ),
+      ]);
+
+      const permRow = permRes.ok && Array.isArray(permRes.data) && permRes.data[0] ? permRes.data[0] : null;
+      const audits = auditRes.ok && Array.isArray(auditRes.data) ? auditRes.data : [];
+      const calcRuns = calcRes.ok && Array.isArray(calcRes.data) ? calcRes.data : [];
+      const loginHistory = audits.filter((a) => String(a.event_name || '').toUpperCase().includes('LOGIN'));
+      const permissionHistory = audits.filter((a) => {
+        const n = String(a.event_name || '').toUpperCase();
+        return n.includes('ROLE') || n.includes('PERMISSION') || n.includes('STATUS');
+      });
+
+      return res.status(200).json({
+        configured: true,
+        profile,
+        permissions: permRow,
+        loginHistory,
+        permissionHistory,
+        toolRuns: calcRuns.filter((c) => !String(c.calculator_name || '').toLowerCase().startsWith('model')),
+        modelRuns: calcRuns.filter((c) => String(c.calculator_name || '').toLowerCase().startsWith('model')),
+        documents: docsRes.ok && Array.isArray(docsRes.data) ? docsRes.data : [],
+        applicationAccess: appAccRes.ok && Array.isArray(appAccRes.data) ? appAccRes.data : [],
+        recentActivity: audits.slice(0, 20),
+      });
+    }
+
     const search = ((req.query.search as string) || '').trim();
     const roleFilter = ((req.query.role as string) || '').trim();
     const statusFilter = ((req.query.status as string) || '').trim();
+    const appAccessFilter = ((req.query.appAccess as string) || '').trim();
+    const sortByRaw = ((req.query.sortBy as string) || 'created_at').trim();
+    const sortDir = ((req.query.sortDir as string) || 'desc').trim().toLowerCase() === 'asc' ? 'asc' : 'desc';
+    const ALLOWED_SORT = new Set(['created_at', 'last_login_at', 'full_name', 'email', 'account_status', 'role']);
+    const sortBy = ALLOWED_SORT.has(sortByRaw) ? sortByRaw : 'created_at';
     const page = Math.max(1, parseInt((req.query.page as string) || '1', 10) || 1);
-    const pageSize = Math.min(50, Math.max(5, parseInt((req.query.pageSize as string) || '20', 10) || 20));
+    const pageSize = Math.min(100, Math.max(5, parseInt((req.query.pageSize as string) || '20', 10) || 20));
     const offset = (page - 1) * pageSize;
 
     const filters: string[] = [];
@@ -63,20 +122,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (statusFilter && statusFilter !== 'ALL') {
       filters.push(`account_status=eq.${encodeURIComponent(statusFilter)}`);
     }
+    if (appAccessFilter === 'tools') filters.push('tools_access=eq.true');
+    else if (appAccessFilter === 'analytics') filters.push('analytics_access=eq.true');
+    else if (appAccessFilter === 'admin') filters.push('admin_access=eq.true');
+    else if (appAccessFilter === 'none') {
+      filters.push('tools_access=eq.false&analytics_access=eq.false&admin_access=eq.false');
+    }
     if (search) {
       const q = encodeURIComponent(`*${search}*`);
       filters.push(`or=(full_name.ilike.${q},email.ilike.${q},user_id.ilike.${q},company.ilike.${q})`);
     }
 
     const filterStr = filters.length ? `&${filters.join('&')}` : '';
-    const query = `?select=${SAFE_USER_FIELDS}${filterStr}&order=created_at.desc&limit=${pageSize}&offset=${offset}`;
+    const query = `?select=${SAFE_USER_FIELDS}${filterStr}&order=${sortBy}.${sortDir}&limit=${pageSize}&offset=${offset}`;
 
     const rangeBounds = getRangeBounds(
       (req.query.range as string) || '30d',
       req.query.from as string | undefined,
       req.query.to as string | undefined
     );
-    const [result, allUsersMetaRes, loginAuditRes, accessRes, appsListRes] = await Promise.all([
+    const [result, allUsersMetaRes, loginAuditRes, accessRes, appsListRes, appPermsRes] = await Promise.all([
       sbSelect<any[]>('platform_users', query, { countExact: true }),
       sbSelect<any[]>(
         'platform_users',
@@ -91,6 +156,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ),
       sbSelect<any[]>('user_application_access', '?select=id,user_id,application_id,access_level,status,created_at'),
       sbSelect<any[]>('applications', '?select=id,name,slug,status'),
+      sbSelect<any[]>('application_permissions', '?limit=500'),
     ]);
 
     if (!result.ok) {
@@ -140,12 +206,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
+    const permByUserId = new Map<string, any>();
+    for (const p of appPermsRes.ok && Array.isArray(appPermsRes.data) ? appPermsRes.data : []) {
+      permByUserId.set(p.user_id, p);
+    }
+
     return res.status(200).json({
       configured: true,
       dataSource: 'Supabase PostgreSQL (platform_users)',
       users: (result.data || []).map((u) => ({
         ...u,
         applications: accessByUser[u.id] || [],
+        permissionRecord: permByUserId.get(u.user_id) || null,
       })),
       availableApplications: appsListRes.ok ? appsListRes.data || [] : [],
       total: result.count ?? (result.data?.length || 0),
@@ -183,6 +255,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       adminAccess,
       toolsAccess,
       analyticsAccess,
+      toolPermissions,
+      modelPermissions,
+      fullName,
+      company,
+      jobTitle,
+      country,
+      industry,
     } = req.body || {};
     if (!targetUserId || typeof targetUserId !== 'string') {
       return res.status(400).json({ error: 'targetUserId is required.' });
@@ -243,24 +322,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (typeof toolsAccess === 'boolean') patch.tools_access = toolsAccess;
     if (typeof analyticsAccess === 'boolean') patch.analytics_access = analyticsAccess;
+    if (typeof fullName === 'string' && fullName.trim()) patch.full_name = fullName.trim().slice(0, 200);
+    if (typeof company === 'string') patch.company = company.trim().slice(0, 200);
+    if (typeof jobTitle === 'string') patch.job_title = jobTitle.trim().slice(0, 150);
+    if (typeof country === 'string') patch.country = country.trim().slice(0, 100);
+    if (typeof industry === 'string') patch.industry = industry.trim().slice(0, 120);
 
-    if (Object.keys(patch).length === 0) {
+    const hasGranularUpdate = Array.isArray(toolPermissions) || Array.isArray(modelPermissions);
+
+    if (Object.keys(patch).length === 0 && !hasGranularUpdate) {
       return res.status(400).json({ error: 'No valid fields provided to update.' });
     }
 
-    const updateRes = await sbUpdate<any[]>(
-      'platform_users',
-      `?id=eq.${encodeURIComponent(targetUserId)}`,
-      patch
-    );
-    if (!updateRes.ok) {
-      return res.status(updateRes.status).json({ error: updateRes.error || 'Failed to update user.' });
+    let updateRes: any = null;
+    if (Object.keys(patch).length > 0) {
+      updateRes = await sbUpdate<any[]>(
+        'platform_users',
+        `?id=eq.${encodeURIComponent(targetUserId)}`,
+        patch
+      );
+      if (!updateRes.ok) {
+        return res.status(updateRes.status).json({ error: updateRes.error || 'Failed to update user.' });
+      }
     }
 
     if (
       typeof adminAccess === 'boolean' ||
       typeof toolsAccess === 'boolean' ||
-      typeof analyticsAccess === 'boolean'
+      typeof analyticsAccess === 'boolean' ||
+      hasGranularUpdate
     ) {
       const permPatch: Record<string, any> = {
         granted_by: guard.auth.userId,
@@ -269,11 +359,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (typeof adminAccess === 'boolean') permPatch.admin_access = adminAccess;
       if (typeof toolsAccess === 'boolean') permPatch.tools_access = toolsAccess;
       if (typeof analyticsAccess === 'boolean') permPatch.analytics_access = analyticsAccess;
-      await sbUpdate(
+      if (Array.isArray(toolPermissions)) permPatch.tool_permissions = toolPermissions;
+      if (Array.isArray(modelPermissions)) permPatch.model_permissions = modelPermissions;
+
+      const existingPerm = await sbSelect<any[]>(
         'application_permissions',
-        `?user_id=eq.${encodeURIComponent(target.user_id)}`,
-        permPatch
+        `?user_id=eq.${encodeURIComponent(target.user_id)}&limit=1`
       );
+      if (existingPerm.ok && Array.isArray(existingPerm.data) && existingPerm.data.length > 0) {
+        await sbUpdate(
+          'application_permissions',
+          `?user_id=eq.${encodeURIComponent(target.user_id)}`,
+          permPatch
+        );
+      } else {
+        await sbInsert('application_permissions', {
+          user_id: target.user_id,
+          admin_access: typeof adminAccess === 'boolean' ? adminAccess : Boolean(target.admin_access),
+          tools_access: typeof toolsAccess === 'boolean' ? toolsAccess : Boolean(target.tools_access),
+          analytics_access: typeof analyticsAccess === 'boolean' ? analyticsAccess : Boolean(target.analytics_access),
+          ...permPatch,
+        });
+      }
     }
 
     const clientIp =
@@ -344,7 +451,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     return res.status(200).json({
       success: true,
-      user: updateRes.data?.[0] || null,
+      user: updateRes?.data?.[0] || target,
     });
   }
 

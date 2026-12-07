@@ -1,22 +1,42 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
+  BarChart3,
+  Bell,
+  Boxes,
+  Calculator,
+  FileSpreadsheet,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
   Lock,
   LogOut,
   RefreshCw,
+  Search,
+  Server,
   Settings,
   ShieldCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { adminFetch, AdminSessionUser, logoutAdmin } from '../auth/pkceClient';
+import { OverviewModule } from './admin/OverviewModule';
+import { AdminControlModule, PermissionsMatrixModule, UsersModule } from './admin/UsersAndPermissionsModule';
+import { ApplicationsMonitoringModule, EngineAnalyticsModule, LeadsOperationsModule } from './admin/OperationsModules';
+import { InfrastructureIntegrationsModule, ReportsExportsModule, SecurityAuditModule, SystemSettingsModule } from './admin/GovernanceAndInfraModules';
 
-type SuperAdminTab =
+type ControlTab =
   | 'overview'
   | 'users'
-  | 'admin-creation'
-  | 'monitoring'
+  | 'permissions'
+  | 'admin-control'
+  | 'applications'
+  | 'tools-analytics'
+  | 'models-analytics'
+  | 'leads'
+  | 'infra'
   | 'audit'
+  | 'reports'
   | 'settings';
 
 interface Props {
@@ -24,130 +44,184 @@ interface Props {
 }
 
 export function SuperAdminDashboard({ user }: Props) {
-  const [tab, setTab] = useState<SuperAdminTab>('overview');
+  const [tab, setTab] = useState<ControlTab>('overview');
+  const [range, setRange] = useState<string>('30d');
+  const [customFrom, setCustomFrom] = useState('');
+  const [customTo, setCustomTo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [overview, setOverview] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
+  const [appHealth, setAppHealth] = useState<any>(null);
+  const [toolsData, setToolsData] = useState<any>(null);
+  const [modelsData, setModelsData] = useState<any>(null);
+  const [toolFilter, setToolFilter] = useState('');
+  const [modelFilter, setModelFilter] = useState('');
+  const [engineUserFilter, setEngineUserFilter] = useState('');
+  const [leadDataset, setLeadDataset] = useState<'leads' | 'consultations' | 'diagnostics' | 'partners' | 'careers'>('leads');
+  const [leadsData, setLeadsData] = useState<any>(null);
+  const [integrations, setIntegrations] = useState<any>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [settingsData, setSettingsData] = useState<any>(null);
-  const [search, setSearch] = useState('');
 
-  // Create Admin state (Super Admin only)
-  const [newUserId, setNewUserId] = useState('');
-  const [newEmail, setNewEmail] = useState('');
-  const [newFullName, setNewFullName] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [newRole, setNewRole] = useState('ADMIN');
-  const [newToolsAccess, setNewToolsAccess] = useState(false);
-  const [newAnalyticsAccess, setNewAnalyticsAccess] = useState(false);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any>(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
 
-  const loadTab = useCallback(async (activeTab: SuperAdminTab) => {
-    setLoading(true);
-    setError(null);
-    try {
-      if (activeTab === 'overview' || activeTab === 'monitoring') {
-        const res = await adminFetch('/api/admin/overview?range=30d');
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Failed to load platform overview');
-        setOverview(json);
-      } else if (activeTab === 'users' || activeTab === 'admin-creation') {
-        const res = await adminFetch('/api/admin/users?pageSize=100');
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Failed to load users');
-        setUsers(Array.isArray(json.users) ? json.users : []);
-      } else if (activeTab === 'audit') {
-        const res = await adminFetch('/api/admin/governance?section=audit');
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Failed to load audit logs');
-        setAuditLogs(Array.isArray(json.logs) ? json.logs : []);
-      } else if (activeTab === 'settings') {
-        const res = await adminFetch('/api/admin/governance?section=settings');
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Failed to load system settings');
-        setSettingsData(json);
+  const rangeQuery =
+    range === 'custom' && customFrom && customTo
+      ? `range=custom&from=${encodeURIComponent(customFrom)}&to=${encodeURIComponent(customTo)}`
+      : `range=${encodeURIComponent(range)}`;
+
+  const loadTab = useCallback(
+    async (activeTab: ControlTab) => {
+      setLoading(true);
+      setError(null);
+      try {
+        if (activeTab === 'overview') {
+          const res = await adminFetch(`/api/admin/overview?${rangeQuery}`);
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load overview');
+          setOverview(json);
+        } else if (activeTab === 'users' || activeTab === 'permissions' || activeTab === 'admin-control') {
+          const res = await adminFetch(`/api/admin/users?pageSize=100&${rangeQuery}`);
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load users');
+          setUsers(Array.isArray(json.users) ? json.users : []);
+        } else if (activeTab === 'applications') {
+          const res = await adminFetch('/api/admin/analytics?section=app-health');
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to check application health');
+          setAppHealth(json);
+        } else if (activeTab === 'tools-analytics') {
+          const res = await adminFetch(
+            `/api/admin/analytics?section=tools&${rangeQuery}&tool=${encodeURIComponent(toolFilter)}&user=${encodeURIComponent(engineUserFilter)}`
+          );
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load tools analytics');
+          setToolsData(json);
+        } else if (activeTab === 'models-analytics') {
+          const res = await adminFetch(
+            `/api/admin/analytics?section=models&${rangeQuery}&tool=${encodeURIComponent(modelFilter)}&user=${encodeURIComponent(engineUserFilter)}`
+          );
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load model analytics');
+          setModelsData(json);
+        } else if (activeTab === 'leads') {
+          const res = await adminFetch(`/api/admin/leads?dataset=${leadDataset}&${rangeQuery}`);
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load records');
+          setLeadsData(json);
+        } else if (activeTab === 'infra') {
+          const res = await adminFetch('/api/admin/governance?section=integrations');
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to check infrastructure');
+          setIntegrations(json);
+        } else if (activeTab === 'audit') {
+          const res = await adminFetch(`/api/admin/governance?section=audit&${rangeQuery}`);
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load audit logs');
+          setAuditLogs(Array.isArray(json.logs) ? json.logs : []);
+        } else if (activeTab === 'settings') {
+          const res = await adminFetch('/api/admin/governance?section=settings');
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load settings');
+          setSettingsData(json);
+        }
+      } catch (err: any) {
+        setError(err?.message || 'Unable to load section.');
+      } finally {
+        setLoading(false);
       }
-    } catch (err: any) {
-      setError(err?.message || 'Unable to load section.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [rangeQuery, toolFilter, modelFilter, engineUserFilter, leadDataset]
+  );
 
   useEffect(() => {
-    document.title = 'Super Admin Console | ProfitMachines';
+    document.title = 'Super Admin Control Centre | ProfitMachines';
     loadTab(tab);
   }, [tab, loadTab]);
 
-  async function updateEntitlements(targetId: string, patch: Record<string, unknown>) {
-    setError(null);
-    setNotice(null);
-    const res = await adminFetch('/api/admin/users', {
-      method: 'PATCH',
-      body: JSON.stringify({ targetUserId: targetId, ...patch }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || 'Update failed');
+  useEffect(() => {
+    adminFetch('/api/admin/analytics?section=notifications')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j && Array.isArray(j.notifications)) setNotifications(j.notifications);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function runGlobalSearch(q: string) {
+    setGlobalQuery(q);
+    if (q.trim().length < 2) {
+      setSearchResults(null);
       return;
     }
-    setNotice('User permissions updated and audited.');
-    loadTab(tab);
+    const res = await adminFetch(`/api/admin/analytics?section=search&q=${encodeURIComponent(q.trim())}`);
+    if (res.ok) setSearchResults(await res.json());
   }
 
-  async function handleCreateAdmin(e: React.FormEvent) {
-    e.preventDefault();
+  async function flushQueue() {
     setError(null);
     setNotice(null);
-    const res = await adminFetch('/api/admin/users', {
+    const res = await adminFetch('/api/admin/governance?section=integrations', {
       method: 'POST',
-      body: JSON.stringify({
-        action: 'create_admin',
-        userId: newUserId,
-        email: newEmail,
-        fullName: newFullName,
-        password: newPassword,
-        role: newRole,
-        toolsAccess: newToolsAccess,
-        analyticsAccess: newAnalyticsAccess,
-      }),
+      body: JSON.stringify({ action: 'flush_sheets_queue' }),
     });
     const json = await res.json();
     if (!res.ok) {
-      setError(json.error || 'Failed to create Admin account');
+      setError(json.error || 'Queue flush failed');
       return;
     }
-    setNotice(`Authorized Admin account created: ${json.userId} (${json.role})`);
-    setNewUserId('');
-    setNewEmail('');
-    setNewFullName('');
-    setNewPassword('');
-    loadTab('admin-creation');
+    setNotice('Flushed pending Google Sheets delivery queue.');
+    loadTab('infra');
   }
 
-  const filteredUsers = users.filter((u) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      String(u.user_id || '').toLowerCase().includes(q) ||
-      String(u.email || '').toLowerCase().includes(q) ||
-      String(u.full_name || '').toLowerCase().includes(q)
-    );
-  });
-
-  const navItems: Array<{ id: SuperAdminTab; label: string; icon: any }> = [
-    { id: 'overview', label: 'Platform Overview', icon: Activity },
-    { id: 'users', label: 'User & App Permissions', icon: Users },
-    { id: 'admin-creation', label: 'Admin Account Control', icon: UserPlus },
-    { id: 'monitoring', label: 'Platform Monitoring', icon: ShieldCheck },
-    { id: 'audit', label: 'Security & Audit Logs', icon: Lock },
-    { id: 'settings', label: 'System Configuration', icon: Settings },
+  const navGroups: Array<{ group: string; items: Array<{ id: ControlTab; label: string; icon: any }> }> = [
+    {
+      group: 'Control Centre',
+      items: [{ id: 'overview', label: 'Platform Overview', icon: LayoutDashboard }],
+    },
+    {
+      group: 'Identity & Access',
+      items: [
+        { id: 'users', label: 'Users & Accounts', icon: Users },
+        { id: 'permissions', label: 'Permissions Matrix', icon: KeyRound },
+        { id: 'admin-control', label: 'Admin Control', icon: UserPlus },
+      ],
+    },
+    {
+      group: 'Apps & Engines',
+      items: [
+        { id: 'applications', label: 'Applications Health', icon: Boxes },
+        { id: 'tools-analytics', label: '9 Business Tools', icon: Calculator },
+        { id: 'models-analytics', label: '25 Analytical Models', icon: BarChart3 },
+      ],
+    },
+    {
+      group: 'Business Operations',
+      items: [{ id: 'leads', label: 'Leads & Enquiries', icon: Inbox }],
+    },
+    {
+      group: 'Infra, Security & Governance',
+      items: [
+        { id: 'infra', label: 'Infra & Integrations', icon: Server },
+        { id: 'audit', label: 'Security & Audit Logs', icon: Lock },
+        { id: 'reports', label: 'Reports & Exports', icon: FileSpreadsheet },
+        { id: 'settings', label: 'System Configuration', icon: Settings },
+      ],
+    },
   ];
 
+  const activeTitle =
+    navGroups.flatMap((g) => g.items).find((i) => i.id === tab)?.label || 'Control Centre';
+
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#F8FAFC] flex">
+      {/* Dark Navy Sidebar */}
       <aside className="w-64 bg-[#020617] text-white flex flex-col justify-between shrink-0">
         <div>
           <div className="h-16 px-5 border-b border-slate-800 flex items-center gap-2.5">
@@ -155,279 +229,269 @@ export function SuperAdminDashboard({ user }: Props) {
               PM
             </div>
             <div>
-              <div className="text-sm font-bold">Super Admin</div>
-              <div className="text-[10px] text-emerald-400 font-semibold">HIGHEST AUTHORITY</div>
+              <div className="text-sm font-bold leading-tight">ProfitMachines</div>
+              <div className="text-[10px] text-[#10B981] font-semibold">SUPER ADMIN CONTROL</div>
             </div>
           </div>
-          <nav className="p-3 space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium ${
-                    tab === item.id ? 'bg-[#2563EB] text-white' : 'text-slate-300 hover:bg-slate-900'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+
+          <nav className="p-3 space-y-4">
+            {navGroups.map((g) => (
+              <div key={g.group} className="space-y-1">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {g.group}
+                </div>
+                {g.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTab(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        tab === item.id
+                          ? 'bg-[#2563EB] text-white'
+                          : 'text-slate-300 hover:bg-[#0F172A]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </div>
 
-        <div className="p-3 border-t border-slate-800 space-y-2 text-xs">
-          <div className="px-2 text-slate-400 truncate">{user.email || user.userId}</div>
+        <div className="p-4 border-t border-slate-800 space-y-3">
+          <div className="text-[11px] text-slate-400">
+            <div className="text-white font-semibold truncate">{user.userId}</div>
+            <div className="truncate">{user.email}</div>
+          </div>
           <button
             type="button"
-            onClick={logoutAdmin}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-900 text-slate-200 font-semibold"
+            onClick={() => logoutAdmin()}
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-xs font-semibold text-slate-200"
           >
             <LogOut className="w-3.5 h-3.5" />
-            Sign Out
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] text-slate-500">ProfitMachines Admin Console · Super Admin Dashboard</div>
-            <h1 className="text-sm font-bold text-[#020617]">
-              {navItems.find((n) => n.id === tab)?.label}
-            </h1>
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 bg-white border-b border-[#E2E8F0] px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
+            <h1 className="text-sm font-bold text-[#020617] truncate">{activeTitle}</h1>
           </div>
-          <button
-            type="button"
-            onClick={() => loadTab(tab)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+
+          <div className="flex items-center gap-2.5 relative">
+            {/* Global Search */}
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <input
+                value={globalQuery}
+                onChange={(e) => runGlobalSearch(e.target.value)}
+                placeholder="Global search..."
+                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 w-48 focus:w-64 transition-all"
+              />
+              {searchResults && (
+                <div className="absolute right-0 mt-1 w-80 bg-white border border-[#E2E8F0] rounded-xl shadow-xl p-3 z-40 text-xs space-y-2">
+                  <div className="flex justify-between font-bold text-[#020617]">
+                    <span>Search Results</span>
+                    <button type="button" onClick={() => setSearchResults(null)} className="text-slate-400">
+                      Close
+                    </button>
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    Users: {searchResults.users?.length || 0} · Leads: {searchResults.leads?.length || 0} · Apps:{' '}
+                    {searchResults.applications?.length || 0}
+                  </div>
+                  {(searchResults.users || []).slice(0, 4).map((u: any) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => { setTab('users'); setSearchResults(null); }}
+                      className="block w-full text-left px-2 py-1 rounded hover:bg-slate-50"
+                    >
+                      User: <strong>{u.full_name}</strong> ({u.user_id})
+                    </button>
+                  ))}
+                  {(searchResults.leads || []).slice(0, 4).map((l: any) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => { setTab('leads'); setSearchResults(null); }}
+                      className="block w-full text-left px-2 py-1 rounded hover:bg-slate-50"
+                    >
+                      Lead: <strong>{l.full_name}</strong> ({l.status})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Date Filter */}
+            <select
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+            >
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="90d">Last 90 Days</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            {range === 'custom' && (
+              <div className="flex items-center gap-1">
+                <input
+                  type="date"
+                  value={customFrom}
+                  onChange={(e) => setCustomFrom(e.target.value)}
+                  className="px-2 py-1 text-xs border border-slate-300 rounded"
+                />
+                <input
+                  type="date"
+                  value={customTo}
+                  onChange={(e) => setCustomTo(e.target.value)}
+                  className="px-2 py-1 text-xs border border-slate-300 rounded"
+                />
+              </div>
+            )}
+
+            {/* Notifications */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen((o) => !o)}
+                className="p-2 rounded-lg border border-slate-300 bg-white relative"
+                title="System Notifications"
+              >
+                <Bell className="w-3.5 h-3.5 text-slate-700" />
+                {notifications.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center font-bold">
+                    {notifications.length > 9 ? '9+' : notifications.length}
+                  </span>
+                )}
+              </button>
+              {notificationsOpen && (
+                <div className="absolute right-0 mt-1 w-80 bg-white border border-[#E2E8F0] rounded-xl shadow-xl p-3 z-40 text-xs space-y-2 max-h-80 overflow-y-auto">
+                  <div className="font-bold text-[#020617]">System &amp; Security Alerts</div>
+                  {notifications.length === 0 ? (
+                    <div className="text-slate-400 py-3 text-center">No active alerts.</div>
+                  ) : (
+                    notifications.map((n) => (
+                      <div key={n.id} className="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                        <div className="font-semibold text-[#020617]">{n.title}</div>
+                        <div className="text-[11px] text-slate-500">{n.detail}</div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadTab(tab)}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
         </header>
 
-        <main className="p-6 max-w-7xl w-full mx-auto space-y-4">
+        <main className="p-6 space-y-4">
           {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-900">
               {error}
             </div>
           )}
           {notice && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-900">
               {notice}
             </div>
           )}
 
-          {(tab === 'overview' || tab === 'monitoring') && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <div className="text-xs text-slate-500">Total Platform Users</div>
-                <div className="text-2xl font-bold mt-1">{overview?.metrics?.totalUsers ?? '—'}</div>
-              </div>
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <div className="text-xs text-slate-500">Active Accounts</div>
-                <div className="text-2xl font-bold text-emerald-700 mt-1">
-                  {overview?.metrics?.activeUsers ?? '—'}
-                </div>
-              </div>
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <div className="text-xs text-slate-500">Admin Accounts</div>
-                <div className="text-2xl font-bold text-[#2563EB] mt-1">
-                  {overview?.metrics?.totalAdmins ?? '—'}
-                </div>
-              </div>
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <div className="text-xs text-slate-500">Calculator &amp; Model Runs</div>
-                <div className="text-2xl font-bold mt-1">{overview?.metrics?.calculatorRuns ?? '—'}</div>
-              </div>
-            </div>
+          {tab === 'overview' && <OverviewModule overview={overview} />}
+          {tab === 'users' && (
+            <UsersModule
+              users={users}
+              onRefresh={() => loadTab('users')}
+              onMessage={(m) => setNotice(m || null)}
+              onError={(e) => setError(e || null)}
+            />
           )}
-
-          {(tab === 'users' || tab === 'admin-creation') && (
-            <div className="space-y-4">
-              {tab === 'admin-creation' && (
-                <form
-                  onSubmit={handleCreateAdmin}
-                  className="bg-white rounded-xl border border-slate-200 p-5 space-y-3"
-                >
-                  <h2 className="text-sm font-bold">Create &amp; Authorize New Admin Account (Super Admin Only)</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <input
-                      type="text"
-                      required
-                      value={newUserId}
-                      onChange={(e) => setNewUserId(e.target.value)}
-                      placeholder="Admin User ID (e.g. pm_admin_ops)"
-                      className="rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                    <input
-                      type="email"
-                      required
-                      value={newEmail}
-                      onChange={(e) => setNewEmail(e.target.value)}
-                      placeholder="Business Email"
-                      className="rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={newFullName}
-                      onChange={(e) => setNewFullName(e.target.value)}
-                      placeholder="Full Name"
-                      className="rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                    <input
-                      type="password"
-                      required
-                      minLength={10}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Initial Password (min 10 chars)"
-                      className="rounded-lg border border-slate-300 px-3 py-2"
-                    />
-                    <select
-                      value={newRole}
-                      onChange={(e) => setNewRole(e.target.value)}
-                      className="rounded-lg border border-slate-300 px-3 py-2 bg-white"
-                    >
-                      <option value="ADMIN">ADMIN</option>
-                      <option value="OPERATIONS_MANAGER">OPERATIONS_MANAGER</option>
-                      <option value="SALES_MANAGER">SALES_MANAGER</option>
-                      <option value="CONTENT_MANAGER">CONTENT_MANAGER</option>
-                      <option value="ANALYST">ANALYST</option>
-                      <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-                    </select>
-                    <div className="flex items-center gap-4 px-2">
-                      <label className="inline-flex items-center gap-1.5">
-                        <input
-                          type="checkbox"
-                          checked={newToolsAccess}
-                          onChange={(e) => setNewToolsAccess(e.target.checked)}
-                        />
-                        Tools Access
-                      </label>
-                      <label className="inline-flex items-center gap-1.5">
-                        <input
-                          type="checkbox"
-                          checked={newAnalyticsAccess}
-                          onChange={(e) => setNewAnalyticsAccess(e.target.checked)}
-                        />
-                        Analytics Access
-                      </label>
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold"
-                  >
-                    Authorize &amp; Create Admin
-                  </button>
-                </form>
-              )}
-
-              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold">Users &amp; Application Permissions ({filteredUsers.length})</h3>
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search user ID, name, or email..."
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-64"
-                  />
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-600">
-                        <th className="py-2.5 px-3">User</th>
-                        <th className="py-2.5 px-3">Role</th>
-                        <th className="py-2.5 px-3">Status</th>
-                        <th className="py-2.5 px-3">Admin Access</th>
-                        <th className="py-2.5 px-3">Tools Access</th>
-                        <th className="py-2.5 px-3">Analytics Access</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {filteredUsers.map((u) => (
-                        <tr key={u.id}>
-                          <td className="py-2.5 px-3">
-                            <div className="font-semibold">{u.full_name || u.user_id}</div>
-                            <div className="text-[11px] text-slate-500">{u.email}</div>
-                          </td>
-                          <td className="py-2.5 px-3 font-mono text-[11px]">{u.role}</td>
-                          <td className="py-2.5 px-3">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateEntitlements(u.id, {
-                                  accountStatus: u.account_status === 'Active' ? 'Suspended' : 'Active',
-                                })
-                              }
-                              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                                u.account_status === 'Active'
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border-rose-200'
-                              }`}
-                            >
-                              {u.account_status}
-                            </button>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(u.admin_access)}
-                              onChange={(e) => updateEntitlements(u.id, { adminAccess: e.target.checked })}
-                            />
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(u.tools_access)}
-                              onChange={(e) => updateEntitlements(u.id, { toolsAccess: e.target.checked })}
-                            />
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(u.analytics_access)}
-                              onChange={(e) => updateEntitlements(u.id, { analyticsAccess: e.target.checked })}
-                            />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+          {tab === 'permissions' && (
+            <PermissionsMatrixModule
+              users={users}
+              onRefresh={() => loadTab('permissions')}
+              onMessage={(m) => setNotice(m || null)}
+              onError={(e) => setError(e || null)}
+            />
           )}
-
-          {tab === 'audit' && (
-            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 text-xs">
-              <h3 className="text-sm font-bold">Security &amp; Audit Logs ({auditLogs.length})</h3>
-              {auditLogs.slice(0, 25).map((l: any, idx: number) => (
-                <div key={l.id || idx} className="py-2 border-b border-slate-100 flex justify-between">
-                  <span>
-                    <strong>{l.event_name || l.eventName}</strong> · {l.actor_user_id || l.actorUserId}
-                  </span>
-                  <span className="text-slate-400">{l.created_at || l.timestamp}</span>
-                </div>
-              ))}
-            </div>
+          {tab === 'admin-control' && (
+            <AdminControlModule
+              users={users}
+              onRefresh={() => loadTab('admin-control')}
+              onMessage={(m) => setNotice(m || null)}
+              onError={(e) => setError(e || null)}
+            />
           )}
-
+          {tab === 'applications' && <ApplicationsMonitoringModule appHealth={appHealth} />}
+          {tab === 'tools-analytics' && (
+            <EngineAnalyticsModule
+              title="9 Business Tools Analytics"
+              data={toolsData}
+              filterValue={toolFilter}
+              userFilter={engineUserFilter}
+              onFilterChange={setToolFilter}
+              onUserFilterChange={setEngineUserFilter}
+            />
+          )}
+          {tab === 'models-analytics' && (
+            <EngineAnalyticsModule
+              title="25 Analytical Models Monitoring"
+              data={modelsData}
+              filterValue={modelFilter}
+              userFilter={engineUserFilter}
+              onFilterChange={setModelFilter}
+              onUserFilterChange={setEngineUserFilter}
+            />
+          )}
+          {tab === 'leads' && (
+            <LeadsOperationsModule
+              dataset={leadDataset}
+              data={leadsData}
+              onDatasetChange={setLeadDataset}
+              onRefresh={() => loadTab('leads')}
+              onMessage={(m) => setNotice(m || null)}
+              onError={(e) => setError(e || null)}
+            />
+          )}
+          {tab === 'infra' && (
+            <InfrastructureIntegrationsModule integrations={integrations} onFlushQueue={flushQueue} />
+          )}
+          {tab === 'audit' && <SecurityAuditModule logs={auditLogs} />}
+          {tab === 'reports' && (
+            <ReportsExportsModule
+              range={range}
+              onMessage={(m) => setNotice(m || null)}
+              onError={(e) => setError(e || null)}
+            />
+          )}
           {tab === 'settings' && (
-            <div className="bg-white rounded-xl border border-slate-200 p-4 text-xs space-y-2">
-              <h3 className="text-sm font-bold">Platform System Configuration</h3>
-              <pre className="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px]">
-                {JSON.stringify(settingsData || {}, null, 2)}
-              </pre>
-            </div>
+            <SystemSettingsModule
+              settingsData={settingsData}
+              onRefresh={() => loadTab('settings')}
+              onMessage={(m) => setNotice(m || null)}
+              onError={(e) => setError(e || null)}
+            />
           )}
         </main>
       </div>

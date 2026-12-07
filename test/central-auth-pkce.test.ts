@@ -126,7 +126,7 @@ async function runTests() {
   );
   assert.equal(unauthModels.getStatus(), 401);
 
-  for (const route of ['overview', 'users', 'governance', 'linkedin-growth']) {
+  for (const route of ['overview', 'users', 'governance', 'linkedin-growth', 'analytics']) {
     const unauthAdmin = createMockRes();
     await adminHandler(
       { method: 'GET', query: { route }, headers: {}, url: `/api/admin/${route}` } as any,

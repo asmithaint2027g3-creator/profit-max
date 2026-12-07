@@ -31,22 +31,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const dateFilter = buildDateFilter(fromIso, toIso);
   const prevDateFilter = buildDateFilter(prevFromIso, prevToIso);
+  const now = new Date();
+  const todayIso = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  const weekIso = new Date(now.getTime() - 7 * 86400_000).toISOString();
+  const monthIso = new Date(now.getTime() - 30 * 86400_000).toISOString();
 
   const [
     totalUsersRes,
     newUsersRes,
     prevNewUsersRes,
+    regsTodayRes,
+    regsWeekRes,
+    regsMonthRes,
     activeUsersRes,
     pendingUsersRes,
     verifiedUsersRes,
     suspendedUsersRes,
     totalAdminsRes,
+    toolsEntitledRes,
+    analyticsEntitledRes,
+    adminEntitledRes,
     totalLeadsRes,
     prevLeadsRes,
     newEnquiriesRes,
     consultationsRes,
     prevConsultationsRes,
     diagnosticsRes,
+    partnersRes,
+    careersRes,
     totalAppsRes,
     activeAppsRes,
     pageViewsRes,
@@ -54,6 +66,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ctaClicksRes,
     prevCtaClicksRes,
     calcRunsRes,
+    calcRunsDetailRes,
     securityEventsRes,
     sheetsQueueRes,
     recentLeadsRes,
@@ -65,17 +78,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     sbSelect('platform_users', '?select=id', { countExact: true }),
     sbSelect('platform_users', `?select=id&${dateFilter}`, { countExact: true }),
     sbSelect('platform_users', `?select=id&${prevDateFilter}`, { countExact: true }),
+    sbSelect('platform_users', `?select=id&created_at=gte.${encodeURIComponent(todayIso)}`, { countExact: true }),
+    sbSelect('platform_users', `?select=id&created_at=gte.${encodeURIComponent(weekIso)}`, { countExact: true }),
+    sbSelect('platform_users', `?select=id&created_at=gte.${encodeURIComponent(monthIso)}`, { countExact: true }),
     sbSelect('platform_users', '?select=id&account_status=eq.Active', { countExact: true }),
     sbSelect('platform_users', '?select=id&account_status=eq.Pending', { countExact: true }),
     sbSelect('platform_users', '?select=id&email_verified=eq.true', { countExact: true }),
     sbSelect('platform_users', '?select=id&account_status=eq.Suspended', { countExact: true }),
     sbSelect('platform_users', '?select=id&role=neq.USER', { countExact: true }),
+    sbSelect('platform_users', '?select=id&tools_access=eq.true', { countExact: true }),
+    sbSelect('platform_users', '?select=id&analytics_access=eq.true', { countExact: true }),
+    sbSelect('platform_users', '?select=id&admin_access=eq.true', { countExact: true }),
     sbSelect('leads', `?select=id&${dateFilter}`, { countExact: true }),
     sbSelect('leads', `?select=id&${prevDateFilter}`, { countExact: true }),
     sbSelect('leads', `?select=id&status=eq.new&${dateFilter}`, { countExact: true }),
     sbSelect('consultations', `?select=id&${dateFilter}`, { countExact: true }),
     sbSelect('consultations', `?select=id&${prevDateFilter}`, { countExact: true }),
     sbSelect('diagnostics', `?select=id&${dateFilter}`, { countExact: true }),
+    sbSelect('partner_applications', `?select=id&${dateFilter}`, { countExact: true }),
+    sbSelect('career_applications', `?select=id&${dateFilter}`, { countExact: true }),
     sbSelect('applications', '?select=id', { countExact: true }),
     sbSelect('applications', '?select=id&status=eq.Active', { countExact: true }),
     sbSelect('audit_logs', `?select=id&event_name=eq.page_view&${dateFilter}`, { countExact: true }),
@@ -83,11 +104,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     sbSelect('audit_logs', `?select=id&event_name=eq.cta_click&${dateFilter}`, { countExact: true }),
     sbSelect('audit_logs', `?select=id&event_name=eq.cta_click&${prevDateFilter}`, { countExact: true }),
     sbSelect('calculator_runs', `?select=id&${dateFilter}`, { countExact: true }),
+    sbSelect<any[]>('calculator_runs', `?select=id,calculator_name,visitor_id,created_at&${dateFilter}&order=created_at.desc&limit=500`),
     sbSelect('audit_logs', `?select=id&event_category=in.(SECURITY,security_logs)&${dateFilter}`, { countExact: true }),
     sbSelect('sheets_delivery_queue', '?select=id&status=eq.pending', { countExact: true }),
     sbSelect<any[]>('leads', `?select=id,submission_id,full_name,email,status,source,submission_type,created_at&${dateFilter}&order=created_at.desc&limit=100`),
     sbSelect<any[]>('platform_users', '?select=id,user_id,full_name,email,company,role,account_status,email_verified,created_at&order=created_at.desc&limit=8'),
-    sbSelect<any[]>('audit_logs', `?select=id,event_name,event_category,metadata,created_at&order=created_at.desc&limit=30`),
+    sbSelect<any[]>('audit_logs', `?select=id,event_name,event_category,metadata,created_at&order=created_at.desc&limit=100`),
     sbSelect<any[]>('platform_users', `?select=created_at&${dateFilter}&order=created_at.asc&limit=500`),
     sbSelect<any[]>('audit_logs', `?select=event_name,created_at&event_name=in.(page_view,cta_click)&${dateFilter}&order=created_at.asc&limit=1000`),
   ]);
@@ -125,9 +147,57 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const auditRows = recentAuditRes.ok && Array.isArray(recentAuditRes.data) ? recentAuditRes.data : [];
+  const calcRows = calcRunsDetailRes.ok && Array.isArray(calcRunsDetailRes.data) ? calcRunsDetailRes.data : [];
+  const toolRunRows = calcRows.filter((r) => !String(r.calculator_name || '').toLowerCase().startsWith('model'));
+  const modelRunRows = calcRows.filter((r) => String(r.calculator_name || '').toLowerCase().startsWith('model'));
+
+  const toolTrendMap = new Map<string, number>();
+  for (const r of toolRunRows) {
+    const day = (r.created_at || '').slice(0, 10);
+    if (day) toolTrendMap.set(day, (toolTrendMap.get(day) || 0) + 1);
+  }
+  const modelTrendMap = new Map<string, number>();
+  for (const r of modelRunRows) {
+    const day = (r.created_at || '').slice(0, 10);
+    if (day) modelTrendMap.set(day, (modelTrendMap.get(day) || 0) + 1);
+  }
+
+  let successOps = 0;
+  let failedOps = 0;
+  let digitalPresenceActivity = 0;
+  let toolsActivity = toolRunRows.length;
+  let analyticsActivity = modelRunRows.length;
+  let adminActivityCount = 0;
+  const userActivityMap = new Map<string, number>();
+
+  for (const a of auditRows) {
+    const nameUpper = String(a.event_name || '').toUpperCase();
+    const catLower = String(a.event_category || '').toLowerCase();
+    const outcome = String(a.metadata?.outcome || '').toUpperCase();
+    if (nameUpper.includes('FAILED') || nameUpper.includes('DENIED') || nameUpper.includes('ERROR') || outcome === 'FAILED' || outcome === 'DENIED') {
+      failedOps++;
+    } else {
+      successOps++;
+    }
+    if (catLower.includes('admin') || nameUpper.includes('ADMIN')) {
+      adminActivityCount++;
+    } else if (a.metadata?.clientId === 'tools') {
+      toolsActivity++;
+    } else if (a.metadata?.clientId === 'analytics') {
+      analyticsActivity++;
+    } else {
+      digitalPresenceActivity++;
+    }
+    const day = (a.created_at || '').slice(0, 10);
+    if (day) userActivityMap.set(day, (userActivityMap.get(day) || 0) + 1);
+  }
+
   const recentAdminActivity = auditRows.filter((a) =>
     String(a.event_category || '').toLowerCase().includes('admin') ||
     String(a.event_name || '').toUpperCase().includes('ADMIN')
+  ).slice(0, 10);
+  const recentLogins = auditRows.filter((a) =>
+    String(a.event_name || '').toUpperCase().includes('LOGIN')
   ).slice(0, 10);
   const securityAlerts = auditRows.filter((a) =>
     String(a.event_category || '').toLowerCase().includes('security') ||
@@ -139,6 +209,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const ctaClicks = ctaClicksRes.ok ? ctaClicksRes.count ?? 0 : null;
   const totalLeads = totalLeadsRes.ok ? totalLeadsRes.count ?? 0 : null;
   const consultationRequests = consultationsRes.ok ? consultationsRes.count ?? 0 : null;
+  const totalUsersCount = totalUsersRes.ok ? totalUsersRes.count ?? 0 : null;
+  const activeUsersCount = activeUsersRes.ok ? activeUsersRes.count ?? 0 : null;
 
   return res.status(200).json({
     configured: true,
@@ -146,24 +218,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     refreshedAt: new Date().toISOString(),
     range: { range, fromIso, toIso, prevFromIso, prevToIso },
     metrics: {
-      totalUsers: totalUsersRes.ok ? totalUsersRes.count ?? 0 : null,
+      totalUsers: totalUsersCount,
       newRegistrations: newUsersRes.ok ? newUsersRes.count ?? 0 : null,
-      activeUsers: activeUsersRes.ok ? activeUsersRes.count ?? 0 : null,
+      newRegistrationsToday: regsTodayRes.ok ? regsTodayRes.count ?? 0 : null,
+      newRegistrationsWeek: regsWeekRes.ok ? regsWeekRes.count ?? 0 : null,
+      newRegistrationsMonth: regsMonthRes.ok ? regsMonthRes.count ?? 0 : null,
+      activeUsers: activeUsersCount,
+      inactiveUsers: totalUsersCount !== null && activeUsersCount !== null ? Math.max(0, totalUsersCount - activeUsersCount) : null,
       pendingRegistrations: pendingUsersRes.ok ? pendingUsersRes.count ?? 0 : null,
       verifiedUsers: verifiedUsersRes.ok ? verifiedUsersRes.count ?? 0 : null,
       suspendedUsers: suspendedUsersRes.ok ? suspendedUsersRes.count ?? 0 : null,
       totalAdmins: totalAdminsRes.ok ? totalAdminsRes.count ?? 0 : null,
+      toolsEntitledUsers: toolsEntitledRes.ok ? toolsEntitledRes.count ?? 0 : null,
+      analyticsEntitledUsers: analyticsEntitledRes.ok ? analyticsEntitledRes.count ?? 0 : null,
+      adminEntitledUsers: adminEntitledRes.ok ? adminEntitledRes.count ?? 0 : null,
       totalLeads,
       newEnquiries: newEnquiriesRes.ok ? newEnquiriesRes.count ?? 0 : null,
       consultationRequests,
       diagnosticRequests: diagnosticsRes.ok ? diagnosticsRes.count ?? 0 : null,
+      partnerApplications: partnersRes.ok ? partnersRes.count ?? 0 : null,
+      careerApplications: careersRes.ok ? careersRes.count ?? 0 : null,
       websiteTrafficEvents: pageViews,
       ctaInteractions: ctaClicks,
       calculatorRuns: calcRunsRes.ok ? calcRunsRes.count ?? 0 : null,
+      toolExecutions: toolRunRows.length,
+      modelExecutions: modelRunRows.length,
+      digitalPresenceActivity,
+      toolsActivity,
+      analyticsActivity,
+      adminActivityCount,
+      failedOperations: failedOps,
+      successfulOperations: successOps,
       registeredApplications: totalAppsRes.ok ? totalAppsRes.count ?? 0 : null,
       activeApplications: activeAppsRes.ok ? activeAppsRes.count ?? 0 : null,
       securityEvents: securityEventsRes.ok ? securityEventsRes.count ?? 0 : null,
       sheetsPendingQueue: sheetsQueueRes.ok ? sheetsQueueRes.count ?? 0 : null,
+      databaseHealthy: totalUsersRes.ok,
     },
     previousMetrics: {
       newRegistrations: prevNewUsersRes.ok ? prevNewUsersRes.count ?? 0 : null,
@@ -182,6 +272,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([date, count]) => ({ date, count })),
       trafficTrend: Array.from(dailyTrafficMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
+      toolsUsageTrend: Array.from(toolTrendMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, count]) => ({ date, count })),
+      modelsUsageTrend: Array.from(modelTrendMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, count]) => ({ date, count })),
+      userActivityTrend: Array.from(userActivityMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, count]) => ({ date, count })),
+      applicationUsageDistribution: [
+        { name: 'Digital Presence', value: digitalPresenceActivity },
+        { name: 'Tools App', value: toolsActivity },
+        { name: 'Analytics App', value: analyticsActivity },
+        { name: 'Admin Console', value: adminActivityCount },
+      ],
+      operationsOutcome: [
+        { name: 'Successful', value: successOps },
+        { name: 'Failed / Denied', value: failedOps },
+      ],
+      appUserDistribution: [
+        { name: 'Tools Access', value: toolsEntitledRes.ok ? toolsEntitledRes.count ?? 0 : 0 },
+        { name: 'Analytics Access', value: analyticsEntitledRes.ok ? analyticsEntitledRes.count ?? 0 : 0 },
+        { name: 'Admin Access', value: adminEntitledRes.ok ? adminEntitledRes.count ?? 0 : 0 },
+      ],
       conversionFunnel: [
         { stage: 'Page Views', count: pageViews ?? 0 },
         { stage: 'CTA Clicks', count: ctaClicks ?? 0 },
@@ -193,6 +307,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     widgets: {
       recentRegistrations: recentRegsRes.ok && Array.isArray(recentRegsRes.data) ? recentRegsRes.data : [],
       recentLeads: leadsRows.slice(0, 6),
+      recentToolRuns: toolRunRows.slice(0, 8),
+      recentModelRuns: modelRunRows.slice(0, 8),
+      recentLogins,
       recentAdminActivity,
       securityAlerts,
     },

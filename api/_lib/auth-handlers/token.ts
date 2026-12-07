@@ -49,7 +49,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // Ensure the underlying central Redis session is still active
+  // Ensure the underlying central Redis session is still active and reuse its authoritative jwt_jti
+  let authoritativeJti = uuidv4();
   try {
     const redisSession = await getRedisSession(record.sessionId);
     if (!redisSession || redisSession.status !== 'ACTIVE') {
@@ -57,6 +58,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         error: 'Central session has expired or been revoked.',
         code: 'SESSION_REVOKED',
       });
+    }
+    if (redisSession.jwt_jti) {
+      authoritativeJti = redisSession.jwt_jti;
     }
   } catch {
     // Allow fallback if Redis is unavailable during test/degraded mode
@@ -75,7 +79,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const jwtToken = await signAccessToken({
     userId: record.userId,
     sessionId: record.sessionId,
-    jti: uuidv4(),
+    jti: authoritativeJti,
     email: record.email,
     role,
   });

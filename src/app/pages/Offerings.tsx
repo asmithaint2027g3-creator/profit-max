@@ -68,11 +68,77 @@ export default function Offerings() {
   const location = useLocation();
   const [selectedSignalId, setSelectedSignalId] = useState<string>('whitespace');
   const [selectedChallengeId, setSelectedChallengeId] = useState<string>('pipeline');
+  const [offerings, setOfferings] = useState<OfferingModule[]>(EIGHT_OFFERINGS);
+  const [ecosystemStages, setEcosystemStages] = useState(ECOSYSTEM_STAGES);
+  const [executionStages, setExecutionStages] = useState(EXECUTION_STAGES);
+  const [businessModels, setBusinessModels] = useState(BUSINESS_MODELS);
+  const [executiveKpis, setExecutiveKpis] = useState(EXECUTIVE_KPI_AREAS);
+  const [coreArchFlow, setCoreArchFlow] = useState(CORE_ARCH_FLOW);
+  const [growthChallenges, setGrowthChallenges] = useState(GROWTH_CHALLENGES);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/offerings')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.offerings) && data.offerings.length >= 8) {
+          setOfferings(
+            data.offerings.map((remote: any, idx: number) => {
+              const fallback = EIGHT_OFFERINGS.find((o) => o.id === remote.id) || EIGHT_OFFERINGS[idx];
+              return {
+                ...fallback,
+                ...remote,
+                icon: fallback?.icon || Layers,
+                capabilities:
+                  Array.isArray(remote.capabilities) && remote.capabilities.length > 0
+                    ? remote.capabilities
+                    : fallback?.capabilities || [],
+              };
+            })
+          );
+        }
+        if (Array.isArray(data.ecosystemStages) && data.ecosystemStages.length > 0) {
+          setEcosystemStages(data.ecosystemStages);
+        }
+        if (Array.isArray(data.executionStages) && data.executionStages.length > 0) {
+          setExecutionStages(data.executionStages);
+        }
+        if (Array.isArray(data.businessModels) && data.businessModels.length > 0) {
+          setBusinessModels(data.businessModels);
+        }
+        if (Array.isArray(data.executiveKpiAreas) && data.executiveKpiAreas.length > 0) {
+          setExecutiveKpis(data.executiveKpiAreas);
+        }
+        if (Array.isArray(data.coreArchFlow) && data.coreArchFlow.length > 0) {
+          setCoreArchFlow(data.coreArchFlow);
+        }
+        if (Array.isArray(data.growthChallenges) && data.growthChallenges.length > 0) {
+          setGrowthChallenges(
+            data.growthChallenges.map((remote: any, idx: number) => {
+              const fallback =
+                GROWTH_CHALLENGES.find((c) => c.id === remote.id) || GROWTH_CHALLENGES[idx];
+              return {
+                ...fallback,
+                ...remote,
+                icon: fallback?.icon || AlertTriangle,
+              };
+            })
+          );
+        }
+      })
+      .catch(() => {
+        // Keep static TypeScript fallback silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const selectedSignal =
     HERO_SIGNALS.find((s) => s.id === selectedSignalId) ?? HERO_SIGNALS[0];
   const selectedChallenge =
-    GROWTH_CHALLENGES.find((c) => c.id === selectedChallengeId) ?? GROWTH_CHALLENGES[0];
+    growthChallenges.find((c) => c.id === selectedChallengeId) ?? growthChallenges[0];
 
   useEffect(() => {
     document.title = 'Offerings | ProfitMachines AI-Native Revenue Transformation Platform';
@@ -89,14 +155,14 @@ export default function Offerings() {
     }
   }, [location.hash, location.pathname]);
 
-  const offering01 = EIGHT_OFFERINGS[0];
-  const offering02 = EIGHT_OFFERINGS[1];
-  const offering03 = EIGHT_OFFERINGS[2];
-  const offering04 = EIGHT_OFFERINGS[3];
-  const offering05 = EIGHT_OFFERINGS[4];
-  const offering06 = EIGHT_OFFERINGS[5];
-  const offering07 = EIGHT_OFFERINGS[6];
-  const offering08 = EIGHT_OFFERINGS[7];
+  const offering01 = offerings[0] || EIGHT_OFFERINGS[0];
+  const offering02 = offerings[1] || EIGHT_OFFERINGS[1];
+  const offering03 = offerings[2] || EIGHT_OFFERINGS[2];
+  const offering04 = offerings[3] || EIGHT_OFFERINGS[3];
+  const offering05 = offerings[4] || EIGHT_OFFERINGS[4];
+  const offering06 = offerings[5] || EIGHT_OFFERINGS[5];
+  const offering07 = offerings[6] || EIGHT_OFFERINGS[6];
+  const offering08 = offerings[7] || EIGHT_OFFERINGS[7];
 
   return (
     <div className="bg-white text-[#0F172A] font-sans">
@@ -227,7 +293,7 @@ export default function Offerings() {
 
           <div className="rounded-2xl bg-slate-50 border border-[#E2E8F0] p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              {ECOSYSTEM_STAGES.map((item, idx) => (
+              {ecosystemStages.map((item, idx) => (
                 <Link
                   key={item.stage}
                   to={item.path}
@@ -238,7 +304,7 @@ export default function Offerings() {
                       <span>
                         {item.step}. {item.stage}
                       </span>
-                      {idx < ECOSYSTEM_STAGES.length - 1 ? (
+                      {idx < ecosystemStages.length - 1 ? (
                         <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-[#2563EB]" />
                       ) : (
                         <RefreshCw className="w-3 h-3 text-[#10B981]" />
@@ -326,7 +392,7 @@ export default function Offerings() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {GROWTH_CHALLENGES.map((ch) => {
+            {growthChallenges.map((ch) => {
               const Icon = ch.icon;
               const isActive = ch.id === selectedChallenge.id;
               return (
@@ -672,7 +738,7 @@ export default function Offerings() {
             </Link>
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-2.5 items-stretch">
-              {CORE_ARCH_FLOW.map((node, idx) => (
+              {coreArchFlow.map((node, idx) => (
                 <div key={node.title} className="flex items-center gap-1.5">
                   <Link
                     to={node.path}
@@ -684,7 +750,7 @@ export default function Offerings() {
                     </div>
                     <div className="text-[11px] text-slate-400">{node.role}</div>
                   </Link>
-                  {idx < CORE_ARCH_FLOW.length - 1 && (
+                  {idx < coreArchFlow.length - 1 && (
                     <ArrowRight className="hidden md:block w-3.5 h-3.5 text-[#2563EB] shrink-0" />
                   )}
                 </div>
@@ -749,7 +815,7 @@ export default function Offerings() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {EXECUTION_STAGES.map((st) => (
+            {executionStages.map((st) => (
               <div
                 key={st.num}
                 className="p-3.5 rounded-xl bg-slate-50 border border-[#E2E8F0] space-y-1.5"
@@ -788,7 +854,7 @@ export default function Offerings() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {EXECUTIVE_KPI_AREAS.map((kpi) => (
+            {executiveKpis.map((kpi) => (
               <div
                 key={kpi.code}
                 className={`p-4 sm:p-5 rounded-xl border shadow-2xs flex flex-col justify-between gap-2.5 ${kpi.cardBg} ${kpi.cardBorder}`}
@@ -856,7 +922,7 @@ export default function Offerings() {
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {BUSINESS_MODELS.map((model) => (
+              {businessModels.map((model) => (
                 <Link
                   key={model.path}
                   to={model.path}

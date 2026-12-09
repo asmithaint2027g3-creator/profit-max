@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { AlertCircle, RotateCcw, Sliders } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
+import { FiveVelocitySection } from '../components/FiveVelocitySection';
 
 const DEFAULT_SCENARIO = {
   potentialRevenue: 10000000,
@@ -75,6 +76,8 @@ export function RevenueIntelligenceView() {
 
   return (
     <div className="space-y-6">
+      <FiveVelocitySection />
+
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
         <div>
           <div className="flex items-center gap-2">

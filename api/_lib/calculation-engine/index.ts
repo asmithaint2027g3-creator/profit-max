@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { evaluateAnalyticalModel } from '../model-engine/evaluators.js';
 import { DISABLED_SPEC_REVIEW_MODELS } from '../model-engine/types.js';
+import { evaluateFiveVelocity } from './fiveVelocityEvaluator.js';
 import { evaluateMarketingDebt } from './marketingDebtEvaluator.js';
 import { validateAndEvaluateTool } from './toolsEvaluators.js';
 import type {
@@ -84,6 +85,61 @@ export function executeCalculation(req: ExecuteCalculationRequest): CalculationE
   }
 
   if (req.engineKind === 'revenue_intelligence') {
+    if (req.toolOrModelId === 'rev-velocity-05') {
+      const { issues, output } = evaluateFiveVelocity(req.inputData || {});
+      if (issues.length || !output) {
+        return {
+          executionId,
+          tenantId: req.tenantId,
+          engineKind: 'revenue_intelligence',
+          toolOrModelId: 'rev-velocity-05',
+          name: 'Five Velocity Metrics Engine',
+          modelVersion: '1.0.0',
+          inputData: req.inputData || {},
+          inputSource,
+          inputSourceRefs,
+          dataClassification,
+          validationResult: { valid: false, issues },
+          calculationResult: null,
+          executionStatus: 'VALIDATION_ERROR',
+          errorMessage: issues.map((i) => i.message).join(' '),
+          timestamp,
+        };
+      }
+      return {
+        executionId,
+        tenantId: req.tenantId,
+        engineKind: 'revenue_intelligence',
+        toolOrModelId: 'rev-velocity-05',
+        name: 'Five Velocity Metrics Engine',
+        modelVersion: '1.0.0',
+        inputData: output.normalizedInputs,
+        inputSource,
+        inputSourceRefs,
+        dataClassification,
+        validationResult: { valid: true, issues: [] },
+        calculationResult: {
+          primaryLabel: 'Sales Velocity (Daily)',
+          primaryValue: output.cards[4].formattedCurrent,
+          primaryNumericValue: output.cards[4].currentValue ?? undefined,
+          supportingKpis: output.supportingKpis,
+          charts: output.charts,
+          methodology: output.methodology,
+          interpretation: output.interpretation,
+          assumptionsAndLimitations: output.assumptionsAndLimitations,
+          extra: {
+            reportingPeriod: output.reportingPeriod,
+            cards: output.cards,
+            conversions: output.conversions,
+            pipelinePerformance: output.pipelinePerformance,
+            bottleneck: output.bottleneck,
+          },
+        },
+        executionStatus: 'COMPLETED',
+        timestamp,
+      };
+    }
+
     const { issues, output } = evaluateMarketingDebt(req.inputData || {});
     if (issues.length || !output) {
       return {

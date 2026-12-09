@@ -8,6 +8,7 @@ import type { EngineKind, InputSourceType } from './_lib/calculation-engine/type
 import { validateCsrf } from './_lib/cookies.js';
 import { runGroundedBusinessAdvisor } from './_lib/customer-handlers/advisor.js';
 import { extractMetricsFromDocumentBuffer } from './_lib/customer-handlers/documentParser.js';
+import { parseVelocitySpreadsheet } from './_lib/customer-handlers/velocityParser.js';
 import {
   buildProviderAuthorizeUrl,
   getProviderCredentialStatus,
@@ -21,6 +22,7 @@ import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog 
 const memoryManualInputs = new Map<string, { reportingPeriod: string; currency: string; metrics: Record<string, number>; updatedAt: string; status: string }>();
 const memoryExtractions = new Map<string, any[]>();
 const memoryReports = new Map<string, any[]>();
+const memoryVelocityHistory = new Map<string, any[]>();
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'GET, POST, DELETE, OPTIONS');
@@ -300,6 +302,137 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       validatedMetrics,
     });
     return res.status(200).json({ success: true, advisor: advisorReply });
+  }
+
+  if (route === 'velocity-history' && req.method === 'GET') {
+    let records: any[] = memoryVelocityHistory.get(tenantId) || [];
+    if (isSupabaseConfigured()) {
+      const histRes = await sbSelect<any[]>(
+        'manual_input_records',
+        `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.asc&limit=50`
+      );
+      if (histRes.ok && Array.isArray(histRes.data)) {
+        const dbVelocity = histRes.data
+          .filter((r) => r.metrics_jsonb?._kind === 'five_velocity')
+          .map((r) => ({ ...r.metrics_jsonb, reportingPeriod: r.reporting_period, updatedAt: r.updated_at }));
+        if (dbVelocity.length > 0) records = dbVelocity;
+      }
+    }
+    return res.status(200).json({ success: true, records });
+  }
+
+  if (route === 'velocity-parse' && req.method === 'POST') {
+    const { filename, contentBase64 } = req.body || {};
+    if (!filename || !contentBase64) {
+      return res.status(400).json({ error: 'filename and contentBase64 are required.' });
+    }
+    const buffer = Buffer.from(String(contentBase64), 'base64');
+    if (buffer.length > 10 * 1024 * 1024) {
+      return res.status(413).json({ error: 'File exceeds 10 MB limit.' });
+    }
+    const periodSet = new Set<string>(
+      (memoryVelocityHistory.get(tenantId) || []).map((r) => r.reportingPeriod)
+    );
+    if (isSupabaseConfigured()) {
+      const histRes = await sbSelect<any[]>(
+        'manual_input_records',
+        `?user_id=eq.${encodeURIComponent(tenantId)}&select=reporting_period,metrics_jsonb`
+      );
+      if (histRes.ok && Array.isArray(histRes.data)) {
+        for (const r of histRes.data) {
+          if (r.metrics_jsonb?._kind === 'five_velocity' && r.reporting_period) {
+            periodSet.add(String(r.reporting_period));
+          }
+        }
+      }
+    }
+    const preview = parseVelocitySpreadsheet({
+      filename: String(filename),
+      buffer,
+      existingPeriods: Array.from(periodSet),
+    });
+    return res.status(200).json({ success: true, preview });
+  }
+
+  if (route === 'velocity-confirm' && req.method === 'POST') {
+    const { records, inputSource, sourceRef } = req.body || {};
+    const list = Array.isArray(records) ? records : [];
+    if (list.length === 0) {
+      return res.status(400).json({ error: 'At least one validated velocity record is required.' });
+    }
+
+    const existing = [...(memoryVelocityHistory.get(tenantId) || [])];
+    const executions: any[] = [];
+
+    for (const rec of list) {
+      const period = String(rec.reportingPeriod || '').trim();
+      const historicalSeries = existing
+        .filter((e) => e.reportingPeriod.toLowerCase() !== period.toLowerCase())
+        .map((e) => ({
+          period: e.reportingPeriod,
+          traffic: e.currentVisitors ?? null,
+          leads: e.currentLeads ?? null,
+          mqls: e.currentMqls ?? null,
+          sqls: e.currentSqls ?? null,
+          salesVelocityDaily: e.dailySalesVelocity ?? null,
+        }));
+
+      const execution = executeCalculation({
+        tenantId,
+        engineKind: 'revenue_intelligence',
+        toolOrModelId: 'rev-velocity-05',
+        inputSource: (inputSource || 'manual') as InputSourceType,
+        inputSourceRefs: sourceRef ? [String(sourceRef)] : ['velocity_manual_or_upload'],
+        inputData: { ...rec, historicalSeries },
+      });
+
+      if (execution.executionStatus === 'VALIDATION_ERROR') {
+        return res.status(400).json(execution);
+      }
+
+      const storedRecord = {
+        _kind: 'five_velocity',
+        ...execution.inputData,
+        dailySalesVelocity: execution.calculationResult?.extra?.pipelinePerformance?.dailySalesVelocity ?? null,
+        inputSource: execution.inputSource,
+        updatedAt: execution.timestamp,
+      };
+
+      const idx = existing.findIndex((e) => e.reportingPeriod.toLowerCase() === period.toLowerCase());
+      if (idx >= 0) existing[idx] = storedRecord;
+      else existing.push(storedRecord);
+
+      if (isSupabaseConfigured()) {
+        sbInsert('manual_input_records', {
+          user_id: tenantId,
+          reporting_period: period,
+          currency: 'USD',
+          status: 'CONFIRMED',
+          metrics_jsonb: storedRecord,
+        }).catch(() => {});
+        sbInsert('calculation_executions', {
+          execution_id: execution.executionId,
+          user_id: tenantId,
+          engine_kind: execution.engineKind,
+          tool_or_model_id: execution.toolOrModelId,
+          model_version: execution.modelVersion,
+          input_source: execution.inputSource,
+          input_source_refs: execution.inputSourceRefs,
+          data_classification: execution.dataClassification,
+          input_data: execution.inputData,
+          calculation_result: execution.calculationResult,
+          execution_status: execution.executionStatus,
+        }).catch(() => {});
+      }
+      executions.push(execution);
+    }
+
+    memoryVelocityHistory.set(tenantId, existing);
+    return res.status(200).json({
+      success: true,
+      latestExecution: executions[executions.length - 1],
+      history: existing,
+    });
   }
 
   if (route === 'reports' && req.method === 'POST') {

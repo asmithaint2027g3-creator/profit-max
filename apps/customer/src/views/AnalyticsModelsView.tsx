@@ -18,6 +18,7 @@ import { exportModelReportExcel, exportModelReportPdf } from '../lib/modelReport
 export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void }) {
   const [selectedModel, setSelectedModel] = useState<string>('01');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [search, setSearch] = useState('');
   const [inputsByModel, setInputsByModel] = useState<Record<string, Record<string, any>>>(() => {
     const init: Record<string, Record<string, any>> = {};
     for (const m of ANALYTICAL_MODEL_SCHEMAS) {
@@ -31,7 +32,11 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
 
   const categories = ['All', ...Array.from(new Set(ANALYTICAL_MODEL_SCHEMAS.map((m) => m.category)))];
   const filtered = ANALYTICAL_MODEL_SCHEMAS.filter(
-    (m) => categoryFilter === 'All' || m.category === categoryFilter
+    (m) =>
+      (categoryFilter === 'All' || m.category === categoryFilter) &&
+      (!search.trim() ||
+        m.name.toLowerCase().includes(search.toLowerCase()) ||
+        m.modelNumber.includes(search.trim()))
   );
   const activeSchema: ModelUiSchema =
     ANALYTICAL_MODEL_SCHEMAS.find((m) => m.modelNumber === selectedModel) || ANALYTICAL_MODEL_SCHEMAS[0];
@@ -78,7 +83,14 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
       {/* Model Directory */}
       <div className="space-y-3 lg:col-span-4">
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
-          <h2 className="mb-2 text-sm font-semibold text-[#0F172A]">25 Growth Science Models</h2>
+          <h2 className="mb-2 text-sm font-bold text-[#172554]">25 Growth Science Models</h2>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search models..."
+            className="mb-2 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172033]"
+          />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}

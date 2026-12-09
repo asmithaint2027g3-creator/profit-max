@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
 
-export function FiveVelocitySection() {
+export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
   const [inputMode, setInputMode] = useState<'manual' | 'upload'>('manual');
   const [form, setForm] = useState<Record<string, string>>({
     reportingPeriod: '',
@@ -108,6 +108,7 @@ export function FiveVelocitySection() {
         setExecution(json.latestExecution);
         setHistory(json.history || []);
         setNotice(`Five Velocity Metrics calculated and saved for ${form.reportingPeriod}.`);
+        onUpdated?.();
       }
     } catch (e: any) {
       setError(e?.message || 'Network error while calculating velocity metrics.');
@@ -170,6 +171,7 @@ export function FiveVelocitySection() {
         setHistory(json.history || []);
         setPreview(null);
         setNotice(`Confirmed and imported ${validRecords.length} reporting period(s) from ${preview.filename}.`);
+        onUpdated?.();
       }
     } finally {
       setLoading(false);

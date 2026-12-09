@@ -5,10 +5,17 @@ import { CUSTOMER_TOOLS_SCHEMA, ToolUiSchema } from '../data/toolsSchema';
 
 export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }) {
   const [selectedId, setSelectedId] = useState<string>(CUSTOMER_TOOLS_SCHEMA[0].id);
+  const [search, setSearch] = useState('');
   const [inputsByTool, setInputsByTool] = useState<Record<string, Record<string, string>>>({});
   const [resultByTool, setResultByTool] = useState<Record<string, any>>({});
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const filteredTools = CUSTOMER_TOOLS_SCHEMA.filter((t) =>
+    !search.trim() ||
+    t.name.toLowerCase().includes(search.toLowerCase()) ||
+    t.purpose.toLowerCase().includes(search.toLowerCase())
+  );
 
   const activeTool: ToolUiSchema =
     CUSTOMER_TOOLS_SCHEMA.find((t) => t.id === selectedId) || CUSTOMER_TOOLS_SCHEMA[0];
@@ -54,9 +61,16 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
       {/* Tool List */}
       <div className="space-y-2 lg:col-span-4">
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
-          <h2 className="mb-3 text-sm font-semibold text-[#0F172A]">9 Business Tools & Diagnostics</h2>
+          <h2 className="mb-2 text-sm font-bold text-[#172554]">9 Business Tools & Diagnostics</h2>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search tools..."
+            className="mb-3 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172033]"
+          />
           <div className="space-y-1.5">
-            {CUSTOMER_TOOLS_SCHEMA.map((tool) => (
+            {filteredTools.map((tool) => (
               <button
                 key={tool.id}
                 onClick={() => {

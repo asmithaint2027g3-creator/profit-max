@@ -8,6 +8,7 @@ import {
 } from '../rbac.js';
 import { applyCorsHeaders, DEFAULT_APP_URLS } from '../app-urls.js';
 import { getUserEntitlements, resolvePostLoginDestination } from '../app-entitlements.js';
+import { isSupabaseConfigured, sbSelect } from '../supabase-admin.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'GET, OPTIONS');
@@ -34,6 +35,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   updateRedisSessionActivity(context.sessionId, now).catch(() => {});
 
+  let profileFields: {
+    fullName?: string;
+    company?: string;
+    jobTitle?: string;
+    country?: string;
+    industry?: string;
+  } = {};
+  if (isSupabaseConfigured()) {
+    const userRes = await sbSelect<any[]>(
+      'platform_users',
+      `?user_id=eq.${encodeURIComponent(context.userId)}&select=full_name,company,job_title,country,industry&limit=1`
+    );
+    if (userRes.ok && Array.isArray(userRes.data) && userRes.data[0]) {
+      const row = userRes.data[0];
+      profileFields = {
+        fullName: row.full_name || '',
+        company: row.company || '',
+        jobTitle: row.job_title || '',
+        country: row.country || '',
+        industry: row.industry || '',
+      };
+    }
+  }
+
   return res.status(200).json({
     authenticated: true,
     redirectTo,
@@ -44,6 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     user: {
       userId: context.userId,
       email: context.email || context.session.user_email,
+      ...profileFields,
       role,
       accountStatus: 'Active',
     },

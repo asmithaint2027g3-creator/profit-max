@@ -26,7 +26,7 @@ const DEFAULT_SCENARIO = {
   gapPipeline: 12,
 };
 
-export function RevenueIntelligenceView() {
+export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void }) {
   const [inputs, setInputs] = useState({ ...DEFAULT_SCENARIO });
   const [execution, setExecution] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -76,7 +76,7 @@ export function RevenueIntelligenceView() {
 
   return (
     <div className="space-y-6">
-      <FiveVelocitySection />
+      <FiveVelocitySection onUpdated={onUpdated} />
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
         <div>

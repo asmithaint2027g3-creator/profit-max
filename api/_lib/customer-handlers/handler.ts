@@ -23,6 +23,7 @@ const memoryManualInputs = new Map<string, { reportingPeriod: string; currency: 
 const memoryExtractions = new Map<string, any[]>();
 const memoryReports = new Map<string, any[]>();
 const memoryVelocityHistory = new Map<string, any[]>();
+const memoryProfiles = new Map<string, { fullName?: string; company?: string; jobTitle?: string; country?: string; industry?: string }>();
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'GET, POST, DELETE, OPTIONS');
@@ -47,6 +48,73 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Mutating requests require CSRF
   if (req.method !== 'GET' && !validateCsrf(req)) {
     return res.status(403).json({ error: 'Invalid or missing CSRF token.', code: 'CSRF_INVALID' });
+  }
+
+  if (route === 'profile' && (req.method === 'GET' || req.method === 'PATCH')) {
+    if (req.method === 'GET') {
+      let profile = memoryProfiles.get(tenantId) || {
+        fullName: '',
+        company: '',
+        jobTitle: '',
+        country: '',
+        industry: '',
+      };
+      if (isSupabaseConfigured()) {
+        const userRes = await sbSelect<any[]>(
+          'platform_users',
+          `?user_id=eq.${encodeURIComponent(tenantId)}&select=user_id,email,full_name,company,job_title,country,industry,created_at&limit=1`
+        );
+        if (userRes.ok && Array.isArray(userRes.data) && userRes.data[0]) {
+          const row = userRes.data[0];
+          profile = {
+            fullName: row.full_name || '',
+            company: row.company || '',
+            jobTitle: row.job_title || '',
+            country: row.country || '',
+            industry: row.industry || '',
+          };
+        }
+      }
+      return res.status(200).json({ success: true, profile });
+    }
+
+    const { fullName, company, jobTitle, country, industry } = req.body || {};
+    const patch: Record<string, string> = {};
+    if (typeof fullName === 'string' && fullName.trim()) patch.full_name = fullName.trim().slice(0, 120);
+    if (typeof company === 'string' && company.trim()) patch.company = company.trim().slice(0, 150);
+    if (typeof jobTitle === 'string') patch.job_title = jobTitle.trim().slice(0, 120);
+    if (typeof country === 'string') patch.country = country.trim().slice(0, 80);
+    if (typeof industry === 'string') patch.industry = industry.trim().slice(0, 120);
+
+    const prev = memoryProfiles.get(tenantId) || {};
+    const updated = {
+      fullName: patch.full_name ?? prev.fullName ?? '',
+      company: patch.company ?? prev.company ?? '',
+      jobTitle: patch.job_title ?? prev.jobTitle ?? '',
+      country: patch.country ?? prev.country ?? '',
+      industry: patch.industry ?? prev.industry ?? '',
+    };
+    memoryProfiles.set(tenantId, updated);
+
+    if (isSupabaseConfigured() && Object.keys(patch).length > 0) {
+      const updRes = await sbUpdate('platform_users', `?user_id=eq.${encodeURIComponent(tenantId)}`, {
+        ...patch,
+        updated_at: new Date().toISOString(),
+      });
+      if (!updRes.ok) {
+        return res.status(updRes.status).json({ error: updRes.error || 'Failed to update company profile.' });
+      }
+      writeAdminAuditLog({
+        eventName: 'CUSTOMER_PROFILE_UPDATED',
+        actorUserId: tenantId,
+        targetType: 'platform_users',
+        targetId: tenantId,
+        result: 'SUCCESS',
+        metadata: { updatedFields: Object.keys(patch) },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({ success: true, profile: updated });
   }
 
   if (route === 'calculate' && req.method === 'POST') {

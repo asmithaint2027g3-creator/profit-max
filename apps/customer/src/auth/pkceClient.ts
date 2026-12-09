@@ -1,6 +1,11 @@
 export interface CustomerSessionUser {
   userId: string;
   email: string;
+  fullName?: string;
+  company?: string;
+  jobTitle?: string;
+  country?: string;
+  industry?: string;
   role: string;
   accountStatus: string;
 }
@@ -91,7 +96,7 @@ export async function completePkceCallback(code: string, state: string | null): 
 }
 
 export function readCsrfToken(): string {
-  const m = document.cookie.match(/(?:^|;\s*)pm_csrf=([^;]+)/);
+  const m = document.cookie.match(/(?:^|;\s*)pm_csrf_token=([^;]+)/);
   return m ? decodeURIComponent(m[1]) : '';
 }
 

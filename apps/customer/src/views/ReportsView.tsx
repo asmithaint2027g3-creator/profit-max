@@ -79,6 +79,19 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
     XLSX.writeFile(wb, 'profitmachines-management-report.xlsx');
   }
 
+  function exportCsv() {
+    const rows = [
+      ['Metric', 'Value', 'Reporting Period'],
+      ...Object.entries(metrics).map(([k, v]) => [k, String(v), reportingPeriod]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'profitmachines-management-report.csv';
+    a.click();
+  }
+
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
@@ -101,6 +114,12 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-[#059669]" /> Export Excel
+            </button>
+            <button
+              onClick={exportCsv}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#2563EB]" /> Export CSV
             </button>
             <button
               onClick={handleSaveReport}

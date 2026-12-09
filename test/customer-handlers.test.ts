@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { CSRF_COOKIE_NAME, validateCsrf } from '../api/_lib/cookies.js';
 import { runGroundedBusinessAdvisor } from '../api/_lib/customer-handlers/advisor.js';
 import { extractMetricsFromDocumentBuffer, sanitizeDocumentText } from '../api/_lib/customer-handlers/documentParser.js';
 import { getProviderCredentialStatus, PROVIDER_CATALOG } from '../api/_lib/customer-handlers/providers.js';
@@ -49,6 +51,25 @@ function run() {
     assert.equal(typeof status.credentialsConfigured, 'boolean');
   }
   console.log('  ✓ Integration provider credential checks');
+
+  // 6. CSRF cookie name parity between server (pm_csrf_token) and Customer pkceClient
+  const pkceClientSrc = fs.readFileSync('d:/profit-vector--main/apps/customer/src/auth/pkceClient.ts', 'utf8');
+  assert.ok(pkceClientSrc.includes(CSRF_COOKIE_NAME), 'pkceClient must read exact CSRF_COOKIE_NAME (pm_csrf_token)');
+  assert.equal(
+    validateCsrf({
+      method: 'POST',
+      headers: { cookie: `${CSRF_COOKIE_NAME}=tok_123`, 'x-csrf-token': 'tok_123' },
+    } as any),
+    true
+  );
+  assert.equal(
+    validateCsrf({
+      method: 'POST',
+      headers: { cookie: `${CSRF_COOKIE_NAME}=tok_123`, 'x-csrf-token': '' },
+    } as any),
+    false
+  );
+  console.log('  ✓ Customer CSRF cookie parity & double-submit validation');
 
   console.log('=== ALL CUSTOMER HANDLER TESTS PASSED ===');
 }

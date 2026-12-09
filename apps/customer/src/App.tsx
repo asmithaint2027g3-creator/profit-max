@@ -1,16 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BarChart3,
+  Bell,
   Bot,
+  Building2,
   Calculator,
+  ChevronDown,
   FileText,
   FileUp,
   LayoutDashboard,
   Link2,
   LogOut,
+  Menu,
+  Search,
   Settings,
   ShieldAlert,
+  X,
 } from 'lucide-react';
 import {
   completePkceCallback,
@@ -20,8 +26,10 @@ import {
   SessionState,
   startPkceLogin,
 } from './auth/pkceClient';
-import { ExecutiveDashboardView } from './views/ExecutiveDashboardView';
 import { CustomerSignInPage } from './components/CustomerSignInPage';
+import { CUSTOMER_TOOLS_SCHEMA } from './data/toolsSchema';
+import { ANALYTICAL_MODEL_SCHEMAS } from './lib/modelSchemas';
+import { ExecutiveDashboardView } from './views/ExecutiveDashboardView';
 import { RevenueIntelligenceView } from './views/RevenueIntelligenceView';
 import { ToolsDiagnosticsView } from './views/ToolsDiagnosticsView';
 import { AnalyticsModelsView } from './views/AnalyticsModelsView';
@@ -32,15 +40,15 @@ import { ReportsView } from './views/ReportsView';
 import { CustomerSettingsView } from './views/CustomerSettingsView';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
   { id: 'revenue-intelligence', label: 'Revenue Intelligence', icon: Activity },
   { id: 'tools', label: 'Tools & Diagnostics', icon: Calculator },
   { id: 'analytics', label: 'Analytics & Models', icon: BarChart3 },
   { id: 'documents', label: 'Document Intelligence', icon: FileUp },
   { id: 'advisor', label: 'AI Business Advisor', icon: Bot },
   { id: 'integrations', label: 'Integrations', icon: Link2 },
-  { id: 'reports', label: 'Reports', icon: FileText },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'reports', label: 'Reports & Insights', icon: FileText },
+  { id: 'settings', label: 'Settings & Profile', icon: Settings },
 ] as const;
 
 const VALID_TABS = new Set(NAV_ITEMS.map((i) => i.id));
@@ -60,11 +68,18 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [activeTab, setActiveTabState] = useState<string>(() => resolveTabFromLocation());
   const [workspace, setWorkspace] = useState<any>(null);
+  const [velocityHistory, setVelocityHistory] = useState<any[]>([]);
   const [reportingPeriod, setReportingPeriod] = useState('Current Period');
   const [currency, setCurrency] = useState('USD');
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
   function setActiveTab(tabId: string) {
     setActiveTabState(tabId);
+    setMobileMenuOpen(false);
     const nextPath = tabId === 'overview' ? '/' : `/${tabId}`;
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
@@ -73,12 +88,27 @@ export default function App() {
 
   async function loadWorkspace() {
     try {
-      const res = await customerFetch('/api/customer?route=workspace-state');
-      if (res.ok) {
-        setWorkspace(await res.json());
+      const [wsRes, velRes] = await Promise.all([
+        customerFetch('/api/customer?route=workspace-state'),
+        customerFetch('/api/customer?route=velocity-history'),
+      ]);
+      if (wsRes.ok) {
+        setWorkspace(await wsRes.json());
+      }
+      if (velRes.ok) {
+        const vJson = await velRes.json();
+        setVelocityHistory(Array.isArray(vJson.records) ? vJson.records : []);
       }
     } catch {
       // Handled gracefully
+    }
+  }
+
+  async function refreshSessionAndWorkspace() {
+    const s = await fetchSessionState();
+    setSession(s);
+    if (s.authenticated) {
+      await loadWorkspace();
     }
   }
 
@@ -109,6 +139,7 @@ export default function App() {
       if (s.authenticated) {
         loadWorkspace();
       }
+      return () => window.removeEventListener('popstate', handlePop);
     }
     boot();
     return () => {
@@ -116,9 +147,48 @@ export default function App() {
     };
   }, []);
 
+  const searchHits = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const toolHits = CUSTOMER_TOOLS_SCHEMA.filter((t) => t.name.toLowerCase().includes(q)).map((t) => ({
+      label: `${t.code}: ${t.name}`,
+      category: 'Tool',
+      tab: 'tools',
+    }));
+    const modelHits = ANALYTICAL_MODEL_SCHEMAS.filter((m) => m.name.toLowerCase().includes(q)).map((m) => ({
+      label: `Model ${m.modelNumber}: ${m.name}`,
+      category: 'Model',
+      tab: 'analytics',
+    }));
+    return [...toolHits, ...modelHits].slice(0, 8);
+  }, [searchQuery]);
+
+  const realNotifications = useMemo(() => {
+    const list: Array<{ title: string; detail: string; tab: string }> = [];
+    const pendingDocs = (workspace?.documentExtractions || []).filter(
+      (d: any) => d.extraction_status === 'PENDING_CONFIRMATION'
+    );
+    if (pendingDocs.length > 0) {
+      list.push({
+        title: `${pendingDocs.length} Document Extraction(s) Awaiting Confirmation`,
+        detail: pendingDocs[0].filename,
+        tab: 'documents',
+      });
+    }
+    const hasManual = Object.keys(workspace?.manualInput?.metrics || {}).length > 0;
+    if (!hasManual && velocityHistory.length === 0) {
+      list.push({
+        title: 'Workspace Data Setup Needed',
+        detail: 'Enter manual metrics or upload a CSV/Excel sheet to unlock KPIs.',
+        tab: 'settings',
+      });
+    }
+    return list;
+  }, [workspace, velocityHistory]);
+
   if (loadingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-sm text-[#64748B]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB] text-sm text-[#64748B]">
         Verifying ProfitMachines workspace session...
       </div>
     );
@@ -148,16 +218,16 @@ export default function App() {
 
   if (!hasCustomerAccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">
-          <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
-          <h1 className="mt-3 text-lg font-bold text-[#0F172A]">Access Not Entitled</h1>
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB] p-6">
+        <div className="w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-8 text-center shadow-xs">
+          <ShieldAlert className="mx-auto h-10 w-10 text-[#D97706]" />
+          <h1 className="mt-3 text-lg font-bold text-[#172033]">Access Not Entitled</h1>
           <p className="mt-1 text-sm text-[#64748B]">
             Your account ({session.user.email}) does not currently have Customer Intelligence entitlement.
           </p>
           <button
             onClick={() => logoutCustomer()}
-            className="mt-5 rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#0F172A]"
+            className="mt-5 rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#172033]"
           >
             Sign Out
           </button>
@@ -166,14 +236,38 @@ export default function App() {
     );
   }
 
+  const activeNav = NAV_ITEMS.find((i) => i.id === activeTab) || NAV_ITEMS[0];
+  const displayName = session.user.fullName || session.user.userId;
+  const displayCompany = session.user.company || 'Company not set';
+
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      {/* Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white lg:flex">
-        <div className="border-b border-[#E2E8F0] px-5 py-4">
-          <div className="text-sm font-bold text-[#0F172A]">ProfitMachines</div>
-          <div className="text-xs text-[#64748B]">Revenue Intelligence Workspace</div>
+    <div className="flex min-h-screen bg-[#F5F7FB] text-[#172033]">
+      {/* Left Navigation Sidebar */}
+      <aside
+        className={`${
+          mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
+        } w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white lg:flex`}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#172554] text-xs font-bold text-white">
+              PM
+            </div>
+            <div>
+              <div className="text-sm font-bold text-[#172554]">ProfitMachines</div>
+              <div className="text-[11px] text-[#64748B]">Revenue Intelligence</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="text-[#64748B] lg:hidden"
+            aria-label="Close navigation"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
+
         <nav className="flex-1 space-y-1 p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -182,51 +276,187 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
                   active
-                    ? 'bg-[#EFF6FF] text-[#2563EB]'
-                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    ? 'bg-[#DBEAFE] font-semibold text-[#172554]'
+                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {item.label}
+                <Icon className={`h-4 w-4 ${active ? 'text-[#2563EB]' : ''}`} />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
+
         <div className="border-t border-[#E2E8F0] p-4">
-          <div className="truncate text-xs font-medium text-[#0F172A]">{session.user.email}</div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#172033]">
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+            <span className="truncate">{displayCompany}</span>
+          </div>
+          <div className="mt-0.5 truncate text-[11px] text-[#64748B]">{session.user.email}</div>
           <button
             onClick={() => logoutCustomer()}
-            className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A]"
+            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#DC2626]"
           >
             <LogOut className="h-3.5 w-3.5" /> Sign Out
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="flex flex-1 flex-col">
-        {/* Mobile Top Nav */}
-        <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3 lg:hidden">
-          <span className="text-sm font-bold text-[#0F172A]">ProfitMachines</span>
-          <select
-            value={activeTab}
-            onChange={(e) => setActiveTab(e.target.value)}
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs"
-          >
-            {NAV_ITEMS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+      {/* Main Content Shell */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Application Header */}
+        <header className="flex h-16 items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-5 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="rounded-lg border border-[#E2E8F0] p-1.5 text-[#172033] lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <div className="text-[11px] text-[#64748B]">
+                ProfitMachines / Workspace / {activeNav.label}
+              </div>
+              <h1 className="truncate text-base font-bold text-[#172554]">{activeNav.label}</h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Global Search */}
+            <div className="relative hidden md:block">
+              <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search tools & models..."
+                className="w-52 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-3 pl-8 text-xs text-[#172033] focus:border-[#2563EB] focus:outline-none"
+              />
+              {searchHits.length > 0 && (
+                <div className="absolute right-0 z-40 mt-1 w-72 rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
+                  {searchHits.map((hit, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(hit.tab);
+                        setSearchQuery('');
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-[#F8FAFC]"
+                    >
+                      <span className="truncate font-medium text-[#172033]">{hit.label}</span>
+                      <span className="ml-2 shrink-0 text-[10px] text-[#2563EB]">{hit.category}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Reporting Period */}
+            <select
+              value={reportingPeriod}
+              onChange={(e) => setReportingPeriod(e.target.value)}
+              className="hidden rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172033] sm:block"
+            >
+              <option value="Current Period">Current Period</option>
+              <option value="Q4 2026">Q4 2026</option>
+              <option value="FY 2026">FY 2026</option>
+            </select>
+
+            {/* Notifications */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((o) => !o)}
+                className="relative rounded-lg border border-[#E2E8F0] bg-white p-2 text-[#64748B] hover:text-[#172033]"
+                aria-label="Notifications"
+              >
+                <Bell className="h-4 w-4" />
+                {realNotifications.length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-bold text-white">
+                    {realNotifications.length}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 z-40 mt-1 w-72 rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-lg">
+                  <div className="mb-2 text-xs font-bold text-[#172033]">Workspace Notifications</div>
+                  {realNotifications.length === 0 ? (
+                    <p className="text-xs text-[#64748B]">All workspace data and confirmations are up to date.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {realNotifications.map((n, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(n.tab);
+                            setNotifOpen(false);
+                          }}
+                          className="block w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-left hover:border-[#2563EB]"
+                        >
+                          <div className="text-xs font-semibold text-[#172033]">{n.title}</div>
+                          <div className="text-[11px] text-[#64748B]">{n.detail}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* User Profile Menu */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((o) => !o)}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#172033]"
+              >
+                <span className="max-w-[120px] truncate font-semibold">{displayName}</span>
+                <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
+              </button>
+              {profileMenuOpen && (
+                <div className="absolute right-0 z-40 mt-1 w-60 rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-lg">
+                  <div className="border-b border-[#E2E8F0] pb-2">
+                    <div className="text-xs font-bold text-[#172033]">{displayName}</div>
+                    <div className="text-[11px] text-[#2563EB]">{displayCompany}</div>
+                    <div className="text-[11px] text-[#64748B]">{session.user.email}</div>
+                  </div>
+                  <div className="mt-2 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('settings');
+                        setProfileMenuOpen(false);
+                      }}
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[#172033] hover:bg-[#F8FAFC]"
+                    >
+                      Profile &amp; Company Settings
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => logoutCustomer()}
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[#DC2626] hover:bg-rose-50"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-5 lg:p-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-5 lg:p-7">
           {activeTab === 'overview' && (
             <ExecutiveDashboardView
+              user={session.user}
               workspace={workspace}
+              velocityHistory={velocityHistory}
               reportingPeriod={reportingPeriod}
               setReportingPeriod={setReportingPeriod}
               currency={currency}
@@ -234,7 +464,9 @@ export default function App() {
               onNavigate={setActiveTab}
             />
           )}
-          {activeTab === 'revenue-intelligence' && <RevenueIntelligenceView />}
+          {activeTab === 'revenue-intelligence' && (
+            <RevenueIntelligenceView onUpdated={loadWorkspace} />
+          )}
           {activeTab === 'tools' && <ToolsDiagnosticsView onExecuted={loadWorkspace} />}
           {activeTab === 'analytics' && <AnalyticsModelsView onExecuted={loadWorkspace} />}
           {activeTab === 'documents' && <DocumentIntelligenceView onConfirmed={loadWorkspace} />}
@@ -249,7 +481,7 @@ export default function App() {
             <CustomerSettingsView
               user={session.user}
               workspace={workspace}
-              onSaved={loadWorkspace}
+              onSaved={refreshSessionAndWorkspace}
             />
           )}
         </main>

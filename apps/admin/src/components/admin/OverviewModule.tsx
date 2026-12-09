@@ -1,7 +1,13 @@
 import React from 'react';
 import { HorizontalBreakdown, KpiCard, TrendBarChart } from './AdminCharts';
 
-export function OverviewModule({ overview }: { overview: any }) {
+export function OverviewModule({
+  overview,
+  onNavigate,
+}: {
+  overview: any;
+  onNavigate?: (tab: string) => void;
+}) {
   if (!overview) {
     return (
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center text-xs text-slate-500">
@@ -193,6 +199,48 @@ export function OverviewModule({ overview }: { overview: any }) {
           </div>
         </div>
       </div>
+
+      {/* Action Centre */}
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">Action Centre</h3>
+          <span className="text-[11px] text-[#64748B]">Click any item to open its management queue</span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => onNavigate?.('users')}
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left hover:border-[#2563EB]"
+          >
+            <div className="text-[11px] text-[#64748B]">Pending Account Reviews</div>
+            <div className="mt-1 text-lg font-bold text-[#0F172A]">{m.inactiveUsers ?? 0}</div>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('leads')}
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left hover:border-[#2563EB]"
+          >
+            <div className="text-[11px] text-[#64748B]">New Enquiries &amp; Leads</div>
+            <div className="mt-1 text-lg font-bold text-[#2563EB]">{m.newEnquiries ?? 0}</div>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('infra')}
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left hover:border-[#2563EB]"
+          >
+            <div className="text-[11px] text-[#64748B]">Pending Sync Queue</div>
+            <div className="mt-1 text-lg font-bold text-[#F59E0B]">{m.pendingSheetsQueue ?? 0}</div>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('audit')}
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left hover:border-[#2563EB]"
+          >
+            <div className="text-[11px] text-[#64748B]">Security Events</div>
+            <div className="mt-1 text-lg font-bold text-[#DC2626]">{m.securityEvents ?? 0}</div>
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { requirePermission } from '../rbac.js';
 import { isSupabaseConfigured, sbSelect, writeAdminAuditLog } from '../supabase-admin.js';
 import { DEFAULT_APP_URLS } from '../app-urls.js';
+import { DISABLED_SPEC_REVIEW_MODELS } from '../model-engine/types.js';
 import { buildDateFilter, getRangeBounds } from './date-range.js';
 
 const NINE_TOOLS_CATALOG = [
@@ -159,8 +160,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const [probes, appsRes, usersRes, errLogsRes] = await Promise.all([
       Promise.all([
         probeUrl('Digital Presence', DEFAULT_APP_URLS.digital_presence),
-        probeUrl('Tools Application', DEFAULT_APP_URLS.tools),
-        probeUrl('Analytics Application', DEFAULT_APP_URLS.analytics),
+        probeUrl('Unified Customer Application', DEFAULT_APP_URLS.customer),
         probeUrl('Admin Console', DEFAULT_APP_URLS.admin),
       ]),
       sbSelect<any[]>('applications', '?order=created_at.desc'),
@@ -183,8 +183,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       checkedAt: new Date().toISOString(),
       deployments: probes,
       registeredApps: appsRes.ok ? appsRes.data || [] : [],
+      disabledModels: Array.from(DISABLED_SPEC_REVIEW_MODELS).sort(),
       entitlementCounts: {
         digitalPresence: activeUsers.length,
+        customerWorkspace: activeUsers.filter((u) => u.tools_access || u.analytics_access).length,
         tools: activeUsers.filter((u) => u.tools_access).length,
         analytics: activeUsers.filter((u) => u.analytics_access).length,
         admin: activeUsers.filter((u) => u.admin_access).length,

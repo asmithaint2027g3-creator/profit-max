@@ -6,11 +6,13 @@ import {
   Boxes,
   Calculator,
   FileSpreadsheet,
+  FileText,
   Inbox,
   KeyRound,
   LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   RefreshCw,
   Search,
   Server,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react';
 import { adminFetch, AdminSessionUser, logoutAdmin } from '../auth/pkceClient';
 import { OverviewModule } from './admin/OverviewModule';
+import { ContentManagementModule } from './admin/ContentManagementModule';
 import { AdminControlModule, PermissionsMatrixModule, UsersModule } from './admin/UsersAndPermissionsModule';
 import { ApplicationsMonitoringModule, EngineAnalyticsModule, LeadsOperationsModule } from './admin/OperationsModules';
 import { InfrastructureIntegrationsModule, ReportsExportsModule, SecurityAuditModule, SystemSettingsModule } from './admin/GovernanceAndInfraModules';
@@ -34,6 +37,7 @@ type ControlTab =
   | 'tools-analytics'
   | 'models-analytics'
   | 'leads'
+  | 'content'
   | 'infra'
   | 'audit'
   | 'reports'
@@ -65,6 +69,8 @@ export function SuperAdminDashboard({ user }: Props) {
   const [integrations, setIntegrations] = useState<any>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [settingsData, setSettingsData] = useState<any>(null);
+  const [contentData, setContentData] = useState<any>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [globalQuery, setGlobalQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any>(null);
@@ -115,6 +121,11 @@ export function SuperAdminDashboard({ user }: Props) {
           const json = await res.json();
           if (!res.ok) throw new Error(json.error || 'Failed to load records');
           setLeadsData(json);
+        } else if (activeTab === 'content') {
+          const res = await adminFetch('/api/admin/content');
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Failed to load content catalog');
+          setContentData(json);
         } else if (activeTab === 'infra') {
           const res = await adminFetch('/api/admin/governance?section=integrations');
           const json = await res.json();
@@ -203,7 +214,10 @@ export function SuperAdminDashboard({ user }: Props) {
     },
     {
       group: 'Business Operations',
-      items: [{ id: 'leads', label: 'Leads & Enquiries', icon: Inbox }],
+      items: [
+        { id: 'leads', label: 'Leads & Enquiries', icon: Inbox },
+        { id: 'content', label: 'Content Management', icon: FileText },
+      ],
     },
     {
       group: 'Infra, Security & Governance',
@@ -216,28 +230,43 @@ export function SuperAdminDashboard({ user }: Props) {
     },
   ];
 
+  const activeGroup =
+    navGroups.find((g) => g.items.some((i) => i.id === tab))?.group || 'Control Centre';
   const activeTitle =
-    navGroups.flatMap((g) => g.items).find((i) => i.id === tab)?.label || 'Control Centre';
+    navGroups.flatMap((g) => g.items).find((i) => i.id === tab)?.label || 'Platform Overview';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex">
-      {/* Dark Navy Sidebar */}
-      <aside className="w-64 bg-[#020617] text-white flex flex-col justify-between shrink-0">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex">
+      {/* Light Enterprise Sidebar */}
+      <aside
+        className={`${
+          mobileNavOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
+        } w-64 bg-white border-r border-[#E2E8F0] flex-col justify-between shrink-0 lg:flex`}
+      >
         <div>
-          <div className="h-16 px-5 border-b border-slate-800 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center font-extrabold text-xs">
-              PM
+          <div className="h-16 px-5 border-b border-[#E2E8F0] flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-extrabold text-xs">
+                PM
+              </div>
+              <div>
+                <div className="text-sm font-bold text-[#0F172A] leading-tight">ProfitMachines</div>
+                <div className="text-[10px] text-[#2563EB] font-semibold">ENTERPRISE ADMIN</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold leading-tight">ProfitMachines</div>
-              <div className="text-[10px] text-[#10B981] font-semibold">SUPER ADMIN CONTROL</div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              className="lg:hidden text-xs text-[#64748B]"
+            >
+              Close
+            </button>
           </div>
 
           <nav className="p-3 space-y-4">
             {navGroups.map((g) => (
               <div key={g.group} className="space-y-1">
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                   {g.group}
                 </div>
                 {g.items.map((item) => {
@@ -246,11 +275,14 @@ export function SuperAdminDashboard({ user }: Props) {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setTab(item.id)}
+                      onClick={() => {
+                        setTab(item.id);
+                        setMobileNavOpen(false);
+                      }}
                       className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                         tab === item.id
-                          ? 'bg-[#2563EB] text-white'
-                          : 'text-slate-300 hover:bg-[#0F172A]'
+                          ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold'
+                          : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -263,15 +295,15 @@ export function SuperAdminDashboard({ user }: Props) {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-slate-800 space-y-3">
-          <div className="text-[11px] text-slate-400">
-            <div className="text-white font-semibold truncate">{user.userId}</div>
+        <div className="p-4 border-t border-[#E2E8F0] space-y-3">
+          <div className="text-[11px] text-[#64748B]">
+            <div className="text-[#0F172A] font-semibold truncate">{user.userId}</div>
             <div className="truncate">{user.email}</div>
           </div>
           <button
             type="button"
             onClick={() => logoutAdmin()}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-xs font-semibold text-slate-200"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-xs font-semibold text-[#0F172A]"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -282,9 +314,22 @@ export function SuperAdminDashboard({ user }: Props) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-[#E2E8F0] px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden p-1.5 rounded-lg border border-[#E2E8F0] text-[#0F172A]"
+              aria-label="Open navigation"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
             <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
-            <h1 className="text-sm font-bold text-[#020617] truncate">{activeTitle}</h1>
+            <div className="min-w-0">
+              <div className="text-[10px] font-medium text-[#64748B] truncate">
+                Admin Console / {activeGroup}
+              </div>
+              <h1 className="text-sm font-bold text-[#0F172A] truncate">{activeTitle}</h1>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 relative">
@@ -418,7 +463,9 @@ export function SuperAdminDashboard({ user }: Props) {
             </div>
           )}
 
-          {tab === 'overview' && <OverviewModule overview={overview} />}
+          {tab === 'overview' && (
+            <OverviewModule overview={overview} onNavigate={(t) => setTab(t as ControlTab)} />
+          )}
           {tab === 'users' && (
             <UsersModule
               users={users}
@@ -472,6 +519,14 @@ export function SuperAdminDashboard({ user }: Props) {
               onRefresh={() => loadTab('leads')}
               onMessage={(m) => setNotice(m || null)}
               onError={(e) => setError(e || null)}
+            />
+          )}
+          {tab === 'content' && (
+            <ContentManagementModule
+              contentData={contentData}
+              onRefresh={() => loadTab('content')}
+              setNotice={setNotice}
+              setError={setError}
             />
           )}
           {tab === 'infra' && (

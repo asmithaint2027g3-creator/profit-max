@@ -8,6 +8,7 @@ import governanceHandler from './_lib/admin-handlers/governance.js';
 import bootstrapHandler from './_lib/admin-handlers/bootstrap.js';
 import linkedinGrowthHandler from './_lib/admin-handlers/linkedin-growth.js';
 import analyticsHandler from './_lib/admin-handlers/analytics.js';
+import contentHandler from './_lib/admin-handlers/content.js';
 
 type RouteHandler = (req: VercelRequest, res: VercelResponse) => Promise<unknown> | unknown;
 
@@ -20,6 +21,7 @@ const ADMIN_ROUTES: Record<string, RouteHandler> = {
   bootstrap: bootstrapHandler,
   'linkedin-growth': linkedinGrowthHandler,
   analytics: analyticsHandler,
+  content: contentHandler,
 };
 
 function resolveAdminRoute(req: VercelRequest): string {

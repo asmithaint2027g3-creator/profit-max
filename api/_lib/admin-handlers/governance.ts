@@ -76,7 +76,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    const [pendingQueueRes, failedQueueRes, deliveredQueueRes, recentErrorsRes] = supabaseConfigured
+    const [pendingQueueRes, failedQueueRes, deliveredQueueRes, recentErrorsRes, custIntRes] = supabaseConfigured
       ? await Promise.all([
           sbSelect('sheets_delivery_queue', '?select=id&status=eq.pending', { countExact: true }),
           sbSelect('sheets_delivery_queue', '?select=id&status=eq.failed', { countExact: true }),
@@ -85,8 +85,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             'sheets_delivery_queue',
             '?select=id,event_id,tab_name,status,attempts,last_error,created_at&status=in.(pending,failed)&order=created_at.desc&limit=15'
           ),
+          sbSelect<any[]>(
+            'tenant_integrations',
+            '?select=id,user_id,provider_key,connection_status,last_successful_sync_at,last_sync_attempt_at,imported_record_count,last_error&order=updated_at.desc&limit=50'
+          ),
         ])
-      : [null, null, null, null];
+      : [null, null, null, null, null];
+
+    const customerIntegrations = (
+      custIntRes && custIntRes.ok && Array.isArray(custIntRes.data) ? custIntRes.data : []
+    ).map((row) => ({
+      id: row.id,
+      tenantMasked: String(row.user_id || '').slice(0, 6) + '***',
+      providerKey: row.provider_key,
+      connectionStatus: row.connection_status,
+      lastSuccessfulSyncAt: row.last_successful_sync_at,
+      lastSyncAttemptAt: row.last_sync_attempt_at,
+      importedRecordCount: row.imported_record_count ?? 0,
+      lastError: row.last_error || null,
+    }));
 
     return res.status(200).json({
       configured: true,
@@ -97,6 +114,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         delivered: deliveredQueueRes?.ok ? deliveredQueueRes.count ?? 0 : 0,
         recentErrors: recentErrorsRes?.ok ? recentErrorsRes.data || [] : [],
       },
+      customerIntegrations,
       integrations: [
         {
           name: 'Google Sheets (Admin_Users Tab)',

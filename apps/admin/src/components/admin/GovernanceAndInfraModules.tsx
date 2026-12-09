@@ -69,6 +69,44 @@ export function InfrastructureIntegrationsModule({
           <KpiCard label="Failed" value={q.failed ?? 0} tone="rose" />
         </div>
       </div>
+
+      {/* Customer-Owned Integrations (Masked Operational Summary Only) */}
+      <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 space-y-3">
+        <div>
+          <h3 className="text-xs font-bold text-[#0F172A]">Customer-Owned Integrations (Operational Summary)</h3>
+          <p className="text-[11px] text-[#64748B]">
+            Aggregate connection &amp; sync health per tenant. OAuth tokens, refresh tokens, and private CRM records are never exposed.
+          </p>
+        </div>
+        {(integrations.customerIntegrations || []).length === 0 ? (
+          <div className="text-xs text-[#64748B]">No customer-connected external integrations recorded yet.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] text-[#64748B]">
+                  <th className="py-2 pr-4">Tenant (Masked)</th>
+                  <th className="py-2 pr-4">Provider</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2 pr-4">Records</th>
+                  <th className="py-2">Last Sync</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(integrations.customerIntegrations || []).map((ci: any) => (
+                  <tr key={ci.id} className="border-b border-[#E2E8F0] last:border-0">
+                    <td className="py-2 pr-4 font-mono text-[#0F172A]">{ci.tenantMasked}</td>
+                    <td className="py-2 pr-4 font-medium">{ci.providerKey}</td>
+                    <td className="py-2 pr-4">{ci.connectionStatus}</td>
+                    <td className="py-2 pr-4">{ci.importedRecordCount}</td>
+                    <td className="py-2 text-[#64748B]">{ci.lastSuccessfulSyncAt || 'Never'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

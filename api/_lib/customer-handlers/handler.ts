@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { v4 as uuidv4 } from 'uuid';
-import { applyCorsHeaders } from '../app-urls.js';
+import { applyCorsHeaders, DEFAULT_APP_URLS } from '../app-urls.js';
 import { authenticateRequest } from '../auth-middleware.js';
 import { getUserEntitlements } from '../app-entitlements.js';
 import { executeCalculation } from '../calculation-engine/index.js';
@@ -15,6 +15,19 @@ import {
   IntegrationProviderKey,
   PROVIDER_CATALOG,
 } from './providers.js';
+import {
+  consumeGoogleSheetsOAuthState,
+  createGoogleSheetsOAuthState,
+  disconnectGoogleSheets,
+  exchangeGoogleAuthCode,
+  extractMetricsFromSheetPreview,
+  getGoogleSheetsIntegrationState,
+  getGoogleSpreadsheetMetadata,
+  listGoogleSpreadsheets,
+  previewGoogleSheetRange,
+  recordGoogleSheetsSyncResult,
+  saveGoogleSheetsConnection,
+} from './googleSheetsOAuth.js';
 import { checkRateLimit } from '../rate-limiter.js';
 import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
 
@@ -29,13 +42,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'GET, POST, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
+  const route = String(req.query.route || 'workspace-state').trim();
+
   const auth = await authenticateRequest(req);
   if ('error' in auth) {
+    if (route === 'google-sheets-callback' && req.method === 'GET') {
+      const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=google_sheets&reason=session_expired`;
+      return res.redirect(302, target);
+    }
     return res.status(auth.status).json({ error: auth.error, code: auth.code });
   }
 
   const entitlements = await getUserEntitlements(auth.context.userId, auth.context.role);
   if (!entitlements.toolsAccess && !entitlements.analyticsAccess && !entitlements.adminAccess) {
+    if (route === 'google-sheets-callback' && req.method === 'GET') {
+      const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=google_sheets&reason=entitlement_denied`;
+      return res.redirect(302, target);
+    }
     return res.status(403).json({
       error: 'Customer Intelligence access is not enabled for this account.',
       code: 'ENTITLEMENT_DENIED',
@@ -43,7 +66,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const tenantId = auth.context.userId;
-  const route = String(req.query.route || 'workspace-state').trim();
 
   // Mutating requests require CSRF
   if (req.method !== 'GET' && !validateCsrf(req)) {
@@ -198,6 +220,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
+    const googleState = await getGoogleSheetsIntegrationState(tenantId);
+
     return res.status(200).json({
       tenantId,
       manualInput: manualRecord,
@@ -206,6 +230,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       reports,
       integrations: Object.values(PROVIDER_CATALOG).map((p) => {
         const cred = getProviderCredentialStatus(p.key);
+        if (p.key === 'google_sheets') {
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : googleState.connectionStatus;
+          return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: googleState.accountReference,
+            lastSuccessfulSyncAt: googleState.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: googleState.lastSyncAttemptAt,
+            importedRecordCount: googleState.importedRecordCount,
+            lastError: googleState.lastError,
+          };
+        }
         return {
           ...p,
           credentialsConfigured: cred.credentialsConfigured,
@@ -214,6 +254,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           lastSuccessfulSyncAt: null,
           lastSyncAttemptAt: null,
           importedRecordCount: 0,
+          lastError: null,
         };
       }),
     });
@@ -333,6 +374,188 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ success: true, mergedMetrics: merged });
   }
 
+  if (route === 'google-sheets-callback' && req.method === 'GET') {
+    const rawError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
+    const state = typeof req.query.state === 'string' ? req.query.state.trim() : '';
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+    const redirectBase = `${DEFAULT_APP_URLS.customer}/integrations`;
+
+    const stateCheck = await consumeGoogleSheetsOAuthState(state, auth.context.userId, tenantId);
+    if (!stateCheck.valid) {
+      writeAdminAuditLog({
+        eventName: 'GOOGLE_SHEETS_OAUTH_CALLBACK',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'google_sheets',
+        result: 'FAILURE',
+        metadata: { reason: stateCheck.reason },
+      }).catch(() => {});
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_sheets&reason=${encodeURIComponent(stateCheck.reason)}`);
+    }
+
+    if (rawError) {
+      writeAdminAuditLog({
+        eventName: 'GOOGLE_SHEETS_OAUTH_CALLBACK',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'google_sheets',
+        result: 'FAILURE',
+        metadata: { reason: rawError.slice(0, 100) },
+      }).catch(() => {});
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_sheets&reason=${encodeURIComponent(rawError)}`);
+    }
+
+    if (!code) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_sheets&reason=missing_code`);
+    }
+
+    const tokenRes = await exchangeGoogleAuthCode(code);
+    if (!tokenRes.ok) {
+      writeAdminAuditLog({
+        eventName: 'GOOGLE_SHEETS_OAUTH_CALLBACK',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'google_sheets',
+        result: 'FAILURE',
+        metadata: { reason: 'token_exchange_failed' },
+      }).catch(() => {});
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_sheets&reason=token_exchange_failed`);
+    }
+
+    await saveGoogleSheetsConnection(tenantId, tokenRes.tokens, 'Google Sheets OAuth');
+    writeAdminAuditLog({
+      eventName: 'GOOGLE_SHEETS_CONNECTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'google_sheets',
+      result: 'SUCCESS',
+      metadata: { scope: tokenRes.tokens.scope || 'spreadsheets.readonly' },
+    }).catch(() => {});
+
+    return res.redirect(302, `${redirectBase}?oauth=connected&provider=google_sheets`);
+  }
+
+  if (route === 'google-sheets-spreadsheets' && req.method === 'GET') {
+    const pageToken = typeof req.query.pageToken === 'string' ? req.query.pageToken : undefined;
+    const pageSize = typeof req.query.pageSize === 'string' ? Number(req.query.pageSize) : 20;
+    const query = typeof req.query.query === 'string' ? req.query.query : undefined;
+    const result = await listGoogleSpreadsheets({ tenantId, pageToken, pageSize, query });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({
+      success: true,
+      spreadsheets: result.spreadsheets,
+      nextPageToken: result.nextPageToken,
+    });
+  }
+
+  if (route === 'google-sheets-metadata' && req.method === 'GET') {
+    const spreadsheetId = typeof req.query.spreadsheetId === 'string' ? req.query.spreadsheetId : '';
+    const result = await getGoogleSpreadsheetMetadata({ tenantId, spreadsheetId });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({ success: true, ...result });
+  }
+
+  if (route === 'google-sheets-preview' && req.method === 'GET') {
+    const spreadsheetId = typeof req.query.spreadsheetId === 'string' ? req.query.spreadsheetId : '';
+    const sheetTitle = typeof req.query.sheetTitle === 'string' ? req.query.sheetTitle : undefined;
+    const range = typeof req.query.range === 'string' ? req.query.range : undefined;
+    const maxRows = typeof req.query.maxRows === 'string' ? Number(req.query.maxRows) : 25;
+    const result = await previewGoogleSheetRange({ tenantId, spreadsheetId, sheetTitle, range, maxRows });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({ success: true, ...result });
+  }
+
+  if (route === 'google-sheets-import' && req.method === 'POST') {
+    const { spreadsheetId, sheetTitle, range, reportingPeriod, currency, customMappings } = req.body || {};
+    if (!spreadsheetId || typeof spreadsheetId !== 'string') {
+      return res.status(400).json({ error: 'spreadsheetId is required.' });
+    }
+    const preview = await previewGoogleSheetRange({
+      tenantId,
+      spreadsheetId,
+      sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : undefined,
+      range: typeof range === 'string' ? range : undefined,
+      maxRows: 100,
+    });
+    if (!preview.ok) {
+      await recordGoogleSheetsSyncResult({
+        tenantId,
+        spreadsheetId,
+        importedRecordCount: 0,
+        status: 'FAILED',
+        errorMessage: preview.error,
+      });
+      return res.status(preview.status).json({ error: preview.error, code: preview.code });
+    }
+
+    const { metrics, mappedColumns } = extractMetricsFromSheetPreview(
+      preview.headers,
+      preview.rows,
+      customMappings && typeof customMappings === 'object' ? customMappings : undefined
+    );
+
+    if (Object.keys(metrics).length === 0) {
+      return res.status(422).json({
+        error: 'No numeric business metrics matched in the selected sheet range. Check column headers or field mappings.',
+        code: 'NO_MAPPED_METRICS',
+      });
+    }
+
+    const currentManual = memoryManualInputs.get(tenantId);
+    const merged = { ...(currentManual?.metrics || {}), ...metrics };
+    const period = String(reportingPeriod || currentManual?.reportingPeriod || 'Current Period');
+    const curr = String(currency || currentManual?.currency || 'USD');
+
+    memoryManualInputs.set(tenantId, {
+      reportingPeriod: period,
+      currency: curr,
+      metrics: merged,
+      status: 'CONFIRMED',
+      updatedAt: new Date().toISOString(),
+    });
+
+    if (isSupabaseConfigured()) {
+      await sbInsert('manual_input_records', {
+        user_id: tenantId,
+        reporting_period: period,
+        currency: curr,
+        metrics_jsonb: merged,
+        status: 'CONFIRMED',
+        updated_at: new Date().toISOString(),
+      }).catch(() => {});
+    }
+
+    await recordGoogleSheetsSyncResult({
+      tenantId,
+      spreadsheetId: preview.spreadsheetId,
+      importedRecordCount: preview.rows.length,
+      status: 'SUCCESS',
+    });
+
+    writeAdminAuditLog({
+      eventName: 'GOOGLE_SHEETS_DATA_IMPORTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'google_sheets',
+      result: 'SUCCESS',
+      metadata: { importedMetricKeys: Object.keys(metrics), rowCount: preview.rows.length },
+    }).catch(() => {});
+
+    return res.status(200).json({
+      success: true,
+      spreadsheetId: preview.spreadsheetId,
+      importedMetrics: metrics,
+      mappedColumns,
+      rowCount: preview.rows.length,
+    });
+  }
+
   if (route === 'integrations' && req.method === 'POST') {
     const { action, providerKey } = req.body || {};
     const key = String(providerKey || '') as IntegrationProviderKey;
@@ -340,8 +563,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: 'Unsupported integration provider.' });
     }
 
-    if (action === 'connect') {
-      const state = uuidv4();
+    if (action === 'connect' || action === 'reconnect') {
+      const state =
+        key === 'google_sheets'
+          ? await createGoogleSheetsOAuthState(auth.context.userId, tenantId)
+          : uuidv4();
       const authInfo = buildProviderAuthorizeUrl(key, state);
       if (!authInfo.url) {
         return res.status(422).json({
@@ -353,6 +579,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         });
       }
       return res.status(200).json({ success: true, authorizeUrl: authInfo.url });
+    }
+
+    if (action === 'disconnect' && key === 'google_sheets') {
+      await disconnectGoogleSheets(tenantId);
+      writeAdminAuditLog({
+        eventName: 'GOOGLE_SHEETS_DISCONNECTED',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'google_sheets',
+        result: 'SUCCESS',
+      }).catch(() => {});
+      return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
     }
 
     return res.status(400).json({ error: 'Unsupported integration action.' });

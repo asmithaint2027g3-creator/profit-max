@@ -472,7 +472,10 @@ export default function App() {
           {activeTab === 'documents' && <DocumentIntelligenceView onConfirmed={loadWorkspace} />}
           {activeTab === 'advisor' && <BusinessAdvisorView />}
           {activeTab === 'integrations' && (
-            <IntegrationsView integrations={workspace?.integrations || []} />
+            <IntegrationsView
+              integrations={workspace?.integrations || []}
+              onUpdated={loadWorkspace}
+            />
           )}
           {activeTab === 'reports' && (
             <ReportsView workspace={workspace} onSaved={loadWorkspace} />

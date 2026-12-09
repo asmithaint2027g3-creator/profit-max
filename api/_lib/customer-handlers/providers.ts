@@ -63,7 +63,10 @@ export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition
     description: 'Connect spreadsheets, select sheet ranges, preview data, map fields, and export reports.',
     supportedModules: ['Spreadsheet Selection', 'Sheet & Range Preview', 'Data Import', 'Approved Report Export'],
     requiredEnvVars: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_OAUTH_REDIRECT_URI'],
-    oauthScopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    oauthScopes: [
+      'https://www.googleapis.com/auth/spreadsheets.readonly',
+      'https://www.googleapis.com/auth/drive.metadata.readonly',
+    ],
     defaultFieldMappings: {
       Revenue: 'total_revenue',
       Marketing_Spend: 'marketing_spend',

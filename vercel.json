@@ -8,6 +8,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/customer",
+      "destination": "/api/models?__customer=1"
+    },
+    {
       "source": "/api/admin/:path*",
       "destination": "/api/admin?route=:path*"
     },

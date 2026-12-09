@@ -21,6 +21,7 @@ import {
   startPkceLogin,
 } from './auth/pkceClient';
 import { ExecutiveDashboardView } from './views/ExecutiveDashboardView';
+import { CustomerSignInPage } from './components/CustomerSignInPage';
 import { RevenueIntelligenceView } from './views/RevenueIntelligenceView';
 import { ToolsDiagnosticsView } from './views/ToolsDiagnosticsView';
 import { AnalyticsModelsView } from './views/AnalyticsModelsView';
@@ -125,21 +126,18 @@ export default function App() {
 
   if (!session?.authenticated || !session.user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">
-          <h1 className="text-xl font-bold text-[#0F172A]">ProfitMachines Customer Intelligence</h1>
-          <p className="mt-2 text-sm text-[#64748B]">
-            Sign in with your ProfitMachines account to access your unified Revenue Intelligence workspace.
-          </p>
-          {authError && <p className="mt-3 text-xs text-rose-600">{authError}</p>}
-          <button
-            onClick={() => startPkceLogin()}
-            className="mt-6 w-full rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Sign In via Central Auth
-          </button>
-        </div>
-      </div>
+      <CustomerSignInPage
+        authError={authError}
+        onSignIn={startPkceLogin}
+        onRetry={async () => {
+          setAuthError(null);
+          setLoadingAuth(true);
+          const s = await fetchSessionState();
+          setSession(s);
+          setLoadingAuth(false);
+          if (s.authenticated) loadWorkspace();
+        }}
+      />
     );
   }
 

@@ -6,8 +6,12 @@ import { checkRateLimit } from './_lib/rate-limiter.js';
 import { isSupabaseConfigured, sbInsert, sbSelect, writeAdminAuditLog } from './_lib/supabase-admin.js';
 import { evaluateAnalyticalModel } from './_lib/model-engine/evaluators.js';
 import { DISABLED_SPEC_REVIEW_MODELS } from './_lib/model-engine/types.js';
+import customerHandler from './_lib/customer-handlers/handler.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.query?.__customer === '1' || (req.url || '').startsWith('/api/customer')) {
+    return customerHandler(req, res);
+  }
   applyCorsHeaders(req, res, 'GET, POST, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(200).end();

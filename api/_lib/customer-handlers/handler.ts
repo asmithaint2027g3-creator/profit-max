@@ -1,22 +1,22 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { v4 as uuidv4 } from 'uuid';
-import { applyCorsHeaders } from './_lib/app-urls.js';
-import { authenticateRequest } from './_lib/auth-middleware.js';
-import { getUserEntitlements } from './_lib/app-entitlements.js';
-import { executeCalculation } from './_lib/calculation-engine/index.js';
-import type { EngineKind, InputSourceType } from './_lib/calculation-engine/types.js';
-import { validateCsrf } from './_lib/cookies.js';
-import { runGroundedBusinessAdvisor } from './_lib/customer-handlers/advisor.js';
-import { extractMetricsFromDocumentBuffer } from './_lib/customer-handlers/documentParser.js';
-import { parseVelocitySpreadsheet } from './_lib/customer-handlers/velocityParser.js';
+import { applyCorsHeaders } from '../app-urls.js';
+import { authenticateRequest } from '../auth-middleware.js';
+import { getUserEntitlements } from '../app-entitlements.js';
+import { executeCalculation } from '../calculation-engine/index.js';
+import type { EngineKind, InputSourceType } from '../calculation-engine/types.js';
+import { validateCsrf } from '../cookies.js';
+import { runGroundedBusinessAdvisor } from './advisor.js';
+import { extractMetricsFromDocumentBuffer } from './documentParser.js';
+import { parseVelocitySpreadsheet } from './velocityParser.js';
 import {
   buildProviderAuthorizeUrl,
   getProviderCredentialStatus,
   IntegrationProviderKey,
   PROVIDER_CATALOG,
-} from './_lib/customer-handlers/providers.js';
-import { checkRateLimit } from './_lib/rate-limiter.js';
-import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from './_lib/supabase-admin.js';
+} from './providers.js';
+import { checkRateLimit } from '../rate-limiter.js';
+import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
 
 // Ephemeral in-memory fallback store used ONLY when Supabase tables are not yet migrated in local/dev environments
 const memoryManualInputs = new Map<string, { reportingPeriod: string; currency: string; metrics: Record<string, number>; updatedAt: string; status: string }>();

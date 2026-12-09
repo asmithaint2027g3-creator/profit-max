@@ -241,7 +241,7 @@ export default function App() {
   const displayCompany = session.user.company || 'Company not set';
 
   return (
-    <div className="flex min-h-screen bg-[#F5F7FB] text-[#172033]">
+    <div className="flex min-h-screen bg-[#F5F7FC] text-[#14284B]">
       {/* Left Navigation Sidebar */}
       <aside
         className={`${
@@ -325,7 +325,7 @@ export default function App() {
               <div className="text-[11px] text-[#64748B]">
                 ProfitMachines / Workspace / {activeNav.label}
               </div>
-              <h1 className="truncate text-base font-bold text-[#172554]">{activeNav.label}</h1>
+              <h1 className="truncate text-base font-bold text-[#14284B]">{activeNav.label}</h1>
             </div>
           </div>
 

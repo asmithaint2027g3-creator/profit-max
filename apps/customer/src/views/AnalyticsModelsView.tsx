@@ -10,10 +10,34 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AlertCircle, Download, FileSpreadsheet, Lock, Play } from 'lucide-react';
+import {
+  Activity,
+  AlertCircle,
+  BarChart3,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  GitBranch,
+  Lock,
+  Play,
+  Search,
+  ShieldCheck,
+  Sigma,
+  TrendingUp,
+} from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
 import { ANALYTICAL_MODEL_SCHEMAS, ModelUiSchema } from '../lib/modelSchemas';
 import { exportModelReportExcel, exportModelReportPdf } from '../lib/modelReportExport';
+
+function getModelIcon(category: string) {
+  const lower = category.toLowerCase();
+  if (lower.includes('velocity') || lower.includes('funnel')) return Activity;
+  if (lower.includes('probab') || lower.includes('markov') || lower.includes('bayesian')) return GitBranch;
+  if (lower.includes('margin') || lower.includes('pricing') || lower.includes('unit')) return TrendingUp;
+  if (lower.includes('risk') || lower.includes('governance') || lower.includes('confidence')) return ShieldCheck;
+  if (lower.includes('variance') || lower.includes('elasticity')) return Sigma;
+  return BarChart3;
+}
 
 export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void }) {
   const [selectedModel, setSelectedModel] = useState<string>('01');
@@ -36,10 +60,12 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
       (categoryFilter === 'All' || m.category === categoryFilter) &&
       (!search.trim() ||
         m.name.toLowerCase().includes(search.toLowerCase()) ||
+        m.businessSummary.toLowerCase().includes(search.toLowerCase()) ||
         m.modelNumber.includes(search.trim()))
   );
   const activeSchema: ModelUiSchema =
     ANALYTICAL_MODEL_SCHEMAS.find((m) => m.modelNumber === selectedModel) || ANALYTICAL_MODEL_SCHEMAS[0];
+  const ActiveIcon = getModelIcon(activeSchema.category);
   const currentInputs = inputsByModel[activeSchema.modelNumber] || {};
   const activeExecution = resultsByModel[activeSchema.modelNumber];
 
@@ -80,21 +106,31 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Model Directory */}
-      <div className="space-y-3 lg:col-span-4">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
-          <h2 className="mb-2 text-sm font-bold text-[#172554]">25 Growth Science Models</h2>
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search models..."
-            className="mb-2 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172033]"
-          />
+      {/* Left Section – Models Directory */}
+      <div className="lg:col-span-4">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-[#14284B]">25 Growth Science Models</h2>
+            <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
+              {filtered.length} / {ANALYTICAL_MODEL_SCHEMAS.length}
+            </span>
+          </div>
+
+          <div className="relative mb-2">
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[#64748B]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search models..."
+              className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pr-3 pl-8 text-xs text-[#14284B] placeholder:text-[#64748B] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
+
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="mb-3 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#0F172A]"
+            className="mb-3 h-9 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs font-medium text-[#14284B] focus:border-[#2563EB] focus:bg-white focus:outline-none"
           >
             {categories.map((c) => (
               <option key={c} value={c}>
@@ -102,61 +138,113 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
               </option>
             ))}
           </select>
-          <div className="max-h-[600px] space-y-1.5 overflow-y-auto pr-1">
-            {filtered.map((m) => (
-              <button
-                key={m.modelNumber}
-                onClick={() => {
-                  setSelectedModel(m.modelNumber);
-                  setError(null);
-                }}
-                className={`w-full rounded-lg border px-3 py-2 text-left transition ${
-                  selectedModel === m.modelNumber
-                    ? 'border-[#2563EB] bg-[#EFF6FF]'
-                    : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#2563EB]">MODEL {m.modelNumber}</span>
-                  {!m.enabled ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
-                      <Lock className="h-2.5 w-2.5" /> Spec Review
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
-                      Enabled
-                    </span>
-                  )}
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#0F172A]">{m.name}</div>
-              </button>
-            ))}
+
+          <div className="max-h-[600px] space-y-2 overflow-y-auto pr-1">
+            {filtered.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center text-xs text-[#64748B]">
+                No models match your filter criteria.
+              </div>
+            ) : (
+              filtered.map((m) => {
+                const Icon = getModelIcon(m.category);
+                const selected = selectedModel === m.modelNumber;
+                return (
+                  <button
+                    key={m.modelNumber}
+                    type="button"
+                    onClick={() => {
+                      setSelectedModel(m.modelNumber);
+                      setError(null);
+                    }}
+                    className={`group flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-all ${
+                      selected
+                        ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs'
+                        : 'border-[#E2E8F0] bg-white hover:border-slate-300 hover:bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                        selected
+                          ? 'bg-[#2563EB] text-white'
+                          : 'bg-[#EFF6FF] text-[#2563EB] group-hover:bg-blue-100'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold tracking-wide text-[#2563EB]">
+                          MODEL {m.modelNumber}
+                        </span>
+                        {!m.enabled ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                            <Lock className="h-2.5 w-2.5" /> Spec Review
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
+                            Enabled
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 text-xs font-semibold leading-snug text-[#14284B]">
+                        {m.name}
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#64748B]">
+                        {m.businessSummary}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
 
-      {/* Model Execution Workspace */}
+      {/* Right Section – Model Workspace */}
       <div className="space-y-5 lg:col-span-8">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <span className="text-xs font-semibold text-[#2563EB]">
-                MODEL {activeSchema.modelNumber} • {activeSchema.category}
-              </span>
-              <h1 className="text-xl font-semibold text-[#0F172A]">{activeSchema.name}</h1>
-              <p className="mt-1 text-sm text-[#64748B]">{activeSchema.businessSummary}</p>
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs lg:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+                <ActiveIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold tracking-wide text-[#2563EB]">
+                    MODEL {activeSchema.modelNumber}
+                  </span>
+                  <span className="text-xs text-[#64748B]">•</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-[#14284B]">
+                    {activeSchema.category}
+                  </span>
+                  {activeSchema.enabled ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#059669]">
+                      <CheckCircle2 className="h-3 w-3" /> Enabled
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                      <Lock className="h-3 w-3" /> Spec Review
+                    </span>
+                  )}
+                </div>
+                <h1 className="mt-1 text-xl font-bold text-[#14284B]">{activeSchema.name}</h1>
+                <p className="mt-1 text-sm leading-relaxed text-[#64748B]">
+                  {activeSchema.businessSummary}
+                </p>
+              </div>
             </div>
           </div>
 
           {!activeSchema.enabled ? (
-            <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5">
+            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
               <div className="flex items-start gap-3">
                 <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0F172A]">
+                  <h3 className="text-sm font-bold text-[#14284B]">
                     Specification Review Required — Calculation Disabled
                   </h3>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
                     Model {activeSchema.modelNumber} ({activeSchema.name}) is pending calibration and specification
                     validation. Per ProfitMachines data-accuracy rules, disabled models cannot be executed or marked
                     operational.
@@ -166,13 +254,13 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
             </div>
           ) : (
             <>
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {activeSchema.fields.map((f) => {
                   const val = currentInputs[f.key];
                   if (f.type === 'table' || f.type === 'numberList') {
                     return (
-                      <label key={f.key} className="block space-y-1 sm:col-span-2">
-                        <span className="text-xs font-medium text-[#0F172A]">{f.label}</span>
+                      <label key={f.key} className="block space-y-1.5 sm:col-span-2">
+                        <span className="block text-xs font-semibold text-[#14284B]">{f.label}</span>
                         <textarea
                           rows={4}
                           value={typeof val === 'string' ? val : JSON.stringify(val, null, 2)}
@@ -183,19 +271,19 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                               updateField(f.key, e.target.value);
                             }
                           }}
-                          className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 font-mono text-xs text-[#0F172A]"
+                          className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 font-mono text-xs text-[#14284B] focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
                         />
                       </label>
                     );
                   }
                   if (f.type === 'select' && f.options) {
                     return (
-                      <label key={f.key} className="block space-y-1">
-                        <span className="text-xs font-medium text-[#0F172A]">{f.label}</span>
+                      <label key={f.key} className="block space-y-1.5">
+                        <span className="block text-xs font-semibold text-[#14284B]">{f.label}</span>
                         <select
                           value={String(val ?? '')}
                           onChange={(e) => updateField(f.key, e.target.value)}
-                          className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
+                          className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#14284B] focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
                         >
                           {f.options.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -207,8 +295,8 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                     );
                   }
                   return (
-                    <label key={f.key} className="block space-y-1">
-                      <span className="text-xs font-medium text-[#0F172A]">{f.label}</span>
+                    <label key={f.key} className="block space-y-1.5">
+                      <span className="block text-xs font-semibold text-[#14284B]">{f.label}</span>
                       <input
                         type={f.type === 'number' || f.type === 'currency' || f.type === 'percent' ? 'number' : 'text'}
                         value={val ?? ''}
@@ -220,7 +308,7 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                               : e.target.value
                           )
                         }
-                        className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
+                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#14284B] focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
                       />
                     </label>
                   );
@@ -228,16 +316,20 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
               </div>
 
               {error && (
-                <div className="mt-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-                  <AlertCircle className="h-4 w-4 shrink-0" /> {error}
+                <div className="mt-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                  <AlertCircle className="h-4 w-4 shrink-0" /> <span>{error}</span>
                 </div>
               )}
 
-              <div className="mt-5 flex justify-end">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
+                <span className="text-xs text-[#64748B]">
+                  Quantitative execution via ProfitMachines Growth Science Engine
+                </span>
                 <button
+                  type="button"
                   onClick={handleExecuteModel}
                   disabled={running}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-60"
                 >
                   <Play className="h-4 w-4" /> {running ? 'Running Model...' : 'Execute Analytical Model'}
                 </button>
@@ -247,18 +339,19 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
         </div>
 
         {activeExecution?.calculationResult && (
-          <div className="space-y-5 rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs lg:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
               <div>
-                <span className="rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-[#7C3AED]">
+                <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#2563EB]">
                   {activeExecution.dataClassification}
                 </span>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1.5 text-xs text-[#64748B]">
                   Version {activeExecution.modelVersion} • Execution {activeExecution.executionId.slice(0, 8)}
                 </p>
               </div>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() =>
                     exportModelReportPdf({
                       modelNumber: activeSchema.modelNumber,
@@ -278,11 +371,12 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                       executedAt: activeExecution.timestamp,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#14284B] hover:bg-[#F8FAFC]"
                 >
                   <Download className="h-3.5 w-3.5" /> PDF
                 </button>
                 <button
+                  type="button"
                   onClick={() =>
                     exportModelReportExcel({
                       modelNumber: activeSchema.modelNumber,
@@ -302,7 +396,7 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                       executedAt: activeExecution.timestamp,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#14284B] hover:bg-[#F8FAFC]"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5 text-[#059669]" /> Excel
                 </button>
@@ -310,26 +404,26 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#EFF6FF] p-4">
-                <div className="text-xs font-medium text-[#2563EB]">
+              <div className="rounded-xl border border-blue-200 bg-[#EFF6FF] p-4">
+                <div className="text-xs font-semibold text-[#2563EB]">
                   {activeExecution.calculationResult.primaryLabel}
                 </div>
-                <div className="mt-1 text-2xl font-bold text-[#0F172A]">
+                <div className="mt-1.5 text-2xl font-bold text-[#14284B]">
                   {activeExecution.calculationResult.primaryValue}
                 </div>
               </div>
               {activeExecution.calculationResult.supportingKpis.slice(0, 2).map((k: any) => (
-                <div key={k.key} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <div key={k.key} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                   <div className="text-xs font-medium text-[#64748B]">{k.label}</div>
-                  <div className="mt-1 text-xl font-bold text-[#0F172A]">{k.value}</div>
+                  <div className="mt-1.5 text-xl font-bold text-[#14284B]">{k.value}</div>
                 </div>
               ))}
             </div>
 
             {activeExecution.calculationResult.charts?.map((chart: any, idx: number) => (
-              <div key={idx} className="rounded-lg border border-[#E2E8F0] p-4">
-                <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">{chart.title}</h4>
-                <div className="h-56 w-full">
+              <div key={idx} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <h4 className="mb-3 text-sm font-bold text-[#14284B]">{chart.title}</h4>
+                <div className="h-56 w-full rounded-lg bg-white p-2">
                   <ResponsiveContainer width="100%" height="100%">
                     {chart.chartType === 'bar' ? (
                       <BarChart data={chart.data}>
@@ -348,7 +442,14 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                         <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
                         <Tooltip />
                         {chart.yKeys.map((yk: any) => (
-                          <Line key={yk.key} type="monotone" dataKey={yk.key} name={yk.label} stroke={yk.color} strokeWidth={2} />
+                          <Line
+                            key={yk.key}
+                            type="monotone"
+                            dataKey={yk.key}
+                            name={yk.label}
+                            stroke={yk.color}
+                            strokeWidth={2}
+                          />
                         ))}
                       </LineChart>
                     )}
@@ -357,13 +458,17 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
               </div>
             ))}
 
-            <p className="text-sm text-[#0F172A]">{activeExecution.calculationResult.interpretation}</p>
-            {activeExecution.calculationResult.assumptionsAndLimitations?.length > 0 && (
-              <p className="text-xs text-[#64748B]">
-                <strong>Assumptions & Limitations:</strong>{' '}
-                {activeExecution.calculationResult.assumptionsAndLimitations.join(' ')}
+            <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <p className="text-sm font-medium text-[#14284B]">
+                {activeExecution.calculationResult.interpretation}
               </p>
-            )}
+              {activeExecution.calculationResult.assumptionsAndLimitations?.length > 0 && (
+                <p className="text-xs text-[#64748B]">
+                  <strong className="text-[#14284B]">Assumptions &amp; Limitations:</strong>{' '}
+                  {activeExecution.calculationResult.assumptionsAndLimitations.join(' ')}
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>

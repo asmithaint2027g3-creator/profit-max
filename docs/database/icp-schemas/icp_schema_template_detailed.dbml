@@ -1,0 +1,184 @@
+Project ProfitMachines_ICP_Schema_Template {
+  database_type: 'PostgreSQL'
+  Note: 'Detailed 12-table structure repeated independently inside each of the 6 ICP schemas (icp_saas, icp_b2b_enterprise, icp_manufacturing, icp_financial_services, icp_consulting_it, icp_b2c_startups).'
+}
+
+Table offering_ref {
+  offering_code varchar(40) [pk]
+  offering_name varchar(200)
+  Note: 'EXISTING reference in public.offering (OFF-01..OFF-08)'
+}
+
+Table icp_profile {
+  id uuid [pk, default: `gen_random_uuid()`]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  sub_industry varchar(120)
+  company_size varchar(80) [not null]
+  annual_revenue_range varchar(80)
+  geography varchar(120)
+  job_role varchar(150) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  buying_influence varchar(80) [not null]
+  technology_maturity varchar(80)
+  executive_perspective text [not null, note: 'Core question/perspective of this ICP']
+  primary_focus_summary varchar(500) [not null]
+  top_pain_summary text [not null, note: 'Readable summary of top pain points']
+  top_goal_summary text [not null, note: 'Readable summary of 5-category goals']
+  primary_kpi_summary varchar(500) [not null, note: 'Key KPIs tracked by this ICP']
+  recommended_offerings varchar(500) [not null, note: 'Best-fit ProfitMachines Offerings']
+  business_context text [not null]
+  description text
+  is_active boolean [not null, default: true]
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Independent ICP profile inside schema.'
+}
+
+Table offering_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  icp_id uuid [not null, ref: > icp_profile.id]
+  offering_code varchar(40) [not null, ref: > offering_ref.offering_code]
+  relevance_level varchar(30) [not null, default: 'PRIMARY']
+  primary_use_case text
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (icp_id, offering_code) [unique] }
+  Note: 'PROPOSED: Maps ICP to ProfitMachines offerings.'
+}
+
+Table pain_points {
+  id uuid [pk, default: `gen_random_uuid()`]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_profile.id]
+  related_offering_code varchar(40) [ref: > offering_ref.offering_code]
+  title varchar(200) [not null]
+  description text [not null]
+  business_impact text [not null]
+  operational_impact text
+  financial_impact text
+  severity varchar(20) [not null, default: 'HIGH']
+  frequency varchar(40) [not null, default: 'CONTINUOUS']
+  current_challenges text
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: ICP-specific pain points.'
+}
+
+Table goals {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_profile.id]
+  related_offering_code varchar(40) [ref: > offering_ref.offering_code]
+  goal_category varchar(30) [not null, note: 'Business, Operational, Financial, Productivity, Compliance']
+  goal_name varchar(200) [not null]
+  goal_description text [not null]
+  expected_improvement text
+  measurement_method text [not null]
+  target_timeframe varchar(60)
+  priority varchar(20) [not null, default: 'HIGH']
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: 5-category measurable ICP goals.'
+}
+
+Table pain_goal_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  pain_point_id uuid [not null, ref: > pain_points.id]
+  goal_id uuid [not null, ref: > goals.id]
+  indexes { (pain_point_id, goal_id) [unique] }
+  Note: 'PROPOSED: M:N Pain Point <-> Goal.'
+}
+
+Table user_stories {
+  id uuid [pk, default: `gen_random_uuid()`]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_profile.id]
+  related_offering_code varchar(40) [ref: > offering_ref.offering_code]
+  story_title varchar(200) [not null]
+  story_description text [not null]
+  persona varchar(150) [not null]
+  action_text text [not null]
+  business_benefit text [not null]
+  moscow_priority varchar(30) [not null, default: 'MUST_HAVE']
+  status varchar(30) [not null, default: 'APPROVED']
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: MoSCoW-prioritized ICP user stories.'
+}
+
+Table goal_story_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_id uuid [not null, ref: > goals.id]
+  user_story_id uuid [not null, ref: > user_stories.id]
+  indexes { (goal_id, user_story_id) [unique] }
+  Note: 'PROPOSED: M:N Goal <-> User Story.'
+}
+
+Table acceptance_criteria {
+  id uuid [pk, default: `gen_random_uuid()`]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > user_stories.id]
+  inputs text [not null]
+  process_steps text [not null]
+  expected_output text [not null]
+  success_criteria text [not null]
+  kpi_impact text [not null]
+  validation_method text [not null]
+  completion_conditions text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Testable acceptance criteria.'
+}
+
+Table kpis {
+  id uuid [pk, default: `gen_random_uuid()`]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  kpi_description text
+  kpi_category varchar(40) [not null]
+  calculation_definition text [not null]
+  unit_of_measurement varchar(40) [not null]
+  baseline_value numeric(19,4)
+  target_value numeric(19,4)
+  data_classification varchar(20) [not null, default: 'TEMPLATE', note: 'VERIFIED | ILLUSTRATIVE | TEMPLATE']
+  measurement_frequency varchar(40) [not null, default: 'MONTHLY']
+  data_source varchar(120)
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: KPI definitions (no fabricated customer baselines).'
+}
+
+Table story_kpi_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_story_id uuid [not null, ref: > user_stories.id]
+  kpi_id uuid [not null, ref: > kpis.id]
+  indexes { (user_story_id, kpi_id) [unique] }
+  Note: 'PROPOSED: M:N User Story <-> KPI.'
+}
+
+Table business_outcomes {
+  id uuid [pk, default: `gen_random_uuid()`]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+  outcome_description text [not null]
+  expected_business_value text [not null]
+  financial_impact text
+  operational_impact text
+  productivity_impact text
+  measurement_period varchar(60)
+  outcome_validation_method text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Measurable business outcomes.'
+}
+
+Table kpi_outcome_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  kpi_id uuid [not null, ref: > kpis.id]
+  outcome_id uuid [not null, ref: > business_outcomes.id]
+  indexes { (kpi_id, outcome_id) [unique] }
+  Note: 'PROPOSED: M:N KPI <-> Business Outcome.'
+}

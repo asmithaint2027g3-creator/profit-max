@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --pm-bg: #F8FAFC;
+  --pm-card: #FFFFFF;
+  --pm-text: #0F172A;
+  --pm-muted: #64748B;
+  --pm-blue: #2563EB;
+  --pm-purple: #7C3AED;
+  --pm-green: #059669;
+  --pm-blue-soft: #EFF6FF;
+  --pm-border: #E2E8F0;
+}
+
+body {
+  background-color: var(--pm-bg);
+  color: var(--pm-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}

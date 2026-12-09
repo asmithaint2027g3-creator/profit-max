@@ -29,10 +29,10 @@ export default function AnalyticsDecisionSciencePage() {
     }
     if (entitlements.analyticsAccess) {
       const base =
-        appUrls?.analytics ||
-        (import.meta as any).env?.VITE_ANALYTICS_APP_URL ||
-        'https://profit-max-analytics.vercel.app';
-      window.location.href = `${base}?sso=1&model=${encodeURIComponent(normalized)}`;
+        appUrls?.customer ||
+        (import.meta as any).env?.VITE_CUSTOMER_APP_URL ||
+        'https://profit-max-customer.vercel.app';
+      window.location.href = `${base.replace(/\/+$/, '')}/analytics?sso=1&model=${encodeURIComponent(normalized)}`;
       return;
     }
     navigate('/workspace?denied=analytics');
@@ -305,11 +305,10 @@ export default function AnalyticsDecisionSciencePage() {
                   <button
                     key={c.id}
                     onClick={() => setSelectedModelCategory(c.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer ${
-                      selectedModelCategory === c.id
-                        ? 'bg-slate-900 text-white shadow-md'
-                        : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-2xs'
-                    }`}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-heading transition-all cursor-pointer ${selectedModelCategory === c.id
+                      ? 'bg-slate-900 text-white shadow-md'
+                      : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-2xs'
+                      }`}
                   >
                     {c.label}
                   </button>
@@ -336,11 +335,10 @@ export default function AnalyticsDecisionSciencePage() {
                 return (
                   <div
                     key={m.number}
-                    className={`rounded-2xl border transition-all ${
-                      isExpanded
-                        ? 'md:col-span-2 bg-white border-blue-500 shadow-xl'
-                        : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
-                    }`}
+                    className={`rounded-2xl border transition-all ${isExpanded
+                      ? 'md:col-span-2 bg-white border-blue-500 shadow-xl'
+                      : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
+                      }`}
                   >
                     <div
                       onClick={() => setExpandedModelNumber(isExpanded ? null : m.number)}
@@ -386,9 +384,8 @@ export default function AnalyticsDecisionSciencePage() {
                       </div>
 
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform mt-2 ${
-                          isExpanded ? 'rotate-180 text-blue-600' : ''
-                        }`}
+                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform mt-2 ${isExpanded ? 'rotate-180 text-blue-600' : ''
+                          }`}
                       />
                     </div>
 

@@ -1,0 +1,113 @@
+Project PM_03_ICP_Goals_UserStories {
+  database_type: 'PostgreSQL'
+  Note: 'Diagram 3 of 4: Ideal Customer Profiles, Pain Points, 5-Category Goals, User Stories & Acceptance Criteria (All PROPOSED + minimal EXISTING stubs)'
+}
+
+// Minimal EXISTING parent stubs
+Table offering {
+  offering_id bigint [pk]
+  offering_name varchar(200)
+  Note: 'EXISTING stub (from Diagram 2)'
+}
+Table industry {
+  industry_id bigint [pk]
+  industry_name varchar(200)
+  Note: 'EXISTING stub (from Diagram 2)'
+}
+Table persona {
+  persona_id bigint [pk]
+  persona_name varchar(200)
+  Note: 'EXISTING stub (from Diagram 2)'
+}
+Table kpi {
+  kpi_id bigint [pk]
+  kpi_name varchar(200)
+  Note: 'EXISTING stub (from Diagram 2)'
+}
+
+// PROPOSED ICP, Pain Points, Goals & Stories
+Table ideal_customer_profiles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  icp_code varchar(40) [not null, unique]
+  icp_name varchar(200) [not null]
+  industry_id bigint [not null, ref: > industry.industry_id]
+  persona_id bigint [ref: > persona.persona_id]
+  company_size_band varchar(80) [not null]
+  decision_maker_role varchar(150) [not null]
+  business_context text [not null]
+  buying_triggers text [not null]
+  is_active boolean [not null, default: true]
+  Note: 'PROPOSED: Ideal Customer Profiles.'
+}
+
+Table offering_icp {
+  id uuid [pk, default: `gen_random_uuid()`]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  is_primary boolean [not null, default: false]
+  indexes { (offering_id, icp_id) [unique] }
+  Note: 'PROPOSED: Offering <-> ICP bridge.'
+}
+
+Table customer_pain_points {
+  id uuid [pk, default: `gen_random_uuid()`]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  title varchar(200) [not null]
+  description text [not null]
+  severity varchar(20) [not null, default: 'HIGH']
+  Note: 'PROPOSED: Customer pain points per ICP.'
+}
+
+Table customer_goals {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  pain_point_id uuid [ref: > customer_pain_points.id]
+  goal_category varchar(40) [not null, note: 'Business, Operational, Financial, Productivity, Compliance']
+  goal_name varchar(200) [not null]
+  business_priority varchar(20) [not null, default: 'HIGH']
+  desired_outcome text [not null]
+  measurement_method text [not null]
+  Note: 'PROPOSED: Measurable ICP goals.'
+}
+
+Table goal_kpis {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_id uuid [not null, ref: > customer_goals.id]
+  kpi_id bigint [not null, ref: > kpi.kpi_id]
+  target_direction varchar(20) [not null, default: 'HIGHER']
+  indexes { (goal_id, kpi_id) [unique] }
+  Note: 'PROPOSED: Goal <-> KPI bridge.'
+}
+
+Table user_stories {
+  id uuid [pk, default: `gen_random_uuid()`]
+  story_code varchar(40) [not null, unique]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  goal_id uuid [not null, ref: > customer_goals.id]
+  pain_point_id uuid [ref: > customer_pain_points.id]
+  persona_title varchar(150) [not null]
+  story_title varchar(200) [not null]
+  story_statement text [not null]
+  related_feature varchar(150) [not null]
+  moscow_priority varchar(30) [not null, default: 'MUST_HAVE']
+  recommended_release varchar(40) [not null, default: 'R1']
+  Note: 'PROPOSED: MoSCoW-prioritized User Stories.'
+}
+
+Table user_story_acceptance_criteria {
+  id uuid [pk, default: `gen_random_uuid()`]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > user_stories.id]
+  kpi_id bigint [ref: > kpi.kpi_id]
+  scenario_title varchar(200) [not null]
+  preconditions text [not null]
+  input_requirements text [not null]
+  expected_process text [not null]
+  expected_result text [not null]
+  validation_rules text [not null]
+  success_measurement text [not null]
+  Note: 'PROPOSED: Testable Given/When/Then criteria.'
+}

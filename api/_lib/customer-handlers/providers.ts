@@ -1,0 +1,136 @@
+export type IntegrationProviderKey =
+  | 'zoho_crm'
+  | 'pipedrive'
+  | 'salesforce'
+  | 'google_sheets';
+
+export interface ProviderDefinition {
+  key: IntegrationProviderKey;
+  name: string;
+  description: string;
+  supportedModules: string[];
+  requiredEnvVars: string[];
+  oauthScopes: string[];
+  defaultFieldMappings: Record<string, string>;
+}
+
+export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition> = {
+  zoho_crm: {
+    key: 'zoho_crm',
+    name: 'Zoho CRM',
+    description: 'Sync Leads, Contacts, Accounts, Deals, and Pipeline stages via Zoho OAuth 2.0.',
+    supportedModules: ['Leads', 'Contacts', 'Accounts', 'Deals', 'Pipeline'],
+    requiredEnvVars: ['ZOHO_CLIENT_ID', 'ZOHO_CLIENT_SECRET', 'ZOHO_REDIRECT_URI'],
+    oauthScopes: ['ZohoCRM.modules.READ', 'ZohoCRM.settings.READ'],
+    defaultFieldMappings: {
+      Amount: 'deal_value',
+      Stage: 'pipeline_stage',
+      Closing_Date: 'expected_close_date',
+      Lead_Source: 'acquisition_channel',
+    },
+  },
+  pipedrive: {
+    key: 'pipedrive',
+    name: 'Pipedrive',
+    description: 'Sync Persons, Organizations, Deals, Activities, and Pipeline stages via Pipedrive OAuth.',
+    supportedModules: ['Persons', 'Organizations', 'Deals', 'Activities', 'Pipeline Stages'],
+    requiredEnvVars: ['PIPEDRIVE_CLIENT_ID', 'PIPEDRIVE_CLIENT_SECRET', 'PIPEDRIVE_REDIRECT_URI'],
+    oauthScopes: ['deals:read', 'contacts:read', 'activities:read'],
+    defaultFieldMappings: {
+      value: 'deal_value',
+      currency: 'currency',
+      stage_id: 'pipeline_stage',
+      won_time: 'closed_won_at',
+    },
+  },
+  salesforce: {
+    key: 'salesforce',
+    name: 'Salesforce',
+    description: 'Sync Leads, Contacts, Accounts, Opportunities, and Sales Pipeline via Salesforce OAuth.',
+    supportedModules: ['Leads', 'Contacts', 'Accounts', 'Opportunities', 'Sales Pipeline'],
+    requiredEnvVars: ['SALESFORCE_CLIENT_ID', 'SALESFORCE_CLIENT_SECRET', 'SALESFORCE_REDIRECT_URI'],
+    oauthScopes: ['api', 'refresh_token'],
+    defaultFieldMappings: {
+      Amount: 'deal_value',
+      StageName: 'pipeline_stage',
+      CloseDate: 'expected_close_date',
+      IsWon: 'is_won',
+    },
+  },
+  google_sheets: {
+    key: 'google_sheets',
+    name: 'Google Sheets',
+    description: 'Connect spreadsheets, select sheet ranges, preview data, map fields, and export reports.',
+    supportedModules: ['Spreadsheet Selection', 'Sheet & Range Preview', 'Data Import', 'Approved Report Export'],
+    requiredEnvVars: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_OAUTH_REDIRECT_URI'],
+    oauthScopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+    defaultFieldMappings: {
+      Revenue: 'total_revenue',
+      Marketing_Spend: 'marketing_spend',
+      Qualified_Opportunities: 'qualified_opportunities',
+      Win_Rate: 'win_rate_pct',
+    },
+  },
+};
+
+export function getProviderCredentialStatus(key: IntegrationProviderKey): {
+  credentialsConfigured: boolean;
+  missingEnvVars: string[];
+} {
+  const def = PROVIDER_CATALOG[key];
+  const missingEnvVars = def.requiredEnvVars.filter((envName) => !process.env[envName]?.trim());
+  return {
+    credentialsConfigured: missingEnvVars.length === 0,
+    missingEnvVars,
+  };
+}
+
+export function buildProviderAuthorizeUrl(
+  key: IntegrationProviderKey,
+  stateToken: string
+): { url: string | null; missingEnvVars: string[] } {
+  const cred = getProviderCredentialStatus(key);
+  if (!cred.credentialsConfigured) {
+    return { url: null, missingEnvVars: cred.missingEnvVars };
+  }
+
+  const def = PROVIDER_CATALOG[key];
+  const scope = encodeURIComponent(def.oauthScopes.join(' '));
+  const state = encodeURIComponent(stateToken);
+
+  if (key === 'zoho_crm') {
+    const clientId = encodeURIComponent(process.env.ZOHO_CLIENT_ID!);
+    const redirectUri = encodeURIComponent(process.env.ZOHO_REDIRECT_URI!);
+    const accountsHost = (process.env.ZOHO_ACCOUNTS_URL || 'https://accounts.zoho.com').replace(/\/+$/, '');
+    return {
+      url: `${accountsHost}/oauth/v2/auth?scope=${scope}&client_id=${clientId}&response_type=code&access_type=offline&redirect_uri=${redirectUri}&state=${state}`,
+      missingEnvVars: [],
+    };
+  }
+
+  if (key === 'pipedrive') {
+    const clientId = encodeURIComponent(process.env.PIPEDRIVE_CLIENT_ID!);
+    const redirectUri = encodeURIComponent(process.env.PIPEDRIVE_REDIRECT_URI!);
+    return {
+      url: `https://oauth.pipedrive.com/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&state=${state}`,
+      missingEnvVars: [],
+    };
+  }
+
+  if (key === 'salesforce') {
+    const clientId = encodeURIComponent(process.env.SALESFORCE_CLIENT_ID!);
+    const redirectUri = encodeURIComponent(process.env.SALESFORCE_REDIRECT_URI!);
+    const loginHost = (process.env.SALESFORCE_LOGIN_URL || 'https://login.salesforce.com').replace(/\/+$/, '');
+    return {
+      url: `${loginHost}/services/oauth2/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}`,
+      missingEnvVars: [],
+    };
+  }
+
+  const clientId = encodeURIComponent(process.env.GOOGLE_OAUTH_CLIENT_ID!);
+  const redirectUri = encodeURIComponent(process.env.GOOGLE_OAUTH_REDIRECT_URI!);
+  return {
+    url: `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&prompt=consent&state=${state}`,
+    missingEnvVars: [],
+  };
+}

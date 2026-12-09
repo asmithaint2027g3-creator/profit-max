@@ -33,17 +33,11 @@ export default function Workspace() {
       url: `${appUrls.admin || 'https://profit-max-admin.vercel.app'}?sso=1`,
       badge: 'Admin Access',
     },
-    entitlements.toolsAccess && {
-      name: 'Open ProfitMachines Tools',
-      description: '9 verified Business Calculators and AI Sales Diagnostics.',
-      url: `${appUrls.tools || 'https://profit-max-tools.vercel.app'}?sso=1`,
-      badge: 'Tools Access',
-    },
-    entitlements.analyticsAccess && {
-      name: 'Open ProfitMachines Analytics',
-      description: '25 Advanced Revenue & Growth Analytical Models.',
-      url: `${appUrls.analytics || 'https://profit-max-analytics.vercel.app'}?sso=1`,
-      badge: 'Analytics Access',
+    (entitlements.toolsAccess || entitlements.analyticsAccess) && {
+      name: 'Open ProfitMachines Customer Intelligence',
+      description: 'Unified workspace with Executive Dashboard, 9 Business Tools, 25 Analytical Models, Documents, Integrations & AI Advisor.',
+      url: `${appUrls.customer || 'https://profit-max-customer.vercel.app'}?sso=1`,
+      badge: 'Customer Workspace',
     },
   ].filter(Boolean) as Array<{ name: string; description: string; url: string; badge: string }>;
 

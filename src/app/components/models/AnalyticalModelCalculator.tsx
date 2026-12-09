@@ -122,10 +122,11 @@ export default function AnalyticalModelCalculator({ schema }: { schema: ModelUiS
     );
   }
 
-  const analyticsAppBase =
-    appUrls?.analytics ||
-    (import.meta as any).env?.VITE_ANALYTICS_APP_URL ||
-    'https://profit-max-analytics.vercel.app';
+  const customerAppBase =
+    appUrls?.customer ||
+    (import.meta as any).env?.VITE_CUSTOMER_APP_URL ||
+    'https://profit-max-customer.vercel.app';
+  const analyticsAppBase = `${customerAppBase.replace(/\/+$/, '')}/analytics`;
 
   if (!entitlements.analyticsAccess) {
     return (

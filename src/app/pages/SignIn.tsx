@@ -78,8 +78,8 @@ export default function SignIn() {
     ) => {
       if (appIntent === 'tools') {
         if (userEnts.toolsAccess) {
-          const base = urls.tools || 'https://profit-max-tools.vercel.app';
-          window.location.href = `${base}?sso=1${itemParam ? `&tool=${encodeURIComponent(itemParam)}` : ''}`;
+          const base = urls.customer || 'https://profit-max-customer.vercel.app';
+          window.location.href = `${base}/tools?sso=1${itemParam ? `&tool=${encodeURIComponent(itemParam)}` : ''}`;
           return;
         }
         navigate('/workspace?denied=tools', { replace: true });
@@ -87,8 +87,8 @@ export default function SignIn() {
       }
       if (appIntent === 'analytics') {
         if (userEnts.analyticsAccess) {
-          const base = urls.analytics || 'https://profit-max-analytics.vercel.app';
-          window.location.href = `${base}?sso=1${itemParam ? `&model=${encodeURIComponent(itemParam)}` : ''}`;
+          const base = urls.customer || 'https://profit-max-customer.vercel.app';
+          window.location.href = `${base}/analytics?sso=1${itemParam ? `&model=${encodeURIComponent(itemParam)}` : ''}`;
           return;
         }
         navigate('/workspace?denied=analytics', { replace: true });

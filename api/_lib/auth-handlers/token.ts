@@ -105,7 +105,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       record.clientId,
       '',
     ],
-  }).catch(() => {});
+  }).catch(() => { });
 
   return res.status(200).json({
     authenticated: true,

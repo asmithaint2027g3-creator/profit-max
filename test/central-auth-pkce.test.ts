@@ -51,28 +51,28 @@ function createMockRes() {
 }
 
 async function runTests() {
-  // 1. Actual Vercel deployment URLs & allowlist
+  // 1. Actual Vercel deployment URLs & allowlist (3 retained apps)
   assert.equal(DEFAULT_APP_URLS.digital_presence, 'https://profit-max-delta.vercel.app');
+  assert.equal(DEFAULT_APP_URLS.customer, 'https://profit-max-customer.vercel.app');
   assert.equal(DEFAULT_APP_URLS.admin, 'https://profit-max-admin.vercel.app');
-  assert.equal(DEFAULT_APP_URLS.tools, 'https://profit-max-tools.vercel.app');
-  assert.equal(DEFAULT_APP_URLS.analytics, 'https://profit-max-analytics.vercel.app');
 
   const origins = getAllowedAppOrigins();
   assert.ok(origins.has('https://profit-max-admin.vercel.app'));
-  assert.ok(origins.has('https://profit-max-tools.vercel.app'));
-  assert.ok(origins.has('https://profit-max-analytics.vercel.app'));
+  assert.ok(origins.has('https://profit-max-customer.vercel.app'));
+  assert.equal(origins.has('https://profit-max-tools.vercel.app'), false);
+  assert.equal(origins.has('https://profit-max-analytics.vercel.app'), false);
 
   assert.equal(
     isAllowedRedirectUri('https://profit-max-admin.vercel.app/auth/callback', 'admin'),
     true
   );
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-tools.vercel.app/auth/callback', 'admin'),
+    isAllowedRedirectUri('https://profit-max-customer.vercel.app/auth/callback', 'admin'),
     false,
-    'Tools redirect URI must not be accepted for admin client_id'
+    'Customer redirect URI must not be accepted for admin client_id'
   );
   assert.equal(
-    isAllowedRedirectUri('https://evil.example.com/auth/callback', 'tools'),
+    isAllowedRedirectUri('https://evil.example.com/auth/callback', 'customer'),
     false,
     'Disallowed external origin must be rejected'
   );
@@ -143,17 +143,18 @@ async function runTests() {
   assert.equal(unauthCalc.getStatus(), 401, 'Direct /api/calculator must reject unauthenticated requests');
 
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-tools.vercel.app/auth/callback', 'tools'),
+    isAllowedRedirectUri('https://profit-max-customer.vercel.app/auth/callback', 'customer'),
     true
   );
   assert.equal(
-    isAllowedRedirectUri('https://profit-max-analytics.vercel.app/auth/callback', 'analytics'),
-    true
-  );
-  assert.equal(
-    isAllowedRedirectUri('https://profit-max-analytics.vercel.app/auth/callback', 'tools'),
+    isAllowedRedirectUri('https://profit-max-tools.vercel.app/auth/callback', 'customer'),
     false,
-    'Analytics redirect URI must not be accepted for tools client_id'
+    'Retired tools origin must not be accepted'
+  );
+  assert.equal(
+    isAllowedRedirectUri('https://profit-max-analytics.vercel.app/auth/callback', 'customer'),
+    false,
+    'Retired analytics origin must not be accepted'
   );
 
   const adminEnt = deriveDefaultEntitlementsForRole('ADMIN');
@@ -167,14 +168,14 @@ async function runTests() {
   );
   assert.equal(unauthModelsGet.getStatus(), 401, 'Direct GET /api/models must reject unauthenticated requests');
 
-  // 5. Post-login destination resolver across all 5 user scenarios
+  // 5. Post-login destination resolver across user & admin scenarios
   const toolsOnlyDest = resolvePostLoginDestination('USER', {
     adminAccess: false,
     toolsAccess: true,
     analyticsAccess: false,
   });
   assert.equal(toolsOnlyDest.targetType, 'external_app');
-  assert.equal(toolsOnlyDest.url, 'https://profit-max-tools.vercel.app');
+  assert.equal(toolsOnlyDest.url, 'https://profit-max-customer.vercel.app');
 
   const analyticsOnlyDest = resolvePostLoginDestination('USER', {
     adminAccess: false,
@@ -182,23 +183,23 @@ async function runTests() {
     analyticsAccess: true,
   });
   assert.equal(analyticsOnlyDest.targetType, 'external_app');
-  assert.equal(analyticsOnlyDest.url, 'https://profit-max-analytics.vercel.app');
+  assert.equal(analyticsOnlyDest.url, 'https://profit-max-customer.vercel.app');
 
   const dualUserDest = resolvePostLoginDestination('USER', {
     adminAccess: false,
     toolsAccess: true,
     analyticsAccess: true,
   });
-  assert.equal(dualUserDest.targetType, 'launcher');
-  assert.equal(dualUserDest.url, '/workspace');
+  assert.equal(dualUserDest.targetType, 'external_app');
+  assert.equal(dualUserDest.url, 'https://profit-max-customer.vercel.app');
 
   const dualAnalystDest = resolvePostLoginDestination('ANALYST', {
     adminAccess: false,
     toolsAccess: true,
     analyticsAccess: true,
   });
-  assert.equal(dualAnalystDest.targetType, 'launcher');
-  assert.equal(dualAnalystDest.url, '/workspace');
+  assert.equal(dualAnalystDest.targetType, 'external_app');
+  assert.equal(dualAnalystDest.url, 'https://profit-max-customer.vercel.app');
 
   const adminDest = resolvePostLoginDestination('ADMIN', {
     adminAccess: true,
@@ -267,7 +268,7 @@ async function runTests() {
     undefined,
     'tools'
   );
-  assert.equal(dualRequestedTools.url, 'https://profit-max-tools.vercel.app');
+  assert.equal(dualRequestedTools.url, 'https://profit-max-customer.vercel.app/tools');
 
   const dualRequestedAnalytics = resolvePostLoginDestination(
     'USER',
@@ -275,7 +276,7 @@ async function runTests() {
     undefined,
     'analytics'
   );
-  assert.equal(dualRequestedAnalytics.url, 'https://profit-max-analytics.vercel.app');
+  assert.equal(dualRequestedAnalytics.url, 'https://profit-max-customer.vercel.app/analytics');
 
   const unauthorizedRequestedAnalytics = resolvePostLoginDestination(
     'USER',
@@ -334,8 +335,8 @@ async function runTests() {
     fullName: 'Test User',
     role: 'USER',
     sessionId: 'sess_PM_test',
-    clientId: 'tools',
-    redirectUri: 'https://profit-max-tools.vercel.app/auth/callback',
+    clientId: 'customer',
+    redirectUri: 'https://profit-max-customer.vercel.app/auth/callback',
     codeChallenge: challenge,
     codeChallengeMethod: 'S256',
     expiresAt: new Date(Date.now() - 5000).toISOString(),

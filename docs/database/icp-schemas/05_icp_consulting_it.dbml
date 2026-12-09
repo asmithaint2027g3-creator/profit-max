@@ -1,0 +1,207 @@
+Project ProfitMachines_ICP_Consulting_IT {
+  database_type: 'PostgreSQL'
+  Note: '''
+    Schema: icp_consulting_it (IT, BPM & Consulting Services)
+    Persona Focus: Managing Partner, Practice Head, CRO (50-2,000 employees)
+    Core Perspective: "Partner-led selling doesn't scale; we need repeatable demand generation, faster proposal-to-close velocity, and higher billable utilization."
+    Primary Offerings: OFF-02 Demand Engineering, OFF-03 Sales Acceleration, OFF-04 Revenue Operations.
+  '''
+}
+
+Table public.offering {
+  offering_code varchar(40) [pk]
+  offering_name varchar(200) [not null]
+  Note: 'EXISTING public.offering catalog (OFF-01..OFF-08). Primary for icp_consulting_it: OFF-02, OFF-03, OFF-04.'
+}
+
+Table icp_consulting_it.icp_profile {
+  id uuid [pk, default: `gen_random_uuid()`]
+  icp_code varchar(40) [not null, unique, note: 'e.g. ICP-CONS-01']
+  industry varchar(120) [not null, note: 'IT, BPM & Consulting Services']
+  sub_industry varchar(120) [note: 'Digital Engineering, Management Consulting, Managed IT']
+  company_size varchar(80) [not null, note: '50-2,000 employees']
+  annual_revenue_range varchar(80) [note: '$10M-$300M']
+  geography varchar(120)
+  job_role varchar(150) [not null, note: 'Practice Head / VP Delivery & Growth']
+  persona varchar(150) [not null, note: 'Services Practice & Pipeline Leader']
+  decision_maker varchar(150) [not null, note: 'Managing Partner / Practice Head / CRO']
+  buying_influence varchar(80) [not null, note: 'Partner / Executive Buyer']
+  technology_maturity varchar(80) [note: 'Medium-High (CRM, PSA, Utilization Tracking)']
+  executive_perspective text [not null, note: 'How to systematize pipeline beyond partner networks and align sales velocity with delivery bench capacity']
+  primary_focus_summary varchar(500) [not null, note: 'Repeatable demand engine, proposal win rate, RevOps-to-PSA capacity alignment']
+  top_pain_summary text [not null, note: 'Feast-or-famine partner pipeline, slow RFP/proposal turnaround, bench utilization volatility']
+  top_goal_summary text [not null, note: 'Business: Build non-partner pipeline | Productivity: Faster proposals | Financial: Improve utilization margin']
+  primary_kpi_summary varchar(500) [not null, note: 'Qualified Pipeline Coverage, Proposal Win Rate %, Billable Utilization %']
+  recommended_offerings varchar(500) [not null, note: 'OFF-02 Demand Engineering, OFF-03 Sales Acceleration, OFF-04 Revenue Operations']
+  business_context text [not null]
+  description text
+  is_active boolean [not null, default: true]
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'icp_consulting_it profile & executive perspective.'
+}
+
+Table icp_consulting_it.offering_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null, default: 'PRIMARY']
+  primary_use_case text
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (icp_id, offering_code) [unique] }
+  Note: 'Maps Consulting & IT ICP to ProfitMachines offerings.'
+}
+
+Table icp_consulting_it.pain_points {
+  id uuid [pk, default: `gen_random_uuid()`]
+  pain_code varchar(40) [not null, unique, note: 'e.g. PAIN-CONS-01']
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  related_offering_code varchar(40) [ref: > public.offering.offering_code]
+  title varchar(200) [not null, note: 'e.g. Over-Reliance on Partner Referrals & Unpredictable Bench Utilization']
+  description text [not null]
+  business_impact text [not null]
+  operational_impact text
+  financial_impact text
+  severity varchar(20) [not null, default: 'HIGH']
+  frequency varchar(40) [not null, default: 'CONTINUOUS']
+  current_challenges text
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'Consulting & IT pipeline and utilization pain points.'
+}
+
+Table icp_consulting_it.goals {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_code varchar(40) [not null, unique, note: 'e.g. GOAL-CONS-01']
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  related_offering_code varchar(40) [ref: > public.offering.offering_code]
+  goal_category varchar(30) [not null, note: 'Business, Operational, Financial, Productivity, Compliance']
+  goal_name varchar(200) [not null]
+  goal_description text [not null]
+  expected_improvement text
+  measurement_method text [not null]
+  target_timeframe varchar(60)
+  priority varchar(20) [not null, default: 'HIGH']
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: '5-category measurable Consulting & IT goals.'
+}
+
+Table icp_consulting_it.pain_goal_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  pain_point_id uuid [not null, ref: > icp_consulting_it.pain_points.id]
+  goal_id uuid [not null, ref: > icp_consulting_it.goals.id]
+  indexes { (pain_point_id, goal_id) [unique] }
+  Note: 'M:N Pain Point <-> Goal (icp_consulting_it).'
+}
+
+Table icp_consulting_it.user_stories {
+  id uuid [pk, default: `gen_random_uuid()`]
+  story_code varchar(40) [not null, unique, note: 'e.g. STORY-CONS-01']
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  related_offering_code varchar(40) [ref: > public.offering.offering_code]
+  story_title varchar(200) [not null]
+  story_description text [not null, note: 'As a Practice Head, I want repeatable account-based demand and deal velocity tracking so that practice utilization stays consistently above target.']
+  persona varchar(150) [not null]
+  action_text text [not null]
+  business_benefit text [not null]
+  moscow_priority varchar(30) [not null, default: 'MUST_HAVE']
+  status varchar(30) [not null, default: 'APPROVED']
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'MoSCoW-prioritized Consulting & IT user stories.'
+}
+
+Table icp_consulting_it.goal_story_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_id uuid [not null, ref: > icp_consulting_it.goals.id]
+  user_story_id uuid [not null, ref: > icp_consulting_it.user_stories.id]
+  indexes { (goal_id, user_story_id) [unique] }
+  Note: 'M:N Goal <-> User Story (icp_consulting_it).'
+}
+
+Table icp_consulting_it.acceptance_criteria {
+  id uuid [pk, default: `gen_random_uuid()`]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_consulting_it.user_stories.id]
+  inputs text [not null]
+  process_steps text [not null]
+  expected_output text [not null]
+  success_criteria text [not null]
+  kpi_impact text
+  validation_method text [not null]
+  completion_conditions text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'Testable acceptance criteria (icp_consulting_it).'
+}
+
+Table icp_consulting_it.kpis {
+  id uuid [pk, default: `gen_random_uuid()`]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  kpi_description text [not null]
+  kpi_category varchar(60) [not null]
+  calculation_definition text [not null]
+  unit_of_measurement varchar(40) [not null]
+  baseline_value numeric(14,4)
+  target_value numeric(14,4)
+  data_classification varchar(20) [not null, default: 'ILLUSTRATIVE']
+  measurement_frequency varchar(40) [not null]
+  data_source varchar(150) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'Consulting & IT KPI definitions.'
+}
+
+Table icp_consulting_it.story_kpi_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_story_id uuid [not null, ref: > icp_consulting_it.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_consulting_it.kpis.id]
+  indexes { (user_story_id, kpi_id) [unique] }
+  Note: 'M:N User Story <-> KPI (icp_consulting_it).'
+}
+
+Table icp_consulting_it.business_outcomes {
+  id uuid [pk, default: `gen_random_uuid()`]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+  outcome_description text [not null]
+  expected_business_value text [not null]
+  financial_impact text
+  operational_impact text
+  productivity_impact text
+  measurement_period varchar(60) [not null]
+  outcome_validation_method text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'Measurable Consulting & IT business outcomes.'
+}
+
+Table icp_consulting_it.kpi_outcome_mapping {
+  id uuid [pk, default: `gen_random_uuid()`]
+  kpi_id uuid [not null, ref: > icp_consulting_it.kpis.id]
+  outcome_id uuid [not null, ref: > icp_consulting_it.business_outcomes.id]
+  indexes { (kpi_id, outcome_id) [unique] }
+  Note: 'M:N KPI <-> Business Outcome (icp_consulting_it).'
+}
+
+Table icp_consulting_it.v_icp_clarity_summary {
+  icp_code varchar(40) [ref: > icp_consulting_it.icp_profile.icp_code]
+  persona varchar(150)
+  executive_perspective text
+  offering_code varchar(40)
+  pain_title varchar(200)
+  goal_category varchar(30)
+  goal_name varchar(200)
+  story_title varchar(200)
+  story_description text
+  moscow_priority varchar(30)
+  kpi_name varchar(200)
+  outcome_name varchar(200)
+  Note: 'SQL VIEW: One-glance traceability summary inside icp_consulting_it.'
+}

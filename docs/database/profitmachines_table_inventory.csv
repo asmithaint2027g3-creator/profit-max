@@ -1,0 +1,65 @@
+table_name,status,table_group,purpose,relationships
+platform_users,EXISTING,Auth_RBAC_and_Admin,Central user & admin identity directory,"1:1 application_permissions; 1:N oauth_auth_codes, user_application_access, user_documents, user_model_workspaces, user_reports"
+application_permissions,VERIFY,Auth_RBAC_and_Admin,Per-user app entitlements (VERIFY 20261207010000 granular JSONB columns),1:1 platform_users.user_id
+oauth_auth_codes,EXISTING,Auth_RBAC_and_Admin,Short-lived single-use PKCE S256 auth codes,N:1 platform_users.user_id
+bootstrap_state,EXISTING,Auth_RBAC_and_Admin,Singleton Super Admin bootstrap guard,Standalone singleton (id=1)
+applications,EXISTING,Auth_RBAC_and_Admin,Registered ProfitMachines web apps,1:N user_application_access
+user_application_access,EXISTING,Auth_RBAC_and_Admin,User-to-app assignment records,"N:1 platform_users, applications"
+role_permissions,EXISTING,Auth_RBAC_and_Admin,RBAC role-permission matrix,Composite PK (role+permission)
+admin_notifications,PROPOSED,Auth_RBAC_and_Admin,Persistent alerts for Admin Control Centre,Standalone operational alert store
+platform_content,EXISTING,Auth_RBAC_and_Admin,Governed announcements and metadata,Standalone content store
+platform_settings,EXISTING,Auth_RBAC_and_Admin,Non-secret platform configuration,Standalone settings store
+offering,EXISTING,Offerings_and_Delivery_Chain,Core 8 Offerings (PROPOSED offering_type column for Solution),"1:N offering_capability, offering_industry, offering_persona, offering_icp, offering_content_asset, case_study, user_stories, model_offering_links"
+capability,EXISTING,Offerings_and_Delivery_Chain,24 Offering capabilities,"Self-ref parent_capability_id; N:M offering, program"
+program,EXISTING,Offerings_and_Delivery_Chain,5 Ecosystem stage programs,"N:M capability, service"
+service,EXISTING,Offerings_and_Delivery_Chain,5 Execution stage services,"N:M program, deliverable, use_case"
+deliverable,EXISTING,Offerings_and_Delivery_Chain,Tangible client deliverables (0 rows),"N:M service, outcome"
+outcome,EXISTING,Offerings_and_Delivery_Chain,5 Core business outcomes,"N:M deliverable, kpi, case_study"
+industry,EXISTING,Offerings_and_Delivery_Chain,6 Business models / industries,"Self-ref parent_industry_id; N:M offering; 1:N ideal_customer_profiles, benchmark, case_study"
+persona,EXISTING,Offerings_and_Delivery_Chain,Executive buyer personas (0 rows),"N:M offering; 1:N ideal_customer_profiles"
+use_case,EXISTING,Offerings_and_Delivery_Chain,8 Growth challenges / use cases,N:M service
+offering_capability,EXISTING,Offerings_and_Delivery_Chain,Offering <-> Capability bridge,"N:1 offering, capability"
+capability_program,EXISTING,Offerings_and_Delivery_Chain,Capability <-> Program bridge,"N:1 capability, program"
+program_service,EXISTING,Offerings_and_Delivery_Chain,Program <-> Service bridge,"N:1 program, service"
+service_deliverable,EXISTING,Offerings_and_Delivery_Chain,Service <-> Deliverable bridge,"N:1 service, deliverable"
+offering_industry,EXISTING,Offerings_and_Delivery_Chain,Offering <-> Industry bridge,"N:1 offering, industry"
+offering_persona,EXISTING,Offerings_and_Delivery_Chain,Offering <-> Persona bridge,"N:1 offering, persona"
+service_use_case,EXISTING,Offerings_and_Delivery_Chain,Service <-> Use Case bridge,"N:1 service, use_case"
+deliverable_outcome,EXISTING,Offerings_and_Delivery_Chain,Deliverable <-> Outcome bridge,"N:1 deliverable, outcome"
+ideal_customer_profiles,PROPOSED,ICP_Pain_Points_and_Goals,Normalized ICP segments,"N:1 industry, persona; 1:N customer_pain_points, customer_goals, user_stories; N:M offering"
+offering_icp,PROPOSED,ICP_Pain_Points_and_Goals,Offering <-> ICP bridge,"N:1 offering, ideal_customer_profiles"
+customer_pain_points,PROPOSED,ICP_Pain_Points_and_Goals,Quantifiable customer pain points per ICP,"N:1 ideal_customer_profiles; 1:N customer_goals, user_stories"
+customer_goals,PROPOSED,ICP_Pain_Points_and_Goals,5-category measurable ICP goals,"N:1 ideal_customer_profiles, customer_pain_points; N:M kpi; 1:N user_stories"
+goal_kpis,PROPOSED,ICP_Pain_Points_and_Goals,Goal <-> KPI bridge,"N:1 customer_goals, kpi"
+user_stories,PROPOSED,User_Stories_and_Acceptance_Criteria,MoSCoW-prioritized user stories,"N:1 offering, ideal_customer_profiles, customer_goals, customer_pain_points; 1:N user_story_acceptance_criteria, model_offering_links"
+user_story_acceptance_criteria,PROPOSED,User_Stories_and_Acceptance_Criteria,Testable Given/When/Then criteria,"N:1 user_stories, kpi"
+kpi,EXISTING,KPIs_Benchmarks_and_Evidence,Executive KPIs,"N:M outcome, customer_goals; 1:N benchmark, model_outputs, user_story_acceptance_criteria"
+benchmark,EXISTING,KPIs_Benchmarks_and_Evidence,Industry benchmarks (0 rows),"N:1 kpi, industry"
+content_asset,EXISTING,KPIs_Benchmarks_and_Evidence,Downloadable assets (0 rows),N:M offering
+case_study,EXISTING,KPIs_Benchmarks_and_Evidence,Client proof records (0 rows),"N:1 offering, industry; 1:N testimonial; N:M outcome"
+testimonial,EXISTING,KPIs_Benchmarks_and_Evidence,Consent-gated client quotes (0 rows),N:1 case_study
+outcome_kpi,EXISTING,KPIs_Benchmarks_and_Evidence,Outcome <-> KPI bridge,"N:1 outcome, kpi"
+offering_content_asset,EXISTING,KPIs_Benchmarks_and_Evidence,Offering <-> Content Asset bridge,"N:1 offering, content_asset"
+case_study_outcome,EXISTING,KPIs_Benchmarks_and_Evidence,Case Study <-> Outcome bridge,"N:1 case_study, outcome"
+model_domains,PROPOSED,Tools_and_Analytics_Model_Catalogue,Business domains for Tools & Models,1:N data_models
+data_models,PROPOSED,Tools_and_Analytics_Model_Catalogue,Catalogue for 9 Tools & 25 Analytical Models,"N:1 model_domains; 1:N model_versions, model_inputs, model_outputs, model_offering_links, user_model_workspaces, user_reports"
+model_versions,PROPOSED,Tools_and_Analytics_Model_Catalogue,Versioned assumptions & limitations,N:1 data_models
+model_inputs,PROPOSED,Tools_and_Analytics_Model_Catalogue,Normalized input parameter definitions,N:1 data_models
+model_outputs,PROPOSED,Tools_and_Analytics_Model_Catalogue,Normalized output KPIs & recommendations,"N:1 data_models, kpi"
+model_offering_links,PROPOSED,Tools_and_Analytics_Model_Catalogue,Tool/Model <-> Offering & Story bridge,"N:1 data_models, offering, user_stories"
+user_model_workspaces,PROPOSED,Workspaces_Executions_Docs_and_Reports,Saved user scenarios & parameters,"N:1 platform_users, data_models, calculator_runs"
+calculator_runs,EXISTING,Workspaces_Executions_Docs_and_Reports,Tool & Model execution ledger,"N:1 leads; 1:N user_reports, user_model_workspaces"
+user_documents,EXISTING,Workspaces_Executions_Docs_and_Reports,Private uploaded user documents,"N:1 platform_users; 1:N document_extractions"
+document_extractions,PROPOSED,Workspaces_Executions_Docs_and_Reports,Structured data extracted from documents,N:1 user_documents
+user_reports,PROPOSED,Workspaces_Executions_Docs_and_Reports,Generated PDF/XLSX/CSV reports,"N:1 platform_users, calculator_runs, data_models"
+companies,EXISTING,CRM_Intake_and_Audit_Infrastructure,Firmographic deduplication hub,"1:N leads, partner_applications"
+leads,EXISTING,CRM_Intake_and_Audit_Infrastructure,Inbound lead ledger,"N:1 companies; 1:N consultations, diagnostics, calculator_runs, audit_logs"
+consultations,EXISTING,CRM_Intake_and_Audit_Infrastructure,Executive consultation bookings,N:1 leads
+diagnostics,EXISTING,CRM_Intake_and_Audit_Infrastructure,Readiness & leakage assessments,N:1 leads
+partner_applications,EXISTING,CRM_Intake_and_Audit_Infrastructure,Partner program intakes,N:1 companies
+career_applications,EXISTING,CRM_Intake_and_Audit_Infrastructure,Recruiting intakes,1:N resume_upload_tickets
+audit_logs,EXISTING,CRM_Intake_and_Audit_Infrastructure,Immutable append-only audit trail,Loosely coupled to leads.id
+sheets_delivery_queue,EXISTING,CRM_Intake_and_Audit_Infrastructure,Durable Google Sheets retry queue,Standalone async sink queue
+idempotency_keys,EXISTING,CRM_Intake_and_Audit_Infrastructure,Replay-safe intake/calculation leases,Standalone lease lock store
+request_nonces,EXISTING,CRM_Intake_and_Audit_Infrastructure,HMAC anti-replay nonces,Standalone nonce store
+resume_upload_tickets,EXISTING,CRM_Intake_and_Audit_Infrastructure,Single-use resume upload tickets,N:1 career_applications.submission_id

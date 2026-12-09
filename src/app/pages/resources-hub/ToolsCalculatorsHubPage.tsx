@@ -59,10 +59,10 @@ export default function ToolsCalculatorsHubPage() {
     }
     if (entitlements.toolsAccess) {
       const base =
-        appUrls?.tools ||
-        (import.meta as any).env?.VITE_TOOLS_APP_URL ||
-        'https://profit-max-tools.vercel.app';
-      window.location.href = `${base}?sso=1`;
+        appUrls?.customer ||
+        (import.meta as any).env?.VITE_CUSTOMER_APP_URL ||
+        'https://profit-max-customer.vercel.app';
+      window.location.href = `${base.replace(/\/+$/, '')}/tools?sso=1`;
       return;
     }
     navigate('/workspace?denied=tools');
@@ -76,10 +76,10 @@ export default function ToolsCalculatorsHubPage() {
     }
     if (entitlements.toolsAccess) {
       const base =
-        appUrls?.tools ||
-        (import.meta as any).env?.VITE_TOOLS_APP_URL ||
-        'https://profit-max-tools.vercel.app';
-      window.location.href = `${base}?sso=1&tool=${toolId}`;
+        appUrls?.customer ||
+        (import.meta as any).env?.VITE_CUSTOMER_APP_URL ||
+        'https://profit-max-customer.vercel.app';
+      window.location.href = `${base.replace(/\/+$/, '')}/tools?sso=1&tool=${toolId}`;
       return;
     }
     navigate('/workspace?denied=tools');

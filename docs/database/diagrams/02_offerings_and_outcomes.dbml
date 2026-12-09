@@ -1,0 +1,205 @@
+Project PM_02_Offerings_And_Outcomes {
+  database_type: 'PostgreSQL'
+  Note: 'Diagram 2 of 4: ProfitMachines Offerings, Delivery Chain, Industries, KPIs, Benchmarks & Proof (All 25 EXISTING tables)'
+}
+
+Table offering {
+  offering_id bigint [pk, increment]
+  offering_code varchar(40) [not null, unique]
+  offering_type varchar(30) [not null, default: 'OFFERING', note: 'PROPOSED col: OFFERING | SOLUTION']
+  offering_name varchar(200) [not null]
+  slug varchar(200) [not null, unique]
+  offering_status varchar(30) [not null, default: 'DRAFT']
+  positioning_json jsonb [not null, default: '{}']
+  offering_metadata_json jsonb [not null, default: '{}']
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 8 Offerings.'
+}
+
+Table capability {
+  capability_id bigint [pk, increment]
+  capability_code varchar(40) [not null, unique]
+  capability_name varchar(200) [not null]
+  parent_capability_id bigint [ref: > capability.capability_id]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 24 Capabilities.'
+}
+
+Table program {
+  program_id bigint [pk, increment]
+  program_code varchar(40) [not null, unique]
+  program_name varchar(200) [not null]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 5 Ecosystem Programs.'
+}
+
+Table service {
+  service_id bigint [pk, increment]
+  service_code varchar(40) [not null, unique]
+  service_name varchar(200) [not null]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 5 Execution Services.'
+}
+
+Table deliverable {
+  deliverable_id bigint [pk, increment]
+  deliverable_code varchar(40) [not null, unique]
+  deliverable_name varchar(200) [not null]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Tangible deliverables.'
+}
+
+Table outcome {
+  outcome_id bigint [pk, increment]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 5 Core Outcomes.'
+}
+
+Table industry {
+  industry_id bigint [pk, increment]
+  industry_code varchar(40) [not null, unique]
+  industry_name varchar(200) [not null]
+  parent_industry_id bigint [ref: > industry.industry_id]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 6 Target Business Models.'
+}
+
+Table persona {
+  persona_id bigint [pk, increment]
+  persona_code varchar(40) [not null, unique]
+  persona_name varchar(200) [not null]
+  job_title varchar(200)
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Executive buyer personas.'
+}
+
+Table use_case {
+  use_case_id bigint [pk, increment]
+  use_case_code varchar(40) [not null, unique]
+  use_case_name varchar(200) [not null]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 8 Growth Challenges.'
+}
+
+Table kpi {
+  kpi_id bigint [pk, increment]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  unit_of_measure varchar(50) [not null]
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 4 Executive KPIs.'
+}
+
+Table benchmark {
+  benchmark_id bigint [pk, increment]
+  benchmark_code varchar(40) [not null, unique]
+  kpi_id bigint [not null, ref: > kpi.kpi_id]
+  industry_id bigint [ref: > industry.industry_id]
+  benchmark_value decimal(19,4) [not null]
+  Note: 'EXISTING (0 rows): Industry benchmarks.'
+}
+
+Table content_asset {
+  content_asset_id bigint [pk, increment]
+  asset_code varchar(40) [not null, unique]
+  asset_name varchar(250) [not null]
+  publication_status varchar(30) [not null, default: 'DRAFT']
+  Note: 'EXISTING (0 rows): Downloadable collateral.'
+}
+
+Table case_study {
+  case_study_id bigint [pk, increment]
+  case_study_code varchar(40) [not null, unique]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  industry_id bigint [ref: > industry.industry_id]
+  case_study_title varchar(250) [not null]
+  publication_status varchar(30) [not null, default: 'DRAFT']
+  Note: 'EXISTING (0 rows): Client proof.'
+}
+
+Table testimonial {
+  testimonial_id bigint [pk, increment]
+  testimonial_code varchar(40) [not null, unique]
+  case_study_id bigint [ref: > case_study.case_study_id]
+  consent_status varchar(30) [not null, default: 'PENDING']
+  Note: 'EXISTING (0 rows): Consent-gated quotes.'
+}
+
+Table offering_capability {
+  offering_capability_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  capability_id bigint [not null, ref: > capability.capability_id]
+  indexes { (offering_id, capability_id) [unique] }
+}
+
+Table capability_program {
+  capability_program_id bigint [pk, increment]
+  capability_id bigint [not null, ref: > capability.capability_id]
+  program_id bigint [not null, ref: > program.program_id]
+  indexes { (capability_id, program_id) [unique] }
+}
+
+Table program_service {
+  program_service_id bigint [pk, increment]
+  program_id bigint [not null, ref: > program.program_id]
+  service_id bigint [not null, ref: > service.service_id]
+  indexes { (program_id, service_id) [unique] }
+}
+
+Table service_deliverable {
+  service_deliverable_id bigint [pk, increment]
+  service_id bigint [not null, ref: > service.service_id]
+  deliverable_id bigint [not null, ref: > deliverable.deliverable_id]
+  indexes { (service_id, deliverable_id) [unique] }
+}
+
+Table deliverable_outcome {
+  deliverable_outcome_id bigint [pk, increment]
+  deliverable_id bigint [not null, ref: > deliverable.deliverable_id]
+  outcome_id bigint [not null, ref: > outcome.outcome_id]
+  indexes { (deliverable_id, outcome_id) [unique] }
+}
+
+Table outcome_kpi {
+  outcome_kpi_id bigint [pk, increment]
+  outcome_id bigint [not null, ref: > outcome.outcome_id]
+  kpi_id bigint [not null, ref: > kpi.kpi_id]
+  indexes { (outcome_id, kpi_id) [unique] }
+}
+
+Table offering_industry {
+  offering_industry_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  industry_id bigint [not null, ref: > industry.industry_id]
+  indexes { (offering_id, industry_id) [unique] }
+}
+
+Table offering_persona {
+  offering_persona_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  persona_id bigint [not null, ref: > persona.persona_id]
+  indexes { (offering_id, persona_id) [unique] }
+}
+
+Table service_use_case {
+  service_use_case_id bigint [pk, increment]
+  service_id bigint [not null, ref: > service.service_id]
+  use_case_id bigint [not null, ref: > use_case.use_case_id]
+  indexes { (service_id, use_case_id) [unique] }
+}
+
+Table offering_content_asset {
+  offering_content_asset_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  content_asset_id bigint [not null, ref: > content_asset.content_asset_id]
+  indexes { (offering_id, content_asset_id) [unique] }
+}
+
+Table case_study_outcome {
+  case_study_outcome_id bigint [pk, increment]
+  case_study_id bigint [not null, ref: > case_study.case_study_id]
+  outcome_id bigint [not null, ref: > outcome.outcome_id]
+  indexes { (case_study_id, outcome_id) [unique] }
+}

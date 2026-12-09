@@ -1,0 +1,128 @@
+Project PM_01_Auth_RBAC_Admin {
+  database_type: 'PostgreSQL'
+  Note: 'Diagram 1 of 4: Central Authentication, RBAC, Entitlements, Admin Governance & Security Audit'
+}
+
+Table platform_users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id varchar(100) [not null, unique]
+  email varchar(255) [not null, unique]
+  full_name varchar(255) [not null]
+  role varchar(40) [not null, default: 'USER']
+  account_status varchar(32) [not null, default: 'Active']
+  email_verified boolean [not null, default: true]
+  admin_access boolean [not null, default: false]
+  tools_access boolean [not null, default: false]
+  analytics_access boolean [not null, default: false]
+  last_login_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Central user & admin identity store.'
+}
+
+Table application_permissions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id text [not null, unique, ref: - platform_users.user_id]
+  admin_access boolean [not null, default: false]
+  tools_access boolean [not null, default: false]
+  analytics_access boolean [not null, default: false]
+  tool_permissions jsonb [not null, default: '[]']
+  model_permissions jsonb [not null, default: '[]']
+  permission_history jsonb [not null, default: '[]']
+  granted_by text
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING (VERIFY granular JSONB columns): App & tool/model entitlements.'
+}
+
+Table oauth_auth_codes {
+  code text [pk]
+  user_id text [not null, ref: > platform_users.user_id]
+  session_id text [not null]
+  client_id text [not null]
+  redirect_uri text [not null]
+  code_challenge text [not null]
+  used boolean [not null, default: false]
+  expires_at timestamptz [not null]
+  Note: 'EXISTING: Single-use PKCE S256 authorization codes.'
+}
+
+Table bootstrap_state {
+  id smallint [pk, default: 1]
+  completed boolean [not null, default: false]
+  bootstrapped_user_id varchar(100)
+  completed_at timestamptz
+  Note: 'EXISTING: Singleton Super Admin bootstrap guard.'
+}
+
+Table applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null]
+  slug varchar(120) [not null, unique]
+  app_url varchar(500) [not null]
+  status varchar(32) [not null, default: 'Active']
+  deployment_status varchar(32) [not null, default: 'Unverified']
+  allowed_roles text[] [not null]
+  Note: 'EXISTING: Registered ProfitMachines applications.'
+}
+
+Table user_application_access {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  application_id uuid [not null, ref: > applications.id]
+  access_level varchar(32) [not null, default: 'standard']
+  status varchar(24) [not null, default: 'Active']
+  granted_by varchar(100)
+  indexes { (user_id, application_id) [unique] }
+  Note: 'EXISTING: User-to-app assignments.'
+}
+
+Table role_permissions {
+  role varchar(40) [not null]
+  permission varchar(80) [not null]
+  updated_by varchar(100)
+  indexes { (role, permission) [pk] }
+  Note: 'EXISTING: RBAC permission defaults.'
+}
+
+Table admin_notifications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  severity varchar(20) [not null, default: 'info']
+  category varchar(60) [not null]
+  title varchar(250) [not null]
+  acknowledged boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Persistent system & security alerts.'
+}
+
+Table platform_content {
+  id uuid [pk, default: `gen_random_uuid()`]
+  content_key varchar(120) [not null, unique]
+  title varchar(255) [not null]
+  status varchar(32) [not null, default: 'Draft']
+  Note: 'EXISTING: Governed platform announcements.'
+}
+
+Table platform_settings {
+  setting_key varchar(100) [pk]
+  setting_value jsonb [not null, default: '{}']
+  updated_by varchar(100)
+  Note: 'EXISTING: Platform policy settings.'
+}
+
+Table audit_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_name varchar(100) [not null]
+  event_category varchar(50) [not null]
+  ip_address inet
+  metadata jsonb [not null, default: '{}']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Immutable append-only security & activity log.'
+}
+
+Table sheets_delivery_queue {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id varchar(100) [not null, unique]
+  tab_name varchar(80) [not null]
+  status varchar(24) [not null, default: 'pending']
+  attempts integer [not null, default: 0]
+  Note: 'EXISTING: Durable Google Sheets retry queue.'
+}

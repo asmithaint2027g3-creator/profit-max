@@ -1,0 +1,275 @@
+Project ProfitMachines_Proposed_Schema {
+  database_type: 'PostgreSQL'
+  Note: 'PROPOSED additive schema additions for ICPs, Customer Pain Points, Goals, User Stories, Acceptance Criteria, 9 Tools & 25 Models Catalogue, Workspaces, Document Extractions, Reports, and Admin Notifications. Minimal stubs for EXISTING parent tables are included so this file imports standalone into dbdiagram.io.'
+}
+
+// ============================================================================
+// EXISTING PARENT STUBS (FOR STANDALONE DBDIAGRAM.IO IMPORT)
+// ============================================================================
+
+Table platform_users {
+  id uuid [pk]
+  user_id varchar(100) [unique]
+  Note: 'EXISTING parent stub'
+}
+
+Table offering {
+  offering_id bigint [pk]
+  offering_code varchar(40) [unique]
+  Note: 'EXISTING parent stub (recommend adding offering_type column: OFFERING | SOLUTION)'
+}
+
+Table industry {
+  industry_id bigint [pk]
+  Note: 'EXISTING parent stub'
+}
+
+Table persona {
+  persona_id bigint [pk]
+  Note: 'EXISTING parent stub'
+}
+
+Table kpi {
+  kpi_id bigint [pk]
+  Note: 'EXISTING parent stub'
+}
+
+Table calculator_runs {
+  id uuid [pk]
+  Note: 'EXISTING parent stub'
+}
+
+Table user_documents {
+  id uuid [pk]
+  Note: 'EXISTING parent stub'
+}
+
+// ============================================================================
+// 1. ICP, CUSTOMER PAIN POINTS & GOALS (PROPOSED)
+// ============================================================================
+
+Table ideal_customer_profiles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  icp_code varchar(40) [not null, unique]
+  icp_name varchar(200) [not null]
+  industry_id bigint [not null, ref: > industry.industry_id]
+  persona_id bigint [ref: > persona.persona_id]
+  company_size_band varchar(80) [not null]
+  decision_maker_role varchar(150) [not null]
+  business_context text [not null]
+  buying_triggers text [not null]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Normalized Ideal Customer Profiles grounded in Offerings & Industries.'
+}
+
+Table offering_icp {
+  id uuid [pk, default: `gen_random_uuid()`]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  is_primary boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (offering_id, icp_id) [unique] }
+  Note: 'PROPOSED: M:N mapping between Offerings/Solutions and ICPs.'
+}
+
+Table customer_pain_points {
+  id uuid [pk, default: `gen_random_uuid()`]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  title varchar(200) [not null]
+  description text [not null]
+  severity varchar(20) [not null, default: 'HIGH', note: 'CRITICAL, HIGH, MEDIUM, LOW']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Quantifiable customer pain points per ICP.'
+}
+
+Table customer_goals {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  pain_point_id uuid [ref: > customer_pain_points.id]
+  goal_category varchar(40) [not null, note: 'Business, Operational, Financial, Productivity, Compliance']
+  goal_name varchar(200) [not null]
+  goal_description text [not null]
+  business_priority varchar(20) [not null, default: 'HIGH']
+  desired_outcome text [not null]
+  measurement_method text [not null]
+  expected_business_impact text
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: 5-category measurable ICP goals.'
+}
+
+Table goal_kpis {
+  id uuid [pk, default: `gen_random_uuid()`]
+  goal_id uuid [not null, ref: > customer_goals.id]
+  kpi_id bigint [not null, ref: > kpi.kpi_id]
+  target_direction varchar(20) [not null, default: 'HIGHER']
+  indexes { (goal_id, kpi_id) [unique] }
+  Note: 'PROPOSED: Connects Customer Goals to measurable KPIs.'
+}
+
+// ============================================================================
+// 2. USER STORIES & ACCEPTANCE CRITERIA (PROPOSED)
+// ============================================================================
+
+Table user_stories {
+  id uuid [pk, default: `gen_random_uuid()`]
+  story_code varchar(40) [not null, unique]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  icp_id uuid [not null, ref: > ideal_customer_profiles.id]
+  goal_id uuid [not null, ref: > customer_goals.id]
+  pain_point_id uuid [ref: > customer_pain_points.id]
+  persona_title varchar(150) [not null]
+  story_title varchar(200) [not null]
+  story_statement text [not null, note: 'As a <Persona>, I want to <Action> so that <Benefit>']
+  expected_benefit text [not null]
+  related_feature varchar(150) [not null]
+  moscow_priority varchar(30) [not null, default: 'MUST_HAVE', note: 'MUST_HAVE, SHOULD_HAVE, COULD_HAVE, FUTURE_ENHANCEMENT']
+  rationale text
+  recommended_release varchar(40) [not null, default: 'R1']
+  status varchar(30) [not null, default: 'APPROVED']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Traceable user stories with MoSCoW prioritization.'
+}
+
+Table user_story_acceptance_criteria {
+  id uuid [pk, default: `gen_random_uuid()`]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > user_stories.id]
+  kpi_id bigint [ref: > kpi.kpi_id]
+  scenario_title varchar(200) [not null]
+  preconditions text [not null]
+  input_requirements text [not null]
+  expected_process text [not null]
+  expected_result text [not null]
+  validation_rules text [not null]
+  success_measurement text [not null]
+  completion_status varchar(30) [not null, default: 'DEFINED']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Testable Given/When/Then acceptance criteria per user story.'
+}
+
+// ============================================================================
+// 3. ANALYTICS MODELS & BUSINESS TOOLS CATALOGUE (PROPOSED)
+// ============================================================================
+
+Table model_domains {
+  id uuid [pk, default: `gen_random_uuid()`]
+  domain_code varchar(40) [not null, unique]
+  domain_name varchar(120) [not null, unique]
+  description text
+  display_order int [not null, default: 0]
+  Note: 'PROPOSED: 10 business domains organizing Tools & Analytical Models.'
+}
+
+Table data_models {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_code varchar(40) [not null, unique, note: 'TOOL-01..09 and MODEL-01..25']
+  model_kind varchar(30) [not null, note: 'BUSINESS_TOOL | ANALYTICAL_MODEL']
+  domain_id uuid [not null, ref: > model_domains.id]
+  model_name varchar(200) [not null]
+  business_objective text [not null]
+  enabled boolean [not null, default: true, note: 'Preserves 7 disabled spec-review models (12,19,20,21,22,24,25)']
+  current_version varchar(20) [not null, default: '1.0.0']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Authoritative catalogue of 9 Business Tools and 25 Analytical Models.'
+}
+
+Table model_versions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  version_number varchar(20) [not null]
+  assumptions text
+  limitations text
+  schema_definition_json jsonb [not null, default: '{}', note: 'UI/field metadata only; proprietary math remains server-side']
+  is_current boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  indexes { (model_id, version_number) [unique] }
+  Note: 'PROPOSED: Versioned metadata, assumptions & limitations.'
+}
+
+Table model_inputs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  field_key varchar(80) [not null]
+  field_label varchar(150) [not null]
+  data_type varchar(40) [not null, note: 'number, percent, currency, select, table, numberList, text']
+  is_required boolean [not null, default: true]
+  validation_rule text
+  indexes { (model_id, field_key) [unique] }
+  Note: 'PROPOSED: Normalized input parameter definitions.'
+}
+
+Table model_outputs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  kpi_id bigint [ref: > kpi.kpi_id]
+  output_key varchar(80) [not null]
+  output_label varchar(150) [not null]
+  unit_of_measure varchar(40)
+  recommendation_template text
+  indexes { (model_id, output_key) [unique] }
+  Note: 'PROPOSED: Normalized output KPIs and recommendation templates.'
+}
+
+Table model_offering_links {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  user_story_id uuid [ref: > user_stories.id]
+  indexes { (model_id, offering_id) [unique] }
+  Note: 'PROPOSED: Connects Tools/Models to Offerings & User Stories.'
+}
+
+// ============================================================================
+// 4. USER WORKSPACES, EXTRACTIONS, REPORTS & NOTIFICATIONS (PROPOSED)
+// ============================================================================
+
+Table user_model_workspaces {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  model_id uuid [not null, ref: > data_models.id]
+  workspace_name varchar(200) [not null]
+  saved_inputs_json jsonb [not null, default: '{}']
+  last_run_id uuid [ref: > calculator_runs.id]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Saved user scenarios and workspace state.'
+}
+
+Table document_extractions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  document_id uuid [not null, ref: > user_documents.id]
+  extraction_status varchar(30) [not null, default: 'pending']
+  extracted_fields_json jsonb [not null, default: '{}']
+  confidence_score numeric(5,2)
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Structured inputs extracted from uploaded user_documents.'
+}
+
+Table user_reports {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  run_id uuid [ref: > calculator_runs.id]
+  model_id uuid [ref: > data_models.id]
+  report_title varchar(250) [not null]
+  report_format varchar(20) [not null, note: 'PDF, XLSX, CSV']
+  storage_path varchar(500)
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Generated executive report export history.'
+}
+
+Table admin_notifications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  severity varchar(20) [not null, default: 'info', note: 'high, medium, info']
+  category varchar(60) [not null]
+  title varchar(250) [not null]
+  detail text
+  acknowledged boolean [not null, default: false]
+  acknowledged_by varchar(100)
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'PROPOSED: Persistent alert records for Admin Control Centre.'
+}

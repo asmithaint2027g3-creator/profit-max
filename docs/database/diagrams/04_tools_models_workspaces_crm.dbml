@@ -1,0 +1,200 @@
+Project PM_04_Tools_Models_Workspaces_CRM {
+  database_type: 'PostgreSQL'
+  Note: 'Diagram 4 of 4: 9 Business Tools, 25 Analytical Models, Workspaces, Documents, Reports & CRM Intake'
+}
+
+// Minimal stubs from Diagrams 1-3
+Table platform_users {
+  id uuid [pk]
+  user_id varchar(100) [unique]
+  Note: 'EXISTING stub (from Diagram 1)'
+}
+Table offering {
+  offering_id bigint [pk]
+  Note: 'EXISTING stub (from Diagram 2)'
+}
+Table kpi {
+  kpi_id bigint [pk]
+  Note: 'EXISTING stub (from Diagram 2)'
+}
+Table user_stories {
+  id uuid [pk]
+  Note: 'PROPOSED stub (from Diagram 3)'
+}
+
+// Tools & Analytics Models Catalogue (PROPOSED)
+Table model_domains {
+  id uuid [pk, default: `gen_random_uuid()`]
+  domain_code varchar(40) [not null, unique]
+  domain_name varchar(120) [not null, unique]
+  display_order int [not null, default: 0]
+  Note: 'PROPOSED: Business domains for Tools & Models.'
+}
+
+Table data_models {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_code varchar(40) [not null, unique, note: 'TOOL-01..09 & MODEL-01..25']
+  model_kind varchar(30) [not null]
+  domain_id uuid [not null, ref: > model_domains.id]
+  model_name varchar(200) [not null]
+  business_objective text [not null]
+  enabled boolean [not null, default: true]
+  current_version varchar(20) [not null, default: '1.0.0']
+  Note: 'PROPOSED: 9 Business Tools & 25 Analytical Models catalogue.'
+}
+
+Table model_versions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  version_number varchar(20) [not null]
+  assumptions text
+  limitations text
+  schema_definition_json jsonb [not null, default: '{}']
+  is_current boolean [not null, default: true]
+  indexes { (model_id, version_number) [unique] }
+  Note: 'PROPOSED: Versioned metadata.'
+}
+
+Table model_inputs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  field_key varchar(80) [not null]
+  field_label varchar(150) [not null]
+  data_type varchar(40) [not null]
+  is_required boolean [not null, default: true]
+  indexes { (model_id, field_key) [unique] }
+  Note: 'PROPOSED: Input field definitions.'
+}
+
+Table model_outputs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  kpi_id bigint [ref: > kpi.kpi_id]
+  output_key varchar(80) [not null]
+  output_label varchar(150) [not null]
+  recommendation_template text
+  indexes { (model_id, output_key) [unique] }
+  Note: 'PROPOSED: Output KPIs & recommendations.'
+}
+
+Table model_offering_links {
+  id uuid [pk, default: `gen_random_uuid()`]
+  model_id uuid [not null, ref: > data_models.id]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  user_story_id uuid [ref: > user_stories.id]
+  indexes { (model_id, offering_id) [unique] }
+  Note: 'PROPOSED: Connects Tools/Models to Offerings & User Stories.'
+}
+
+// Workspaces, Executions, Documents & Reports
+Table user_model_workspaces {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  model_id uuid [not null, ref: > data_models.id]
+  workspace_name varchar(200) [not null]
+  saved_inputs_json jsonb [not null, default: '{}']
+  last_run_id uuid [ref: > calculator_runs.id]
+  Note: 'PROPOSED: Saved user scenarios.'
+}
+
+Table calculator_runs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [ref: > leads.id]
+  visitor_id varchar(64)
+  calculator_name varchar(100) [not null]
+  input_parameters jsonb [not null, default: '{}']
+  calculated_results jsonb [not null, default: '{}']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Tool & Model execution ledger.'
+}
+
+Table user_documents {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  resource_type varchar(32) [not null]
+  resource_id varchar(120) [not null]
+  original_filename varchar(255) [not null]
+  storage_path varchar(500) [not null, unique]
+  upload_status varchar(32) [not null, default: 'pending']
+  Note: 'EXISTING: Private user uploads.'
+}
+
+Table document_extractions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  document_id uuid [not null, ref: > user_documents.id]
+  extraction_status varchar(30) [not null, default: 'pending']
+  extracted_fields_json jsonb [not null, default: '{}']
+  confidence_score numeric(5,2)
+  Note: 'PROPOSED: Structured extraction outputs.'
+}
+
+Table user_reports {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  run_id uuid [ref: > calculator_runs.id]
+  model_id uuid [ref: > data_models.id]
+  report_title varchar(250) [not null]
+  report_format varchar(20) [not null]
+  Note: 'PROPOSED: Generated report export history.'
+}
+
+// CRM & Intake (EXISTING)
+Table companies {
+  id uuid [pk, default: `gen_random_uuid()`]
+  domain varchar(255)
+  name varchar(255) [not null]
+  industry varchar(120)
+  Note: 'EXISTING: Firmographic hub.'
+}
+
+Table leads {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [ref: > companies.id]
+  submission_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  email varchar(255) [not null]
+  status varchar(32) [not null, default: 'new']
+  Note: 'EXISTING: Inbound lead ledger.'
+}
+
+Table consultations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [not null, ref: > leads.id]
+  interest_area varchar(150)
+  preferred_date date
+  Note: 'EXISTING: Executive consultations.'
+}
+
+Table diagnostics {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [not null, ref: > leads.id]
+  score numeric(5,2)
+  estimated_leakage numeric(15,2)
+  Note: 'EXISTING: Leakage assessments.'
+}
+
+Table partner_applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [ref: > companies.id]
+  submission_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  status varchar(32) [not null, default: 'new']
+  Note: 'EXISTING: Partner applications.'
+}
+
+Table career_applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  submission_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  role_applied varchar(150) [not null]
+  status varchar(32) [not null, default: 'new']
+  Note: 'EXISTING: Career applications.'
+}
+
+Table resume_upload_tickets {
+  ticket_id varchar(64) [pk]
+  submission_id varchar(64) [not null, ref: > career_applications.submission_id]
+  storage_path varchar(500) [not null, unique]
+  status varchar(32) [not null, default: 'created']
+  Note: 'EXISTING: Resume upload tickets.'
+}

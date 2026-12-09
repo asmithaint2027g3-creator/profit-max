@@ -14,9 +14,10 @@ import {
 import { MATHEMATICAL_MODELS } from '../../../data/advancedAnalyticalToolsData';
 import { ANALYTICAL_MODEL_SCHEMAS, ModelUiSchema } from '../../../lib/modelSchemas';
 
-const ANALYTICS_APP_URL =
-  (import.meta as any).env?.VITE_ANALYTICS_APP_URL ||
-  'https://profit-max-analytics.vercel.app';
+const CUSTOMER_APP_URL =
+  (import.meta as any).env?.VITE_CUSTOMER_APP_URL ||
+  'https://profit-max-customer.vercel.app';
+const ANALYTICS_APP_URL = `${CUSTOMER_APP_URL.replace(/\/+$/, '')}/analytics`;
 
 const CATEGORY_TABS = [
   'All 25 Models',
@@ -114,7 +115,7 @@ export default function AdvancedAnalyticsOverviewPage() {
                     <div className="text-[11px] uppercase tracking-wider text-blue-400 font-semibold">
                       Analytics Application Overview
                     </div>
-                    <div className="text-sm font-bold mt-0.5">profit-max-analytics.vercel.app</div>
+                    <div className="text-sm font-bold mt-0.5">profit-max-customer.vercel.app/analytics</div>
                   </div>
                   <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[11px] font-semibold">
                     25 Models Total

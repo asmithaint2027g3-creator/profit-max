@@ -1,0 +1,544 @@
+Project ProfitMachines_6_Separate_ICP_Schemas {
+  database_type: 'PostgreSQL'
+  Note: 'Option 2 Architecture: 6 Completely Independent PostgreSQL Schemas (72 schema-isolated tables + public.offering reference).'
+}
+
+Table public.offering {
+  offering_code varchar(40) [pk]
+  offering_name varchar(200)
+  Note: 'EXISTING public.offering catalog (OFF-01..OFF-08)'
+}
+
+// ============================================================================
+// SCHEMA: icp_saas (SaaS & Recurring Revenue)
+// ============================================================================
+
+Table icp_saas.icp_profile {
+  id uuid [pk]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  company_size varchar(80) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  Note: 'PROPOSED (SaaS & Recurring Revenue)'
+}
+
+Table icp_saas.offering_mapping {
+  id uuid [pk]
+  icp_id uuid [not null, ref: > icp_saas.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null]
+}
+
+Table icp_saas.pain_points {
+  id uuid [pk]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_saas.icp_profile.id]
+  title varchar(200) [not null]
+  severity varchar(20) [not null]
+}
+
+Table icp_saas.goals {
+  id uuid [pk]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_saas.icp_profile.id]
+  goal_category varchar(30) [not null]
+  goal_name varchar(200) [not null]
+}
+
+Table icp_saas.pain_goal_mapping {
+  id uuid [pk]
+  pain_point_id uuid [not null, ref: > icp_saas.pain_points.id]
+  goal_id uuid [not null, ref: > icp_saas.goals.id]
+}
+
+Table icp_saas.user_stories {
+  id uuid [pk]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_saas.icp_profile.id]
+  story_title varchar(200) [not null]
+  moscow_priority varchar(30) [not null]
+}
+
+Table icp_saas.goal_story_mapping {
+  id uuid [pk]
+  goal_id uuid [not null, ref: > icp_saas.goals.id]
+  user_story_id uuid [not null, ref: > icp_saas.user_stories.id]
+}
+
+Table icp_saas.acceptance_criteria {
+  id uuid [pk]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_saas.user_stories.id]
+  success_criteria text [not null]
+}
+
+Table icp_saas.kpis {
+  id uuid [pk]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  data_classification varchar(20) [not null]
+}
+
+Table icp_saas.story_kpi_mapping {
+  id uuid [pk]
+  user_story_id uuid [not null, ref: > icp_saas.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_saas.kpis.id]
+}
+
+Table icp_saas.business_outcomes {
+  id uuid [pk]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+}
+
+Table icp_saas.kpi_outcome_mapping {
+  id uuid [pk]
+  kpi_id uuid [not null, ref: > icp_saas.kpis.id]
+  outcome_id uuid [not null, ref: > icp_saas.business_outcomes.id]
+}
+
+// ============================================================================
+// SCHEMA: icp_b2b_enterprise (Enterprise & Mid-Market B2B)
+// ============================================================================
+
+Table icp_b2b_enterprise.icp_profile {
+  id uuid [pk]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  company_size varchar(80) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  Note: 'PROPOSED (Enterprise & Mid-Market B2B)'
+}
+
+Table icp_b2b_enterprise.offering_mapping {
+  id uuid [pk]
+  icp_id uuid [not null, ref: > icp_b2b_enterprise.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null]
+}
+
+Table icp_b2b_enterprise.pain_points {
+  id uuid [pk]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_b2b_enterprise.icp_profile.id]
+  title varchar(200) [not null]
+  severity varchar(20) [not null]
+}
+
+Table icp_b2b_enterprise.goals {
+  id uuid [pk]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_b2b_enterprise.icp_profile.id]
+  goal_category varchar(30) [not null]
+  goal_name varchar(200) [not null]
+}
+
+Table icp_b2b_enterprise.pain_goal_mapping {
+  id uuid [pk]
+  pain_point_id uuid [not null, ref: > icp_b2b_enterprise.pain_points.id]
+  goal_id uuid [not null, ref: > icp_b2b_enterprise.goals.id]
+}
+
+Table icp_b2b_enterprise.user_stories {
+  id uuid [pk]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_b2b_enterprise.icp_profile.id]
+  story_title varchar(200) [not null]
+  moscow_priority varchar(30) [not null]
+}
+
+Table icp_b2b_enterprise.goal_story_mapping {
+  id uuid [pk]
+  goal_id uuid [not null, ref: > icp_b2b_enterprise.goals.id]
+  user_story_id uuid [not null, ref: > icp_b2b_enterprise.user_stories.id]
+}
+
+Table icp_b2b_enterprise.acceptance_criteria {
+  id uuid [pk]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_b2b_enterprise.user_stories.id]
+  success_criteria text [not null]
+}
+
+Table icp_b2b_enterprise.kpis {
+  id uuid [pk]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  data_classification varchar(20) [not null]
+}
+
+Table icp_b2b_enterprise.story_kpi_mapping {
+  id uuid [pk]
+  user_story_id uuid [not null, ref: > icp_b2b_enterprise.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_b2b_enterprise.kpis.id]
+}
+
+Table icp_b2b_enterprise.business_outcomes {
+  id uuid [pk]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+}
+
+Table icp_b2b_enterprise.kpi_outcome_mapping {
+  id uuid [pk]
+  kpi_id uuid [not null, ref: > icp_b2b_enterprise.kpis.id]
+  outcome_id uuid [not null, ref: > icp_b2b_enterprise.business_outcomes.id]
+}
+
+// ============================================================================
+// SCHEMA: icp_manufacturing (Manufacturing & Industrial)
+// ============================================================================
+
+Table icp_manufacturing.icp_profile {
+  id uuid [pk]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  company_size varchar(80) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  Note: 'PROPOSED (Manufacturing & Industrial)'
+}
+
+Table icp_manufacturing.offering_mapping {
+  id uuid [pk]
+  icp_id uuid [not null, ref: > icp_manufacturing.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null]
+}
+
+Table icp_manufacturing.pain_points {
+  id uuid [pk]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_manufacturing.icp_profile.id]
+  title varchar(200) [not null]
+  severity varchar(20) [not null]
+}
+
+Table icp_manufacturing.goals {
+  id uuid [pk]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_manufacturing.icp_profile.id]
+  goal_category varchar(30) [not null]
+  goal_name varchar(200) [not null]
+}
+
+Table icp_manufacturing.pain_goal_mapping {
+  id uuid [pk]
+  pain_point_id uuid [not null, ref: > icp_manufacturing.pain_points.id]
+  goal_id uuid [not null, ref: > icp_manufacturing.goals.id]
+}
+
+Table icp_manufacturing.user_stories {
+  id uuid [pk]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_manufacturing.icp_profile.id]
+  story_title varchar(200) [not null]
+  moscow_priority varchar(30) [not null]
+}
+
+Table icp_manufacturing.goal_story_mapping {
+  id uuid [pk]
+  goal_id uuid [not null, ref: > icp_manufacturing.goals.id]
+  user_story_id uuid [not null, ref: > icp_manufacturing.user_stories.id]
+}
+
+Table icp_manufacturing.acceptance_criteria {
+  id uuid [pk]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_manufacturing.user_stories.id]
+  success_criteria text [not null]
+}
+
+Table icp_manufacturing.kpis {
+  id uuid [pk]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  data_classification varchar(20) [not null]
+}
+
+Table icp_manufacturing.story_kpi_mapping {
+  id uuid [pk]
+  user_story_id uuid [not null, ref: > icp_manufacturing.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_manufacturing.kpis.id]
+}
+
+Table icp_manufacturing.business_outcomes {
+  id uuid [pk]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+}
+
+Table icp_manufacturing.kpi_outcome_mapping {
+  id uuid [pk]
+  kpi_id uuid [not null, ref: > icp_manufacturing.kpis.id]
+  outcome_id uuid [not null, ref: > icp_manufacturing.business_outcomes.id]
+}
+
+// ============================================================================
+// SCHEMA: icp_financial_services (Banking, Financial Services & Insurance)
+// ============================================================================
+
+Table icp_financial_services.icp_profile {
+  id uuid [pk]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  company_size varchar(80) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  Note: 'PROPOSED (Banking, Financial Services & Insurance)'
+}
+
+Table icp_financial_services.offering_mapping {
+  id uuid [pk]
+  icp_id uuid [not null, ref: > icp_financial_services.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null]
+}
+
+Table icp_financial_services.pain_points {
+  id uuid [pk]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_financial_services.icp_profile.id]
+  title varchar(200) [not null]
+  severity varchar(20) [not null]
+}
+
+Table icp_financial_services.goals {
+  id uuid [pk]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_financial_services.icp_profile.id]
+  goal_category varchar(30) [not null]
+  goal_name varchar(200) [not null]
+}
+
+Table icp_financial_services.pain_goal_mapping {
+  id uuid [pk]
+  pain_point_id uuid [not null, ref: > icp_financial_services.pain_points.id]
+  goal_id uuid [not null, ref: > icp_financial_services.goals.id]
+}
+
+Table icp_financial_services.user_stories {
+  id uuid [pk]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_financial_services.icp_profile.id]
+  story_title varchar(200) [not null]
+  moscow_priority varchar(30) [not null]
+}
+
+Table icp_financial_services.goal_story_mapping {
+  id uuid [pk]
+  goal_id uuid [not null, ref: > icp_financial_services.goals.id]
+  user_story_id uuid [not null, ref: > icp_financial_services.user_stories.id]
+}
+
+Table icp_financial_services.acceptance_criteria {
+  id uuid [pk]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_financial_services.user_stories.id]
+  success_criteria text [not null]
+}
+
+Table icp_financial_services.kpis {
+  id uuid [pk]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  data_classification varchar(20) [not null]
+}
+
+Table icp_financial_services.story_kpi_mapping {
+  id uuid [pk]
+  user_story_id uuid [not null, ref: > icp_financial_services.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_financial_services.kpis.id]
+}
+
+Table icp_financial_services.business_outcomes {
+  id uuid [pk]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+}
+
+Table icp_financial_services.kpi_outcome_mapping {
+  id uuid [pk]
+  kpi_id uuid [not null, ref: > icp_financial_services.kpis.id]
+  outcome_id uuid [not null, ref: > icp_financial_services.business_outcomes.id]
+}
+
+// ============================================================================
+// SCHEMA: icp_consulting_it (IT, BPM & Consulting Services)
+// ============================================================================
+
+Table icp_consulting_it.icp_profile {
+  id uuid [pk]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  company_size varchar(80) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  Note: 'PROPOSED (IT, BPM & Consulting Services)'
+}
+
+Table icp_consulting_it.offering_mapping {
+  id uuid [pk]
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null]
+}
+
+Table icp_consulting_it.pain_points {
+  id uuid [pk]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  title varchar(200) [not null]
+  severity varchar(20) [not null]
+}
+
+Table icp_consulting_it.goals {
+  id uuid [pk]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  goal_category varchar(30) [not null]
+  goal_name varchar(200) [not null]
+}
+
+Table icp_consulting_it.pain_goal_mapping {
+  id uuid [pk]
+  pain_point_id uuid [not null, ref: > icp_consulting_it.pain_points.id]
+  goal_id uuid [not null, ref: > icp_consulting_it.goals.id]
+}
+
+Table icp_consulting_it.user_stories {
+  id uuid [pk]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_consulting_it.icp_profile.id]
+  story_title varchar(200) [not null]
+  moscow_priority varchar(30) [not null]
+}
+
+Table icp_consulting_it.goal_story_mapping {
+  id uuid [pk]
+  goal_id uuid [not null, ref: > icp_consulting_it.goals.id]
+  user_story_id uuid [not null, ref: > icp_consulting_it.user_stories.id]
+}
+
+Table icp_consulting_it.acceptance_criteria {
+  id uuid [pk]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_consulting_it.user_stories.id]
+  success_criteria text [not null]
+}
+
+Table icp_consulting_it.kpis {
+  id uuid [pk]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  data_classification varchar(20) [not null]
+}
+
+Table icp_consulting_it.story_kpi_mapping {
+  id uuid [pk]
+  user_story_id uuid [not null, ref: > icp_consulting_it.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_consulting_it.kpis.id]
+}
+
+Table icp_consulting_it.business_outcomes {
+  id uuid [pk]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+}
+
+Table icp_consulting_it.kpi_outcome_mapping {
+  id uuid [pk]
+  kpi_id uuid [not null, ref: > icp_consulting_it.kpis.id]
+  outcome_id uuid [not null, ref: > icp_consulting_it.business_outcomes.id]
+}
+
+// ============================================================================
+// SCHEMA: icp_b2c_startups (B2C E-Commerce & High-Growth Startups)
+// ============================================================================
+
+Table icp_b2c_startups.icp_profile {
+  id uuid [pk]
+  icp_code varchar(40) [not null, unique]
+  industry varchar(120) [not null]
+  company_size varchar(80) [not null]
+  persona varchar(150) [not null]
+  decision_maker varchar(150) [not null]
+  Note: 'PROPOSED (B2C E-Commerce & High-Growth Startups)'
+}
+
+Table icp_b2c_startups.offering_mapping {
+  id uuid [pk]
+  icp_id uuid [not null, ref: > icp_b2c_startups.icp_profile.id]
+  offering_code varchar(40) [not null, ref: > public.offering.offering_code]
+  relevance_level varchar(30) [not null]
+}
+
+Table icp_b2c_startups.pain_points {
+  id uuid [pk]
+  pain_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_b2c_startups.icp_profile.id]
+  title varchar(200) [not null]
+  severity varchar(20) [not null]
+}
+
+Table icp_b2c_startups.goals {
+  id uuid [pk]
+  goal_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_b2c_startups.icp_profile.id]
+  goal_category varchar(30) [not null]
+  goal_name varchar(200) [not null]
+}
+
+Table icp_b2c_startups.pain_goal_mapping {
+  id uuid [pk]
+  pain_point_id uuid [not null, ref: > icp_b2c_startups.pain_points.id]
+  goal_id uuid [not null, ref: > icp_b2c_startups.goals.id]
+}
+
+Table icp_b2c_startups.user_stories {
+  id uuid [pk]
+  story_code varchar(40) [not null, unique]
+  icp_id uuid [not null, ref: > icp_b2c_startups.icp_profile.id]
+  story_title varchar(200) [not null]
+  moscow_priority varchar(30) [not null]
+}
+
+Table icp_b2c_startups.goal_story_mapping {
+  id uuid [pk]
+  goal_id uuid [not null, ref: > icp_b2c_startups.goals.id]
+  user_story_id uuid [not null, ref: > icp_b2c_startups.user_stories.id]
+}
+
+Table icp_b2c_startups.acceptance_criteria {
+  id uuid [pk]
+  ac_code varchar(40) [not null, unique]
+  user_story_id uuid [not null, ref: > icp_b2c_startups.user_stories.id]
+  success_criteria text [not null]
+}
+
+Table icp_b2c_startups.kpis {
+  id uuid [pk]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  data_classification varchar(20) [not null]
+}
+
+Table icp_b2c_startups.story_kpi_mapping {
+  id uuid [pk]
+  user_story_id uuid [not null, ref: > icp_b2c_startups.user_stories.id]
+  kpi_id uuid [not null, ref: > icp_b2c_startups.kpis.id]
+}
+
+Table icp_b2c_startups.business_outcomes {
+  id uuid [pk]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+}
+
+Table icp_b2c_startups.kpi_outcome_mapping {
+  id uuid [pk]
+  kpi_id uuid [not null, ref: > icp_b2c_startups.kpis.id]
+  outcome_id uuid [not null, ref: > icp_b2c_startups.business_outcomes.id]
+}

@@ -10,7 +10,7 @@ export interface AppEntitlements {
   analyticsAccess: boolean;
 }
 
-export type RequiredApp = 'admin' | 'tools' | 'analytics';
+export type RequiredApp = 'admin' | 'tools' | 'analytics' | 'customer';
 
 export function deriveDefaultEntitlementsForRole(role: PlatformRole): AppEntitlements {
   if (role === 'SUPER_ADMIN') {
@@ -72,6 +72,7 @@ export function hasEntitlement(entitlements: AppEntitlements, app: RequiredApp):
   if (app === 'admin') return entitlements.adminAccess;
   if (app === 'tools') return entitlements.toolsAccess;
   if (app === 'analytics') return entitlements.analyticsAccess;
+  if (app === 'customer') return entitlements.toolsAccess || entitlements.analyticsAccess;
   return false;
 }
 
@@ -85,7 +86,7 @@ export function resolvePostLoginDestination(
   role: PlatformRole,
   entitlements: AppEntitlements,
   appUrls: Record<AppClientId, string> = DEFAULT_APP_URLS,
-  requestedApp?: AppClientId | null
+  requestedApp?: AppClientId | 'tools' | 'analytics' | null
 ): PostLoginDestination {
   const isAdminRole =
     role === 'SUPER_ADMIN' ||
@@ -95,31 +96,31 @@ export function resolvePostLoginDestination(
     role === 'CONTENT_MANAGER' ||
     role === 'ANALYST';
 
-  // If user explicitly requested a specific satellite app and holds its entitlement, honor it
+  // Honor explicit module requests inside the Unified Customer Application
   if (requestedApp === 'tools') {
     if (entitlements.toolsAccess) {
-      return { targetType: 'external_app', clientId: 'tools', url: appUrls.tools };
+      return { targetType: 'external_app', clientId: 'customer', url: `${appUrls.customer}/tools` };
     }
-    return { targetType: 'access_denied', clientId: 'tools', url: '/workspace?denied=tools' };
+    return { targetType: 'access_denied', clientId: 'customer', url: '/workspace?denied=tools' };
   }
   if (requestedApp === 'analytics') {
     if (entitlements.analyticsAccess) {
-      return { targetType: 'external_app', clientId: 'analytics', url: appUrls.analytics };
+      return { targetType: 'external_app', clientId: 'customer', url: `${appUrls.customer}/analytics` };
     }
-    return { targetType: 'access_denied', clientId: 'analytics', url: '/workspace?denied=analytics' };
+    return { targetType: 'access_denied', clientId: 'customer', url: '/workspace?denied=analytics' };
+  }
+  if (requestedApp === 'customer') {
+    if (entitlements.toolsAccess || entitlements.analyticsAccess) {
+      return { targetType: 'external_app', clientId: 'customer', url: appUrls.customer };
+    }
+    return { targetType: 'access_denied', clientId: 'customer', url: '/workspace?denied=customer' };
   }
 
   if (isAdminRole && entitlements.adminAccess) {
     return { targetType: 'external_app', clientId: 'admin', url: appUrls.admin };
   }
-  if (entitlements.toolsAccess && entitlements.analyticsAccess) {
-    return { targetType: 'launcher', clientId: 'digital_presence', url: '/workspace' };
-  }
-  if (entitlements.toolsAccess) {
-    return { targetType: 'external_app', clientId: 'tools', url: appUrls.tools };
-  }
-  if (entitlements.analyticsAccess) {
-    return { targetType: 'external_app', clientId: 'analytics', url: appUrls.analytics };
+  if (entitlements.toolsAccess || entitlements.analyticsAccess) {
+    return { targetType: 'external_app', clientId: 'customer', url: appUrls.customer };
   }
   return { targetType: 'access_denied', clientId: 'digital_presence', url: '/workspace' };
 }

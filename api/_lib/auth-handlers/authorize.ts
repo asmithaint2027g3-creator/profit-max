@@ -11,7 +11,7 @@ import {
 } from './pkce.js';
 import { recordActivityEvent } from '../activity-logger.js';
 
-const VALID_CLIENTS = new Set<AppClientId>(['digital_presence', 'admin', 'tools', 'analytics']);
+const VALID_CLIENTS = new Set<AppClientId>(['digital_presence', 'customer', 'admin']);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'POST, OPTIONS');

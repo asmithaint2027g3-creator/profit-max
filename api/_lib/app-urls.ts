@@ -1,19 +1,18 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-export type AppClientId = 'digital_presence' | 'admin' | 'tools' | 'analytics';
+export type AppClientId = 'digital_presence' | 'customer' | 'admin';
 
 export const DEFAULT_APP_URLS: Record<AppClientId, string> = {
   digital_presence: (
     process.env.DIGITAL_PRESENCE_URL || 'https://profit-max-delta.vercel.app'
   ).replace(/\/+$/, ''),
+  customer: (
+    process.env.CUSTOMER_APPLICATION_URL ||
+    process.env.CUSTOMER_APP_URL ||
+    'https://profit-max-customer.vercel.app'
+  ).replace(/\/+$/, ''),
   admin: (
     process.env.ADMIN_APP_URL || 'https://profit-max-admin.vercel.app'
-  ).replace(/\/+$/, ''),
-  tools: (
-    process.env.TOOLS_APP_URL || 'https://profit-max-tools.vercel.app'
-  ).replace(/\/+$/, ''),
-  analytics: (
-    process.env.ANALYTICS_APP_URL || 'https://profit-max-analytics.vercel.app'
   ).replace(/\/+$/, ''),
 };
 
@@ -24,12 +23,11 @@ export function getAllowedAppOrigins(): Set<string> {
     .filter(Boolean);
 
   return new Set([
-    ...Object.values(DEFAULT_APP_URLS),
+    ...Object.values(DEFAULT_APP_URLS).filter(Boolean),
     ...envOrigins,
     'http://localhost:5173',
     'http://localhost:5174',
-    'http://localhost:5175',
-    'http://localhost:5176',
+    'http://localhost:5177',
     'http://127.0.0.1:5173',
   ]);
 }
@@ -43,8 +41,11 @@ export function isAllowedRedirectUri(redirectUri: string, clientId?: AppClientId
 
     if (clientId && DEFAULT_APP_URLS[clientId]) {
       const expectedHost = new URL(DEFAULT_APP_URLS[clientId]).origin;
-      // Allow exact configured app origin or localhost during dev
-      if (origin !== expectedHost && !origin.startsWith('http://localhost:') && !origin.startsWith('http://127.0.0.1:')) {
+      if (
+        origin !== expectedHost &&
+        !origin.startsWith('http://localhost:') &&
+        !origin.startsWith('http://127.0.0.1:')
+      ) {
         return false;
       }
     }

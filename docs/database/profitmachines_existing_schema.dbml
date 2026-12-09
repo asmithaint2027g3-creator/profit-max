@@ -1,0 +1,763 @@
+Project ProfitMachines_Existing_Schema {
+  database_type: 'PostgreSQL'
+  Note: 'Verified EXISTING Supabase PostgreSQL schema (47 tables across Identity/RBAC, CRM/Intake, Execution/Audit, and Offerings Catalog).'
+}
+
+// ============================================================================
+// 1. AUTHENTICATION, RBAC & GOVERNANCE (EXISTING)
+// ============================================================================
+
+Table platform_users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id varchar(100) [not null, unique]
+  email varchar(255) [not null, unique]
+  full_name varchar(255) [not null]
+  mobile varchar(50)
+  company varchar(255)
+  job_title varchar(150)
+  country varchar(100)
+  industry varchar(120)
+  headcount varchar(64)
+  role varchar(40) [not null, default: 'USER']
+  account_status varchar(32) [not null, default: 'Active']
+  email_verified boolean [not null, default: true]
+  admin_access boolean [not null, default: false]
+  tools_access boolean [not null, default: false]
+  analytics_access boolean [not null, default: false]
+  password_hash text [not null]
+  auth_provider varchar(32) [not null, default: 'supabase']
+  last_login_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Central identity & role store (2 rows in production).'
+}
+
+Table application_permissions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id text [not null, unique, ref: - platform_users.user_id]
+  admin_access boolean [not null, default: false]
+  tools_access boolean [not null, default: false]
+  analytics_access boolean [not null, default: false]
+  granted_by text
+  updated_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING (VERIFY optional 20261207010000 columns): Fine-grained per-user app entitlements.'
+}
+
+Table oauth_auth_codes {
+  code text [pk]
+  user_id text [not null, ref: > platform_users.user_id]
+  session_id text [not null]
+  client_id text [not null]
+  redirect_uri text [not null]
+  code_challenge text [not null]
+  code_challenge_method text [not null, default: 'S256']
+  used boolean [not null, default: false]
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Short-lived single-use PKCE S256 authorization codes fallback.'
+}
+
+Table bootstrap_state {
+  id smallint [pk, default: 1]
+  completed boolean [not null, default: false]
+  bootstrapped_user_id varchar(100)
+  completed_at timestamptz
+  Note: 'EXISTING: Singleton guard for one-time Super Admin bootstrap.'
+}
+
+Table applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null]
+  slug varchar(120) [not null, unique]
+  description text [not null, default: '']
+  category varchar(100) [not null, default: 'Enterprise Platform']
+  app_url varchar(500) [not null]
+  icon varchar(64) [not null, default: 'Layers']
+  status varchar(32) [not null, default: 'Active']
+  deployment_status varchar(32) [not null, default: 'Unverified']
+  access_type varchar(32) [not null, default: 'Role-Restricted']
+  publication_status varchar(32) [not null, default: 'Published']
+  allowed_roles text[] [not null]
+  created_by varchar(100)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Registry for ProfitMachines web applications.'
+}
+
+Table user_application_access {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  application_id uuid [not null, ref: > applications.id]
+  access_level varchar(32) [not null, default: 'standard']
+  status varchar(24) [not null, default: 'Active']
+  granted_by varchar(100)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes { (user_id, application_id) [unique] }
+  Note: 'EXISTING: Per-user application assignments.'
+}
+
+Table role_permissions {
+  role varchar(40) [not null]
+  permission varchar(80) [not null]
+  updated_by varchar(100)
+  updated_at timestamptz [not null, default: `now()`]
+  indexes { (role, permission) [pk] }
+  Note: 'EXISTING: Configurable RBAC permission matrix.'
+}
+
+Table platform_content {
+  id uuid [pk, default: `gen_random_uuid()`]
+  content_key varchar(120) [not null, unique]
+  title varchar(255) [not null]
+  content_type varchar(40) [not null, default: 'Announcement']
+  body text [not null, default: '']
+  meta_title varchar(255)
+  meta_description text
+  status varchar(32) [not null, default: 'Draft']
+  updated_by varchar(100)
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Governed platform announcements and metadata.'
+}
+
+Table platform_settings {
+  setting_key varchar(100) [pk]
+  setting_value jsonb [not null, default: '{}']
+  updated_by varchar(100)
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Non-secret operational platform settings.'
+}
+
+// ============================================================================
+// 2. OFFERINGS CATALOG (EXISTING — 25 TABLES)
+// ============================================================================
+
+Table offering {
+  offering_id bigint [pk, increment]
+  offering_code varchar(40) [not null, unique]
+  offering_name varchar(200) [not null]
+  offering_description text
+  value_proposition varchar(1000)
+  slug varchar(200) [not null, unique]
+  display_order int [not null, default: 0]
+  offering_status varchar(30) [not null, default: 'DRAFT']
+  positioning_json jsonb [not null, default: '{}']
+  delivery_model_json jsonb [not null, default: '{}']
+  qualification_criteria_json jsonb [not null, default: '{}']
+  pricing_guidance_json jsonb [not null, default: '{}']
+  offering_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 8 ProfitMachines Offerings (populated).'
+}
+
+Table capability {
+  capability_id bigint [pk, increment]
+  capability_code varchar(40) [not null, unique]
+  capability_name varchar(200) [not null]
+  capability_description text
+  parent_capability_id bigint [ref: > capability.capability_id]
+  capability_status varchar(30) [not null, default: 'ACTIVE']
+  capability_components_json jsonb [not null, default: '[]']
+  maturity_levels_json jsonb [not null, default: '[]']
+  technology_stack_json jsonb [not null, default: '[]']
+  capability_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 24 Capabilities across Offerings (populated).'
+}
+
+Table program {
+  program_id bigint [pk, increment]
+  program_code varchar(40) [not null, unique]
+  program_name varchar(200) [not null]
+  program_description text
+  program_type varchar(100)
+  program_status varchar(30) [not null, default: 'ACTIVE']
+  program_phases_json jsonb [not null, default: '[]']
+  program_activities_json jsonb [not null, default: '[]']
+  governance_model_json jsonb [not null, default: '{}']
+  success_criteria_json jsonb [not null, default: '[]']
+  program_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 5 Ecosystem Programs (populated).'
+}
+
+Table service {
+  service_id bigint [pk, increment]
+  service_code varchar(40) [not null, unique]
+  service_name varchar(200) [not null]
+  service_description text
+  service_type varchar(100)
+  service_status varchar(30) [not null, default: 'ACTIVE']
+  service_scope_json jsonb [not null, default: '{}']
+  process_steps_json jsonb [not null, default: '[]']
+  required_inputs_json jsonb [not null, default: '[]']
+  service_outputs_json jsonb [not null, default: '[]']
+  tools_and_technology_json jsonb [not null, default: '[]']
+  service_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 5 Execution Services (populated).'
+}
+
+Table deliverable {
+  deliverable_id bigint [pk, increment]
+  deliverable_code varchar(40) [not null, unique]
+  deliverable_name varchar(200) [not null]
+  deliverable_description text
+  deliverable_type varchar(100)
+  output_format varchar(50)
+  deliverable_status varchar(30) [not null, default: 'ACTIVE']
+  deliverable_structure_json jsonb [not null, default: '{}']
+  deliverable_components_json jsonb [not null, default: '[]']
+  acceptance_criteria_json jsonb [not null, default: '[]']
+  output_formats_json jsonb [not null, default: '[]']
+  deliverable_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Tangible client deliverables.'
+}
+
+Table outcome {
+  outcome_id bigint [pk, increment]
+  outcome_code varchar(40) [not null, unique]
+  outcome_name varchar(200) [not null]
+  outcome_description text
+  outcome_type varchar(100)
+  measurement_method varchar(1000)
+  outcome_status varchar(30) [not null, default: 'ACTIVE']
+  leading_indicators_json jsonb [not null, default: '[]']
+  lagging_indicators_json jsonb [not null, default: '[]']
+  measurement_config_json jsonb [not null, default: '{}']
+  outcome_dependencies_json jsonb [not null, default: '[]']
+  outcome_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 5 Core Outcomes (populated).'
+}
+
+Table industry {
+  industry_id bigint [pk, increment]
+  industry_code varchar(40) [not null, unique]
+  industry_name varchar(200) [not null]
+  parent_industry_id bigint [ref: > industry.industry_id]
+  industry_description text
+  industry_subsegments_json jsonb [not null, default: '[]']
+  industry_trends_json jsonb [not null, default: '[]']
+  regulatory_context_json jsonb [not null, default: '{}']
+  industry_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 6 Target Business Models / Industries (populated).'
+}
+
+Table persona {
+  persona_id bigint [pk, increment]
+  persona_code varchar(40) [not null, unique]
+  persona_name varchar(200) [not null]
+  job_title varchar(200)
+  seniority_level varchar(100)
+  responsibilities text
+  pain_points text
+  responsibilities_json jsonb [not null, default: '[]']
+  pain_points_json jsonb [not null, default: '[]']
+  business_goals_json jsonb [not null, default: '[]']
+  buying_signals_json jsonb [not null, default: '[]']
+  decision_criteria_json jsonb [not null, default: '[]']
+  persona_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Executive buyer personas.'
+}
+
+Table use_case {
+  use_case_id bigint [pk, increment]
+  use_case_code varchar(40) [not null, unique]
+  use_case_name varchar(200) [not null]
+  business_problem text [not null]
+  proposed_solution text
+  expected_outcome text
+  use_case_status varchar(30) [not null, default: 'ACTIVE']
+  business_context_json jsonb [not null, default: '{}']
+  solution_workflow_json jsonb [not null, default: '[]']
+  use_case_inputs_json jsonb [not null, default: '[]']
+  expected_outputs_json jsonb [not null, default: '[]']
+  implementation_requirements_json jsonb [not null, default: '[]']
+  use_case_risks_json jsonb [not null, default: '[]']
+  use_case_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 8 Growth Challenges / Use Cases (populated).'
+}
+
+Table kpi {
+  kpi_id bigint [pk, increment]
+  kpi_code varchar(40) [not null, unique]
+  kpi_name varchar(200) [not null]
+  kpi_description text
+  unit_of_measure varchar(50) [not null]
+  calculation_definition varchar(1000)
+  performance_direction varchar(20)
+  kpi_owner varchar(200)
+  calculation_config_json jsonb [not null, default: '{}']
+  measurement_dimensions_json jsonb [not null, default: '[]']
+  performance_thresholds_json jsonb [not null, default: '{}']
+  data_requirements_json jsonb [not null, default: '[]']
+  aggregation_rules_json jsonb [not null, default: '{}']
+  kpi_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING: 4 Executive KPI Areas (populated).'
+}
+
+Table benchmark {
+  benchmark_id bigint [pk, increment]
+  benchmark_code varchar(40) [not null, unique]
+  benchmark_name varchar(200) [not null]
+  kpi_id bigint [not null, ref: > kpi.kpi_id]
+  industry_id bigint [ref: > industry.industry_id]
+  benchmark_value decimal(19,4) [not null]
+  benchmark_unit varchar(50) [not null]
+  source_name varchar(250) [not null]
+  methodology text
+  period_start date
+  period_end date
+  verification_status varchar(30) [not null, default: 'UNVERIFIED']
+  cohort_definition_json jsonb [not null, default: '{}']
+  sample_details_json jsonb [not null, default: '{}']
+  source_metadata_json jsonb [not null, default: '{}']
+  adjustment_factors_json jsonb [not null, default: '[]']
+  confidence_details_json jsonb [not null, default: '{}']
+  benchmark_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Industry reference benchmarks.'
+}
+
+Table content_asset {
+  content_asset_id bigint [pk, increment]
+  asset_code varchar(40) [not null, unique]
+  asset_name varchar(250) [not null]
+  asset_type varchar(100) [not null]
+  asset_description text
+  storage_path varchar(1000)
+  mime_type varchar(150)
+  version_number int [not null, default: 1]
+  publication_status varchar(30) [not null, default: 'DRAFT']
+  asset_metadata_json jsonb [not null, default: '{}']
+  seo_metadata_json jsonb [not null, default: '{}']
+  localization_json jsonb [not null, default: '{}']
+  distribution_channels_json jsonb [not null, default: '[]']
+  access_policy_json jsonb [not null, default: '{}']
+  asset_version_details_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Playbooks and downloadable content.'
+}
+
+Table case_study {
+  case_study_id bigint [pk, increment]
+  case_study_code varchar(40) [not null, unique]
+  case_study_title varchar(250) [not null]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  industry_id bigint [ref: > industry.industry_id]
+  customer_challenge text [not null]
+  solution_delivered text [not null]
+  business_results text
+  evidence_status varchar(30) [not null, default: 'UNVERIFIED']
+  publication_status varchar(30) [not null, default: 'DRAFT']
+  published_date timestamptz
+  customer_profile_json jsonb [not null, default: '{}']
+  baseline_metrics_json jsonb [not null, default: '[]']
+  achieved_metrics_json jsonb [not null, default: '[]']
+  results_json jsonb [not null, default: '{}']
+  evidence_details_json jsonb [not null, default: '[]']
+  implementation_timeline_json jsonb [not null, default: '[]']
+  case_study_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Verified client proof.'
+}
+
+Table testimonial {
+  testimonial_id bigint [pk, increment]
+  testimonial_code varchar(40) [not null, unique]
+  case_study_id bigint [ref: > case_study.case_study_id]
+  testimonial_text text [not null]
+  customer_name varchar(200)
+  customer_designation varchar(200)
+  customer_organization varchar(200)
+  consent_status varchar(30) [not null, default: 'PENDING']
+  publication_status varchar(30) [not null, default: 'DRAFT']
+  attribution_json jsonb [not null, default: '{}']
+  consent_evidence_json jsonb [not null, default: '{}']
+  publication_metadata_json jsonb [not null, default: '{}']
+  testimonial_localization_json jsonb [not null, default: '{}']
+  testimonial_metadata_json jsonb [not null, default: '{}']
+  created_date timestamptz [not null, default: `now()`]
+  created_by bigint
+  modified_date timestamptz
+  modified_by bigint
+  is_active boolean [not null, default: true]
+  Note: 'EXISTING (0 rows): Consent-gated client quotes.'
+}
+
+Table offering_capability {
+  offering_capability_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  capability_id bigint [not null, ref: > capability.capability_id]
+  is_primary boolean [not null, default: false]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (offering_id, capability_id) [unique] }
+  Note: 'EXISTING: 24 links.'
+}
+
+Table capability_program {
+  capability_program_id bigint [pk, increment]
+  capability_id bigint [not null, ref: > capability.capability_id]
+  program_id bigint [not null, ref: > program.program_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (capability_id, program_id) [unique] }
+  Note: 'EXISTING: 5 links.'
+}
+
+Table program_service {
+  program_service_id bigint [pk, increment]
+  program_id bigint [not null, ref: > program.program_id]
+  service_id bigint [not null, ref: > service.service_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (program_id, service_id) [unique] }
+  Note: 'EXISTING: 5 links.'
+}
+
+Table service_deliverable {
+  service_deliverable_id bigint [pk, increment]
+  service_id bigint [not null, ref: > service.service_id]
+  deliverable_id bigint [not null, ref: > deliverable.deliverable_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (service_id, deliverable_id) [unique] }
+  Note: 'EXISTING (0 rows).'
+}
+
+Table offering_industry {
+  offering_industry_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  industry_id bigint [not null, ref: > industry.industry_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (offering_id, industry_id) [unique] }
+  Note: 'EXISTING: 48 links.'
+}
+
+Table offering_persona {
+  offering_persona_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  persona_id bigint [not null, ref: > persona.persona_id]
+  is_primary boolean [not null, default: false]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (offering_id, persona_id) [unique] }
+  Note: 'EXISTING (0 rows).'
+}
+
+Table service_use_case {
+  service_use_case_id bigint [pk, increment]
+  service_id bigint [not null, ref: > service.service_id]
+  use_case_id bigint [not null, ref: > use_case.use_case_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (service_id, use_case_id) [unique] }
+  Note: 'EXISTING: 8 links.'
+}
+
+Table deliverable_outcome {
+  deliverable_outcome_id bigint [pk, increment]
+  deliverable_id bigint [not null, ref: > deliverable.deliverable_id]
+  outcome_id bigint [not null, ref: > outcome.outcome_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (deliverable_id, outcome_id) [unique] }
+  Note: 'EXISTING (0 rows).'
+}
+
+Table outcome_kpi {
+  outcome_kpi_id bigint [pk, increment]
+  outcome_id bigint [not null, ref: > outcome.outcome_id]
+  kpi_id bigint [not null, ref: > kpi.kpi_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (outcome_id, kpi_id) [unique] }
+  Note: 'EXISTING: 4 links.'
+}
+
+Table offering_content_asset {
+  offering_content_asset_id bigint [pk, increment]
+  offering_id bigint [not null, ref: > offering.offering_id]
+  content_asset_id bigint [not null, ref: > content_asset.content_asset_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (offering_id, content_asset_id) [unique] }
+  Note: 'EXISTING (0 rows).'
+}
+
+Table case_study_outcome {
+  case_study_outcome_id bigint [pk, increment]
+  case_study_id bigint [not null, ref: > case_study.case_study_id]
+  outcome_id bigint [not null, ref: > outcome.outcome_id]
+  created_date timestamptz [not null, default: `now()`]
+  is_active boolean [not null, default: true]
+  indexes { (case_study_id, outcome_id) [unique] }
+  Note: 'EXISTING (0 rows).'
+}
+
+// ============================================================================
+// 3. CRM, INTAKE, CALCULATORS, DOCUMENTS & AUDIT (EXISTING)
+// ============================================================================
+
+Table companies {
+  id uuid [pk, default: `gen_random_uuid()`]
+  domain varchar(255)
+  name varchar(255) [not null]
+  normalized_name varchar(255) [not null]
+  website varchar(500)
+  industry varchar(120)
+  sub_industry varchar(120)
+  annual_revenue varchar(64)
+  headcount varchar(64)
+  country varchar(100)
+  state varchar(100)
+  city varchar(100)
+  is_ambiguous boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Firmographic deduplication hub.'
+}
+
+Table leads {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [ref: > companies.id]
+  submission_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  first_name varchar(120)
+  last_name varchar(120)
+  email varchar(255) [not null]
+  phone varchar(50)
+  designation varchar(150)
+  submission_type varchar(50) [not null, default: 'inbound_lead']
+  status varchar(32) [not null, default: 'new']
+  visitor_id varchar(64)
+  session_id varchar(64)
+  ip_address inet
+  user_agent text
+  source varchar(150)
+  utm_source varchar(100)
+  utm_medium varchar(100)
+  utm_campaign varchar(150)
+  utm_term varchar(150)
+  utm_content varchar(150)
+  message text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Central inbound lead ledger.'
+}
+
+Table consultations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [not null, ref: > leads.id]
+  interest_area varchar(150)
+  target_timeline varchar(64)
+  preferred_date date
+  preferred_time_slot varchar(100)
+  primary_challenge varchar(255)
+  scope_notes text
+  consent_given boolean [not null]
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Executive consultation bookings.'
+}
+
+Table diagnostics {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [not null, ref: > leads.id]
+  score numeric(5,2)
+  estimated_leakage numeric(15,2)
+  primary_leakage_area varchar(150)
+  assessment_answers jsonb [not null, default: '{}']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Leakage assessments and scorecards.'
+}
+
+Table partner_applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [ref: > companies.id]
+  submission_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  email varchar(255) [not null]
+  phone varchar(50)
+  partner_type varchar(100)
+  primary_region varchar(100)
+  value_proposition text
+  status varchar(32) [not null, default: 'new']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Agency & alliance applications.'
+}
+
+Table career_applications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  submission_id varchar(64) [not null, unique]
+  full_name varchar(255) [not null]
+  email varchar(255) [not null]
+  phone varchar(50)
+  role_applied varchar(150) [not null]
+  experience_level varchar(64)
+  portfolio_url varchar(500)
+  resume_storage_path varchar(500)
+  cover_note text
+  status varchar(32) [not null, default: 'new']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Recruiting applications.'
+}
+
+Table calculator_runs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [ref: > leads.id]
+  visitor_id varchar(64)
+  calculator_name varchar(100) [not null]
+  input_parameters jsonb [not null, default: '{}']
+  calculated_results jsonb [not null, default: '{}']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Execution ledger for 9 Business Tools and 25 Analytical Models.'
+}
+
+Table user_documents {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > platform_users.id]
+  resource_type varchar(32) [not null]
+  resource_id varchar(120) [not null]
+  resource_name varchar(255) [not null]
+  original_filename varchar(255) [not null]
+  storage_bucket varchar(64) [not null, default: 'user-documents']
+  storage_path varchar(500) [not null, unique]
+  mime_type varchar(150) [not null]
+  file_extension varchar(16) [not null]
+  file_size_bytes bigint [not null]
+  upload_status varchar(32) [not null, default: 'pending']
+  processing_status varchar(32) [not null, default: 'pending_future_phase']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Private user uploads per tool/model/dashboard.'
+}
+
+Table audit_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  lead_id uuid [ref: > leads.id]
+  event_name varchar(100) [not null]
+  event_category varchar(50) [not null]
+  ip_address inet
+  geo_country varchar(100)
+  geo_city varchar(100)
+  user_agent text
+  metadata jsonb [not null, default: '{}']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Immutable append-only audit trail (1225 rows).'
+}
+
+Table sheets_delivery_queue {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id varchar(100) [not null, unique]
+  tab_name varchar(80) [not null]
+  payload jsonb [not null, default: '{}']
+  status varchar(24) [not null, default: 'pending']
+  attempts integer [not null, default: 0]
+  last_error text
+  correlation_id varchar(100)
+  next_retry_at timestamptz [not null, default: `now()`]
+  delivered_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Durable retry queue for Google Sheets sink.'
+}
+
+Table idempotency_keys {
+  key varchar(128) [pk]
+  target_table varchar(64) [not null]
+  record_id uuid
+  status varchar(32) [not null, default: 'processing']
+  claim_token varchar(64) [not null]
+  response_payload jsonb
+  locked_until timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Replay-safe intake & calculation lease locks.'
+}
+
+Table request_nonces {
+  nonce varchar(64) [pk]
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null]
+  Note: 'EXISTING: Anti-replay nonces.'
+}
+
+Table resume_upload_tickets {
+  ticket_id varchar(64) [pk]
+  submission_id varchar(64) [not null, ref: > career_applications.submission_id]
+  storage_path varchar(500) [not null, unique]
+  expected_mime varchar(100) [not null]
+  file_size_bytes int [not null]
+  status varchar(32) [not null, default: 'created']
+  lease_stage varchar(32)
+  worker_id varchar(64)
+  locked_until timestamptz
+  cleanup_attempts int [not null, default: 0]
+  consumed_at timestamptz
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'EXISTING: Single-use resume upload authorization.'
+}

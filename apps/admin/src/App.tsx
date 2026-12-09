@@ -85,8 +85,12 @@ function AdminRouterRoot() {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="bg-white rounded-xl border border-slate-200 p-6 max-w-md w-full text-center space-y-4">
-          <div className="w-10 h-10 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center mx-auto font-bold">
-            PM
+          <div className="w-12 h-12 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center mx-auto overflow-hidden">
+            <img
+              src="/brand-icon.png"
+              alt="ProfitMachines Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-lg font-bold">ProfitMachines Admin Console</h1>
           <p className="text-xs text-slate-600">

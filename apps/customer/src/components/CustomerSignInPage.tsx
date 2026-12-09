@@ -66,8 +66,12 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
       {/* Top Brand Header */}
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-6 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-indigo-600 text-sm font-bold text-white shadow-lg shadow-blue-600/25">
-            PM
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-700/60 bg-white p-1 shadow-lg shadow-blue-600/20">
+            <img
+              src="/brand-icon.png"
+              alt="ProfitMachines Logo"
+              className="h-full w-full object-contain"
+            />
           </div>
           <div>
             <span className="text-lg font-bold tracking-tight text-white">ProfitMachines</span>
@@ -130,8 +134,12 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-slate-700/70 bg-slate-900/90 p-7 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-8">
               <div className="mb-6">
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-indigo-600 text-sm font-bold text-white shadow-md shadow-blue-600/30">
-                  PM
+                <div className="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-slate-700/60 bg-white p-1 shadow-md shadow-blue-600/20">
+                  <img
+                    src="/brand-icon.png"
+                    alt="ProfitMachines Logo"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
                   Welcome to ProfitMachines

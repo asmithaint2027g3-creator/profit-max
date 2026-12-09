@@ -250,8 +250,12 @@ export default function App() {
       >
         <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#172554] text-xs font-bold text-white">
-              PM
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-0.5">
+              <img
+                src="/brand-icon.png"
+                alt="ProfitMachines Logo"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div>
               <div className="text-sm font-bold text-[#172554]">ProfitMachines</div>

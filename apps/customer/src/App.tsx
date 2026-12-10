@@ -7,6 +7,8 @@ import {
   Building2,
   Calculator,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   FileUp,
   LayoutDashboard,
@@ -31,6 +33,10 @@ import { CustomerSignInPage } from './components/CustomerSignInPage';
 import { CUSTOMER_TOOLS_SCHEMA } from './data/toolsSchema';
 import { ANALYTICAL_MODEL_SCHEMAS } from './lib/modelSchemas';
 import { ExecutiveDashboardView } from './views/ExecutiveDashboardView';
+import {
+  DEFAULT_REPORTING_FILTER,
+  ReportingPeriodFilterState,
+} from './lib/reportingPeriod';
 import { RevenueIntelligenceView } from './views/RevenueIntelligenceView';
 import { ToolsDiagnosticsView } from './views/ToolsDiagnosticsView';
 import { AnalyticsModelsView } from './views/AnalyticsModelsView';
@@ -42,25 +48,26 @@ import { AccessManagementView } from './views/AccessManagementView';
 import { CustomerSettingsView } from './views/CustomerSettingsView';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard, group: 'EXECUTIVE OVERVIEW' },
-  { id: 'revenue-intelligence', label: 'Revenue Intelligence', icon: Activity, group: 'GROWTH & REVENUE' },
-  { id: 'tools', label: 'Tools & Diagnostics', icon: Calculator, group: 'TOOLS & DIAGNOSTICS' },
-  { id: 'analytics', label: 'Analytics & Models', icon: BarChart3, group: 'ANALYTICS & AI' },
-  { id: 'advisor', label: 'AI Business Advisor', icon: Bot, group: 'ANALYTICS & AI' },
-  { id: 'documents', label: 'Document Intelligence', icon: FileUp, group: 'DATA & INTEGRATIONS' },
-  { id: 'integrations', label: 'Integrations', icon: Link2, group: 'DATA & INTEGRATIONS' },
-  { id: 'reports', label: 'Reports & Insights', icon: FileText, group: 'REPORTS & GOVERNANCE' },
-  { id: 'access', label: 'Access Management', icon: ShieldCheck, group: 'REPORTS & GOVERNANCE' },
-  { id: 'settings', label: 'Settings & Profile', icon: Settings, group: 'REPORTS & GOVERNANCE' },
+  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard, group: 'Executive Overview' },
+  { id: 'revenue-intelligence', label: 'Revenue Intelligence', icon: Activity, group: 'Revenue Transformation' },
+  { id: 'tools', label: 'Tools & Calculators', icon: Calculator, group: 'Tools & Diagnostics' },
+  { id: 'analytics', label: 'Analytics & Models', icon: BarChart3, group: 'Analytics & AI' },
+  { id: 'advisor', label: 'AI Business Advisor', icon: Bot, group: 'Analytics & AI' },
+  { id: 'documents', label: 'Document Intelligence', icon: FileUp, group: 'Document Intelligence' },
+  { id: 'integrations', label: 'CRM & Sheets Integrations', icon: Link2, group: 'Integrations' },
+  { id: 'reports', label: 'Reports & Insights', icon: FileText, group: 'Reports & Administration' },
+  { id: 'access', label: 'Access Management', icon: ShieldCheck, group: 'Reports & Administration' },
+  { id: 'settings', label: 'Profile & Settings', icon: Settings, group: 'Reports & Administration' },
 ] as const;
 
 const NAV_GROUPS = [
-  'EXECUTIVE OVERVIEW',
-  'GROWTH & REVENUE',
-  'TOOLS & DIAGNOSTICS',
-  'ANALYTICS & AI',
-  'DATA & INTEGRATIONS',
-  'REPORTS & GOVERNANCE',
+  'Executive Overview',
+  'Revenue Transformation',
+  'Tools & Diagnostics',
+  'Analytics & AI',
+  'Document Intelligence',
+  'Integrations',
+  'Reports & Administration',
 ] as const;
 
 const VALID_TABS = new Set(NAV_ITEMS.map((i) => i.id));
@@ -82,9 +89,11 @@ export default function App() {
   const [workspace, setWorkspace] = useState<any>(null);
   const [velocityHistory, setVelocityHistory] = useState<any[]>([]);
   const [reportingPeriod, setReportingPeriod] = useState('Current Period');
+  const [dateFilter, setDateFilter] = useState<ReportingPeriodFilterState>(DEFAULT_REPORTING_FILTER);
   const [currency, setCurrency] = useState('USD');
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -270,22 +279,33 @@ export default function App() {
       <aside
         className={`${
           mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
-        } w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white lg:flex`}
+        } ${sidebarCollapsed ? 'w-[72px]' : 'w-64'} shrink-0 flex-col border-r border-[#E2E8F0] bg-white transition-all lg:flex`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-0.5">
+        <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-4">
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-0.5">
               <img
                 src="/brand-icon.png"
                 alt="ProfitMachines Logo"
                 className="h-full w-full object-contain"
               />
             </div>
-            <div>
-              <div className="text-sm font-bold text-[#020617]">ProfitMachines</div>
-              <div className="text-[11px] text-[#64748B]">Revenue Intelligence</div>
-            </div>
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <div className="truncate text-sm font-bold text-[#020617]">ProfitMachines</div>
+                <div className="truncate text-[11px] text-[#64748B]">Revenue Intelligence</div>
+              </div>
+            )}
           </div>
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            className="hidden rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] lg:inline-flex"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
@@ -296,10 +316,12 @@ export default function App() {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-3 overflow-y-auto p-3">
+        <nav className="flex-1 space-y-3 overflow-y-auto p-2.5">
           {NAV_GROUPS.map((grp) => (
             <div key={grp} className="space-y-0.5">
-              <div className="px-3 pb-1 text-[10px] font-bold tracking-wider text-[#64748B]">{grp}</div>
+              {!sidebarCollapsed && (
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">{grp}</div>
+              )}
               {NAV_ITEMS.filter((i) => i.group === grp).map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -307,14 +329,15 @@ export default function App() {
                   <button
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs transition ${
+                    title={item.label}
+                    className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-lg py-1.5 text-xs transition ${
                       active
                         ? 'border border-[#BFDBFE] bg-[#EFF6FF] font-semibold text-[#020617]'
                         : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? 'text-[#2563EB]' : ''}`} />
-                    <span className="truncate">{item.label}</span>
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#2563EB]' : ''}`} />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
               })}
@@ -322,17 +345,23 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="border-t border-[#E2E8F0] p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#172033]">
-            <Building2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-            <span className="truncate">{displayCompany}</span>
-          </div>
-          <div className="mt-0.5 truncate text-[11px] text-[#64748B]">{session.user.email}</div>
+        <div className="border-t border-[#E2E8F0] p-3">
+          {!sidebarCollapsed && (
+            <>
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                <span className="truncate">{displayCompany}</span>
+              </div>
+              <div className="mt-0.5 truncate text-[11px] text-[#64748B]">{session.user.email}</div>
+            </>
+          )}
           <button
             onClick={() => logoutCustomer()}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#DC2626]"
+            title="Sign Out"
+            className={`${sidebarCollapsed ? 'mx-auto flex justify-center' : 'mt-2.5 inline-flex'} items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#DC2626]`}
           >
-            <LogOut className="h-3.5 w-3.5" /> Sign Out
+            <LogOut className="h-3.5 w-3.5" />
+            {!sidebarCollapsed && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
@@ -366,8 +395,8 @@ export default function App() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search tools & models..."
-                className="w-52 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-3 pl-8 text-xs text-[#172033] focus:border-[#2563EB] focus:outline-none"
+                placeholder="Search across ProfitMachines..."
+                className="w-56 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-3 pl-8 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               />
               {searchHits.length > 0 && (
                 <div className="absolute right-0 z-40 mt-1 w-72 rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
@@ -460,9 +489,12 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#172033]"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#0F172A]"
               >
-                <span className="max-w-[120px] truncate font-semibold">{displayName}</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-bold text-white">
+                  {displayName.slice(0, 2).toUpperCase()}
+                </span>
+                <span className="hidden max-w-[120px] truncate font-semibold sm:inline">{displayName}</span>
                 <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
               </button>
               {profileMenuOpen && (
@@ -508,6 +540,8 @@ export default function App() {
                 setReportingPeriod(next);
                 loadWorkspace(next);
               }}
+              dateFilter={dateFilter}
+              setDateFilter={setDateFilter}
               currency={currency}
               setCurrency={setCurrency}
               onNavigate={setActiveTab}

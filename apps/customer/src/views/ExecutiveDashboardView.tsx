@@ -816,7 +816,7 @@ export function ExecutiveDashboardView({
             <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[10px] font-semibold text-[#64748B]">ACTUAL COUNTS</span>
           </div>
           <p className="mb-3 text-xs text-[#64748B]">Leads → Qualified → Opportunities → Proposal → Won</p>
-          <div className="space-y-2.5">
+          <div className="space-y-1.5 pt-1">
             {salesFunnelRows.map((row, idx) => {
               const prevCount = idx > 0 ? salesFunnelRows[idx - 1].count : null;
               const conv =
@@ -824,18 +824,20 @@ export function ExecutiveDashboardView({
                   ? `${((row.count / prevCount) * 100).toFixed(1)}% conv`
                   : null;
               const funnelPalette = ['#2563EB', '#38BDF8', '#2DD4BF', '#6EE7B7', '#10B981'];
-              const maxVal = Math.max(1, ...salesFunnelRows.map((r) => r.count || 0));
-              const stepFallbackPct = Math.max(36, 100 - idx * 14);
-              const widthPct = row.count !== null ? Math.max(28, Math.round((row.count / maxVal) * 100)) : stepFallbackPct;
+              const topW = Math.max(36, 100 - idx * 14);
+              const botW = Math.max(24, 100 - (idx + 1) * 14);
+              const topLeft = (100 - topW) / 2;
+              const topRight = 100 - topLeft;
+              const botLeft = (100 - botW) / 2;
+              const botRight = 100 - botLeft;
               return (
-                <div key={row.stage} className="grid grid-cols-12 items-center gap-2 text-xs">
-                  <div className="col-span-5 flex justify-center">
+                <div key={row.stage} className="grid grid-cols-12 items-center gap-3 text-xs">
+                  <div className="col-span-5">
                     <div
-                      className="h-5 rounded-sm transition-all"
+                      className="h-7 w-full transition-all"
                       style={{
-                        width: `${widthPct}%`,
                         backgroundColor: row.count !== null ? funnelPalette[idx % funnelPalette.length] : '#E2E8F0',
-                        clipPath: 'polygon(0 0, 100% 0, 92% 100%, 8% 100%)',
+                        clipPath: `polygon(${topLeft}% 0%, ${topRight}% 0%, ${botRight}% 100%, ${botLeft}% 100%)`,
                       }}
                     />
                   </div>

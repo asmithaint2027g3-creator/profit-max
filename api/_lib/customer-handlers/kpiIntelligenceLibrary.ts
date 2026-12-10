@@ -120,7 +120,8 @@ export function computeKpiLibrary(params: {
 }): { kpis: KpiDefinitionResult[]; calculatedCount: number; totalCount: number } {
   const m = normalizeMetricRecord(params.metrics || {}).metrics;
   const { reportingPeriod, currency, dataSource } = params;
-  const sym = currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : '$';
+  const sym = currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency === 'INR' ? '₹' : '$';
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US';
   const smSpend =
     m.salesMarketingSpend ??
     (m.marketingSpend !== undefined && m.salesSpend !== undefined ? m.marketingSpend + m.salesSpend : undefined);
@@ -170,7 +171,7 @@ export function computeKpiLibrary(params: {
     'USD',
     () => ({
       value: m.totalRevenue,
-      formattedValue: `${sym}${Math.round(m.totalRevenue).toLocaleString('en-US')}`,
+      formattedValue: `${sym}${Math.round(m.totalRevenue).toLocaleString(locale)}`,
       explanation: `Confirmed revenue for ${reportingPeriod}.`,
     }),
     true
@@ -188,7 +189,7 @@ export function computeKpiLibrary(params: {
       const mrr = m.totalRevenue / 12;
       return {
         value: mrr,
-        formattedValue: `${sym}${Math.round(mrr).toLocaleString('en-US')}/mo`,
+        formattedValue: `${sym}${Math.round(mrr).toLocaleString(locale)}/mo`,
         explanation: 'Annualized revenue divided by 12 months.',
       };
     },
@@ -207,7 +208,7 @@ export function computeKpiLibrary(params: {
       const val = m.pipelineValue !== undefined ? m.pipelineValue : m.opportunities * m.acv;
       return {
         value: val,
-        formattedValue: `${sym}${Math.round(val).toLocaleString('en-US')}`,
+        formattedValue: `${sym}${Math.round(val).toLocaleString(locale)}`,
         explanation: 'Sum of qualified opportunity values.',
       };
     },
@@ -242,7 +243,7 @@ export function computeKpiLibrary(params: {
       const v = (m.opportunities * (m.winRate / 100) * m.acv) / m.cycleDays;
       return {
         value: v,
-        formattedValue: `${sym}${Math.round(v).toLocaleString('en-US')}/day`,
+        formattedValue: `${sym}${Math.round(v).toLocaleString(locale)}/day`,
         explanation: 'Daily expected pipeline conversion rate.',
       };
     },
@@ -259,7 +260,7 @@ export function computeKpiLibrary(params: {
     'USD',
     () => ({
       value: m.acv,
-      formattedValue: `${sym}${Math.round(m.acv).toLocaleString('en-US')}`,
+      formattedValue: `${sym}${Math.round(m.acv).toLocaleString(locale)}`,
       explanation: 'Mean deal size across active/won opportunities.',
     }),
     true
@@ -293,7 +294,7 @@ export function computeKpiLibrary(params: {
       const cac = smSpend / m.newCustomers;
       return {
         value: cac,
-        formattedValue: `${sym}${Math.round(cac).toLocaleString('en-US')}`,
+        formattedValue: `${sym}${Math.round(cac).toLocaleString(locale)}`,
         explanation: 'Acquisition cost per net-new logo.',
       };
     },
@@ -313,7 +314,7 @@ export function computeKpiLibrary(params: {
       const ltv = (m.arpaMonthly * (m.grossMargin / 100)) / (m.monthlyChurn / 100);
       return {
         value: ltv,
-        formattedValue: `${sym}${Math.round(ltv).toLocaleString('en-US')}`,
+        formattedValue: `${sym}${Math.round(ltv).toLocaleString(locale)}`,
         explanation: 'Expected gross-margin lifetime revenue per customer.',
       };
     },

@@ -89,14 +89,158 @@ import {
   summarizeImportedCrmMetrics,
 } from './zohoCrmOAuth.js';
 import { checkRateLimit } from '../rate-limiter.js';
-import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
+import { getSupabaseAdminConfig, isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
+import {
+  APEX_DEMO_COMPANY,
+  APEX_DEMO_RECORDS,
+  isVihanaDemoAccount,
+  ManualPeriodRecord,
+  sortManualHistoryChronologically,
+} from './demoDataset.js';
 
 // Ephemeral in-memory fallback store used ONLY when Supabase tables are not yet migrated in local/dev environments
-const memoryManualInputs = new Map<string, { reportingPeriod: string; currency: string; metrics: Record<string, number>; updatedAt: string; status: string }>();
+const memoryManualInputs = new Map<string, ManualPeriodRecord>();
+const memoryManualHistory = new Map<string, ManualPeriodRecord[]>();
 const memoryExtractions = new Map<string, any[]>();
 const memoryReports = new Map<string, any[]>();
 const memoryVelocityHistory = new Map<string, any[]>();
 const memoryProfiles = new Map<string, { fullName?: string; company?: string; jobTitle?: string; country?: string; industry?: string }>();
+
+function upsertMemoryManualPeriod(tenantId: string, record: ManualPeriodRecord): void {
+  const existing = memoryManualHistory.get(tenantId) || [];
+  const key = record.reportingPeriod.trim().toLowerCase();
+  const prevSamePeriod = existing.find((r) => r.reportingPeriod.trim().toLowerCase() === key);
+  // Never overwrite genuine ACTUAL_DATA with DEMO_DATA
+  if (record.dataClassification === 'DEMO_DATA' && prevSamePeriod && prevSamePeriod.dataClassification !== 'DEMO_DATA') {
+    return;
+  }
+  memoryManualInputs.set(tenantId, record);
+  const next = existing.filter((r) => r.reportingPeriod.trim().toLowerCase() !== key);
+  next.push(record);
+  memoryManualHistory.set(tenantId, sortManualHistoryChronologically(next).slice(-12));
+}
+
+export async function loadTenantManualHistory(tenantId: string): Promise<ManualPeriodRecord[]> {
+  const memList = memoryManualHistory.get(tenantId) || [];
+  const memLatest = memoryManualInputs.get(tenantId);
+  let records: ManualPeriodRecord[] = memList.length > 0 ? [...memList] : memLatest ? [memLatest] : [];
+
+  if (isSupabaseConfigured()) {
+    const manualRes = await sbSelect<any[]>(
+      'manual_input_records',
+      `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=12`
+    );
+    if (manualRes.ok && Array.isArray(manualRes.data) && manualRes.data.length > 0) {
+      const sbMapped: ManualPeriodRecord[] = manualRes.data.map((row) => ({
+        id: row.id,
+        reportingPeriod: row.reporting_period,
+        currency: row.currency || 'USD',
+        metrics: normalizeMetricRecord(row.metrics_jsonb || {}).metrics,
+        updatedAt: row.updated_at,
+        createdAt: row.created_at,
+        status: row.status || 'CONFIRMED',
+        dataClassification: row.data_classification === 'DEMO_DATA' ? 'DEMO_DATA' : 'ACTUAL_DATA',
+        source: row.data_classification === 'DEMO_DATA' ? 'Demonstration Dataset' : 'Manual / Confirmed Inputs',
+      }));
+      records = sbMapped;
+    }
+  }
+
+  // Deduplicate by reportingPeriod keeping newest updatedAt, then sort chronologically (oldest -> newest)
+  const byPeriod = new Map<string, ManualPeriodRecord>();
+  for (const r of records) {
+    const k = (r.reportingPeriod || '').trim().toLowerCase();
+    const prev = byPeriod.get(k);
+    if (!prev || new Date(r.updatedAt).getTime() >= new Date(prev.updatedAt).getTime()) {
+      byPeriod.set(k, {
+        ...r,
+        metrics: normalizeMetricRecord(r.metrics || {}).metrics,
+      });
+    }
+  }
+  return sortManualHistoryChronologically(Array.from(byPeriod.values())).slice(-12);
+}
+
+export async function saveTenantManualPeriod(params: {
+  tenantId: string;
+  reportingPeriod: string;
+  currency: string;
+  metrics: Record<string, number>;
+  status: string;
+  dataClassification?: 'ACTUAL_DATA' | 'DEMO_DATA';
+  companyName?: string;
+}): Promise<{ record: ManualPeriodRecord; persistedToSupabase: boolean; persistenceError?: string }> {
+  const nowIso = new Date().toISOString();
+  const classification = params.dataClassification === 'DEMO_DATA' ? 'DEMO_DATA' : 'ACTUAL_DATA';
+  const record: ManualPeriodRecord = {
+    reportingPeriod: String(params.reportingPeriod).trim(),
+    currency: String(params.currency || 'USD').trim().toUpperCase(),
+    metrics: params.metrics,
+    status: params.status === 'DRAFT' ? 'DRAFT' : 'CONFIRMED',
+    updatedAt: nowIso,
+    createdAt: nowIso,
+    dataClassification: classification,
+    companyName: params.companyName,
+    source: classification === 'DEMO_DATA' ? 'Demonstration Dataset' : 'Manual / Confirmed Inputs',
+  };
+
+  upsertMemoryManualPeriod(params.tenantId, record);
+
+  if (!isSupabaseConfigured()) {
+    return { record, persistedToSupabase: false };
+  }
+
+  const existingRes = await sbSelect<any[]>(
+    'manual_input_records',
+    `?user_id=eq.${encodeURIComponent(params.tenantId)}&reporting_period=eq.${encodeURIComponent(record.reportingPeriod)}&limit=5`
+  );
+  if (existingRes.ok && Array.isArray(existingRes.data) && existingRes.data.length > 0) {
+    const existingActual = existingRes.data.find((r) => r.data_classification !== 'DEMO_DATA');
+    const existingDemo = existingRes.data.find((r) => r.data_classification === 'DEMO_DATA');
+    // Never overwrite genuine customer ACTUAL_DATA with DEMO_DATA
+    if (classification === 'DEMO_DATA' && existingActual && !existingDemo) {
+      return {
+        record,
+        persistedToSupabase: false,
+        persistenceError: 'Skipped DEMO_DATA write to preserve existing ACTUAL_DATA for this reporting period.',
+      };
+    }
+    const targetRow = classification === 'DEMO_DATA' ? existingDemo : existingActual || existingRes.data[0];
+    if (targetRow?.id) {
+      const updRes = await sbUpdate(
+        'manual_input_records',
+        `?id=eq.${encodeURIComponent(targetRow.id)}`,
+        {
+          currency: record.currency,
+          status: record.status,
+          metrics_jsonb: record.metrics,
+          data_classification: classification,
+          updated_at: nowIso,
+        }
+      );
+      return {
+        record: { ...record, id: targetRow.id },
+        persistedToSupabase: updRes.ok,
+        persistenceError: updRes.ok ? undefined : updRes.error,
+      };
+    }
+  }
+
+  const insRes = await sbInsert<any[]>('manual_input_records', {
+    user_id: params.tenantId,
+    reporting_period: record.reportingPeriod,
+    currency: record.currency,
+    status: record.status,
+    metrics_jsonb: record.metrics,
+    data_classification: classification,
+  });
+  const insertedRow = Array.isArray(insRes.data) ? insRes.data[0] : insRes.data;
+  return {
+    record: { ...record, id: insertedRow?.id },
+    persistedToSupabase: insRes.ok,
+    persistenceError: insRes.ok ? undefined : insRes.error,
+  };
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCorsHeaders(req, res, 'GET, POST, DELETE, OPTIONS');
@@ -316,29 +460,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (route === 'workspace-state' && req.method === 'GET') {
-    let manualRecord = memoryManualInputs.get(tenantId) || null;
+    const requestedPeriod = typeof req.query.reportingPeriod === 'string' ? req.query.reportingPeriod.trim() : '';
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const matchedPeriod =
+      requestedPeriod && requestedPeriod !== 'Current Period'
+        ? manualHistory.find((r) => r.reportingPeriod.trim().toLowerCase() === requestedPeriod.toLowerCase()) || null
+        : null;
+    const manualRecord = matchedPeriod || (manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null);
     let runs: any[] = [];
     let extractions: any[] = memoryExtractions.get(tenantId) || [];
     let reports: any[] = memoryReports.get(tenantId) || [];
 
     if (isSupabaseConfigured()) {
-      const [runsRes, manualRes, extRes, repRes] = await Promise.all([
+      const [runsRes, extRes, repRes] = await Promise.all([
         sbSelect<any[]>('calculator_runs', `?visitor_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=25`),
-        sbSelect<any[]>('manual_input_records', `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=1`),
         sbSelect<any[]>('document_extractions', `?user_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=20`),
         sbSelect<any[]>('customer_reports', `?user_id=eq.${encodeURIComponent(tenantId)}&order=created_at.desc&limit=20`),
       ]);
       if (runsRes.ok && Array.isArray(runsRes.data)) runs = runsRes.data;
-      if (manualRes.ok && Array.isArray(manualRes.data) && manualRes.data[0]) {
-        const row = manualRes.data[0];
-        manualRecord = {
-          reportingPeriod: row.reporting_period,
-          currency: row.currency,
-          metrics: row.metrics_jsonb || {},
-          updatedAt: row.updated_at,
-          status: row.status,
-        };
-      }
       if (extRes.ok && Array.isArray(extRes.data)) extractions = extRes.data;
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
@@ -374,6 +513,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       tenantId,
       manualInput: normalizedManual,
+      manualHistory,
       dataQuality,
       standardModelSummary,
       recentExecutions: runs,
@@ -520,15 +660,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (route === 'role-dashboard' && req.method === 'GET') {
     const requestedRole = typeof req.query.roleKey === 'string' ? req.query.roleKey : undefined;
-    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const requestedPeriod = typeof req.query.reportingPeriod === 'string' ? req.query.reportingPeriod.trim() : '';
+    const requestedCurrency = typeof req.query.currency === 'string' ? req.query.currency.trim().toUpperCase() : '';
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const matched =
+      requestedPeriod && requestedPeriod !== 'Current Period'
+        ? manualHistory.find((r) => r.reportingPeriod.trim().toLowerCase() === requestedPeriod.toLowerCase()) || null
+        : null;
+    const manualRec = matched || (manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null);
     const payload = await buildRoleDashboardPayload({
       tenantId,
       platformRole: auth.context.role,
       requestedRole,
       manualMetrics: manualRec?.metrics || {},
-      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
-      currency: manualRec?.currency || 'USD',
+      reportingPeriod: manualRec?.reportingPeriod || requestedPeriod || 'Current Period',
+      currency: requestedCurrency || manualRec?.currency || 'USD',
       updatedAt: manualRec?.updatedAt || null,
+      connectedSources: manualRec ? [manualRec.source || 'Manual / Confirmed Inputs'] : [],
     });
     if (!payload.authorized) {
       return res.status(403).json({ error: payload.error, allowedRoles: payload.allowedRoles, code: 'ROLE_FORBIDDEN' });
@@ -566,7 +714,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (route === 'manual-inputs' && req.method === 'POST') {
-    const { reportingPeriod, currency, metrics, status } = req.body || {};
+    const { reportingPeriod, currency, metrics, status, dataClassification, companyName } = req.body || {};
     if (!reportingPeriod || !metrics || typeof metrics !== 'object') {
       return res.status(400).json({ error: 'reportingPeriod and metrics object are required.' });
     }
@@ -577,28 +725,89 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         invalidFields: normalized.invalidFields,
       });
     }
-    const cleanMetrics = normalized.metrics;
 
-    const record = {
+    const saved = await saveTenantManualPeriod({
+      tenantId,
       reportingPeriod: String(reportingPeriod),
       currency: String(currency || 'USD'),
-      metrics: cleanMetrics,
+      metrics: normalized.metrics,
       status: status === 'DRAFT' ? 'DRAFT' : 'CONFIRMED',
-      updatedAt: new Date().toISOString(),
-    };
-    memoryManualInputs.set(tenantId, record);
+      dataClassification: dataClassification === 'DEMO_DATA' ? 'DEMO_DATA' : 'ACTUAL_DATA',
+      companyName: typeof companyName === 'string' ? companyName.trim() : undefined,
+    });
 
-    if (isSupabaseConfigured()) {
-      sbInsert('manual_input_records', {
-        user_id: tenantId,
-        reporting_period: record.reportingPeriod,
-        currency: record.currency,
-        status: record.status,
-        metrics_jsonb: record.metrics,
-      }).catch(() => {});
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    return res.status(200).json({
+      success: true,
+      manualInput: saved.record,
+      manualHistory,
+      persistedToSupabase: saved.persistedToSupabase,
+    });
+  }
+
+  if (route === 'seed-demo-data' && req.method === 'POST') {
+    if (!isVihanaDemoAccount(tenantId)) {
+      return res.status(403).json({
+        error: 'Demonstration dataset is restricted exclusively to the Vihana customer account.',
+        code: 'DEMO_TENANT_FORBIDDEN',
+      });
+    }
+    const seeded: ManualPeriodRecord[] = [];
+    for (const item of APEX_DEMO_RECORDS) {
+      const resSave = await saveTenantManualPeriod({
+        tenantId,
+        reportingPeriod: item.reportingPeriod,
+        currency: item.currency,
+        metrics: item.metrics,
+        status: 'CONFIRMED',
+        dataClassification: 'DEMO_DATA',
+        companyName: APEX_DEMO_COMPANY,
+      });
+      seeded.push(resSave.record);
+    }
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    return res.status(200).json({
+      success: true,
+      tenantId,
+      companyName: APEX_DEMO_COMPANY,
+      seededCount: seeded.length,
+      manualHistory,
+    });
+  }
+
+  if (route === 'clear-demo-data' && (req.method === 'DELETE' || req.method === 'POST')) {
+    if (!isVihanaDemoAccount(tenantId)) {
+      return res.status(403).json({
+        error: 'Demonstration cleanup is restricted exclusively to the Vihana customer account.',
+        code: 'DEMO_TENANT_FORBIDDEN',
+      });
+    }
+    const currentMem = memoryManualHistory.get(tenantId) || [];
+    const remaining = currentMem.filter((r) => r.dataClassification !== 'DEMO_DATA');
+    memoryManualHistory.set(tenantId, remaining);
+    const latestActual = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+    if (latestActual) {
+      memoryManualInputs.set(tenantId, latestActual);
+    } else {
+      memoryManualInputs.delete(tenantId);
     }
 
-    return res.status(200).json({ success: true, manualInput: record });
+    const cfg = getSupabaseAdminConfig();
+    if (cfg) {
+      await fetch(
+        `${cfg.url}/rest/v1/manual_input_records?user_id=eq.${encodeURIComponent(tenantId)}&data_classification=eq.DEMO_DATA`,
+        {
+          method: 'DELETE',
+          headers: {
+            apikey: cfg.serviceKey,
+            Authorization: `Bearer ${cfg.serviceKey}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      ).catch(() => {});
+    }
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    return res.status(200).json({ success: true, manualHistory });
   }
 
   if (route === 'document-extract' && req.method === 'POST') {

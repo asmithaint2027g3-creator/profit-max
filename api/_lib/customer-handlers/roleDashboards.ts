@@ -1,6 +1,7 @@
 import { buildDataQualitySummary, normalizeMetricRecord } from './canonicalMetrics.js';
 import { computeKpiLibrary, KpiDefinitionResult } from './kpiIntelligenceLibrary.js';
 import { buildRevenueIntelligenceSummary } from './revenueIntelligenceEngine.js';
+import { deriveCanonicalMetricsFromEntities } from './standardBusinessModel.js';
 
 export type ExecutiveRoleKey = 'ceo' | 'cfo' | 'cro' | 'cmo' | 'revops' | 'sales_manager';
 
@@ -96,7 +97,9 @@ export async function buildRoleDashboardPayload(params: {
   const spec = EXECUTIVE_ROLE_SPECS[activeRole];
   const reportingPeriod = params.reportingPeriod || 'Current Period';
   const currency = params.currency || 'USD';
-  const normMetrics = normalizeMetricRecord(params.manualMetrics || {}).metrics;
+  const entityMetrics = await deriveCanonicalMetricsFromEntities(params.tenantId);
+  const manualNorm = normalizeMetricRecord(params.manualMetrics || {}).metrics;
+  const normMetrics: Record<string, number> = { ...entityMetrics, ...manualNorm };
 
   const [kpiLib, revSummary] = await Promise.all([
     computeKpiLibrary({

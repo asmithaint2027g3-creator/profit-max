@@ -234,6 +234,7 @@ export function CustomerSettingsView({
               className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm"
             >
               <option value="USD">USD ($)</option>
+              <option value="INR">INR (₹)</option>
               <option value="EUR">EUR (€)</option>
               <option value="GBP">GBP (£)</option>
             </select>

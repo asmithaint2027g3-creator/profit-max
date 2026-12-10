@@ -86,14 +86,26 @@ export default function App() {
     }
   }
 
-  async function loadWorkspace() {
+  async function loadWorkspace(periodOverride?: string) {
     try {
+      const targetPeriod = periodOverride ?? reportingPeriod;
+      const periodQuery =
+        targetPeriod && targetPeriod !== 'Current Period'
+          ? `&reportingPeriod=${encodeURIComponent(targetPeriod)}`
+          : '';
       const [wsRes, velRes] = await Promise.all([
-        customerFetch('/api/customer?route=workspace-state'),
+        customerFetch(`/api/customer?route=workspace-state${periodQuery}`),
         customerFetch('/api/customer?route=velocity-history'),
       ]);
       if (wsRes.ok) {
-        setWorkspace(await wsRes.json());
+        const wsJson = await wsRes.json();
+        setWorkspace(wsJson);
+        if (wsJson?.manualInput?.currency) {
+          setCurrency(String(wsJson.manualInput.currency).toUpperCase());
+        }
+        if (!periodOverride && wsJson?.manualInput?.reportingPeriod) {
+          setReportingPeriod(String(wsJson.manualInput.reportingPeriod));
+        }
       }
       if (velRes.ok) {
         const vJson = await velRes.json();
@@ -363,12 +375,25 @@ export default function App() {
             {/* Reporting Period */}
             <select
               value={reportingPeriod}
-              onChange={(e) => setReportingPeriod(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setReportingPeriod(next);
+                loadWorkspace(next);
+              }}
               className="hidden rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172033] sm:block"
             >
               <option value="Current Period">Current Period</option>
-              <option value="Q4 2026">Q4 2026</option>
-              <option value="FY 2026">FY 2026</option>
+              {(workspace?.manualHistory || []).map((h: any) => (
+                <option key={h.reportingPeriod} value={h.reportingPeriod}>
+                  {h.reportingPeriod}
+                </option>
+              ))}
+              {!((workspace?.manualHistory || []).some((h: any) => h.reportingPeriod === 'Q4 2026')) && (
+                <option value="Q4 2026">Q4 2026</option>
+              )}
+              {!((workspace?.manualHistory || []).some((h: any) => h.reportingPeriod === 'FY 2026')) && (
+                <option value="FY 2026">FY 2026</option>
+              )}
             </select>
 
             {/* Notifications */}
@@ -462,10 +487,14 @@ export default function App() {
               workspace={workspace}
               velocityHistory={velocityHistory}
               reportingPeriod={reportingPeriod}
-              setReportingPeriod={setReportingPeriod}
+              setReportingPeriod={(next) => {
+                setReportingPeriod(next);
+                loadWorkspace(next);
+              }}
               currency={currency}
               setCurrency={setCurrency}
               onNavigate={setActiveTab}
+              onRefresh={() => loadWorkspace()}
             />
           )}
           {activeTab === 'revenue-intelligence' && (

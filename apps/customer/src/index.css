@@ -16,9 +16,9 @@
   --pm-border: #E2E8F0;
   --pm-input-bg: #FFFFFF;
   --pm-success: #10B981;
-  --pm-warning: #D97706;
+  --pm-warning: #F59E0B;
   --pm-error: #DC2626;
-  --pm-font: "Times New Roman", Times, Georgia, serif;
+  --pm-font: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 html,

@@ -42,16 +42,25 @@ import { AccessManagementView } from './views/AccessManagementView';
 import { CustomerSettingsView } from './views/CustomerSettingsView';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
-  { id: 'revenue-intelligence', label: 'Revenue Intelligence', icon: Activity },
-  { id: 'tools', label: 'Tools & Diagnostics', icon: Calculator },
-  { id: 'analytics', label: 'Analytics & Models', icon: BarChart3 },
-  { id: 'documents', label: 'Document Intelligence', icon: FileUp },
-  { id: 'advisor', label: 'AI Business Advisor', icon: Bot },
-  { id: 'integrations', label: 'Integrations', icon: Link2 },
-  { id: 'reports', label: 'Reports & Insights', icon: FileText },
-  { id: 'access', label: 'Access Management', icon: ShieldCheck },
-  { id: 'settings', label: 'Settings & Profile', icon: Settings },
+  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard, group: 'EXECUTIVE OVERVIEW' },
+  { id: 'revenue-intelligence', label: 'Revenue Intelligence', icon: Activity, group: 'GROWTH & REVENUE' },
+  { id: 'tools', label: 'Tools & Diagnostics', icon: Calculator, group: 'TOOLS & DIAGNOSTICS' },
+  { id: 'analytics', label: 'Analytics & Models', icon: BarChart3, group: 'ANALYTICS & AI' },
+  { id: 'advisor', label: 'AI Business Advisor', icon: Bot, group: 'ANALYTICS & AI' },
+  { id: 'documents', label: 'Document Intelligence', icon: FileUp, group: 'DATA & INTEGRATIONS' },
+  { id: 'integrations', label: 'Integrations', icon: Link2, group: 'DATA & INTEGRATIONS' },
+  { id: 'reports', label: 'Reports & Insights', icon: FileText, group: 'REPORTS & GOVERNANCE' },
+  { id: 'access', label: 'Access Management', icon: ShieldCheck, group: 'REPORTS & GOVERNANCE' },
+  { id: 'settings', label: 'Settings & Profile', icon: Settings, group: 'REPORTS & GOVERNANCE' },
+] as const;
+
+const NAV_GROUPS = [
+  'EXECUTIVE OVERVIEW',
+  'GROWTH & REVENUE',
+  'TOOLS & DIAGNOSTICS',
+  'ANALYTICS & AI',
+  'DATA & INTEGRATIONS',
+  'REPORTS & GOVERNANCE',
 ] as const;
 
 const VALID_TABS = new Set(NAV_ITEMS.map((i) => i.id));
@@ -287,25 +296,30 @@ export default function App() {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
-                  active
-                    ? 'bg-[#EFF6FF] font-semibold text-[#020617] border border-[#BFDBFE]'
-                    : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                }`}
-              >
-                <Icon className={`h-4 w-4 ${active ? 'text-[#2563EB]' : ''}`} />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 space-y-3 overflow-y-auto p-3">
+          {NAV_GROUPS.map((grp) => (
+            <div key={grp} className="space-y-0.5">
+              <div className="px-3 pb-1 text-[10px] font-bold tracking-wider text-[#64748B]">{grp}</div>
+              {NAV_ITEMS.filter((i) => i.group === grp).map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs transition ${
+                      active
+                        ? 'border border-[#BFDBFE] bg-[#EFF6FF] font-semibold text-[#020617]'
+                        : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 ${active ? 'text-[#2563EB]' : ''}`} />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="border-t border-[#E2E8F0] p-4">

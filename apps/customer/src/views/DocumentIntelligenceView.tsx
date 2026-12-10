@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, FileUp } from 'lucide-react';
+import { AlertCircle, FileUp } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
+import { PersistenceNotice } from '../components/ui/EnterpriseUI';
 
 export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => void }) {
   const [extracting, setExtracting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [extraction, setExtraction] = useState<any>(null);
   const [editableValues, setEditableValues] = useState<Record<string, number>>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [persistStatus, setPersistStatus] = useState<{ persistedToSupabase?: boolean; persistenceError?: string; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
@@ -15,7 +16,7 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
     if (!file) return;
     setExtracting(true);
     setError(null);
-    setNotice(null);
+    setPersistStatus(null);
 
     try {
       const arrayBuf = await file.arrayBuffer();
@@ -38,6 +39,11 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
           initVals[m.metricKey] = m.value;
         }
         setEditableValues(initVals);
+        setPersistStatus({
+          persistedToSupabase: json.persistedToSupabase,
+          persistenceError: json.persistenceError,
+          text: 'Document extraction recorded in Supabase.',
+        });
       }
     } catch (err: any) {
       setError(err?.message || 'Error reading file.');
@@ -62,7 +68,11 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
       if (!res.ok) {
         setError(json.error || 'Failed to confirm extracted metrics.');
       } else {
-        setNotice('Confirmed metrics saved to your validated Business Data Layer.');
+        setPersistStatus({
+          persistedToSupabase: json.persistedToSupabase,
+          persistenceError: json.persistenceError,
+          text: 'Confirmed metrics persisted to your validated Business Data Layer.',
+        });
         setExtraction((prev: any) => ({ ...prev, extraction_status: 'CONFIRMED' }));
         onConfirmed?.();
       }
@@ -100,10 +110,12 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
             <AlertCircle className="h-4 w-4 shrink-0" /> {error}
           </div>
         )}
-        {notice && (
-          <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-[#10B981]">
-            <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
-          </div>
+        {persistStatus && (
+          <PersistenceNotice
+            persistedToSupabase={persistStatus.persistedToSupabase}
+            persistenceError={persistStatus.persistenceError}
+            successText={persistStatus.text}
+          />
         )}
       </div>
 

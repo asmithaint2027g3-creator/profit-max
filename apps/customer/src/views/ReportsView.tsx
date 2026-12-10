@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf';
 import * as XLSX from 'xlsx';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
+import { PersistenceNotice } from '../components/ui/EnterpriseUI';
 
 const REPORT_TEMPLATES = [
   'Executive Business Performance',
@@ -22,6 +23,11 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
   const [template, setTemplate] = useState(REPORT_TEMPLATES[0]);
   const [title, setTitle] = useState('Executive Business Performance Report');
   const [saving, setSaving] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState<{
+    error?: string;
+    persistedToSupabase?: boolean;
+    persistenceError?: string;
+  } | null>(null);
 
   const metrics = workspace?.manualInput?.metrics || {};
   const executions = workspace?.recentExecutions || [];
@@ -29,8 +35,9 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
 
   async function handleSaveReport() {
     setSaving(true);
+    setSaveFeedback(null);
     try {
-      await customerFetch('/api/customer?route=reports', {
+      const res = await customerFetch('/api/customer?route=reports', {
         method: 'POST',
         body: JSON.stringify({
           title: `${template}: ${title}`,
@@ -44,7 +51,18 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
           },
         }),
       });
-      onSaved?.();
+      const json = await res.json();
+      if (!res.ok) {
+        setSaveFeedback({ error: json.error || 'Failed to save report.' });
+      } else {
+        setSaveFeedback({
+          persistedToSupabase: json.persistedToSupabase,
+          persistenceError: json.persistenceError,
+        });
+        onSaved?.();
+      }
+    } catch (err: any) {
+      setSaveFeedback({ error: err?.message || 'Report save request failed.' });
     } finally {
       setSaving(false);
     }
@@ -147,6 +165,18 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
             </button>
           </div>
         </div>
+        {saveFeedback?.error && (
+          <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            {saveFeedback.error}
+          </div>
+        )}
+        {saveFeedback && !saveFeedback.error && (
+          <PersistenceNotice
+            persistedToSupabase={saveFeedback.persistedToSupabase}
+            persistenceError={saveFeedback.persistenceError}
+            successText="Report snapshot persisted to Supabase."
+          />
+        )}
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block space-y-1">

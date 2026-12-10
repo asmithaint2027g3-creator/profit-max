@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export function PageHeader({
   title,
@@ -121,5 +122,63 @@ export function StatCard({
         </div>
       )}
     </Comp>
+  );
+}
+
+export function PersistenceNotice({
+  persistedToSupabase,
+  persistenceError,
+  successText,
+  fallbackPrefix = 'Saved in active session memory only (database persistence failed):',
+}: {
+  persistedToSupabase?: boolean;
+  persistenceError?: string;
+  successText: string;
+  fallbackPrefix?: string;
+}) {
+  if (persistedToSupabase === undefined) return null;
+  if (persistedToSupabase) {
+    return (
+      <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
+        <span>{successText}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
+      <span>
+        {fallbackPrefix} {persistenceError || 'Database persistence unavailable.'}
+      </span>
+    </div>
+  );
+}
+
+export function ChartCard({
+  title,
+  subtitle,
+  badge,
+  sourceContext,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  sourceContext?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-sm font-bold text-[#0F172A]">{title}</h4>
+        {badge}
+      </div>
+      {subtitle && <p className="mt-0.5 mb-3 text-xs text-[#64748B]">{subtitle}</p>}
+      {children}
+      {sourceContext && (
+        <div className="mt-2 border-t border-[#F1F5F9] pt-2 text-[11px] text-[#64748B]">{sourceContext}</div>
+      )}
+    </div>
   );
 }

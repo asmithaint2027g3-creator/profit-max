@@ -8,6 +8,7 @@ import {
   resolveCanonicalMetricDefinition,
 } from './canonicalMetrics.js';
 import { decryptTokenPayload, encryptTokenPayload } from './tokenCrypto.js';
+import { PersistenceStatus, toPersistenceStatus } from './persistenceStatus.js';
 
 export type FetchLike = typeof fetch;
 
@@ -231,7 +232,7 @@ export async function saveGoogleSheetsConnection(
   tenantId: string,
   tokens: StoredGoogleTokens,
   accountReference = 'Google Sheets OAuth'
-): Promise<void> {
+): Promise<PersistenceStatus> {
   const encrypted = encryptTokenPayload(tokens);
   const nowIso = new Date().toISOString();
   const prev = memoryIntegrations.get(tenantId);
@@ -246,8 +247,11 @@ export async function saveGoogleSheetsConnection(
     encryptedTokens: encrypted,
   });
 
-  if (isSupabaseConfigured()) {
-    await sbUpsert(
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
+  }
+  try {
+    const dbRes = await sbUpsert(
       'tenant_integrations',
       {
         user_id: tenantId,
@@ -259,7 +263,10 @@ export async function saveGoogleSheetsConnection(
         updated_at: nowIso,
       },
       'user_id,provider_key'
-    ).catch(() => {});
+    );
+    return toPersistenceStatus(dbRes.ok, dbRes.error || `Database upsert failed (${dbRes.status})`);
+  } catch (err) {
+    return toPersistenceStatus(false, err);
   }
 }
 
@@ -331,7 +338,7 @@ export async function markGoogleSheetsReconnectRequired(
 export async function disconnectGoogleSheets(
   tenantId: string,
   fetchImpl: FetchLike = fetch
-): Promise<void> {
+): Promise<PersistenceStatus> {
   const current = await getGoogleSheetsIntegrationState(tenantId);
   if (current.encryptedTokens) {
     try {
@@ -358,8 +365,11 @@ export async function disconnectGoogleSheets(
     encryptedTokens: null,
   });
 
-  if (isSupabaseConfigured()) {
-    await sbUpsert(
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; updated memory fallback.');
+  }
+  try {
+    const dbRes = await sbUpsert(
       'tenant_integrations',
       {
         user_id: tenantId,
@@ -371,7 +381,10 @@ export async function disconnectGoogleSheets(
         updated_at: new Date().toISOString(),
       },
       'user_id,provider_key'
-    ).catch(() => {});
+    );
+    return toPersistenceStatus(dbRes.ok, dbRes.error || `Database upsert failed (${dbRes.status})`);
+  } catch (err) {
+    return toPersistenceStatus(false, err);
   }
 }
 
@@ -954,59 +967,76 @@ export async function recordGoogleSheetsSyncJob(params: {
     encryptedTokens: prev?.encryptedTokens || null,
   });
 
+  let persistedToSupabase = false;
+  let persistenceError: string | undefined;
+
   if (isSupabaseConfigured()) {
-    await sbUpdate(
-      'tenant_integrations',
-      `?user_id=eq.${encodeURIComponent(params.tenantId)}&provider_key=eq.google_sheets`,
-      {
-        last_sync_attempt_at: nowIso,
-        ...(params.status !== 'FAILED'
-          ? {
-              last_successful_sync_at: nowIso,
-              imported_record_count: params.recordsImported,
-              last_error: null,
-            }
-          : { last_error: (params.errorMessage || 'Sync failed').slice(0, 500) }),
-        updated_at: nowIso,
-      }
-    ).catch(() => {});
+    try {
+      const updRes = await sbUpdate(
+        'tenant_integrations',
+        `?user_id=eq.${encodeURIComponent(params.tenantId)}&provider_key=eq.google_sheets`,
+        {
+          last_sync_attempt_at: nowIso,
+          ...(params.status !== 'FAILED'
+            ? {
+                last_successful_sync_at: nowIso,
+                imported_record_count: params.recordsImported,
+                last_error: null,
+              }
+            : { last_error: (params.errorMessage || 'Sync failed').slice(0, 500) }),
+          updated_at: nowIso,
+        }
+      );
 
-    // Try extended columns first; fall back to base schema if migration 20261210000000 is pending
-    const extInsert = await sbInsert('integration_sync_jobs', {
-      id: job.id,
-      user_id: params.tenantId,
-      provider_key: 'google_sheets',
-      status: params.status,
-      records_imported: params.recordsImported,
-      error_message: params.errorMessage || null,
-      started_at: nowIso,
-      completed_at: nowIso,
-      spreadsheet_id: job.spreadsheetId,
-      spreadsheet_name: job.spreadsheetName,
-      sheet_title: job.sheetTitle,
-      sheet_range: job.range,
-      records_processed: job.recordsProcessed,
-      records_skipped: job.recordsSkipped,
-      records_failed: job.recordsFailed,
-      unmapped_columns: job.unmappedColumns,
-      retry_metadata: job.retryPayload,
-    });
-
-    if (!extInsert.ok) {
-      await sbInsert('integration_sync_jobs', {
+      // Try extended columns first; fall back to base schema if migration 20261210000000 is pending
+      let jobRes = await sbInsert('integration_sync_jobs', {
         id: job.id,
         user_id: params.tenantId,
         provider_key: 'google_sheets',
         status: params.status,
         records_imported: params.recordsImported,
-        error_message: params.errorMessage || `${job.spreadsheetName} (${job.sheetTitle})`,
+        error_message: params.errorMessage || null,
         started_at: nowIso,
         completed_at: nowIso,
-      }).catch(() => {});
+        spreadsheet_id: job.spreadsheetId,
+        spreadsheet_name: job.spreadsheetName,
+        sheet_title: job.sheetTitle,
+        sheet_range: job.range,
+        records_processed: job.recordsProcessed,
+        records_skipped: job.recordsSkipped,
+        records_failed: job.recordsFailed,
+        unmapped_columns: job.unmappedColumns,
+        retry_metadata: job.retryPayload,
+      });
+
+      if (!jobRes.ok) {
+        jobRes = await sbInsert('integration_sync_jobs', {
+          id: job.id,
+          user_id: params.tenantId,
+          provider_key: 'google_sheets',
+          status: params.status,
+          records_imported: params.recordsImported,
+          error_message: params.errorMessage || `${job.spreadsheetName} (${job.sheetTitle})`,
+          started_at: nowIso,
+          completed_at: nowIso,
+        });
+      }
+      const st = toPersistenceStatus(
+        updRes.ok && jobRes.ok,
+        !jobRes.ok ? jobRes.error || `Sync job insert failed (${jobRes.status})` : updRes.error || `Integration update failed (${updRes.status})`
+      );
+      persistedToSupabase = st.persistedToSupabase;
+      persistenceError = st.persistenceError;
+    } catch (err) {
+      const st = toPersistenceStatus(false, err);
+      persistedToSupabase = false;
+      persistenceError = st.persistenceError;
     }
+  } else {
+    persistenceError = 'Supabase is not configured; stored in memory fallback.';
   }
 
-  return job;
+  return { ...job, persistedToSupabase, persistenceError };
 }
 
 export async function listGoogleSheetsSyncHistory(
@@ -1086,7 +1116,7 @@ export async function recordGoogleSheetsSyncResult(params: {
   importedRecordCount: number;
   status: 'SUCCESS' | 'FAILED';
   errorMessage?: string;
-}): Promise<void> {
+}): Promise<PersistenceStatus> {
   const nowIso = new Date().toISOString();
   const prev = memoryIntegrations.get(params.tenantId);
 
@@ -1103,8 +1133,11 @@ export async function recordGoogleSheetsSyncResult(params: {
     encryptedTokens: prev?.encryptedTokens || null,
   });
 
-  if (isSupabaseConfigured()) {
-    await sbUpdate(
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
+  }
+  try {
+    const updRes = await sbUpdate(
       'tenant_integrations',
       `?user_id=eq.${encodeURIComponent(params.tenantId)}&provider_key=eq.google_sheets`,
       {
@@ -1118,9 +1151,9 @@ export async function recordGoogleSheetsSyncResult(params: {
           : { last_error: (params.errorMessage || 'Sync failed').slice(0, 500) }),
         updated_at: nowIso,
       }
-    ).catch(() => {});
+    );
 
-    await sbInsert('integration_sync_jobs', {
+    const jobRes = await sbInsert('integration_sync_jobs', {
       user_id: params.tenantId,
       provider_key: 'google_sheets',
       status: params.status,
@@ -1128,6 +1161,12 @@ export async function recordGoogleSheetsSyncResult(params: {
       error_message: params.errorMessage || null,
       started_at: nowIso,
       completed_at: nowIso,
-    }).catch(() => {});
+    });
+    return toPersistenceStatus(
+      updRes.ok && jobRes.ok,
+      !jobRes.ok ? jobRes.error || `Sync job insert failed (${jobRes.status})` : updRes.error || `Integration update failed (${updRes.status})`
+    );
+  } catch (err) {
+    return toPersistenceStatus(false, err);
   }
 }

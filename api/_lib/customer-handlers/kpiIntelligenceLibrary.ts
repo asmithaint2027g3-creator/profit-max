@@ -2,6 +2,7 @@ import { DISABLED_SPEC_REVIEW_MODELS } from '../model-engine/types.js';
 import type { CalculationExecutionContract } from '../calculation-engine/types.js';
 import { isSupabaseConfigured, sbInsert, sbSelect } from '../supabase-admin.js';
 import { normalizeMetricRecord } from './canonicalMetrics.js';
+import { PersistenceStatus, toPersistenceStatus } from './persistenceStatus.js';
 import { deriveCanonicalMetricsFromEntities, getStandardModelSummary } from './standardBusinessModel.js';
 
 export type KpiCategory =
@@ -447,12 +448,18 @@ export function clearModelHistoryMemoryForTest(): void {
   memoryModelHistory.clear();
 }
 
-export async function saveModelExecutionHistory(exec: CalculationExecutionContract): Promise<void> {
+export async function saveModelExecutionHistory(
+  exec: CalculationExecutionContract
+): Promise<PersistenceStatus> {
   const existing = memoryModelHistory.get(exec.tenantId) || [];
   memoryModelHistory.set(exec.tenantId, [exec, ...existing].slice(0, 50));
 
-  if (isSupabaseConfigured()) {
-    await sbInsert('calculation_executions', {
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
+  }
+
+  try {
+    const dbRes = await sbInsert('calculation_executions', {
       execution_id: exec.executionId,
       user_id: exec.tenantId,
       engine_kind: exec.engineKind,
@@ -464,7 +471,13 @@ export async function saveModelExecutionHistory(exec: CalculationExecutionContra
       input_data: exec.inputData,
       calculation_result: exec.calculationResult,
       execution_status: exec.executionStatus,
-    }).catch(() => {});
+    });
+    return toPersistenceStatus(
+      dbRes.ok,
+      dbRes.error || `Database insert failed (${dbRes.status})`
+    );
+  } catch (err) {
+    return toPersistenceStatus(false, err, 'Database insert threw an error.');
   }
 }
 

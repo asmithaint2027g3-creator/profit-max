@@ -58,15 +58,11 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
   const displayError = localError || authError;
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-b from-slate-950 via-blue-950/85 to-slate-900 text-white">
-      {/* Ambient Brand Accents */}
-      <div className="pointer-events-none absolute -top-32 right-1/4 h-[600px] w-[600px] rounded-full bg-blue-600/15 blur-[150px]" />
-      <div className="pointer-events-none absolute bottom-0 left-10 h-[480px] w-[480px] rounded-full bg-indigo-600/15 blur-[140px]" />
-
+    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F8FAFC] text-[#0F172A]">
       {/* Top Brand Header */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-6 pb-4">
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-[#E2E8F0] bg-white px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-700/60 bg-white p-1 shadow-lg shadow-blue-600/20">
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-xs">
             <img
               src="/brand-icon.png"
               alt="ProfitMachines Logo"
@@ -74,14 +70,14 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
             />
           </div>
           <div>
-            <span className="text-lg font-bold tracking-tight text-white">ProfitMachines</span>
-            <span className="ml-2 hidden rounded-full border border-blue-400/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-medium text-blue-200 sm:inline-block">
+            <span className="text-lg font-bold tracking-tight text-[#020617]">ProfitMachines</span>
+            <span className="ml-2 hidden rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] sm:inline-block">
               Customer Intelligence
             </span>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-1 text-xs text-slate-300">
-          <Lock className="h-3.5 w-3.5 text-blue-400" />
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] px-3 py-1 text-xs font-medium text-[#0F172A]">
+          <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
           <span>PKCE S256 Protected</span>
         </div>
       </header>
@@ -91,19 +87,19 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
         <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left Column: Workspace Introduction & 4 Feature Highlights */}
           <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-blue-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Enterprise Revenue Intelligence Workspace</span>
             </div>
 
             <div className="space-y-3">
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
+              <h1 className="text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
                 Turn Commercial Telemetry Into{' '}
-                <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+                <span className="text-[#2563EB]">
                   Engineered Growth
                 </span>
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="max-w-xl text-sm leading-relaxed text-[#64748B] sm:text-base">
                 Access your unified ProfitMachines customer workspace for validated executive KPIs, velocity tracking,
                 diagnostic calculators, and quantitative decision science.
               </p>
@@ -115,15 +111,15 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
                 return (
                   <div
                     key={item.title}
-                    className="rounded-xl border border-slate-800/90 bg-slate-900/65 p-4 backdrop-blur-sm transition hover:border-blue-500/40"
+                    className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs transition hover:border-[#2563EB]"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-blue-400">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <h2 className="text-sm font-semibold text-white">{item.title}</h2>
+                      <h2 className="text-sm font-semibold text-[#0F172A]">{item.title}</h2>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-400">{item.description}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">{item.description}</p>
                   </div>
                 );
               })}
@@ -132,36 +128,36 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
 
           {/* Right Column: Polished Sign-In Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-700/70 bg-slate-900/90 p-7 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-8">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-7 shadow-sm sm:p-8">
               <div className="mb-6">
-                <div className="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-slate-700/60 bg-white p-1 shadow-md shadow-blue-600/20">
+                <div className="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-xs">
                   <img
                     src="/brand-icon.png"
                     alt="ProfitMachines Logo"
                     className="h-full w-full object-contain"
                   />
                 </div>
-                <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
+                <h2 className="mt-4 text-2xl font-bold tracking-tight text-[#0F172A]">
                   Welcome to ProfitMachines
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
                   Sign in with your authorized customer account to enter your tenant-isolated workspace and calculation
                   engine.
                 </p>
               </div>
 
               {displayError && (
-                <div className="mb-5 rounded-xl border border-rose-500/40 bg-rose-950/60 p-3.5 text-xs text-rose-200">
+                <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
                   <div className="flex items-start gap-2.5">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                     <div className="flex-1">
-                      <p className="font-medium text-rose-100">Authentication Error</p>
-                      <p className="mt-0.5 text-rose-200/90">{displayError}</p>
+                      <p className="font-semibold text-rose-900">Authentication Error</p>
+                      <p className="mt-0.5 text-rose-700">{displayError}</p>
                       {onRetry && (
                         <button
                           type="button"
                           onClick={onRetry}
-                          className="mt-2 inline-flex items-center gap-1 font-semibold text-blue-300 hover:text-blue-200"
+                          className="mt-2 inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline"
                         >
                           <RefreshCw className="h-3 w-3" /> Retry session check
                         </button>
@@ -175,7 +171,7 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
                 type="button"
                 onClick={handleContinue}
                 disabled={redirecting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:from-blue-500 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {redirecting ? (
                   <>
@@ -190,8 +186,8 @@ export function CustomerSignInPage({ authError, onSignIn, onRetry }: CustomerSig
                 )}
               </button>
 
-              <div className="mt-5 flex items-center justify-center gap-2 border-t border-slate-800 pt-4 text-center text-xs text-slate-400">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+              <div className="mt-5 flex items-center justify-center gap-2 border-t border-[#E2E8F0] pt-4 text-center text-xs text-[#64748B]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#10B981]" />
                 <span>Secure authentication through ProfitMachines Central Auth.</span>
               </div>
             </div>

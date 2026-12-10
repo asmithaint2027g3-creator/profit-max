@@ -463,7 +463,7 @@ export function IntegrationsView({
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-        <h1 className="text-xl font-semibold text-[#172033]">Integrations</h1>
+        <h1 className="text-xl font-semibold text-[#0F172A]">Integrations</h1>
         <p className="mt-1 text-sm text-[#64748B]">
           Connect authorized business systems via provider-specific OAuth 2.0. Tokens remain encrypted server-side and
           tenant-isolated. Statuses reflect real server-verified credentials.
@@ -476,7 +476,7 @@ export function IntegrationsView({
         </div>
       )}
       {notice && (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-[#059669]">
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-[#10B981]">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> <span>{notice}</span>
         </div>
       )}
@@ -489,7 +489,7 @@ export function IntegrationsView({
           const isConnected = status === 'CONNECTED';
 
           const badgeClass = isConnected
-            ? 'bg-emerald-50 text-[#059669]'
+            ? 'bg-emerald-50 text-[#10B981]'
             : needsReconnect
               ? 'bg-rose-50 text-[#DC2626]'
               : 'bg-slate-100 text-[#64748B]';
@@ -501,13 +501,13 @@ export function IntegrationsView({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-[#172033]">{prov.name}</h2>
+                  <h2 className="text-base font-semibold text-[#0F172A]">{prov.name}</h2>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
                     {isConnecting ? 'CONNECTING' : status}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[#64748B]">{prov.description}</p>
-                <div className="mt-3 text-xs text-[#172033]">
+                <div className="mt-3 text-xs text-[#0F172A]">
                   <strong>Modules:</strong> {(prov.supportedModules || []).join(', ')}
                 </div>
                 <div className="mt-2 text-xs text-[#64748B]">
@@ -539,7 +539,7 @@ export function IntegrationsView({
                         type="button"
                         disabled={isConnecting}
                         onClick={() => handleConnect(prov.key, 'reconnect')}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-semibold text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
                       >
                         <RefreshCw className="h-3.5 w-3.5" /> Reconnect
                       </button>
@@ -579,9 +579,9 @@ export function IntegrationsView({
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <FileSpreadsheet className="h-5 w-5 text-[#059669]" />
+              <FileSpreadsheet className="h-5 w-5 text-[#10B981]" />
               <div>
-                <h2 className="text-base font-semibold text-[#172033]">Google Sheets Explorer (Read-Only)</h2>
+                <h2 className="text-base font-semibold text-[#0F172A]">Google Sheets Explorer (Read-Only)</h2>
                 <p className="text-xs text-[#64748B]">
                   Select a spreadsheet, inspect tabs, preview header &amp; row ranges, and confirm read-only import.
                 </p>
@@ -604,13 +604,13 @@ export function IntegrationsView({
               value={manualSheetId}
               onChange={(e) => setManualSheetId(e.target.value)}
               placeholder="Or paste Google Spreadsheet URL / ID..."
-              className="flex-1 min-w-[240px] rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs text-[#172033]"
+              className="flex-1 min-w-[240px] rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs text-[#0F172A]"
             />
             <button
               type="button"
               onClick={() => loadSpreadsheetMetadata(manualSheetId)}
               disabled={!manualSheetId.trim() || loadingPreview}
-              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100 disabled:opacity-50"
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-50"
             >
               Inspect ID / URL
             </button>
@@ -630,7 +630,7 @@ export function IntegrationsView({
                         : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]'
                     }`}
                   >
-                    <div className="font-semibold text-[#172033] truncate">{s.name}</div>
+                    <div className="font-semibold text-[#0F172A] truncate">{s.name}</div>
                     <div className="mt-0.5 text-[11px] text-[#64748B]">
                       {s.modifiedTime ? `Updated ${new Date(s.modifiedTime).toLocaleDateString()}` : s.id}
                     </div>
@@ -653,14 +653,14 @@ export function IntegrationsView({
           {selectedSpreadsheet && (
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm font-semibold text-[#172033]">{selectedSpreadsheet.title}</div>
+                <div className="text-sm font-semibold text-[#0F172A]">{selectedSpreadsheet.title}</div>
                 <div className="text-xs text-[#64748B]">{selectedSpreadsheet.sheets.length} tab(s)</div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={selectedTab}
                   onChange={(e) => setSelectedTab(e.target.value)}
-                  className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                  className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
                 >
                   {selectedSpreadsheet.sheets.map((tab) => (
                     <option key={tab.title} value={tab.title}>
@@ -673,13 +673,13 @@ export function IntegrationsView({
                   value={customRange}
                   onChange={(e) => setCustomRange(e.target.value)}
                   placeholder="Range e.g. A1:Z25"
-                  className="w-36 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                  className="w-36 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
                 />
                 <button
                   type="button"
                   onClick={loadPreview}
                   disabled={loadingPreview}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-100"
                 >
                   <Table2 className="h-3.5 w-3.5" /> Preview &amp; Map Columns
                 </button>
@@ -688,12 +688,12 @@ export function IntegrationsView({
                   value={sheetReportingPeriod}
                   onChange={(e) => setSheetReportingPeriod(e.target.value)}
                   placeholder="Reporting Period"
-                  className="w-32 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                  className="w-32 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
                 />
                 <select
                   value={sheetCurrency}
                   onChange={(e) => setSheetCurrency(e.target.value)}
-                  className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-xs text-[#172033]"
+                  className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-xs text-[#0F172A]"
                 >
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -716,7 +716,7 @@ export function IntegrationsView({
                     type="button"
                     onClick={handleReadOnlyImport}
                     disabled={importing}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                     Confirm Read-Only Import
@@ -727,7 +727,7 @@ export function IntegrationsView({
               {previewData && suggestedMappings.length > 0 && (
                 <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#172033]">
+                    <span className="text-xs font-semibold text-[#0F172A]">
                       Interactive Column Mapping ({previewData.headers.length} columns)
                     </span>
                     <span className="text-[11px] text-[#64748B]">
@@ -738,16 +738,16 @@ export function IntegrationsView({
                     <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
                       <thead className="bg-[#F8FAFC]">
                         <tr>
-                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Source Column</th>
-                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Sample</th>
-                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Confidence</th>
-                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Destination Field</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#0F172A]">Source Column</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#0F172A]">Sample</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#0F172A]">Confidence</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#0F172A]">Destination Field</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E2E8F0]">
                         {suggestedMappings.map((m) => (
                           <tr key={m.sourceColumn}>
-                            <td className="px-2.5 py-1.5 font-medium text-[#172033]">{m.sourceColumn}</td>
+                            <td className="px-2.5 py-1.5 font-medium text-[#0F172A]">{m.sourceColumn}</td>
                             <td className="px-2.5 py-1.5 text-[#64748B] truncate max-w-[160px]">
                               {m.sampleValues[0] || '—'}
                             </td>
@@ -755,7 +755,7 @@ export function IntegrationsView({
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                   m.confidence === 'HIGH'
-                                    ? 'bg-emerald-50 text-[#059669]'
+                                    ? 'bg-emerald-50 text-[#10B981]'
                                     : m.confidence === 'MEDIUM'
                                       ? 'bg-blue-50 text-[#2563EB]'
                                       : 'bg-slate-100 text-[#64748B]'
@@ -774,7 +774,7 @@ export function IntegrationsView({
                                   }));
                                   setImportValidation(null);
                                 }}
-                                className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-xs text-[#172033]"
+                                className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-xs text-[#0F172A]"
                               >
                                 <option value="__UNMAPPED__">Leave Unmapped (Preserve for Review)</option>
                                 {destinationFields.map((df) => (
@@ -794,9 +794,9 @@ export function IntegrationsView({
 
               {importValidation && (
                 <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-3 font-semibold text-[#172033]">
+                  <div className="flex flex-wrap items-center gap-3 font-semibold text-[#0F172A]">
                     <span>Processed: {importValidation.recordsProcessed}</span>
-                    <span className="text-[#059669]">Valid: {importValidation.recordsValid}</span>
+                    <span className="text-[#10B981]">Valid: {importValidation.recordsValid}</span>
                     <span className="text-[#64748B]">Skipped: {importValidation.recordsSkipped}</span>
                     <span className="text-[#64748B]">Duplicates: {importValidation.duplicateCount}</span>
                     <span className="text-[#DC2626]">Failed: {importValidation.recordsFailed}</span>
@@ -824,7 +824,7 @@ export function IntegrationsView({
                     <thead className="bg-[#F8FAFC]">
                       <tr>
                         {previewData.headers.map((h, i) => (
-                          <th key={i} className="px-3 py-2 text-left font-semibold text-[#172033]">
+                          <th key={i} className="px-3 py-2 text-left font-semibold text-[#0F172A]">
                             {h || `Col ${i + 1}`}
                           </th>
                         ))}
@@ -849,23 +849,23 @@ export function IntegrationsView({
 
           {syncHistory.length > 0 && (
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#172033]">Google Sheets Synchronisation History</div>
+              <div className="text-xs font-semibold text-[#0F172A]">Google Sheets Synchronisation History</div>
               <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white">
                 <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
                   <thead className="bg-[#F8FAFC]">
                     <tr>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Spreadsheet / Worksheet</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Last Import</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Status</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Processed / Imported / Skipped / Failed</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Error</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Action</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Spreadsheet / Worksheet</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Last Import</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Status</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Processed / Imported / Skipped / Failed</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Error</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {syncHistory.map((job) => (
                       <tr key={job.id}>
-                        <td className="px-2.5 py-1.5 text-[#172033]">
+                        <td className="px-2.5 py-1.5 text-[#0F172A]">
                           <div className="font-medium">{job.spreadsheetName}</div>
                           <div className="text-[11px] text-[#64748B]">{job.sheetTitle} ({job.range})</div>
                         </td>
@@ -876,7 +876,7 @@ export function IntegrationsView({
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                               job.status === 'SUCCESS'
-                                ? 'bg-emerald-50 text-[#059669]'
+                                ? 'bg-emerald-50 text-[#10B981]'
                                 : job.status === 'PARTIAL'
                                   ? 'bg-amber-50 text-amber-700'
                                   : 'bg-rose-50 text-[#DC2626]'
@@ -885,7 +885,7 @@ export function IntegrationsView({
                             {job.status}
                           </span>
                         </td>
-                        <td className="px-2.5 py-1.5 text-[#172033]">
+                        <td className="px-2.5 py-1.5 text-[#0F172A]">
                           {job.recordsProcessed} / {job.recordsImported} / {job.recordsSkipped} / {job.recordsFailed}
                         </td>
                         <td className="px-2.5 py-1.5 text-[#DC2626] max-w-[180px] truncate">
@@ -921,7 +921,7 @@ export function IntegrationsView({
             <div className="flex items-center gap-2">
               <Link2 className="h-5 w-5 text-[#2563EB]" />
               <div>
-                <h2 className="text-base font-semibold text-[#172033]">Zoho CRM Explorer (Read-Only)</h2>
+                <h2 className="text-base font-semibold text-[#0F172A]">Zoho CRM Explorer (Read-Only)</h2>
                 <p className="text-xs text-[#64748B]">
                   Discover modules &amp; fields, preview standardized CRM records, and confirm read-only import.
                 </p>
@@ -946,7 +946,7 @@ export function IntegrationsView({
                 setZohoFields([]);
                 setZohoRecords([]);
               }}
-              className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+              className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
             >
               {(zohoModules.length > 0
                 ? zohoModules
@@ -967,7 +967,7 @@ export function IntegrationsView({
               type="button"
               onClick={discoverZohoCrmFields}
               disabled={loadingZoho}
-              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100 disabled:opacity-50"
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-50"
             >
               Inspect Fields
             </button>
@@ -975,7 +975,7 @@ export function IntegrationsView({
               type="button"
               onClick={() => loadZohoCrmRecords(1)}
               disabled={loadingZoho}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-50"
             >
               <Table2 className="h-3.5 w-3.5" /> Preview Records
             </button>
@@ -983,7 +983,7 @@ export function IntegrationsView({
               type="button"
               onClick={handleZohoImport}
               disabled={importingZoho}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               {importingZoho ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               Confirm Read-Only Import
@@ -992,7 +992,7 @@ export function IntegrationsView({
 
           {zohoFields.length > 0 && (
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <div className="mb-2 text-xs font-semibold text-[#172033]">
+              <div className="mb-2 text-xs font-semibold text-[#0F172A]">
                 Discovered Fields for {zohoModule} ({zohoFields.length})
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1001,7 +1001,7 @@ export function IntegrationsView({
                     key={f.apiName}
                     className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] text-[#64748B]"
                   >
-                    <strong className="text-[#172033]">{f.apiName}</strong> ({f.dataType})
+                    <strong className="text-[#0F172A]">{f.apiName}</strong> ({f.dataType})
                   </span>
                 ))}
               </div>
@@ -1014,20 +1014,20 @@ export function IntegrationsView({
                 <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
                   <thead className="bg-[#F8FAFC]">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Record ID</th>
-                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Stage</th>
-                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Deal Value</th>
-                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Currency</th>
-                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Status</th>
-                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Lead Source</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Record ID</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Stage</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Deal Value</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Currency</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Status</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Lead Source</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {zohoRecords.map((r) => (
                       <tr key={r.provider_record_id}>
-                        <td className="px-3 py-1.5 font-mono text-[#172033]">{r.provider_record_id}</td>
+                        <td className="px-3 py-1.5 font-mono text-[#0F172A]">{r.provider_record_id}</td>
                         <td className="px-3 py-1.5 text-[#64748B]">{r.opportunity_stage ?? '—'}</td>
-                        <td className="px-3 py-1.5 text-[#172033]">
+                        <td className="px-3 py-1.5 text-[#0F172A]">
                           {r.deal_value !== null ? r.deal_value.toLocaleString() : '—'}
                         </td>
                         <td className="px-3 py-1.5 text-[#64748B]">{r.currency ?? '—'}</td>
@@ -1066,23 +1066,23 @@ export function IntegrationsView({
 
           {syncHistory.length > 0 && (
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2">
-              <div className="text-xs font-semibold text-[#172033]">Google Sheets Synchronisation History</div>
+              <div className="text-xs font-semibold text-[#0F172A]">Google Sheets Synchronisation History</div>
               <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white">
                 <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
                   <thead className="bg-[#F8FAFC]">
                     <tr>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Spreadsheet / Worksheet</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Last Import</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Status</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Processed / Imported / Skipped / Failed</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Error</th>
-                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Action</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Spreadsheet / Worksheet</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Last Import</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Status</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Processed / Imported / Skipped / Failed</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Error</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#0F172A]">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {syncHistory.map((job) => (
                       <tr key={job.id}>
-                        <td className="px-2.5 py-1.5 text-[#172033]">
+                        <td className="px-2.5 py-1.5 text-[#0F172A]">
                           <div className="font-medium">{job.spreadsheetName}</div>
                           <div className="text-[11px] text-[#64748B]">{job.sheetTitle} ({job.range})</div>
                         </td>
@@ -1093,7 +1093,7 @@ export function IntegrationsView({
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                               job.status === 'SUCCESS'
-                                ? 'bg-emerald-50 text-[#059669]'
+                                ? 'bg-emerald-50 text-[#10B981]'
                                 : job.status === 'PARTIAL'
                                   ? 'bg-amber-50 text-amber-700'
                                   : 'bg-rose-50 text-[#DC2626]'
@@ -1102,7 +1102,7 @@ export function IntegrationsView({
                             {job.status}
                           </span>
                         </td>
-                        <td className="px-2.5 py-1.5 text-[#172033]">
+                        <td className="px-2.5 py-1.5 text-[#0F172A]">
                           {job.recordsProcessed} / {job.recordsImported} / {job.recordsSkipped} / {job.recordsFailed}
                         </td>
                         <td className="px-2.5 py-1.5 text-[#DC2626] max-w-[180px] truncate">

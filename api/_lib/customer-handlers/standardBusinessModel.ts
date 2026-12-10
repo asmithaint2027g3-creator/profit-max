@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { isSupabaseConfigured, sbSelect, sbUpsert } from '../supabase-admin.js';
+import { toPersistenceStatus } from './persistenceStatus.js';
 import type { StandardizedCrmRecord } from './zohoCrmOAuth.js';
 
 export const STANDARD_ENTITY_TYPES = [
@@ -135,7 +136,14 @@ export async function upsertStandardEntities(
     entities.push(entity);
   }
 
-  if (isSupabaseConfigured() && entities.length > 0) {
+  let persistedToSupabase = false;
+  let persistenceError: string | undefined;
+  let storageMode: 'SUPABASE' | 'MEMORY_FALLBACK' = 'MEMORY_FALLBACK';
+
+  if (entities.length === 0) {
+    persistedToSupabase = isSupabaseConfigured();
+    storageMode = persistedToSupabase ? 'SUPABASE' : 'MEMORY_FALLBACK';
+  } else if (isSupabaseConfigured()) {
     const dbRows = entities.map((e) => ({
       id: e.id,
       user_id: e.tenantId,
@@ -148,9 +156,27 @@ export async function upsertStandardEntities(
       payload: e.payload,
       updated_at: e.updatedAt,
     }));
-    await sbUpsert('standard_business_entities', dbRows, 'user_id,entity_type,provider_key,provider_record_id').catch(
-      () => {}
-    );
+    try {
+      const dbRes = await sbUpsert(
+        'standard_business_entities',
+        dbRows,
+        'user_id,entity_type,provider_key,provider_record_id'
+      );
+      const st = toPersistenceStatus(
+        dbRes.ok,
+        dbRes.error || `Database upsert failed (${dbRes.status})`
+      );
+      persistedToSupabase = st.persistedToSupabase;
+      persistenceError = st.persistenceError;
+      storageMode = st.storageMode;
+    } catch (err) {
+      const st = toPersistenceStatus(false, err, 'Database upsert threw an error.');
+      persistedToSupabase = false;
+      persistenceError = st.persistenceError;
+      storageMode = 'MEMORY_FALLBACK';
+    }
+  } else {
+    persistenceError = 'Supabase is not configured; stored in memory fallback.';
   }
 
   return {
@@ -158,6 +184,9 @@ export async function upsertStandardEntities(
     duplicateInBatchCount,
     invalidCount,
     entities,
+    persistedToSupabase,
+    persistenceError,
+    storageMode,
   };
 }
 

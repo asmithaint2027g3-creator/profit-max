@@ -16,6 +16,7 @@ import {
   Search,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import {
@@ -37,6 +38,7 @@ import { DocumentIntelligenceView } from './views/DocumentIntelligenceView';
 import { BusinessAdvisorView } from './views/BusinessAdvisorView';
 import { IntegrationsView } from './views/IntegrationsView';
 import { ReportsView } from './views/ReportsView';
+import { AccessManagementView } from './views/AccessManagementView';
 import { CustomerSettingsView } from './views/CustomerSettingsView';
 
 const NAV_ITEMS = [
@@ -48,6 +50,7 @@ const NAV_ITEMS = [
   { id: 'advisor', label: 'AI Business Advisor', icon: Bot },
   { id: 'integrations', label: 'Integrations', icon: Link2 },
   { id: 'reports', label: 'Reports & Insights', icon: FileText },
+  { id: 'access', label: 'Access Management', icon: ShieldCheck },
   { id: 'settings', label: 'Settings & Profile', icon: Settings },
 ] as const;
 
@@ -253,7 +256,7 @@ export default function App() {
   const displayCompany = session.user.company || 'Company not set';
 
   return (
-    <div className="flex min-h-screen bg-[#F5F7FC] text-[#14284B]">
+    <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       {/* Left Navigation Sidebar */}
       <aside
         className={`${
@@ -270,7 +273,7 @@ export default function App() {
               />
             </div>
             <div>
-              <div className="text-sm font-bold text-[#172554]">ProfitMachines</div>
+              <div className="text-sm font-bold text-[#020617]">ProfitMachines</div>
               <div className="text-[11px] text-[#64748B]">Revenue Intelligence</div>
             </div>
           </div>
@@ -294,8 +297,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
                   active
-                    ? 'bg-[#DBEAFE] font-semibold text-[#172554]'
-                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033]'
+                    ? 'bg-[#EFF6FF] font-semibold text-[#020617] border border-[#BFDBFE]'
+                    : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                 }`}
               >
                 <Icon className={`h-4 w-4 ${active ? 'text-[#2563EB]' : ''}`} />
@@ -337,7 +340,7 @@ export default function App() {
               <div className="text-[11px] text-[#64748B]">
                 ProfitMachines / Workspace / {activeNav.label}
               </div>
-              <h1 className="truncate text-base font-bold text-[#14284B]">{activeNav.label}</h1>
+              <h1 className="truncate text-base font-bold text-[#0F172A]">{activeNav.label}</h1>
             </div>
           </div>
 
@@ -512,6 +515,13 @@ export default function App() {
           )}
           {activeTab === 'reports' && (
             <ReportsView workspace={workspace} onSaved={loadWorkspace} />
+          )}
+          {activeTab === 'access' && (
+            <AccessManagementView
+              user={session.user}
+              workspace={workspace}
+              onNavigate={setActiveTab}
+            />
           )}
           {activeTab === 'settings' && (
             <CustomerSettingsView

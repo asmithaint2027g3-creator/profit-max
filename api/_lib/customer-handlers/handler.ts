@@ -90,6 +90,7 @@ import {
 } from './zohoCrmOAuth.js';
 import { checkRateLimit } from '../rate-limiter.js';
 import { getSupabaseAdminConfig, isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
+import { toPersistenceStatus } from './persistenceStatus.js';
 import {
   APEX_DEMO_COMPANY,
   APEX_DEMO_RECORDS,
@@ -131,18 +132,22 @@ export async function loadTenantManualHistory(tenantId: string): Promise<ManualP
       `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=12`
     );
     if (manualRes.ok && Array.isArray(manualRes.data) && manualRes.data.length > 0) {
-      const sbMapped: ManualPeriodRecord[] = manualRes.data.map((row) => ({
-        id: row.id,
-        reportingPeriod: row.reporting_period,
-        currency: row.currency || 'USD',
-        metrics: normalizeMetricRecord(row.metrics_jsonb || {}).metrics,
-        updatedAt: row.updated_at,
-        createdAt: row.created_at,
-        status: row.status || 'CONFIRMED',
-        dataClassification: row.data_classification === 'DEMO_DATA' ? 'DEMO_DATA' : 'ACTUAL_DATA',
-        source: row.data_classification === 'DEMO_DATA' ? 'Demonstration Dataset' : 'Manual / Confirmed Inputs',
-      }));
-      records = sbMapped;
+      const sbMapped: ManualPeriodRecord[] = manualRes.data
+        .filter((row) => row.metrics_jsonb?._kind !== 'five_velocity')
+        .map((row) => ({
+          id: row.id,
+          reportingPeriod: row.reporting_period,
+          currency: row.currency || 'USD',
+          metrics: normalizeMetricRecord(row.metrics_jsonb || {}).metrics,
+          updatedAt: row.updated_at,
+          createdAt: row.created_at,
+          status: row.status || 'CONFIRMED',
+          dataClassification: row.data_classification === 'DEMO_DATA' ? 'DEMO_DATA' : 'ACTUAL_DATA',
+          source: row.data_classification === 'DEMO_DATA' ? 'Demonstration Dataset' : 'Manual / Confirmed Inputs',
+        }));
+      if (sbMapped.length > 0) {
+        records = sbMapped;
+      }
     }
   }
 
@@ -395,6 +400,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     let recommendations: string[] = [];
     let historyRecord: any = null;
+    let persistenceStatus = toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
     if (execution.engineKind === 'tool') {
       const manualRec = memoryManualInputs.get(tenantId) || null;
       const prefillCtx = await buildToolPrefillContext({
@@ -404,25 +410,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
       recommendations = generateToolRecommendations(execution, prefillCtx);
       historyRecord = await saveToolExecutionHistory(execution, recommendations);
+      persistenceStatus = historyRecord?.persistedToDb
+        ? toPersistenceStatus(true)
+        : toPersistenceStatus(false, 'Calculation stored in memory fallback.');
     } else if (execution.engineKind === 'model') {
-      await saveModelExecutionHistory(execution);
+      persistenceStatus = await saveModelExecutionHistory(execution);
     } else if (isSupabaseConfigured()) {
-      sbInsert('calculation_executions', {
-        execution_id: execution.executionId,
-        user_id: tenantId,
-        engine_kind: execution.engineKind,
-        tool_or_model_id: execution.toolOrModelId,
-        model_version: execution.modelVersion,
-        input_source: execution.inputSource,
-        input_source_refs: execution.inputSourceRefs,
-        data_classification: execution.dataClassification,
-        input_data: execution.inputData,
-        calculation_result: execution.calculationResult,
-        execution_status: execution.executionStatus,
-      }).catch(() => {});
+      try {
+        const dbRes = await sbInsert('calculation_executions', {
+          execution_id: execution.executionId,
+          user_id: tenantId,
+          engine_kind: execution.engineKind,
+          tool_or_model_id: execution.toolOrModelId,
+          model_version: execution.modelVersion,
+          input_source: execution.inputSource,
+          input_source_refs: execution.inputSourceRefs,
+          data_classification: execution.dataClassification,
+          input_data: execution.inputData,
+          calculation_result: execution.calculationResult,
+          execution_status: execution.executionStatus,
+        });
+        persistenceStatus = toPersistenceStatus(
+          dbRes.ok,
+          dbRes.error || `Database insert failed (${dbRes.status})`
+        );
+      } catch (err) {
+        persistenceStatus = toPersistenceStatus(false, err);
+      }
     }
 
-    return res.status(200).json({ success: true, execution, recommendations, historyRecord });
+    return res.status(200).json({
+      success: true,
+      execution,
+      recommendations,
+      historyRecord,
+      ...persistenceStatus,
+    });
   }
 
   if (route === 'tool-prefill' && req.method === 'GET') {
@@ -430,22 +453,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!toolId) {
       return res.status(400).json({ error: 'toolId query parameter is required.' });
     }
-    let manualRec = memoryManualInputs.get(tenantId) || null;
-    if (!manualRec && isSupabaseConfigured()) {
-      const mRes = await sbSelect<any[]>(
-        'manual_input_records',
-        `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=1`
-      );
-      if (mRes.ok && Array.isArray(mRes.data) && mRes.data[0]) {
-        manualRec = {
-          reportingPeriod: mRes.data[0].reporting_period,
-          currency: mRes.data[0].currency,
-          metrics: mRes.data[0].metrics_jsonb || {},
-          updatedAt: mRes.data[0].updated_at,
-          status: mRes.data[0].status,
-        };
-      }
-    }
+    const requestedPeriod = typeof req.query.reportingPeriod === 'string' ? req.query.reportingPeriod.trim() : '';
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const matched =
+      requestedPeriod && requestedPeriod !== 'Current Period'
+        ? manualHistory.find((r) => r.reportingPeriod.trim().toLowerCase() === requestedPeriod.toLowerCase()) || null
+        : null;
+    const manualRec = matched || (manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null);
     const [prefill, history] = await Promise.all([
       buildToolPrefillContext({ tenantId, toolId, manualRecord: manualRec }),
       listToolExecutionHistory(tenantId, toolId, 10),
@@ -626,19 +640,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (route === 'kpi-library' && req.method === 'GET') {
-    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const requestedPeriod = typeof req.query.reportingPeriod === 'string' ? req.query.reportingPeriod.trim() : '';
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const matched =
+      requestedPeriod && requestedPeriod !== 'Current Period'
+        ? manualHistory.find((r) => r.reportingPeriod.trim().toLowerCase() === requestedPeriod.toLowerCase()) || null
+        : null;
+    const manualRec = matched || (manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null);
+    const entityMetrics = await deriveCanonicalMetricsFromEntities(tenantId);
+    const combinedMetrics = { ...entityMetrics, ...(manualRec?.metrics || {}) };
     const lib = computeKpiLibrary({
-      metrics: manualRec?.metrics || {},
-      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
+      metrics: combinedMetrics,
+      reportingPeriod: manualRec?.reportingPeriod || requestedPeriod || 'Current Period',
       currency: manualRec?.currency || 'USD',
-      dataSource: manualRec ? 'Workspace / Connected' : 'No data yet',
+      dataSource: manualRec ? (manualRec.source || 'Workspace / Connected') : Object.keys(entityMetrics).length > 0 ? 'Connected Entities' : 'No data yet',
     });
     return res.status(200).json({ success: true, ...lib });
   }
 
   if (route === 'model-prefill' && req.method === 'GET') {
     const modelNumber = typeof req.query.modelNumber === 'string' ? req.query.modelNumber : '01';
-    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const manualRec = manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null;
     const [prefill, history] = await Promise.all([
       buildModelPrefillContext({ tenantId, modelNumber, manualMetrics: manualRec?.metrics }),
       listModelExecutionHistory(tenantId, modelNumber),
@@ -647,11 +670,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (route === 'revenue-intelligence-summary' && req.method === 'GET') {
-    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const requestedPeriod = typeof req.query.reportingPeriod === 'string' ? req.query.reportingPeriod.trim() : '';
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const matched =
+      requestedPeriod && requestedPeriod !== 'Current Period'
+        ? manualHistory.find((r) => r.reportingPeriod.trim().toLowerCase() === requestedPeriod.toLowerCase()) || null
+        : null;
+    const manualRec = matched || (manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null);
     const summary = await buildRevenueIntelligenceSummary({
       tenantId,
       manualMetrics: manualRec?.metrics || {},
-      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
+      reportingPeriod: manualRec?.reportingPeriod || requestedPeriod || 'Current Period',
       currency: manualRec?.currency || 'USD',
       velocityHistory: memoryVelocityHistory.get(tenantId) || [],
     });
@@ -710,6 +739,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       upsertedCount: result.upsertedCount,
       duplicateInBatchCount: result.duplicateInBatchCount,
       invalidCount: result.invalidCount,
+      persistedToSupabase: result.persistedToSupabase,
+      persistenceError: result.persistenceError,
+      storageMode: result.storageMode,
     });
   }
 
@@ -836,19 +868,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const existing = memoryExtractions.get(tenantId) || [];
     memoryExtractions.set(tenantId, [extractionRecord, ...existing].slice(0, 20));
 
+    let docInsertStatus = toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
     if (isSupabaseConfigured()) {
-      sbInsert('document_extractions', {
-        id: extractionRecord.id,
-        user_id: tenantId,
-        filename: extractionRecord.filename,
-        file_format: extractionRecord.file_format,
-        extraction_status: extractionRecord.extraction_status,
-        extracted_metrics: extractionRecord.extracted_metrics,
-        missing_metrics: extractionRecord.missing_metrics,
-      }).catch(() => {});
+      try {
+        const dbRes = await sbInsert('document_extractions', {
+          id: extractionRecord.id,
+          user_id: tenantId,
+          filename: extractionRecord.filename,
+          file_format: extractionRecord.file_format,
+          extraction_status: extractionRecord.extraction_status,
+          extracted_metrics: extractionRecord.extracted_metrics,
+          missing_metrics: extractionRecord.missing_metrics,
+        });
+        docInsertStatus = toPersistenceStatus(
+          dbRes.ok,
+          dbRes.error || `Database insert failed (${dbRes.status})`
+        );
+      } catch (err) {
+        docInsertStatus = toPersistenceStatus(false, err);
+      }
     }
 
-    return res.status(200).json({ success: true, extraction: extractionRecord });
+    return res.status(200).json({ success: true, extraction: extractionRecord, ...docInsertStatus });
   }
 
   if (route === 'document-confirm' && req.method === 'POST') {
@@ -877,15 +918,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       updatedAt: new Date().toISOString(),
     });
 
+    let docUpdateStatus = toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
     if (isSupabaseConfigured()) {
-      sbUpdate('document_extractions', `?id=eq.${encodeURIComponent(String(extractionId))}&user_id=eq.${encodeURIComponent(tenantId)}`, {
-        extraction_status: 'CONFIRMED',
-        confirmed_metrics: confirmedMetrics,
-        confirmed_at: new Date().toISOString(),
-      }).catch(() => {});
+      try {
+        const dbRes = await sbUpdate(
+          'document_extractions',
+          `?id=eq.${encodeURIComponent(String(extractionId))}&user_id=eq.${encodeURIComponent(tenantId)}`,
+          {
+            extraction_status: 'CONFIRMED',
+            confirmed_metrics: confirmedMetrics,
+            confirmed_at: new Date().toISOString(),
+          }
+        );
+        docUpdateStatus = toPersistenceStatus(
+          dbRes.ok,
+          dbRes.error || `Database update failed (${dbRes.status})`
+        );
+      } catch (err) {
+        docUpdateStatus = toPersistenceStatus(false, err);
+      }
     }
 
-    return res.status(200).json({ success: true, mergedMetrics: merged });
+    return res.status(200).json({ success: true, mergedMetrics: merged, ...docUpdateStatus });
   }
 
   if (route === 'google-sheets-callback' && req.method === 'GET') {
@@ -1651,24 +1705,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!question || typeof question !== 'string') {
       return res.status(400).json({ error: 'question string is required.' });
     }
-    let rawMetrics = memoryManualInputs.get(tenantId)?.metrics;
-    if (!rawMetrics && isSupabaseConfigured()) {
-      const manualRes = await sbSelect<any[]>(
-        'manual_input_records',
-        `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=1`
-      );
-      if (manualRes.ok && Array.isArray(manualRes.data) && manualRes.data[0]?.metrics_jsonb) {
-        rawMetrics = manualRes.data[0].metrics_jsonb;
-      }
-    }
-    const validatedMetrics = normalizeMetricRecord(rawMetrics || {}).metrics;
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const manualRec = manualHistory.length > 0 ? manualHistory[manualHistory.length - 1] : null;
+    const validatedMetrics = normalizeMetricRecord(manualRec?.metrics || {}).metrics;
     const advisorReply = runGroundedBusinessAdvisor({
       tenantId,
       question,
       validatedMetrics,
-      reportingPeriod: memoryManualInputs.get(tenantId)?.reportingPeriod || 'Current Period',
-      currency: memoryManualInputs.get(tenantId)?.currency || 'USD',
-      updatedAt: memoryManualInputs.get(tenantId)?.updatedAt || null,
+      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
+      currency: manualRec?.currency || 'USD',
+      updatedAt: manualRec?.updatedAt || null,
     });
     return res.status(200).json({ success: true, advisor: advisorReply });
   }
@@ -1824,19 +1870,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const existing = memoryReports.get(tenantId) || [];
     memoryReports.set(tenantId, [report, ...existing].slice(0, 20));
 
+    let persistedToSupabase = false;
+    let persistenceError: string | undefined;
     if (isSupabaseConfigured()) {
-      sbInsert('customer_reports', report).catch(() => {});
+      const insRes = await sbInsert('customer_reports', report);
+      persistedToSupabase = insRes.ok;
+      if (!insRes.ok) {
+        persistenceError = insRes.error || `Supabase insert failed (${insRes.status})`;
+      }
       writeAdminAuditLog({
         eventName: 'CUSTOMER_REPORT_GENERATED',
         actorUserId: tenantId,
         targetType: 'customer_report',
         targetId: report.id,
-        result: 'SUCCESS',
-        metadata: { title: report.title },
+        result: insRes.ok ? 'SUCCESS' : 'PARTIAL',
+        metadata: { title: report.title, persistedToSupabase },
       }).catch(() => {});
     }
 
-    return res.status(200).json({ success: true, report });
+    return res.status(200).json({ success: true, report, persistedToSupabase, persistenceError });
   }
 
   return res.status(400).json({ error: `Unsupported route/method: ${req.method} ${route}` });

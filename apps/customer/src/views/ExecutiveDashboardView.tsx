@@ -89,7 +89,7 @@ function InsufficientDataCard({
     <div className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5">
       <div>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-[#172554]">{title}</h3>
+          <h3 className="text-sm font-bold text-[#0F172A]">{title}</h3>
           <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">{badge}</span>
         </div>
         <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
@@ -472,7 +472,7 @@ export function ExecutiveDashboardView({
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 rounded-md bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-semibold text-[#172554]">
+            <div className="inline-flex items-center gap-2 rounded-md bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#0F172A]">
               <Building2 className="h-3.5 w-3.5 text-[#2563EB]" />
               <span>{companyDisplay}</span>
             </div>
@@ -482,7 +482,7 @@ export function ExecutiveDashboardView({
               </span>
             )}
           </div>
-          <h2 className="text-xl font-bold text-[#172554]">
+          <h2 className="text-xl font-bold text-[#0F172A]">
             Welcome back, {welcomeName}
           </h2>
           <p className="text-xs text-[#64748B]">
@@ -496,7 +496,7 @@ export function ExecutiveDashboardView({
             value={reportingPeriod}
             onChange={(e) => setReportingPeriod(e.target.value)}
             aria-label="Overview reporting period"
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#172033]"
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A]"
           >
             <option value="Current Period">Current Period</option>
             {manualHistory.map((h) => (
@@ -511,7 +511,7 @@ export function ExecutiveDashboardView({
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             aria-label="Overview currency"
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#172033]"
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A]"
           >
             {SUPPORTED_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -523,7 +523,7 @@ export function ExecutiveDashboardView({
             <button
               type="button"
               onClick={onRefresh}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
               title="Refresh workspace data"
             >
               <RefreshCw className="h-3.5 w-3.5 text-[#2563EB]" />
@@ -539,7 +539,7 @@ export function ExecutiveDashboardView({
             <span
               className={`rounded-full px-2.5 py-0.5 font-semibold ${
                 workspace.dataQuality.freshnessStatus === 'FRESH'
-                  ? 'bg-emerald-50 text-[#059669]'
+                  ? 'bg-emerald-50 text-[#10B981]'
                   : workspace.dataQuality.freshnessStatus === 'STALE'
                     ? 'bg-amber-50 text-amber-700'
                     : 'bg-slate-100 text-[#64748B]'
@@ -547,7 +547,7 @@ export function ExecutiveDashboardView({
             >
               Data Quality: {workspace.dataQuality.freshnessStatus}
             </span>
-            <span className="font-medium text-[#14284B]">
+            <span className="font-medium text-[#0F172A]">
               Core KPI Completeness: {workspace.dataQuality.completenessPct}% ({workspace.dataQuality.corePresentCount}/
               {workspace.dataQuality.coreCount})
             </span>
@@ -576,7 +576,7 @@ export function ExecutiveDashboardView({
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-[#14284B]">
+            <h3 className="text-sm font-bold text-[#0F172A]">
               Role-Based Executive View {rolePayload ? `· ${rolePayload.roleLabel}` : ''}
             </h3>
             <p className="text-xs text-[#64748B]">
@@ -587,7 +587,7 @@ export function ExecutiveDashboardView({
             value={roleKey}
             onChange={(e) => setRoleKey(e.target.value)}
             aria-label="Executive role view"
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#14284B]"
+            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A]"
           >
             <option value="ceo">CEO / Founder</option>
             <option value="cfo">CFO</option>
@@ -625,7 +625,7 @@ export function ExecutiveDashboardView({
                   className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left transition hover:border-[#2563EB]"
                 >
                   <div className="text-[11px] font-medium text-[#64748B]">{kpi.name}</div>
-                  <div className="mt-1 text-base font-bold text-[#14284B]">{kpi.formattedValue}</div>
+                  <div className="mt-1 text-base font-bold text-[#0F172A]">{kpi.formattedValue}</div>
                   <div className="mt-0.5 text-[10px] text-[#64748B]">
                     {kpi.status === 'CALCULATED' ? kpi.reportingPeriod : `Missing: ${kpi.missingInputs.join(', ')}`}
                   </div>
@@ -641,10 +641,10 @@ export function ExecutiveDashboardView({
         <section className="rounded-xl border border-[#2563EB]/30 bg-[#EFF6FF] p-4 text-xs">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="font-bold text-[#172554]">
+              <div className="font-bold text-[#0F172A]">
                 KPI Drill-Down: {drilldownKpi.label} ({drilldownKpi.value})
               </div>
-              <p className="mt-1 text-[#172033]">
+              <p className="mt-1 text-[#0F172A]">
                 <strong>Methodology / Formula:</strong> {drilldownKpi.formula}
               </p>
               <p className="mt-0.5 text-[#64748B]">
@@ -655,7 +655,7 @@ export function ExecutiveDashboardView({
             <button
               type="button"
               onClick={() => setDrilldownKpi(null)}
-              className="rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#172033]"
+              className="rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]"
             >
               Close
             </button>
@@ -666,10 +666,10 @@ export function ExecutiveDashboardView({
       {/* H. Getting Started Panel */}
       {!hasAnyData ? (
         <section className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#2563EB]">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
             <Database className="h-6 w-6" />
           </div>
-          <h3 className="text-lg font-bold text-[#172554]">No business data available yet.</h3>
+          <h3 className="text-lg font-bold text-[#0F172A]">No business data available yet.</h3>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-[#64748B]">
             Your workspace shows only validated actuals and confirmed calculations. Get started by entering manual
             metrics, uploading Excel/CSV files, or running tools and analytical models.
@@ -683,31 +683,31 @@ export function ExecutiveDashboardView({
             </button>
             <button
               onClick={() => onNavigate('revenue-intelligence')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               <Activity className="h-3.5 w-3.5 text-[#2563EB]" /> Upload Velocity Excel/CSV
             </button>
             <button
               onClick={() => onNavigate('documents')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
-              <FileText className="h-3.5 w-3.5 text-[#059669]" /> Upload Financial Document
+              <FileText className="h-3.5 w-3.5 text-[#10B981]" /> Upload Financial Document
             </button>
             <button
               onClick={() => onNavigate('integrations')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               <Link2 className="h-3.5 w-3.5 text-[#D97706]" /> Connect Integration
             </button>
             <button
               onClick={() => onNavigate('tools')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
-              <Calculator className="h-3.5 w-3.5 text-[#172554]" /> Explore Business Tools
+              <Calculator className="h-3.5 w-3.5 text-[#0F172A]" /> Explore Business Tools
             </button>
             <button
               onClick={() => onNavigate('analytics')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               <BarChart3 className="h-3.5 w-3.5 text-[#2563EB]" /> Explore Analytical Models
             </button>
@@ -715,7 +715,7 @@ export function ExecutiveDashboardView({
         </section>
       ) : (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3">
-          <span className="text-xs font-semibold text-[#172554]">Quick Actions:</span>
+          <span className="text-xs font-semibold text-[#0F172A]">Quick Actions:</span>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => onNavigate('settings')} className="rounded-lg border border-[#E2E8F0] px-3 py-1 text-xs font-medium hover:bg-[#F8FAFC]">
               Update Manual Data
@@ -736,7 +736,7 @@ export function ExecutiveDashboardView({
       {/* B. Executive KPI Cards */}
       {availableKeys.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-sm font-bold text-[#172554]">Validated Executive KPIs ({activePeriodLabel})</h3>
+          <h3 className="text-sm font-bold text-[#0F172A]">Validated Executive KPIs ({activePeriodLabel})</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {KPI_CATALOG.filter((item) => metrics[item.key] !== undefined).map((item) => {
               const prevVal = previousPeriodRecord?.metrics?.[item.key];
@@ -760,15 +760,15 @@ export function ExecutiveDashboardView({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-[#64748B]">{item.label}</span>
-                    <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#172554]">
+                    <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                       {activeClassification}
                     </span>
                   </div>
-                  <div className="mt-2 text-2xl font-bold text-[#172033]">{formatted}</div>
+                  <div className="mt-2 text-2xl font-bold text-[#0F172A]">{formatted}</div>
                   <div className="mt-1 flex items-center justify-between text-[11px] text-[#64748B]">
                     <span>Period: {activePeriodLabel}</span>
                     {delta !== null && (
-                      <span className={delta >= 0 ? 'font-semibold text-[#059669]' : 'font-semibold text-[#DC2626]'}>
+                      <span className={delta >= 0 ? 'font-semibold text-[#10B981]' : 'font-semibold text-[#DC2626]'}>
                         {delta >= 0 ? '+' : ''}
                         {delta}% vs {previousPeriodRecord.reportingPeriod}
                       </span>
@@ -784,7 +784,7 @@ export function ExecutiveDashboardView({
       {/* C. Executive Performance & Financial Charts (8-Chart Suite) */}
       <section className="space-y-4">
         <div>
-          <h3 className="text-sm font-bold text-[#172554]">
+          <h3 className="text-sm font-bold text-[#0F172A]">
             Executive Business Performance Charts ({activePeriodLabel} · {currency})
           </h3>
           <p className="text-xs text-[#64748B]">
@@ -797,8 +797,8 @@ export function ExecutiveDashboardView({
           {revenueTrendData.length >= 2 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">1. Revenue Performance Over Time</h4>
-                <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#172554]">
+                <h4 className="text-sm font-bold text-[#0F172A]">1. Revenue Performance Over Time</h4>
+                <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                   {activeClassification} · {revenueTrendData.length} PERIODS
                 </span>
               </div>
@@ -817,7 +817,7 @@ export function ExecutiveDashboardView({
                     />
                     <Legend />
                     <Line yAxisId="curr" type="monotone" dataKey="revenue" name={`Total Revenue (${currencySymbol})`} stroke="#2563EB" strokeWidth={2.5} />
-                    <Line yAxisId="pct" type="monotone" dataKey="grossMargin" name="Gross Margin (%)" stroke="#059669" strokeWidth={2} />
+                    <Line yAxisId="pct" type="monotone" dataKey="grossMargin" name="Gross Margin (%)" stroke="#10B981" strokeWidth={2} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -836,8 +836,8 @@ export function ExecutiveDashboardView({
           {revVsSpendData.length > 0 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">2. Revenue vs. Marketing &amp; Sales Expenditure</h4>
-                <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#172554]">
+                <h4 className="text-sm font-bold text-[#0F172A]">2. Revenue vs. Marketing &amp; Sales Expenditure</h4>
+                <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                   {activeClassification}
                 </span>
               </div>
@@ -850,9 +850,9 @@ export function ExecutiveDashboardView({
                     <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
                     <Tooltip formatter={(v: any) => formatCurrencyValue(Number(v), currency)} />
                     <Legend />
-                    <Bar dataKey="revenue" name="Total Revenue" fill="#172554" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="revenue" name="Total Revenue" fill="#0F172A" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="marketingSpend" name="Marketing Spend" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="salesSpend" name="Sales Spend" fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="salesSpend" name="Sales Spend" fill="#10B981" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -871,8 +871,8 @@ export function ExecutiveDashboardView({
           {opportunityPerformanceData.length > 0 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">3. Sales Opportunity &amp; Win-Rate Performance</h4>
-                <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#172554]">
+                <h4 className="text-sm font-bold text-[#0F172A]">3. Sales Opportunity &amp; Win-Rate Performance</h4>
+                <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                   {activeClassification}
                 </span>
               </div>
@@ -891,7 +891,7 @@ export function ExecutiveDashboardView({
                     />
                     <Legend />
                     <Bar yAxisId="count" dataKey="opportunities" name="Qualified Opportunities" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                    <Bar yAxisId="count" dataKey="wonDeals" name="Won Deals" fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Bar yAxisId="count" dataKey="wonDeals" name="Won Deals" fill="#10B981" radius={[4, 4, 0, 0]} />
                     <Bar yAxisId="pct" dataKey="winRate" name="Win Rate (%)" fill="#D97706" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -911,7 +911,7 @@ export function ExecutiveDashboardView({
           {pipelineEstimateData.length > 0 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">4. Pipeline Value &amp; Revenue Coverage</h4>
+                <h4 className="text-sm font-bold text-[#0F172A]">4. Pipeline Value &amp; Revenue Coverage</h4>
                 <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
                   {pipelineEstimateData.some((d) => d.isDerived) ? 'ESTIMATE — Opportunities × ACV' : activeClassification}
                 </span>
@@ -930,7 +930,7 @@ export function ExecutiveDashboardView({
                     <Tooltip formatter={(v: any) => formatCurrencyValue(Number(v), currency)} />
                     <Legend />
                     <Bar dataKey="pipeline" name="Estimated Pipeline (Opp × ACV)" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="revenue" name="Total Revenue" fill="#172554" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="revenue" name="Total Revenue" fill="#0F172A" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -949,8 +949,8 @@ export function ExecutiveDashboardView({
           {cacLtvComputed.available ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">5. CAC vs. LTV Comparison ({activePeriodLabel})</h4>
-                <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
+                <h4 className="text-sm font-bold text-[#0F172A]">5. CAC vs. LTV Comparison ({activePeriodLabel})</h4>
+                <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">
                   DERIVED · LTV:CAC {cacLtvComputed.ratio ?? 'N/A'}:1
                 </span>
               </div>
@@ -965,7 +965,7 @@ export function ExecutiveDashboardView({
                     <XAxis dataKey="metric" tick={{ fontSize: 11, fill: '#64748B' }} />
                     <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
                     <Tooltip formatter={(v: any) => formatCurrencyValue(Number(v), currency)} />
-                    <Bar dataKey="value" name={`Unit Value (${currencySymbol})`} fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="value" name={`Unit Value (${currencySymbol})`} fill="#10B981" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -984,8 +984,8 @@ export function ExecutiveDashboardView({
           {acquisitionRetentionData.length > 0 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">6. Customer Acquisition &amp; Retention</h4>
-                <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#172554]">
+                <h4 className="text-sm font-bold text-[#0F172A]">6. Customer Acquisition &amp; Retention</h4>
+                <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                   {activeClassification} / DERIVED
                 </span>
               </div>
@@ -999,7 +999,7 @@ export function ExecutiveDashboardView({
                     <Tooltip />
                     <Legend />
                     <Bar dataKey="newCustomers" name="New Customers" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="retentionPct" name="Retention (%)" fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="retentionPct" name="Retention (%)" fill="#10B981" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="churnPct" name="Monthly Churn (%)" fill="#DC2626" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -1019,8 +1019,8 @@ export function ExecutiveDashboardView({
           {efficiencyData.length > 0 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">7. Marketing &amp; Sales Efficiency</h4>
-                <span className="rounded bg-[#DBEAFE] px-2 py-0.5 text-[10px] font-semibold text-[#172554]">
+                <h4 className="text-sm font-bold text-[#0F172A]">7. Marketing &amp; Sales Efficiency</h4>
+                <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#0F172A]">
                   DERIVED EFFICIENCY
                 </span>
               </div>
@@ -1034,7 +1034,7 @@ export function ExecutiveDashboardView({
                     <Tooltip />
                     <Legend />
                     <Bar dataKey="smPctOfRevenue" name="S&M % of Revenue" fill="#D97706" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="grossMarginPct" name="Gross Margin (%)" fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="grossMarginPct" name="Gross Margin (%)" fill="#10B981" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1053,7 +1053,7 @@ export function ExecutiveDashboardView({
           {forecastSeries ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-[#172554]">8. Revenue Forecasting</h4>
+                <h4 className="text-sm font-bold text-[#0F172A]">8. Revenue Forecasting</h4>
                 <span className="rounded bg-purple-100 px-2 py-0.5 text-[10px] font-semibold text-purple-900">
                   FORECAST (LINEAR TREND)
                 </span>
@@ -1092,7 +1092,7 @@ export function ExecutiveDashboardView({
         <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-[#172554]">
+              <h3 className="text-sm font-bold text-[#0F172A]">
                 Five Velocity Metrics Summary ({latestVelocity.reportingPeriod})
               </h3>
               <p className="text-xs text-[#64748B]">
@@ -1110,15 +1110,15 @@ export function ExecutiveDashboardView({
             {velocitySummaries.map((v) => (
               <div key={v.label} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#172033]">{v.label}</span>
+                  <span className="text-xs font-semibold text-[#0F172A]">{v.label}</span>
                   {v.growth !== null &&
                     (v.growth >= 0 ? (
-                      <TrendingUp className="h-3.5 w-3.5 text-[#059669]" />
+                      <TrendingUp className="h-3.5 w-3.5 text-[#10B981]" />
                     ) : (
                       <TrendingDown className="h-3.5 w-3.5 text-[#DC2626]" />
                     ))}
                 </div>
-                <div className="mt-1.5 text-lg font-bold text-[#172554]">
+                <div className="mt-1.5 text-lg font-bold text-[#0F172A]">
                   {v.val !== null
                     ? v.unit.endsWith('/day')
                       ? `${formatCurrencyValue(v.val, currency)} / day`
@@ -1143,7 +1143,7 @@ export function ExecutiveDashboardView({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {velocityHistory.length > 0 && (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-              <h3 className="text-sm font-bold text-[#172554]">Velocity Historical Performance</h3>
+              <h3 className="text-sm font-bold text-[#0F172A]">Velocity Historical Performance</h3>
               <p className="mb-3 text-xs text-[#64748B]">Confirmed reporting periods stored in your workspace</p>
               <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -1160,8 +1160,8 @@ export function ExecutiveDashboardView({
                     <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
                     <Tooltip />
                     <Line type="monotone" dataKey="leads" name="Leads" stroke="#2563EB" strokeWidth={2} />
-                    <Line type="monotone" dataKey="mqls" name="MQLs" stroke="#059669" strokeWidth={2} />
-                    <Line type="monotone" dataKey="sqls" name="SQLs" stroke="#172554" strokeWidth={2} />
+                    <Line type="monotone" dataKey="mqls" name="MQLs" stroke="#10B981" strokeWidth={2} />
+                    <Line type="monotone" dataKey="sqls" name="SQLs" stroke="#0F172A" strokeWidth={2} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -1170,7 +1170,7 @@ export function ExecutiveDashboardView({
 
           {funnelStages.length > 0 && (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-              <h3 className="text-sm font-bold text-[#172554]">
+              <h3 className="text-sm font-bold text-[#0F172A]">
                 Revenue Funnel ({latestVelocity?.reportingPeriod || activePeriodLabel})
               </h3>
               <p className="mb-3 text-xs text-[#64748B]">
@@ -1195,17 +1195,17 @@ export function ExecutiveDashboardView({
       {/* G. Validated Business Insights */}
       {insights.length > 0 && (
         <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-2.5">
-          <h3 className="text-sm font-bold text-[#172554]">Data-Grounded Business Insights</h3>
+          <h3 className="text-sm font-bold text-[#0F172A]">Data-Grounded Business Insights</h3>
           <div className="space-y-2">
             {insights.map((ins, i) => (
               <div
                 key={i}
                 className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
                   ins.tone === 'warn'
-                    ? 'border-amber-200 bg-amber-50 text-[#172033]'
+                    ? 'border-amber-200 bg-amber-50 text-[#0F172A]'
                     : ins.tone === 'good'
-                      ? 'border-emerald-200 bg-emerald-50 text-[#172033]'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#172033]'
+                      ? 'border-emerald-200 bg-emerald-50 text-[#0F172A]'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]'
                 }`}
               >
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
@@ -1219,7 +1219,7 @@ export function ExecutiveDashboardView({
       {/* F. Recent Activity */}
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[#172554]">Recent Workspace Activity &amp; Provenance</h3>
+          <h3 className="text-sm font-bold text-[#0F172A]">Recent Workspace Activity &amp; Provenance</h3>
           <button
             onClick={() => onNavigate('tools')}
             className="text-xs font-semibold text-[#2563EB] hover:underline"
@@ -1244,10 +1244,10 @@ export function ExecutiveDashboardView({
               <tbody>
                 {manualHistory.slice(-4).reverse().map((m: any, idx: number) => (
                   <tr key={`mh-${m.reportingPeriod}-${idx}`} className="border-b border-[#E2E8F0] last:border-0">
-                    <td className="py-2 pr-4 font-semibold text-[#172033]">
+                    <td className="py-2 pr-4 font-semibold text-[#0F172A]">
                       Manual Input · {m.reportingPeriod} ({m.currency})
                     </td>
-                    <td className="py-2 pr-4 text-[#059669]">
+                    <td className="py-2 pr-4 text-[#10B981]">
                       {m.dataClassification === 'DEMO_DATA' ? 'DEMO_DATA' : m.status || 'CONFIRMED'}
                     </td>
                     <td className="py-2 text-[#64748B]">
@@ -1257,8 +1257,8 @@ export function ExecutiveDashboardView({
                 ))}
                 {(workspace?.recentExecutions || []).slice(0, 8).map((r: any, idx: number) => (
                   <tr key={r.id || idx} className="border-b border-[#E2E8F0] last:border-0">
-                    <td className="py-2 pr-4 font-semibold text-[#172033]">{r.calculator_name}</td>
-                    <td className="py-2 pr-4 text-[#059669]">
+                    <td className="py-2 pr-4 font-semibold text-[#0F172A]">{r.calculator_name}</td>
+                    <td className="py-2 pr-4 text-[#10B981]">
                       {r.calculated_results?.primaryValue || r.calculated_results?.primaryResult?.value || 'Completed'}
                     </td>
                     <td className="py-2 text-[#64748B]">

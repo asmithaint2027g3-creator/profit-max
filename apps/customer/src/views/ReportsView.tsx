@@ -130,7 +130,7 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
               onClick={exportExcel}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#059669]" /> Export Excel
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#10B981]" /> Export Excel
             </button>
             <button
               onClick={exportCsv}
@@ -157,7 +157,7 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
                 setTemplate(e.target.value);
                 setTitle(`${e.target.value} Report`);
               }}
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#14284B]"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
             >
               {REPORT_TEMPLATES.map((t) => (
                 <option key={t} value={t}>

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { getRedisClient } from '../redis.js';
 import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, sbUpsert } from '../supabase-admin.js';
 import { decryptTokenPayload, encryptTokenPayload } from './tokenCrypto.js';
+import { PersistenceStatus, toPersistenceStatus } from './persistenceStatus.js';
 
 export type FetchLike = typeof fetch;
 
@@ -340,7 +341,7 @@ export async function saveZohoConnection(
   tenantId: string,
   tokens: StoredZohoTokens,
   accountReference?: string
-): Promise<void> {
+): Promise<PersistenceStatus> {
   const encrypted = encryptTokenPayload(tokens);
   const nowIso = new Date().toISOString();
   const prev = memoryZohoIntegrations.get(tenantId);
@@ -356,8 +357,11 @@ export async function saveZohoConnection(
     encryptedTokens: encrypted,
   });
 
-  if (isSupabaseConfigured()) {
-    await sbUpsert(
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
+  }
+  try {
+    const dbRes = await sbUpsert(
       'tenant_integrations',
       {
         user_id: tenantId,
@@ -369,7 +373,10 @@ export async function saveZohoConnection(
         updated_at: nowIso,
       },
       'user_id,provider_key'
-    ).catch(() => {});
+    );
+    return toPersistenceStatus(dbRes.ok, dbRes.error || `Database upsert failed (${dbRes.status})`);
+  } catch (err) {
+    return toPersistenceStatus(false, err);
   }
 }
 
@@ -438,7 +445,7 @@ export async function markZohoReconnectRequired(tenantId: string, reason: string
 export async function disconnectZohoCrm(
   tenantId: string,
   fetchImpl: FetchLike = fetch
-): Promise<void> {
+): Promise<PersistenceStatus> {
   const current = await getZohoIntegrationState(tenantId);
   if (current.encryptedTokens) {
     try {
@@ -466,8 +473,11 @@ export async function disconnectZohoCrm(
     encryptedTokens: null,
   });
 
-  if (isSupabaseConfigured()) {
-    await sbUpsert(
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; updated memory fallback.');
+  }
+  try {
+    const dbRes = await sbUpsert(
       'tenant_integrations',
       {
         user_id: tenantId,
@@ -479,7 +489,10 @@ export async function disconnectZohoCrm(
         updated_at: new Date().toISOString(),
       },
       'user_id,provider_key'
-    ).catch(() => {});
+    );
+    return toPersistenceStatus(dbRes.ok, dbRes.error || `Database upsert failed (${dbRes.status})`);
+  } catch (err) {
+    return toPersistenceStatus(false, err);
   }
 }
 
@@ -843,7 +856,7 @@ export async function recordZohoSyncResult(params: {
   importedRecordCount: number;
   status: 'SUCCESS' | 'FAILED';
   errorMessage?: string;
-}): Promise<void> {
+}): Promise<PersistenceStatus> {
   const nowIso = new Date().toISOString();
   const prev = memoryZohoIntegrations.get(params.tenantId);
 
@@ -860,8 +873,11 @@ export async function recordZohoSyncResult(params: {
     encryptedTokens: prev?.encryptedTokens || null,
   });
 
-  if (isSupabaseConfigured()) {
-    await sbUpdate(
+  if (!isSupabaseConfigured()) {
+    return toPersistenceStatus(false, 'Supabase is not configured; stored in memory fallback.');
+  }
+  try {
+    const updRes = await sbUpdate(
       'tenant_integrations',
       `?user_id=eq.${encodeURIComponent(params.tenantId)}&provider_key=eq.zoho_crm`,
       {
@@ -875,9 +891,9 @@ export async function recordZohoSyncResult(params: {
           : { last_error: (params.errorMessage || 'Sync failed').slice(0, 500) }),
         updated_at: nowIso,
       }
-    ).catch(() => {});
+    );
 
-    await sbInsert('integration_sync_jobs', {
+    const jobRes = await sbInsert('integration_sync_jobs', {
       user_id: params.tenantId,
       provider_key: 'zoho_crm',
       status: params.status,
@@ -885,6 +901,12 @@ export async function recordZohoSyncResult(params: {
       error_message: params.errorMessage || null,
       started_at: nowIso,
       completed_at: nowIso,
-    }).catch(() => {});
+    });
+    return toPersistenceStatus(
+      updRes.ok && jobRes.ok,
+      !jobRes.ok ? jobRes.error || `Sync job insert failed (${jobRes.status})` : updRes.error || `Integration update failed (${updRes.status})`
+    );
+  } catch (err) {
+    return toPersistenceStatus(false, err);
   }
 }

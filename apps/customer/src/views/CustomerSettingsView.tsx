@@ -124,9 +124,9 @@ export function CustomerSettingsView({
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
           <div className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-[#2563EB]" />
-            <h2 className="text-base font-bold text-[#172554]">Personal &amp; Company Profile</h2>
+            <h2 className="text-base font-bold text-[#0F172A]">Personal &amp; Company Profile</h2>
           </div>
-          <span className="rounded bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-semibold text-[#172554]">
+          <span className="rounded bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
             {user.role}
           </span>
         </div>
@@ -139,7 +139,7 @@ export function CustomerSettingsView({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Registered name"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#172033]"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
             />
           </label>
           <label className="block space-y-1">
@@ -149,7 +149,7 @@ export function CustomerSettingsView({
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder="Your organization"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#172033]"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
             />
           </label>
           <label className="block space-y-1">
@@ -159,7 +159,7 @@ export function CustomerSettingsView({
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="e.g. VP Revenue Operations"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#172033]"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
             />
           </label>
           <label className="block space-y-1">
@@ -169,7 +169,7 @@ export function CustomerSettingsView({
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
               placeholder="e.g. B2B SaaS"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#172033]"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
             />
           </label>
           <label className="block space-y-1">
@@ -179,7 +179,7 @@ export function CustomerSettingsView({
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               placeholder="e.g. United States"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#172033]"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
             />
           </label>
           <div className="space-y-1">
@@ -191,7 +191,7 @@ export function CustomerSettingsView({
         </div>
 
         {profileNotice && (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-[#059669]">
+          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-[#10B981]">
             <CheckCircle2 className="h-4 w-4" /> {profileNotice}
           </div>
         )}
@@ -200,7 +200,7 @@ export function CustomerSettingsView({
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#172554] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-950"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
             <Save className="h-3.5 w-3.5" /> {savingProfile ? 'Saving Profile...' : 'Save Company Profile'}
           </button>
@@ -210,7 +210,7 @@ export function CustomerSettingsView({
       {/* Dynamic Manual Business Data Input */}
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-[#172554]">Dynamic Manual Business Input</h2>
+          <h2 className="text-base font-bold text-[#0F172A]">Dynamic Manual Business Input</h2>
           <p className="mt-1 text-xs text-[#64748B]">
             Enter only observed actuals. Unfilled fields stay empty and are never fabricated.
           </p>
@@ -244,7 +244,7 @@ export function CustomerSettingsView({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {METRIC_FIELDS.map((f) => (
             <label key={f.key} className="block space-y-1">
-              <span className="text-xs font-medium text-[#172033]">
+              <span className="text-xs font-medium text-[#0F172A]">
                 {f.label} <span className="text-[#64748B]">({f.unit})</span>
               </span>
               <input
@@ -252,14 +252,14 @@ export function CustomerSettingsView({
                 value={values[f.key] ?? ''}
                 onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
                 placeholder="Not provided"
-                className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#172033]"
+                className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A]"
               />
             </label>
           ))}
         </div>
 
         {metricsNotice && (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-[#059669]">
+          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-[#10B981]">
             <CheckCircle2 className="h-4 w-4" /> {metricsNotice}
           </div>
         )}
@@ -268,7 +268,7 @@ export function CustomerSettingsView({
           <button
             onClick={() => handleSaveMetrics('DRAFT')}
             disabled={savingMetrics}
-            className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC]"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
           >
             Save Draft
           </button>
@@ -284,8 +284,8 @@ export function CustomerSettingsView({
 
       {/* Security & Session */}
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#172554]">
-          <ShieldCheck className="h-4 w-4 text-[#059669]" /> Security &amp; Session Governance
+        <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+          <ShieldCheck className="h-4 w-4 text-[#10B981]" /> Security &amp; Session Governance
         </div>
         <p className="mt-1 text-xs text-[#64748B]">
           Authenticated via ProfitMachines Central Auth (PKCE S256), HttpOnly JWT session cookie, and double-submit

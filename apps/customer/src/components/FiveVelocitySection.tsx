@@ -213,7 +213,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
           <button
             onClick={() => setInputMode('upload')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
-              inputMode === 'upload' ? 'bg-white text-[#059669] shadow-xs' : 'text-[#64748B]'
+              inputMode === 'upload' ? 'bg-white text-[#10B981] shadow-xs' : 'text-[#64748B]'
             }`}
           >
             <FileSpreadsheet className="h-3.5 w-3.5" /> Excel / CSV Upload
@@ -265,7 +265,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
       ) : (
         <div className="space-y-4">
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-6 hover:border-[#2563EB]">
-            <FileSpreadsheet className="h-7 w-7 text-[#059669]" />
+            <FileSpreadsheet className="h-7 w-7 text-[#10B981]" />
             <span className="mt-2 text-xs font-medium text-[#0F172A]">
               Upload Excel (.xlsx, .xls) or CSV (.csv) with columns: reporting_period, previous_visitors, current_visitors,
               previous_leads, current_leads, previous_mqls, current_mqls, previous_sqls, current_sqls,
@@ -285,7 +285,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
                   <button
                     onClick={handleConfirmUpload}
                     disabled={loading}
-                    className="rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                   >
                     Confirm & Import Valid Rows
                   </button>
@@ -306,7 +306,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
                     {preview.rows.map((r: any) => (
                       <tr key={r.rowIndex} className="border-b border-[#E2E8F0] last:border-0">
                         <td className="py-1.5 pr-3 font-medium">{r.reportingPeriod}</td>
-                        <td className={`py-1.5 pr-3 font-semibold ${r.valid ? 'text-[#059669]' : 'text-rose-600'}`}>
+                        <td className={`py-1.5 pr-3 font-semibold ${r.valid ? 'text-[#10B981]' : 'text-rose-600'}`}>
                           {r.valid ? 'VALID' : 'INVALID'}
                         </td>
                         <td className="py-1.5 pr-3">
@@ -334,7 +334,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-[#059669]">
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-[#10B981]">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
         </div>
       )}
@@ -353,7 +353,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-xs font-semibold text-[#0F172A]">{card.label}</span>
                     {card.trend === 'UP' ? (
-                      <TrendingUp className="h-4 w-4 text-[#059669]" />
+                      <TrendingUp className="h-4 w-4 text-[#10B981]" />
                     ) : card.trend === 'DOWN' ? (
                       <TrendingDown className="h-4 w-4 text-rose-600" />
                     ) : (
@@ -367,7 +367,7 @@ export function FiveVelocitySection({ onUpdated }: { onUpdated?: () => void }) {
                   <div
                     className={`mt-1 text-xs font-semibold ${
                       card.trend === 'UP'
-                        ? 'text-[#059669]'
+                        ? 'text-[#10B981]'
                         : card.trend === 'DOWN'
                           ? 'text-rose-600'
                           : 'text-[#64748B]'

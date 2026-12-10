@@ -101,7 +101,7 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
           </div>
         )}
         {notice && (
-          <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-[#059669]">
+          <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-[#10B981]">
             <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
           </div>
         )}
@@ -120,7 +120,7 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
               <button
                 onClick={handleConfirmExtraction}
                 disabled={confirming}
-                className="rounded-lg bg-[#059669] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
               >
                 {confirming ? 'Confirming...' : 'Confirm & Sync to Workspace'}
               </button>

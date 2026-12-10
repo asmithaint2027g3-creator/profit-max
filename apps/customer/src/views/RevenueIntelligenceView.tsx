@@ -94,7 +94,7 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#14284B]">Connected Revenue Lifecycle Intelligence</h2>
+              <h2 className="text-base font-bold text-[#0F172A]">Connected Revenue Lifecycle Intelligence</h2>
               <p className="text-xs text-[#64748B]">
                 Period: {revSummary.reportingPeriod} · Currency: {revSummary.currency} · Backed strictly by verified data
               </p>
@@ -107,11 +107,11 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {(revSummary.lifecycleCoverage || []).map((st: any) => (
               <div key={st.stage} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <div className="text-[11px] font-semibold text-[#14284B]">{st.stage}</div>
+                <div className="text-[11px] font-semibold text-[#0F172A]">{st.stage}</div>
                 <span
                   className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                     st.status === 'AVAILABLE'
-                      ? 'bg-emerald-50 text-[#059669]'
+                      ? 'bg-emerald-50 text-[#10B981]'
                       : st.status === 'PARTIAL'
                         ? 'bg-amber-50 text-amber-700'
                         : 'bg-slate-100 text-[#64748B]'

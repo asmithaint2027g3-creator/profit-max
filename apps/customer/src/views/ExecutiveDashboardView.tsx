@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -70,14 +72,32 @@ function growthPct(prev: number | null | undefined, curr: number | null | undefi
 
 function MiniSparkline({ data, color = '#2563EB' }: { data: Array<{ v: number }>; color?: string }) {
   if (data.length < 2) {
-    return <div className="mt-2 h-7 flex items-center text-[10px] text-[#94A3B8]">Single-period snapshot</div>;
+    return <div className="mt-2 h-8 flex items-center text-[10px] text-[#94A3B8]">Single-period snapshot</div>;
   }
+  const gradId = `spark-${color.replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <div className="mt-2 h-7 w-full">
+    <div className="mt-2 h-8 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data}>
-          <Line type="monotone" dataKey="v" stroke={color} strokeWidth={1.75} dot={false} isAnimationActive={false} />
-        </LineChart>
+        <AreaChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 2 }}>
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <Area
+            type="monotone"
+            dataKey="v"
+            stroke={color}
+            strokeWidth={2}
+            fill={`url(#${gradId})`}
+            dot={(props: any) => {
+              if (props.index !== data.length - 1) return <g key={props.index} />;
+              return <circle key={props.index} cx={props.cx} cy={props.cy} r={3} fill={color} stroke="#FFFFFF" strokeWidth={1.5} />;
+            }}
+            isAnimationActive={false}
+          />
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );
@@ -505,48 +525,61 @@ export function ExecutiveDashboardView({
 
   return (
     <div className="space-y-5">
-      {/* 1. Executive Dashboard Title Header */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-xs">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-bold tracking-tight text-[#020617]">Executive Dashboard</h2>
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">
-              <Building2 className="h-3 w-3" /> {companyDisplay}
-            </span>
-            {activeRecord?.dataClassification === 'DEMO_DATA' && (
-              <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                DEMO DATASET
+      {/* 1. Executive Overview Hero Header */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white px-6 py-5 shadow-xs">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-80"
+          style={{
+            background:
+              'radial-gradient(ellipse at 85% 20%, rgba(37, 99, 235, 0.14) 0%, rgba(16, 185, 129, 0.12) 48%, rgba(255, 255, 255, 0) 75%)',
+          }}
+        />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="border-l-2 border-[#2563EB] pl-3.5">
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
+              WELCOME TO PROFITMACHINES
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2.5">
+              <h2 className="text-2xl font-bold tracking-tight text-[#020617]">Executive Overview</h2>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
+                <Building2 className="h-3 w-3" /> {companyDisplay}
               </span>
-            )}
+              {activeRecord?.dataClassification === 'DEMO_DATA' && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
+                  DEMO DATASET
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[#64748B]">Turn insights into measurable revenue growth.</p>
           </div>
-          <p className="mt-0.5 text-xs text-[#64748B]">AI-Native Revenue Transformation Platform</p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            aria-label="Overview currency"
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#0F172A]"
-          >
-            {SUPPORTED_CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              aria-label="Overview currency"
+              className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-semibold text-[#0F172A]"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#2563EB]" /> Refresh
-            </button>
-          )}
-          <span className="text-[11px] text-[#64748B]">
-            Last Updated: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'No data yet'}
-          </span>
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+              >
+                <RefreshCw className="h-3.5 w-3.5 text-[#2563EB]" /> Refresh
+              </button>
+            )}
+            <span className="text-[11px] text-[#64748B]">
+              Last Updated: {lastRefresh ? new Date(lastRefresh).toLocaleString() : 'No data yet'}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -618,53 +651,59 @@ export function ExecutiveDashboardView({
         )}
       </section>
 
-      {/* 3. Six Executive KPI Cards (One Horizontal Row on Desktop) */}
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {sixKpiCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <button
-              key={card.id}
-              type="button"
-              onClick={() =>
-                setDrilldownKpi({
-                  label: card.title,
-                  value: card.value,
-                  formula: card.formula,
-                  source: activeRecord?.source || 'Workspace',
-                  period: activePeriodLabel,
-                  classification: `${card.nature} · ${activeClassification}`,
-                })
-              }
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 text-left shadow-xs transition hover:border-[#2563EB]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-1">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
-                    <Icon className="h-3.5 w-3.5" />
-                  </div>
-                  <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[9px] font-semibold text-[#64748B]">
-                    {card.nature}
-                  </span>
-                </div>
-                <div className="mt-2 text-xs font-medium text-[#64748B]">{card.title}</div>
-                <div className={`mt-1 text-lg font-bold ${card.value === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'}`}>
-                  {card.value}
-                </div>
-                <div className="mt-1 flex items-center gap-1 text-[11px]">
-                  {card.delta !== null ? (
-                    <span className={card.delta >= 0 ? 'font-semibold text-[#10B981]' : 'font-semibold text-[#DC2626]'}>
-                      {card.delta >= 0 ? '+' : ''}
-                      {card.delta}%
+      {/* 3. Four Primary Executive KPI Cards (One Horizontal Row on Desktop) */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {sixKpiCards
+          .filter((c) => ['rev', 'pipe', 'cov', 'conv'].includes(c.id))
+          .map((card) => {
+            const Icon = card.icon;
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() =>
+                  setDrilldownKpi({
+                    label: card.title,
+                    value: card.value,
+                    formula: card.formula,
+                    source: activeRecord?.source || 'Workspace',
+                    period: activePeriodLabel,
+                    classification: `${card.nature} · ${activeClassification}`,
+                  })
+                }
+                className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-xs transition hover:border-[#2563EB]"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-medium text-[#64748B]">{card.title}</div>
+                        <div className={`text-xl font-bold tracking-tight ${card.value === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'}`}>
+                          {card.value}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[9px] font-semibold text-[#64748B]">
+                      {card.nature}
                     </span>
-                  ) : null}
-                  <span className="truncate text-[#64748B]">{card.subtitle}</span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-1.5 text-[11px] pl-11">
+                    {card.delta !== null ? (
+                      <span className={card.delta >= 0 ? 'font-semibold text-[#10B981]' : 'font-semibold text-[#DC2626]'}>
+                        {card.delta >= 0 ? '↗ +' : '↘ '}
+                        {card.delta}%
+                      </span>
+                    ) : null}
+                    <span className="truncate text-[#64748B]">{card.subtitle}</span>
+                  </div>
                 </div>
-              </div>
-              <MiniSparkline data={card.spark} color={card.color} />
-            </button>
-          );
-        })}
+                <MiniSparkline data={card.spark} color={card.color} />
+              </button>
+            );
+          })}
       </section>
 
       {drilldownKpi && (
@@ -730,18 +769,18 @@ export function ExecutiveDashboardView({
 
         {/* Chart B: Pipeline Distribution (Donut) */}
         {pipelineDistributionData.length > 0 ? (
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
               <h4 className="text-sm font-bold text-[#0F172A]">Pipeline Distribution</h4>
-              <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">CRM STAGES</span>
+              <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-semibold text-[#2563EB]">CRM STAGES</span>
             </div>
             <p className="mb-3 text-xs text-[#64748B]">
               Total: {pipelineVal !== null ? formatCurrencyValue(pipelineVal, currency) : 'N/A'}
             </p>
-            <div className="h-56 w-full">
+            <div className="relative h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={pipelineDistributionData} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} paddingAngle={2}>
+                  <Pie data={pipelineDistributionData} dataKey="value" nameKey="name" innerRadius={52} outerRadius={80} paddingAngle={2}>
                     {pipelineDistributionData.map((_, i) => (
                       <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                     ))}
@@ -750,6 +789,14 @@ export function ExecutiveDashboardView({
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                 </PieChart>
               </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-6 text-center">
+                <span className="text-base font-bold text-[#020617]">
+                  {pipelineCoverage !== null ? `${pipelineCoverage}x` : formatCurrencyValue(pipelineVal || 0, currency)}
+                </span>
+                <span className="text-[10px] font-medium text-[#64748B]">
+                  {pipelineCoverage !== null ? 'Coverage' : 'Pipeline'}
+                </span>
+              </div>
             </div>
           </div>
         ) : (
@@ -763,10 +810,10 @@ export function ExecutiveDashboardView({
         )}
 
         {/* Chart C: Sales Conversion Funnel */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-sm font-bold text-[#0F172A]">Sales Conversion Funnel</h4>
-            <span className="rounded bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">ACTUAL COUNTS</span>
+            <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[10px] font-semibold text-[#64748B]">ACTUAL COUNTS</span>
           </div>
           <p className="mb-3 text-xs text-[#64748B]">Leads → Qualified → Opportunities → Proposal → Won</p>
           <div className="space-y-2.5">
@@ -776,26 +823,31 @@ export function ExecutiveDashboardView({
                 row.count !== null && prevCount !== null && prevCount > 0
                   ? `${((row.count / prevCount) * 100).toFixed(1)}% conv`
                   : null;
+              const funnelPalette = ['#2563EB', '#38BDF8', '#2DD4BF', '#6EE7B7', '#10B981'];
               const maxVal = Math.max(1, ...salesFunnelRows.map((r) => r.count || 0));
-              const widthPct = row.count !== null ? Math.max(12, Math.round((row.count / maxVal) * 100)) : 0;
+              const stepFallbackPct = Math.max(36, 100 - idx * 14);
+              const widthPct = row.count !== null ? Math.max(28, Math.round((row.count / maxVal) * 100)) : stepFallbackPct;
               return (
-                <div key={row.stage} className="space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#0F172A]">{row.stage}</span>
-                    <span className="text-[#64748B]">
-                      {row.count !== null ? (
-                        <>
-                          <strong className="text-[#020617]">{row.count.toLocaleString()}</strong>
-                          {conv ? ` (${conv})` : ''}
-                        </>
-                      ) : (
-                        <span className="text-[#94A3B8]">Data not available</span>
-                      )}
-                    </span>
+                <div key={row.stage} className="grid grid-cols-12 items-center gap-2 text-xs">
+                  <div className="col-span-5 flex justify-center">
+                    <div
+                      className="h-5 rounded-sm transition-all"
+                      style={{
+                        width: `${widthPct}%`,
+                        backgroundColor: row.count !== null ? funnelPalette[idx % funnelPalette.length] : '#E2E8F0',
+                        clipPath: 'polygon(0 0, 100% 0, 92% 100%, 8% 100%)',
+                      }}
+                    />
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-                    {row.count !== null && (
-                      <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${widthPct}%` }} />
+                  <div className="col-span-4 font-semibold text-[#0F172A] truncate">{row.stage}</div>
+                  <div className="col-span-3 text-right text-[#64748B]">
+                    {row.count !== null ? (
+                      <>
+                        <strong className="text-[#020617]">{row.count.toLocaleString()}</strong>
+                        {conv ? <span className="block text-[10px]">{conv}</span> : null}
+                      </>
+                    ) : (
+                      <span className="text-[10px] text-[#94A3B8]">Data not available</span>
                     )}
                   </div>
                 </div>
@@ -907,7 +959,58 @@ export function ExecutiveDashboardView({
         prevPeriodLabel={previousPeriodRecord?.reportingPeriod || null}
       />
 
-      {/* 7. Customer & Revenue Performance (Expenditure + CAC/LTV) & Role View */}
+      {/* 7. Customer & Revenue Performance (Retention + Forecast + Expenditure + CAC/LTV) */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {sixKpiCards
+          .filter((c) => ['ret', 'fcst'].includes(c.id))
+          .map((card) => {
+            const Icon = card.icon;
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() =>
+                  setDrilldownKpi({
+                    label: card.title,
+                    value: card.value,
+                    formula: card.formula,
+                    source: activeRecord?.source || 'Workspace',
+                    period: activePeriodLabel,
+                    classification: `${card.nature} · ${activeClassification}`,
+                  })
+                }
+                className="flex items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-xs transition hover:border-[#2563EB]"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-medium text-[#64748B]">{card.title}</div>
+                      <div className={`text-lg font-bold ${card.value === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'}`}>
+                        {card.value}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 text-[11px] pl-10">
+                    {card.delta !== null ? (
+                      <span className={card.delta >= 0 ? 'font-semibold text-[#10B981]' : 'font-semibold text-[#DC2626]'}>
+                        {card.delta >= 0 ? '↗ +' : '↘ '}
+                        {card.delta}%
+                      </span>
+                    ) : null}
+                    <span className="truncate text-[#64748B]">{card.subtitle}</span>
+                  </div>
+                </div>
+                <div className="w-28 shrink-0">
+                  <MiniSparkline data={card.spark} color={card.color} />
+                </div>
+              </button>
+            );
+          })}
+      </section>
+
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {revVsSpendData.length > 0 ? (
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
@@ -1037,23 +1140,34 @@ export function ExecutiveDashboardView({
       )}
 
       {/* 8. Full-Width Key Insight Banner at Bottom */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-4 shadow-xs">
+      <section
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFDBFE] px-6 py-4 shadow-xs"
+        style={{
+          background:
+            'linear-gradient(90deg, #EFF6FF 0%, #E0F2FE 55%, #D1FAE5 100%)',
+        }}
+      >
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#2563EB] shadow-xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#2563EB] shadow-xs">
             <Lightbulb className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Key Insight</div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">Key Insight</div>
             <p className="mt-0.5 text-sm font-medium text-[#0F172A]">{keyInsightText}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('reports')}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-        >
-          View Detailed Report <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="rounded-full border border-[#CBD5E1] bg-white/80 px-3 py-1 text-[11px] font-medium text-[#0F172A]">
+            www.profitmachines.work
+          </span>
+          <button
+            type="button"
+            onClick={() => onNavigate('reports')}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            View Detailed Report <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </section>
     </div>
   );

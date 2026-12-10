@@ -345,20 +345,37 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="border-t border-[#E2E8F0] p-3">
+        <div className="border-t border-[#E2E8F0] p-3 space-y-3">
           {!sidebarCollapsed && (
-            <>
+            <div className="rounded-xl border border-[#DBEAFE] bg-gradient-to-br from-[#F0F7FF] to-[#ECFDF5] p-3.5 text-center">
+              <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#10B981] shadow-xs">
+                <Activity className="h-4 w-4" />
+              </div>
+              <div className="text-xs font-bold leading-snug text-[#0F172A]">
+                Drive Growth with AI-Powered Insights
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('advisor')}
+                className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-white px-3 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#EFF6FF]"
+              >
+                Explore More →
+              </button>
+            </div>
+          )}
+          {!sidebarCollapsed && (
+            <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
                 <Building2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
                 <span className="truncate">{displayCompany}</span>
               </div>
               <div className="mt-0.5 truncate text-[11px] text-[#64748B]">{session.user.email}</div>
-            </>
+            </div>
           )}
           <button
             onClick={() => logoutCustomer()}
             title="Sign Out"
-            className={`${sidebarCollapsed ? 'mx-auto flex justify-center' : 'mt-2.5 inline-flex'} items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#DC2626]`}
+            className={`${sidebarCollapsed ? 'mx-auto flex justify-center' : 'inline-flex'} items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#DC2626]`}
           >
             <LogOut className="h-3.5 w-3.5" />
             {!sidebarCollapsed && <span>Sign Out</span>}
@@ -396,7 +413,7 @@ export default function App() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search across ProfitMachines..."
-                className="w-56 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-3 pl-8 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+                className="w-64 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-4 pl-8 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
               />
               {searchHits.length > 0 && (
                 <div className="absolute right-0 z-40 mt-1 w-72 rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-lg">
@@ -489,7 +506,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#0F172A]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1 pr-3 pl-1.5 text-xs font-medium text-[#0F172A]"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-bold text-white">
                   {displayName.slice(0, 2).toUpperCase()}

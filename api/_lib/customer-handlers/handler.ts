@@ -6,8 +6,34 @@ import { getUserEntitlements } from '../app-entitlements.js';
 import { executeCalculation } from '../calculation-engine/index.js';
 import type { EngineKind, InputSourceType } from '../calculation-engine/types.js';
 import { validateCsrf } from '../cookies.js';
-import { runGroundedBusinessAdvisor } from './advisor.js';
+import { listAdvisorHistory, runGroundedBusinessAdvisor } from './advisor.js';
+import {
+  buildDataQualitySummary,
+  CANONICAL_METRIC_DEFINITIONS,
+  mergeCanonicalMetrics,
+  normalizeMetricRecord,
+} from './canonicalMetrics.js';
+import {
+  consumeCrmOAuthState,
+  createCrmOAuthState,
+  CrmProviderKey,
+  disconnectCrmProvider,
+  exchangeCrmAuthCode,
+  fetchCrmRecordsReadOnly,
+  getCrmIntegrationState,
+  importCrmProviderRecords,
+  saveCrmConnection,
+} from './crmConnectors.js';
 import { extractMetricsFromDocumentBuffer } from './documentParser.js';
+import {
+  buildModelPrefillContext,
+  computeKpiLibrary,
+  listModelExecutionHistory,
+  MODEL_GOVERNANCE_CATALOG,
+  saveModelExecutionHistory,
+} from './kpiIntelligenceLibrary.js';
+import { buildRevenueIntelligenceSummary } from './revenueIntelligenceEngine.js';
+import { buildRoleDashboardPayload } from './roleDashboards.js';
 import { parseVelocitySpreadsheet } from './velocityParser.js';
 import {
   buildProviderAuthorizeUrl,
@@ -20,14 +46,48 @@ import {
   createGoogleSheetsOAuthState,
   disconnectGoogleSheets,
   exchangeGoogleAuthCode,
-  extractMetricsFromSheetPreview,
+  EXTRA_SHEET_DESTINATION_FIELDS,
   getGoogleSheetsIntegrationState,
+  getGoogleSheetsSyncJobById,
   getGoogleSpreadsheetMetadata,
+  listGoogleSheetsSyncHistory,
   listGoogleSpreadsheets,
   previewGoogleSheetRange,
-  recordGoogleSheetsSyncResult,
+  recordGoogleSheetsSyncJob,
   saveGoogleSheetsConnection,
+  suggestSheetColumnMappings,
+  validateAndPrepareSheetImport,
 } from './googleSheetsOAuth.js';
+import {
+  getStandardModelSummary,
+  listStandardEntities,
+  mapSheetPreviewRowsToStandardEntities,
+  mapZohoRecordsToStandardEntities,
+  STANDARD_ENTITY_TYPES,
+  StandardEntityType,
+  upsertStandardEntities,
+} from './standardBusinessModel.js';
+import {
+  buildToolPrefillContext,
+  generateToolRecommendations,
+  listToolExecutionHistory,
+  saveToolExecutionHistory,
+} from './toolDataConnector.js';
+import {
+  consumeZohoOAuthState,
+  createZohoOAuthState,
+  deduplicateAndValidateCrmRecords,
+  disconnectZohoCrm,
+  discoverZohoModuleFields,
+  discoverZohoModules,
+  exchangeZohoAuthCode,
+  fetchZohoModuleRecords,
+  getZohoIntegrationState,
+  mapZohoRecordToCommonModel,
+  recordZohoSyncResult,
+  saveZohoConnection,
+  summarizeImportedCrmMetrics,
+} from './zohoCrmOAuth.js';
 import { checkRateLimit } from '../rate-limiter.js';
 import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
 
@@ -46,8 +106,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const auth = await authenticateRequest(req);
   if ('error' in auth) {
-    if (route === 'google-sheets-callback' && req.method === 'GET') {
-      const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=google_sheets&reason=session_expired`;
+    const callbackProviders: Record<string, string> = {
+      'google-sheets-callback': 'google_sheets',
+      'zoho-crm-callback': 'zoho_crm',
+      'salesforce-callback': 'salesforce',
+      'pipedrive-callback': 'pipedrive',
+    };
+    const callbackProvider = callbackProviders[route];
+    if (callbackProvider && req.method === 'GET') {
+      const errorDescription = encodeURIComponent(
+        'Your ProfitMachines session expired during authorization. Please sign in and retry connecting the integration.'
+      );
+      const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=${callbackProvider}&reason=session_expired&error_description=${errorDescription}`;
       return res.redirect(302, target);
     }
     return res.status(auth.status).json({ error: auth.error, code: auth.code });
@@ -57,6 +127,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!entitlements.toolsAccess && !entitlements.analyticsAccess && !entitlements.adminAccess) {
     if (route === 'google-sheets-callback' && req.method === 'GET') {
       const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=google_sheets&reason=entitlement_denied`;
+      return res.redirect(302, target);
+    }
+    if (route === 'zoho-crm-callback' && req.method === 'GET') {
+      const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=zoho_crm&reason=entitlement_denied`;
       return res.redirect(302, target);
     }
     return res.status(403).json({
@@ -173,7 +247,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         input_parameters: execution.inputData,
         calculated_results: execution.calculationResult,
       }).catch(() => {});
+    }
 
+    let recommendations: string[] = [];
+    let historyRecord: any = null;
+    if (execution.engineKind === 'tool') {
+      const manualRec = memoryManualInputs.get(tenantId) || null;
+      const prefillCtx = await buildToolPrefillContext({
+        tenantId,
+        toolId: execution.toolOrModelId,
+        manualRecord: manualRec,
+      });
+      recommendations = generateToolRecommendations(execution, prefillCtx);
+      historyRecord = await saveToolExecutionHistory(execution, recommendations);
+    } else if (execution.engineKind === 'model') {
+      await saveModelExecutionHistory(execution);
+    } else if (isSupabaseConfigured()) {
       sbInsert('calculation_executions', {
         execution_id: execution.executionId,
         user_id: tenantId,
@@ -189,7 +278,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }).catch(() => {});
     }
 
-    return res.status(200).json({ success: true, execution });
+    return res.status(200).json({ success: true, execution, recommendations, historyRecord });
+  }
+
+  if (route === 'tool-prefill' && req.method === 'GET') {
+    const toolId = typeof req.query.toolId === 'string' ? req.query.toolId.trim() : '';
+    if (!toolId) {
+      return res.status(400).json({ error: 'toolId query parameter is required.' });
+    }
+    let manualRec = memoryManualInputs.get(tenantId) || null;
+    if (!manualRec && isSupabaseConfigured()) {
+      const mRes = await sbSelect<any[]>(
+        'manual_input_records',
+        `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=1`
+      );
+      if (mRes.ok && Array.isArray(mRes.data) && mRes.data[0]) {
+        manualRec = {
+          reportingPeriod: mRes.data[0].reporting_period,
+          currency: mRes.data[0].currency,
+          metrics: mRes.data[0].metrics_jsonb || {},
+          updatedAt: mRes.data[0].updated_at,
+          status: mRes.data[0].status,
+        };
+      }
+    }
+    const [prefill, history] = await Promise.all([
+      buildToolPrefillContext({ tenantId, toolId, manualRecord: manualRec }),
+      listToolExecutionHistory(tenantId, toolId, 10),
+    ]);
+    return res.status(200).json({ success: true, prefill, history });
+  }
+
+  if (route === 'tool-history' && req.method === 'GET') {
+    const toolId = typeof req.query.toolId === 'string' ? req.query.toolId.trim() : undefined;
+    const history = await listToolExecutionHistory(tenantId, toolId || undefined, 25);
+    return res.status(200).json({ success: true, history });
   }
 
   if (route === 'workspace-state' && req.method === 'GET') {
@@ -220,11 +343,39 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
-    const googleState = await getGoogleSheetsIntegrationState(tenantId);
+    const [googleState, zohoState, salesforceState, pipedriveState, standardModelSummary] = await Promise.all([
+      getGoogleSheetsIntegrationState(tenantId),
+      getZohoIntegrationState(tenantId),
+      getCrmIntegrationState(tenantId, 'salesforce'),
+      getCrmIntegrationState(tenantId, 'pipedrive'),
+      getStandardModelSummary(tenantId),
+    ]);
+
+    const normalizedManual = manualRecord
+      ? {
+          ...manualRecord,
+          metrics: normalizeMetricRecord(manualRecord.metrics || {}).metrics,
+        }
+      : null;
+
+    const connectedSources: string[] = [];
+    if (normalizedManual && Object.keys(normalizedManual.metrics).length > 0) {
+      connectedSources.push('Manual / Confirmed Inputs');
+    }
+    if (googleState.connectionStatus === 'CONNECTED') connectedSources.push('Google Sheets');
+    if (zohoState.connectionStatus === 'CONNECTED') connectedSources.push('Zoho CRM');
+
+    const dataQuality = buildDataQualitySummary({
+      metrics: normalizedManual?.metrics || {},
+      updatedAt: normalizedManual?.updatedAt || null,
+      connectedSources,
+    });
 
     return res.status(200).json({
       tenantId,
-      manualInput: manualRecord,
+      manualInput: normalizedManual,
+      dataQuality,
+      standardModelSummary,
       recentExecutions: runs,
       documentExtractions: extractions,
       reports,
@@ -234,7 +385,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           const status = !cred.credentialsConfigured
             ? 'AWAITING_OAUTH_CREDENTIALS'
             : googleState.connectionStatus;
+          if (p.key === 'salesforce' || p.key === 'pipedrive') {
+          const st = p.key === 'salesforce' ? salesforceState : pipedriveState;
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : st.connectionStatus;
           return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: st.accountReference,
+            lastSuccessfulSyncAt: st.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: st.lastSyncAttemptAt,
+            importedRecordCount: st.importedRecordCount,
+            lastError: st.lastError,
+          };
+        }
+        return {
             ...p,
             credentialsConfigured: cred.credentialsConfigured,
             missingEnvVars: cred.missingEnvVars,
@@ -244,6 +412,56 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             lastSyncAttemptAt: googleState.lastSyncAttemptAt,
             importedRecordCount: googleState.importedRecordCount,
             lastError: googleState.lastError,
+          };
+        }
+        if (p.key === 'zoho_crm') {
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : zohoState.connectionStatus;
+          if (p.key === 'salesforce' || p.key === 'pipedrive') {
+          const st = p.key === 'salesforce' ? salesforceState : pipedriveState;
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : st.connectionStatus;
+          return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: st.accountReference,
+            lastSuccessfulSyncAt: st.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: st.lastSyncAttemptAt,
+            importedRecordCount: st.importedRecordCount,
+            lastError: st.lastError,
+          };
+        }
+        return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: zohoState.accountReference,
+            lastSuccessfulSyncAt: zohoState.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: zohoState.lastSyncAttemptAt,
+            importedRecordCount: zohoState.importedRecordCount,
+            lastError: zohoState.lastError,
+          };
+        }
+        if (p.key === 'salesforce' || p.key === 'pipedrive') {
+          const st = p.key === 'salesforce' ? salesforceState : pipedriveState;
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : st.connectionStatus;
+          return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: st.accountReference,
+            lastSuccessfulSyncAt: st.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: st.lastSyncAttemptAt,
+            importedRecordCount: st.importedRecordCount,
+            lastError: st.lastError,
           };
         }
         return {
@@ -260,20 +478,106 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
+  if (route === 'canonical-metrics' && req.method === 'GET') {
+    return res.status(200).json({
+      success: true,
+      metrics: CANONICAL_METRIC_DEFINITIONS,
+    });
+  }
+
+  if (route === 'kpi-library' && req.method === 'GET') {
+    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const lib = computeKpiLibrary({
+      metrics: manualRec?.metrics || {},
+      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
+      currency: manualRec?.currency || 'USD',
+      dataSource: manualRec ? 'Workspace / Connected' : 'No data yet',
+    });
+    return res.status(200).json({ success: true, ...lib });
+  }
+
+  if (route === 'model-prefill' && req.method === 'GET') {
+    const modelNumber = typeof req.query.modelNumber === 'string' ? req.query.modelNumber : '01';
+    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const [prefill, history] = await Promise.all([
+      buildModelPrefillContext({ tenantId, modelNumber, manualMetrics: manualRec?.metrics }),
+      listModelExecutionHistory(tenantId, modelNumber),
+    ]);
+    return res.status(200).json({ success: true, prefill, history, catalog: MODEL_GOVERNANCE_CATALOG });
+  }
+
+  if (route === 'revenue-intelligence-summary' && req.method === 'GET') {
+    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const summary = await buildRevenueIntelligenceSummary({
+      tenantId,
+      manualMetrics: manualRec?.metrics || {},
+      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
+      currency: manualRec?.currency || 'USD',
+      velocityHistory: memoryVelocityHistory.get(tenantId) || [],
+    });
+    return res.status(200).json({ success: true, summary });
+  }
+
+  if (route === 'role-dashboard' && req.method === 'GET') {
+    const requestedRole = typeof req.query.roleKey === 'string' ? req.query.roleKey : undefined;
+    const manualRec = memoryManualInputs.get(tenantId) || null;
+    const payload = await buildRoleDashboardPayload({
+      tenantId,
+      platformRole: auth.context.role,
+      requestedRole,
+      manualMetrics: manualRec?.metrics || {},
+      reportingPeriod: manualRec?.reportingPeriod || 'Current Period',
+      currency: manualRec?.currency || 'USD',
+      updatedAt: manualRec?.updatedAt || null,
+    });
+    if (!payload.authorized) {
+      return res.status(403).json({ error: payload.error, allowedRoles: payload.allowedRoles, code: 'ROLE_FORBIDDEN' });
+    }
+    return res.status(200).json({ success: true, dashboard: payload });
+  }
+
+  if (route === 'standard-model-summary' && req.method === 'GET') {
+    const summary = await getStandardModelSummary(tenantId);
+    return res.status(200).json({ success: true, summary, entityTypes: STANDARD_ENTITY_TYPES });
+  }
+
+  if (route === 'standard-entities' && req.method === 'GET') {
+    const rawType = typeof req.query.entityType === 'string' ? req.query.entityType.trim() : '';
+    const entityType = rawType ? (rawType as StandardEntityType) : undefined;
+    if (entityType && !STANDARD_ENTITY_TYPES.includes(entityType)) {
+      return res.status(400).json({ error: `Unsupported entityType: ${rawType}` });
+    }
+    const entities = await listStandardEntities(tenantId, entityType);
+    return res.status(200).json({ success: true, entities });
+  }
+
+  if (route === 'standard-entities' && req.method === 'POST') {
+    const { entities } = req.body || {};
+    if (!Array.isArray(entities) || entities.length === 0) {
+      return res.status(400).json({ error: 'entities array is required.' });
+    }
+    const result = await upsertStandardEntities(tenantId, entities);
+    return res.status(200).json({
+      success: true,
+      upsertedCount: result.upsertedCount,
+      duplicateInBatchCount: result.duplicateInBatchCount,
+      invalidCount: result.invalidCount,
+    });
+  }
+
   if (route === 'manual-inputs' && req.method === 'POST') {
     const { reportingPeriod, currency, metrics, status } = req.body || {};
     if (!reportingPeriod || !metrics || typeof metrics !== 'object') {
       return res.status(400).json({ error: 'reportingPeriod and metrics object are required.' });
     }
-    const cleanMetrics: Record<string, number> = {};
-    for (const [k, v] of Object.entries(metrics)) {
-      if (v === '' || v === null || v === undefined) continue;
-      const numVal = Number(v);
-      if (!Number.isFinite(numVal)) {
-        return res.status(400).json({ error: `Metric "${k}" must be a valid finite number.` });
-      }
-      cleanMetrics[k] = numVal;
+    const normalized = normalizeMetricRecord(metrics as Record<string, unknown>);
+    if (normalized.invalidFields.length > 0) {
+      return res.status(400).json({
+        error: normalized.invalidFields[0].reason,
+        invalidFields: normalized.invalidFields,
+      });
     }
+    const cleanMetrics = normalized.metrics;
 
     const record = {
       reportingPeriod: String(reportingPeriod),
@@ -352,9 +656,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       target.confirmed_at = new Date().toISOString();
     }
 
-    // Merge confirmed document metrics into manualInput store so dashboard can consume them with provenance
+    // Merge confirmed document metrics into manualInput store using canonical keys
     const currentManual = memoryManualInputs.get(tenantId);
-    const merged = { ...(currentManual?.metrics || {}), ...confirmedMetrics };
+    const mergedRes = mergeCanonicalMetrics(currentManual?.metrics, confirmedMetrics as Record<string, unknown>);
+    const merged = mergedRes.metrics;
     memoryManualInputs.set(tenantId, {
       reportingPeriod: currentManual?.reportingPeriod || 'Current Period',
       currency: currentManual?.currency || 'USD',
@@ -468,11 +773,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error, code: result.code });
     }
-    return res.status(200).json({ success: true, ...result });
+    const suggestedMappings = suggestSheetColumnMappings(result.headers, result.rows);
+    const destinationFields = [
+      ...CANONICAL_METRIC_DEFINITIONS.map((d) => ({
+        key: d.canonicalKey,
+        label: `${d.label} (${d.unit})`,
+        group: 'Canonical Metric',
+      })),
+      ...EXTRA_SHEET_DESTINATION_FIELDS.map((f) => ({
+        key: f.key,
+        label: f.label,
+        group: 'Business Metadata',
+      })),
+    ];
+    return res.status(200).json({
+      success: true,
+      ...result,
+      suggestedMappings,
+      destinationFields,
+    });
   }
 
-  if (route === 'google-sheets-import' && req.method === 'POST') {
-    const { spreadsheetId, sheetTitle, range, reportingPeriod, currency, customMappings } = req.body || {};
+  if (route === 'google-sheets-preview-import' && req.method === 'POST') {
+    const { spreadsheetId, sheetTitle, range, columnMappings, reportingPeriod, currency } = req.body || {};
     if (!spreadsheetId || typeof spreadsheetId !== 'string') {
       return res.status(400).json({ error: 'spreadsheetId is required.' });
     }
@@ -484,33 +807,120 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       maxRows: 100,
     });
     if (!preview.ok) {
-      await recordGoogleSheetsSyncResult({
+      return res.status(preview.status).json({ error: preview.error, code: preview.code });
+    }
+    const validation = validateAndPrepareSheetImport({
+      headers: preview.headers,
+      rows: preview.rows,
+      columnMappings: columnMappings && typeof columnMappings === 'object' ? columnMappings : undefined,
+      reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+      currency: typeof currency === 'string' ? currency : undefined,
+    });
+    return res.status(200).json({
+      success: true,
+      spreadsheetId: preview.spreadsheetId,
+      range: preview.range,
+      validation,
+    });
+  }
+
+  if (route === 'google-sheets-import' && req.method === 'POST') {
+    const {
+      spreadsheetId,
+      spreadsheetName,
+      sheetTitle,
+      range,
+      reportingPeriod,
+      currency,
+      columnMappings,
+      customMappings,
+      confirmed,
+    } = req.body || {};
+    if (!spreadsheetId || typeof spreadsheetId !== 'string') {
+      return res.status(400).json({ error: 'spreadsheetId is required.' });
+    }
+    if (confirmed === false) {
+      return res.status(400).json({ error: 'Customer confirmation is required before importing records.' });
+    }
+
+    const activeMappings =
+      (columnMappings && typeof columnMappings === 'object' ? columnMappings : undefined) ||
+      (customMappings && typeof customMappings === 'object' ? customMappings : undefined);
+
+    const preview = await previewGoogleSheetRange({
+      tenantId,
+      spreadsheetId,
+      sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : undefined,
+      range: typeof range === 'string' ? range : undefined,
+      maxRows: 100,
+    });
+    if (!preview.ok) {
+      await recordGoogleSheetsSyncJob({
         tenantId,
         spreadsheetId,
-        importedRecordCount: 0,
+        spreadsheetName: typeof spreadsheetName === 'string' ? spreadsheetName : spreadsheetId,
+        sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : 'Default',
+        range: typeof range === 'string' ? range : 'A1:Z100',
         status: 'FAILED',
+        recordsProcessed: 0,
+        recordsImported: 0,
+        recordsSkipped: 0,
+        recordsFailed: 0,
         errorMessage: preview.error,
+        retryPayload: {
+          spreadsheetId,
+          spreadsheetName: typeof spreadsheetName === 'string' ? spreadsheetName : spreadsheetId,
+          sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : '',
+          range: typeof range === 'string' ? range : 'A1:Z100',
+          columnMappings: activeMappings,
+          reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+          currency: typeof currency === 'string' ? currency : undefined,
+        },
       });
       return res.status(preview.status).json({ error: preview.error, code: preview.code });
     }
 
-    const { metrics, mappedColumns } = extractMetricsFromSheetPreview(
-      preview.headers,
-      preview.rows,
-      customMappings && typeof customMappings === 'object' ? customMappings : undefined
-    );
+    const validation = validateAndPrepareSheetImport({
+      headers: preview.headers,
+      rows: preview.rows,
+      columnMappings: activeMappings,
+      reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+      currency: typeof currency === 'string' ? currency : undefined,
+    });
 
-    if (Object.keys(metrics).length === 0) {
+    if (!validation.readyToConfirm) {
+      await recordGoogleSheetsSyncJob({
+        tenantId,
+        spreadsheetId: preview.spreadsheetId,
+        spreadsheetName: typeof spreadsheetName === 'string' ? spreadsheetName : preview.spreadsheetId,
+        sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : 'Default',
+        range: preview.range,
+        status: 'FAILED',
+        recordsProcessed: validation.recordsProcessed,
+        recordsImported: 0,
+        recordsSkipped: validation.recordsSkipped,
+        recordsFailed: validation.recordsFailed,
+        unmappedColumns: validation.unmappedColumns,
+        errorMessage:
+          validation.rowIssues[0]?.message ||
+          'No numeric business metrics matched in the selected sheet range. Check column headers or field mappings.',
+      });
       return res.status(422).json({
-        error: 'No numeric business metrics matched in the selected sheet range. Check column headers or field mappings.',
+        error:
+          validation.rowIssues[0]?.message ||
+          'No numeric business metrics matched in the selected sheet range. Check column headers or field mappings.',
         code: 'NO_MAPPED_METRICS',
+        validation,
       });
     }
 
     const currentManual = memoryManualInputs.get(tenantId);
-    const merged = { ...(currentManual?.metrics || {}), ...metrics };
-    const period = String(reportingPeriod || currentManual?.reportingPeriod || 'Current Period');
-    const curr = String(currency || currentManual?.currency || 'USD');
+    const mergedRes = mergeCanonicalMetrics(currentManual?.metrics, validation.mappedMetrics);
+    const merged = mergedRes.metrics;
+    const period = String(
+      validation.detectedReportingPeriod || reportingPeriod || currentManual?.reportingPeriod || 'Current Period'
+    );
+    const curr = String(validation.detectedCurrency || currency || currentManual?.currency || 'USD');
 
     memoryManualInputs.set(tenantId, {
       reportingPeriod: period,
@@ -531,11 +941,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }).catch(() => {});
     }
 
-    await recordGoogleSheetsSyncResult({
+    if (validation.previewRows.length > 0) {
+      await upsertStandardEntities(
+        tenantId,
+        mapSheetPreviewRowsToStandardEntities({
+          spreadsheetId: preview.spreadsheetId,
+          sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : 'Default',
+          previewRows: validation.previewRows,
+          reportingPeriod: period,
+          currency: curr,
+        })
+      );
+    }
+
+    const syncJob = await recordGoogleSheetsSyncJob({
       tenantId,
       spreadsheetId: preview.spreadsheetId,
-      importedRecordCount: preview.rows.length,
-      status: 'SUCCESS',
+      spreadsheetName: typeof spreadsheetName === 'string' ? spreadsheetName : preview.spreadsheetId,
+      sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : 'Default',
+      range: preview.range,
+      status: validation.recordsFailed > 0 ? 'PARTIAL' : 'SUCCESS',
+      recordsProcessed: validation.recordsProcessed,
+      recordsImported: validation.recordsValid,
+      recordsSkipped: validation.recordsSkipped,
+      recordsFailed: validation.recordsFailed,
+      unmappedColumns: validation.unmappedColumns,
+      retryPayload: {
+        spreadsheetId: preview.spreadsheetId,
+        spreadsheetName: typeof spreadsheetName === 'string' ? spreadsheetName : preview.spreadsheetId,
+        sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : '',
+        range: preview.range,
+        columnMappings: validation.mappedColumns,
+        reportingPeriod: period,
+        currency: curr,
+      },
     });
 
     writeAdminAuditLog({
@@ -544,16 +983,390 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       targetType: 'tenant_integrations',
       targetId: 'google_sheets',
       result: 'SUCCESS',
-      metadata: { importedMetricKeys: Object.keys(metrics), rowCount: preview.rows.length },
+      metadata: {
+        importedMetricKeys: Object.keys(validation.mappedMetrics),
+        recordsProcessed: validation.recordsProcessed,
+        recordsImported: validation.recordsValid,
+        recordsSkipped: validation.recordsSkipped,
+        recordsFailed: validation.recordsFailed,
+      },
     }).catch(() => {});
 
     return res.status(200).json({
       success: true,
       spreadsheetId: preview.spreadsheetId,
-      importedMetrics: metrics,
-      mappedColumns,
-      rowCount: preview.rows.length,
+      importedMetrics: validation.mappedMetrics,
+      mappedColumns: validation.mappedColumns,
+      unmappedColumns: validation.unmappedColumns,
+      recordsProcessed: validation.recordsProcessed,
+      recordsImported: validation.recordsValid,
+      recordsSkipped: validation.recordsSkipped,
+      recordsFailed: validation.recordsFailed,
+      duplicateCount: validation.duplicateCount,
+      rowCount: validation.recordsValid,
+      syncJob,
     });
+  }
+
+  if (route === 'google-sheets-sync-history' && req.method === 'GET') {
+    const syncJobs = await listGoogleSheetsSyncHistory(tenantId);
+    return res.status(200).json({ success: true, syncJobs });
+  }
+
+  if (route === 'google-sheets-sync-retry' && req.method === 'POST') {
+    const { jobId } = req.body || {};
+    if (!jobId || typeof jobId !== 'string') {
+      return res.status(400).json({ error: 'jobId is required.' });
+    }
+    const job = await getGoogleSheetsSyncJobById(tenantId, jobId);
+    if (!job) {
+      return res.status(404).json({ error: 'Sync job not found for this tenant.' });
+    }
+    if (!job.canRetry || !job.retryPayload) {
+      return res.status(422).json({ error: 'This sync job cannot be safely retried.' });
+    }
+
+    const p = job.retryPayload;
+    const preview = await previewGoogleSheetRange({
+      tenantId,
+      spreadsheetId: p.spreadsheetId,
+      sheetTitle: p.sheetTitle || undefined,
+      range: p.range || undefined,
+      maxRows: 100,
+    });
+    if (!preview.ok) {
+      const failedJob = await recordGoogleSheetsSyncJob({
+        tenantId,
+        spreadsheetId: p.spreadsheetId,
+        spreadsheetName: p.spreadsheetName,
+        sheetTitle: p.sheetTitle,
+        range: p.range,
+        status: 'FAILED',
+        recordsProcessed: 0,
+        recordsImported: 0,
+        recordsSkipped: 0,
+        recordsFailed: 0,
+        errorMessage: preview.error,
+        retryPayload: p,
+      });
+      return res.status(preview.status).json({ error: preview.error, syncJob: failedJob });
+    }
+
+    const validation = validateAndPrepareSheetImport({
+      headers: preview.headers,
+      rows: preview.rows,
+      columnMappings: p.columnMappings,
+      reportingPeriod: p.reportingPeriod,
+      currency: p.currency,
+    });
+
+    if (!validation.readyToConfirm) {
+      return res.status(422).json({ error: 'Retry validation failed: no valid metrics found.', validation });
+    }
+
+    const currentManual = memoryManualInputs.get(tenantId);
+    const merged = mergeCanonicalMetrics(currentManual?.metrics, validation.mappedMetrics).metrics;
+    memoryManualInputs.set(tenantId, {
+      reportingPeriod: p.reportingPeriod || currentManual?.reportingPeriod || 'Current Period',
+      currency: p.currency || currentManual?.currency || 'USD',
+      metrics: merged,
+      status: 'CONFIRMED',
+      updatedAt: new Date().toISOString(),
+    });
+
+    const retriedJob = await recordGoogleSheetsSyncJob({
+      tenantId,
+      spreadsheetId: preview.spreadsheetId,
+      spreadsheetName: p.spreadsheetName,
+      sheetTitle: p.sheetTitle,
+      range: preview.range,
+      status: validation.recordsFailed > 0 ? 'PARTIAL' : 'SUCCESS',
+      recordsProcessed: validation.recordsProcessed,
+      recordsImported: validation.recordsValid,
+      recordsSkipped: validation.recordsSkipped,
+      recordsFailed: validation.recordsFailed,
+      unmappedColumns: validation.unmappedColumns,
+      retryPayload: p,
+    });
+
+    return res.status(200).json({ success: true, syncJob: retriedJob, importedMetrics: validation.mappedMetrics });
+  }
+
+  if (route === 'zoho-crm-callback' && req.method === 'GET') {
+    const rawError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
+    const state = typeof req.query.state === 'string' ? req.query.state.trim() : '';
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+    const accountsServer =
+      typeof req.query['accounts-server'] === 'string' ? req.query['accounts-server'].trim() : undefined;
+    const location = typeof req.query.location === 'string' ? req.query.location.trim() : undefined;
+    const redirectBase = `${DEFAULT_APP_URLS.customer}/integrations`;
+
+    const stateCheck = await consumeZohoOAuthState(state, auth.context.userId, tenantId);
+    if (!stateCheck.valid) {
+      writeAdminAuditLog({
+        eventName: 'ZOHO_CRM_OAUTH_CALLBACK',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'zoho_crm',
+        result: 'FAILURE',
+        metadata: { reason: stateCheck.reason },
+      }).catch(() => {});
+      return res.redirect(
+        302,
+        `${redirectBase}?oauth=error&provider=zoho_crm&reason=${encodeURIComponent(stateCheck.reason)}`
+      );
+    }
+
+    if (rawError) {
+      writeAdminAuditLog({
+        eventName: 'ZOHO_CRM_OAUTH_CALLBACK',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'zoho_crm',
+        result: 'FAILURE',
+        metadata: { reason: rawError.slice(0, 100) },
+      }).catch(() => {});
+      return res.redirect(
+        302,
+        `${redirectBase}?oauth=error&provider=zoho_crm&reason=${encodeURIComponent(rawError)}`
+      );
+    }
+
+    if (!code) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=zoho_crm&reason=missing_code`);
+    }
+
+    const tokenRes = await exchangeZohoAuthCode({ code, accountsServer, location });
+    if (!tokenRes.ok) {
+      writeAdminAuditLog({
+        eventName: 'ZOHO_CRM_OAUTH_CALLBACK',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'zoho_crm',
+        result: 'FAILURE',
+        metadata: { reason: 'token_exchange_failed' },
+      }).catch(() => {});
+      return res.redirect(
+        302,
+        `${redirectBase}?oauth=error&provider=zoho_crm&reason=token_exchange_failed`
+      );
+    }
+
+    await saveZohoConnection(tenantId, tokenRes.tokens);
+    writeAdminAuditLog({
+      eventName: 'ZOHO_CRM_CONNECTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'zoho_crm',
+      result: 'SUCCESS',
+      metadata: { apiDomain: tokenRes.tokens.api_domain, location: location || 'us' },
+    }).catch(() => {});
+
+    return res.redirect(302, `${redirectBase}?oauth=connected&provider=zoho_crm`);
+  }
+
+  if (route === 'zoho-crm-modules' && req.method === 'GET') {
+    const result = await discoverZohoModules({ tenantId });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({ success: true, modules: result.modules });
+  }
+
+  if (route === 'zoho-crm-fields' && req.method === 'GET') {
+    const mod = typeof req.query.module === 'string' ? req.query.module : '';
+    const result = await discoverZohoModuleFields({ tenantId, moduleApiName: mod });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({ success: true, moduleApiName: result.moduleApiName, fields: result.fields });
+  }
+
+  if (route === 'zoho-crm-records' && req.method === 'GET') {
+    const mod = typeof req.query.module === 'string' ? req.query.module : 'Deals';
+    const page = typeof req.query.page === 'string' ? Number(req.query.page) : 1;
+    const perPage = typeof req.query.perPage === 'string' ? Number(req.query.perPage) : 25;
+    const result = await fetchZohoModuleRecords({ tenantId, moduleApiName: mod, page, perPage });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    const standardized = result.records.map((r: any) => mapZohoRecordToCommonModel(mod, r));
+    return res.status(200).json({
+      success: true,
+      moduleApiName: result.moduleApiName,
+      page: result.page,
+      perPage: result.perPage,
+      moreRecords: result.moreRecords,
+      records: standardized,
+    });
+  }
+
+  if (route === 'zoho-crm-import' && req.method === 'POST') {
+    const { moduleApiName, page, perPage, reportingPeriod, currency } = req.body || {};
+    const mod = typeof moduleApiName === 'string' && moduleApiName.trim() ? moduleApiName.trim() : 'Deals';
+    const fetchRes = await fetchZohoModuleRecords({
+      tenantId,
+      moduleApiName: mod,
+      page: Number(page || 1),
+      perPage: Math.min(Math.max(Number(perPage || 100), 1), 200),
+    });
+
+    if (!fetchRes.ok) {
+      await recordZohoSyncResult({
+        tenantId,
+        importedRecordCount: 0,
+        status: 'FAILED',
+        errorMessage: fetchRes.error,
+      });
+      return res.status(fetchRes.status).json({ error: fetchRes.error, code: fetchRes.code });
+    }
+
+    const mapped = fetchRes.records.map((r: any) => mapZohoRecordToCommonModel(mod, r));
+    const { validRecords, duplicateCount, invalidCount } = deduplicateAndValidateCrmRecords(mapped);
+
+    if (validRecords.length === 0) {
+      return res.status(422).json({
+        error: 'No valid CRM records found to import in the selected Zoho module page.',
+        code: 'NO_VALID_RECORDS',
+      });
+    }
+
+    const metrics = summarizeImportedCrmMetrics(validRecords);
+    if (Object.keys(metrics).length > 0) {
+      const currentManual = memoryManualInputs.get(tenantId);
+      const mergedRes = mergeCanonicalMetrics(currentManual?.metrics, metrics);
+      const merged = mergedRes.metrics;
+      const period = String(reportingPeriod || currentManual?.reportingPeriod || 'Current Period');
+      const curr = String(currency || validRecords.find((r) => r.currency)?.currency || currentManual?.currency || 'USD');
+
+      memoryManualInputs.set(tenantId, {
+        reportingPeriod: period,
+        currency: curr,
+        metrics: merged,
+        status: 'CONFIRMED',
+        updatedAt: new Date().toISOString(),
+      });
+
+      if (isSupabaseConfigured()) {
+        await sbInsert('manual_input_records', {
+          user_id: tenantId,
+          reporting_period: period,
+          currency: curr,
+          metrics_jsonb: merged,
+          status: 'CONFIRMED',
+          updated_at: new Date().toISOString(),
+        }).catch(() => {});
+      }
+    }
+
+    await upsertStandardEntities(
+      tenantId,
+      mapZohoRecordsToStandardEntities(
+        mod,
+        validRecords,
+        typeof reportingPeriod === 'string' ? reportingPeriod : undefined
+      )
+    );
+
+    await recordZohoSyncResult({
+      tenantId,
+      importedRecordCount: validRecords.length,
+      status: 'SUCCESS',
+    });
+
+    writeAdminAuditLog({
+      eventName: 'ZOHO_CRM_DATA_IMPORTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'zoho_crm',
+      result: 'SUCCESS',
+      metadata: {
+        moduleApiName: mod,
+        importedCount: validRecords.length,
+        duplicateCount,
+        invalidCount,
+      },
+    }).catch(() => {});
+
+    return res.status(200).json({
+      success: true,
+      moduleApiName: mod,
+      importedCount: validRecords.length,
+      duplicateCount,
+      invalidCount,
+      importedMetrics: metrics,
+      standardizedRecords: validRecords,
+    });
+  }
+
+  if ((route === 'salesforce-callback' || route === 'pipedrive-callback') && req.method === 'GET') {
+    const providerKey: CrmProviderKey = route === 'salesforce-callback' ? 'salesforce' : 'pipedrive';
+    const rawError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
+    const state = typeof req.query.state === 'string' ? req.query.state.trim() : '';
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+    const redirectBase = `${DEFAULT_APP_URLS.customer}/integrations`;
+
+    const stateCheck = await consumeCrmOAuthState(providerKey, state, auth.context.userId, tenantId);
+    if (!stateCheck.valid) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=${providerKey}&reason=${encodeURIComponent(stateCheck.reason)}`);
+    }
+    if (rawError || !code) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=${providerKey}&reason=${encodeURIComponent(rawError || 'missing_code')}`);
+    }
+    const tokenRes = await exchangeCrmAuthCode({ providerKey, code });
+    if (!tokenRes.ok) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=${providerKey}&reason=token_exchange_failed`);
+    }
+    await saveCrmConnection(tenantId, providerKey, tokenRes.tokens);
+    writeAdminAuditLog({
+      eventName: `${providerKey.toUpperCase()}_CONNECTED`,
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: providerKey,
+      result: 'SUCCESS',
+    }).catch(() => {});
+    return res.redirect(302, `${redirectBase}?oauth=connected&provider=${providerKey}`);
+  }
+
+  if (route === 'crm-records' && req.method === 'GET') {
+    const providerKey = (req.query.providerKey === 'pipedrive' ? 'pipedrive' : 'salesforce') as CrmProviderKey;
+    const objectName = typeof req.query.objectName === 'string' ? req.query.objectName : 'Opportunity';
+    const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : 25;
+    const offset = typeof req.query.offset === 'string' ? Number(req.query.offset) : 0;
+    const result = await fetchCrmRecordsReadOnly({ tenantId, providerKey, objectName, limit, offset });
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({ success: true, ...result });
+  }
+
+  if (route === 'crm-import' && req.method === 'POST') {
+    const { providerKey, objectName, reportingPeriod } = req.body || {};
+    const pKey = (providerKey === 'pipedrive' ? 'pipedrive' : 'salesforce') as CrmProviderKey;
+    const obj = typeof objectName === 'string' && objectName ? objectName : pKey === 'salesforce' ? 'Opportunity' : 'deals';
+    const fetchRes = await fetchCrmRecordsReadOnly({ tenantId, providerKey: pKey, objectName: obj, limit: 100, offset: 0 });
+    if (!fetchRes.ok) {
+      return res.status(fetchRes.status).json({ error: fetchRes.error, code: fetchRes.code });
+    }
+    const imp = await importCrmProviderRecords({
+      tenantId,
+      providerKey: pKey,
+      objectName: obj,
+      records: fetchRes.records,
+      reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+    });
+    if (Object.keys(imp.metrics).length > 0) {
+      const currentManual = memoryManualInputs.get(tenantId);
+      const merged = mergeCanonicalMetrics(currentManual?.metrics, imp.metrics).metrics;
+      memoryManualInputs.set(tenantId, {
+        reportingPeriod: reportingPeriod || currentManual?.reportingPeriod || 'Current Period',
+        currency: currentManual?.currency || 'USD',
+        metrics: merged,
+        status: 'CONFIRMED',
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    return res.status(200).json({ success: true, ...imp });
   }
 
   if (route === 'integrations' && req.method === 'POST') {
@@ -567,7 +1380,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const state =
         key === 'google_sheets'
           ? await createGoogleSheetsOAuthState(auth.context.userId, tenantId)
-          : uuidv4();
+          : key === 'zoho_crm'
+            ? await createZohoOAuthState(auth.context.userId, tenantId)
+            : key === 'salesforce' || key === 'pipedrive'
+              ? await createCrmOAuthState(key, auth.context.userId, tenantId)
+              : uuidv4();
       const authInfo = buildProviderAuthorizeUrl(key, state);
       if (!authInfo.url) {
         return res.status(422).json({
@@ -593,6 +1410,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
     }
 
+    if (action === 'disconnect' && key === 'zoho_crm') {
+      await disconnectZohoCrm(tenantId);
+      writeAdminAuditLog({
+        eventName: 'ZOHO_CRM_DISCONNECTED',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'zoho_crm',
+        result: 'SUCCESS',
+      }).catch(() => {});
+      return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
+    }
+
+    if (action === 'disconnect' && (key === 'salesforce' || key === 'pipedrive')) {
+      await disconnectCrmProvider(tenantId, key);
+      writeAdminAuditLog({
+        eventName: `${key.toUpperCase()}_DISCONNECTED`,
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: key,
+        result: 'SUCCESS',
+      }).catch(() => {});
+      return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
+    }
+
     return res.status(400).json({ error: 'Unsupported integration action.' });
   }
 
@@ -601,13 +1442,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!question || typeof question !== 'string') {
       return res.status(400).json({ error: 'question string is required.' });
     }
-    const validatedMetrics = memoryManualInputs.get(tenantId)?.metrics || {};
+    let rawMetrics = memoryManualInputs.get(tenantId)?.metrics;
+    if (!rawMetrics && isSupabaseConfigured()) {
+      const manualRes = await sbSelect<any[]>(
+        'manual_input_records',
+        `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=1`
+      );
+      if (manualRes.ok && Array.isArray(manualRes.data) && manualRes.data[0]?.metrics_jsonb) {
+        rawMetrics = manualRes.data[0].metrics_jsonb;
+      }
+    }
+    const validatedMetrics = normalizeMetricRecord(rawMetrics || {}).metrics;
     const advisorReply = runGroundedBusinessAdvisor({
       tenantId,
       question,
       validatedMetrics,
+      reportingPeriod: memoryManualInputs.get(tenantId)?.reportingPeriod || 'Current Period',
+      currency: memoryManualInputs.get(tenantId)?.currency || 'USD',
+      updatedAt: memoryManualInputs.get(tenantId)?.updatedAt || null,
     });
     return res.status(200).json({ success: true, advisor: advisorReply });
+  }
+
+  if (route === 'advisor-history' && req.method === 'GET') {
+    return res.status(200).json({ success: true, history: listAdvisorHistory(tenantId) });
   }
 
   if (route === 'velocity-history' && req.method === 'GET') {

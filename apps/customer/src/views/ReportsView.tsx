@@ -4,8 +4,23 @@ import * as XLSX from 'xlsx';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
 
+const REPORT_TEMPLATES = [
+  'Executive Business Performance',
+  'Revenue Intelligence',
+  'Sales Performance',
+  'Marketing Performance',
+  'Customer Acquisition and Retention',
+  'Financial Performance',
+  'Business Tools Results',
+  'Analytics Model Results',
+  'AI and Automation Readiness',
+  'GTM Maturity',
+  'Data Quality and Integration Health',
+];
+
 export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: () => void }) {
-  const [title, setTitle] = useState('Executive Revenue Intelligence Report');
+  const [template, setTemplate] = useState(REPORT_TEMPLATES[0]);
+  const [title, setTitle] = useState('Executive Business Performance Report');
   const [saving, setSaving] = useState(false);
 
   const metrics = workspace?.manualInput?.metrics || {};
@@ -18,10 +33,12 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
       await customerFetch('/api/customer?route=reports', {
         method: 'POST',
         body: JSON.stringify({
-          title,
+          title: `${template}: ${title}`,
           reportingPeriod,
           summaryPayload: {
+            template,
             metrics,
+            dataQuality: workspace?.dataQuality || null,
             executionCount: executions.length,
             generatedAt: new Date().toISOString(),
           },
@@ -131,7 +148,24 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-[#64748B]">Report Template</span>
+            <select
+              value={template}
+              onChange={(e) => {
+                setTemplate(e.target.value);
+                setTitle(`${e.target.value} Report`);
+              }}
+              className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#14284B]"
+            >
+              {REPORT_TEMPLATES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="block space-y-1">
             <span className="text-xs font-medium text-[#64748B]">Report Title</span>
             <input

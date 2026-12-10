@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import * as XLSX from 'xlsx';
 
 export interface ExtractedMetricCandidate {
@@ -13,6 +15,7 @@ export interface ExtractedMetricCandidate {
 export interface DocumentExtractionSummary {
   filename: string;
   fileFormat: string;
+  contentHash: string;
   extractedMetrics: ExtractedMetricCandidate[];
   missingMetrics: string[];
   warnings: string[];
@@ -103,11 +106,72 @@ function parseNumericValue(raw: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function extractDocxXmlText(buffer: Buffer): string {
+  // Scan ZIP local file headers (0x04034b50) for word/document.xml
+  const chunks: string[] = [];
+  let offset = 0;
+  while (offset + 30 <= buffer.length) {
+    if (buffer.readUInt32LE(offset) !== 0x04034b50) break;
+    const compressionMethod = buffer.readUInt16LE(offset + 8);
+    const compressedSize = buffer.readUInt32LE(offset + 18);
+    const fileNameLen = buffer.readUInt16LE(offset + 26);
+    const extraLen = buffer.readUInt16LE(offset + 28);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + fileNameLen + extraLen;
+    const fileName = buffer.subarray(nameStart, nameStart + fileNameLen).toString('utf8');
+    const dataEnd = dataStart + compressedSize;
+    if (dataEnd > buffer.length) break;
+
+    if (fileName === 'word/document.xml') {
+      const rawData = buffer.subarray(dataStart, dataEnd);
+      const xmlBytes = compressionMethod === 8 ? zlib.inflateRawSync(rawData) : rawData;
+      const xmlStr = xmlBytes.toString('utf8');
+      chunks.push(
+        xmlStr
+          .replace(/<\/w:p>/g, '\n')
+          .replace(/<\/w:tr>/g, '\n')
+          .replace(/<\/w:tc>/g, ' , ')
+          .replace(/<[^>]+>/g, ' ')
+      );
+      break;
+    }
+    offset = dataEnd;
+  }
+  return chunks.join('\n');
+}
+
+function extractPdfText(buffer: Buffer): string {
+  const latin = buffer.toString('latin1');
+  const extracted: string[] = [];
+
+  // Inflate FlateDecode streams where present
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let match: RegExpExecArray | null;
+  while ((match = streamRegex.exec(latin)) !== null) {
+    const rawStream = Buffer.from(match[1], 'latin1');
+    try {
+      const inflated = zlib.inflateSync(rawStream).toString('latin1');
+      extracted.push(inflated);
+    } catch {
+      extracted.push(match[1]);
+    }
+  }
+
+  const combined = extracted.length > 0 ? extracted.join('\n') : latin;
+  // Extract PDF literal text operators ( ... ) Tj / TJ
+  const tjMatches = combined.match(/\(([^()]{2,200})\)/g) || [];
+  if (tjMatches.length > 0) {
+    return tjMatches.map((s) => s.slice(1, -1)).join('\n');
+  }
+  return combined;
+}
+
 export function extractMetricsFromDocumentBuffer(params: {
   filename: string;
   buffer: Buffer;
 }): DocumentExtractionSummary {
   const { filename, buffer } = params;
+  const contentHash = crypto.createHash('sha256').update(buffer).digest('hex');
   const ext = (filename.split('.').pop() || '').toLowerCase();
   const candidates = new Map<string, ExtractedMetricCandidate>();
   const warnings: string[] = [];
@@ -165,8 +229,13 @@ export function extractMetricsFromDocumentBuffer(params: {
       });
     }
   } else if (ext === 'pdf' || ext === 'docx' || ext === 'pptx') {
-    // Extract readable ASCII/UTF-8 text runs safely; scanned/binary-compressed tables are flagged for OCR/manual review
-    const rawText = sanitizeDocumentText(buffer.toString('latin1'));
+    const rawExtracted =
+      ext === 'docx'
+        ? extractDocxXmlText(buffer)
+        : ext === 'pdf'
+          ? extractPdfText(buffer)
+          : buffer.toString('latin1');
+    const rawText = sanitizeDocumentText(rawExtracted || buffer.toString('utf8'));
     const lines = rawText.split(/[\r\n]+/).filter((l) => l.trim().length > 3);
     lines.forEach((line, idx) => {
       for (const spec of METRIC_PATTERNS) {
@@ -180,7 +249,7 @@ export function extractMetricsFromDocumentBuffer(params: {
               label: spec.label,
               value: parsed,
               unit: spec.unit,
-              sourceRef: `${filename} • Text Segment ${idx + 1}`,
+              sourceRef: `${filename} • Segment ${idx + 1}`,
               confidence: 'MEDIUM',
               rawSnippet: line.slice(0, 120),
             });
@@ -203,6 +272,7 @@ export function extractMetricsFromDocumentBuffer(params: {
   return {
     filename,
     fileFormat: ext || 'unknown',
+    contentHash,
     extractedMetrics,
     missingMetrics,
     warnings,

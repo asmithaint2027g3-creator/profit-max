@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   BrainCircuit,
   Calculator,
   CheckCircle2,
   Compass,
+  Database,
   DollarSign,
   Gauge,
+  History,
   Layers,
   Play,
+  RotateCcw,
   Scale,
   Search,
   Target,
@@ -21,22 +24,31 @@ import { CUSTOMER_TOOLS_SCHEMA, ToolUiSchema } from '../data/toolsSchema';
 function getToolIcon(toolId: string) {
   switch (toolId) {
     case 'revenue-calculator':
+    case 'tool-01':
       return DollarSign;
     case 'sales-velocity-calculator':
+    case 'tool-02':
       return Gauge;
     case 'cac-ltv-calculator':
+    case 'tool-03':
       return Scale;
     case 'roi-calculator':
+    case 'tool-04':
       return TrendingUp;
     case 'ai-readiness-assessment':
+    case 'tool-05':
       return BrainCircuit;
     case 'automation-readiness-assessment':
+    case 'tool-06':
       return Workflow;
     case 'lean-waste-assessment':
+    case 'tool-07':
       return Layers;
     case 'sales-process-automation-assessment':
+    case 'tool-08':
       return Target;
     case 'gtm-maturity-assessment':
+    case 'tool-09':
       return Compass;
     default:
       return Calculator;
@@ -47,7 +59,11 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
   const [selectedId, setSelectedId] = useState<string>(CUSTOMER_TOOLS_SCHEMA[0].id);
   const [search, setSearch] = useState('');
   const [inputsByTool, setInputsByTool] = useState<Record<string, Record<string, string>>>({});
-  const [resultByTool, setResultByTool] = useState<Record<string, any>>({});
+  const [manualOverridesByTool, setManualOverridesByTool] = useState<Record<string, Record<string, boolean>>>({});
+  const [prefillByTool, setPrefillByTool] = useState<Record<string, any>>({});
+  const [historyByTool, setHistoryByTool] = useState<Record<string, any[]>>({});
+  const [resultByTool, setResultByTool] = useState<Record<string, { execution: any; recommendations: string[] }>>({});
+  const [loadingPrefill, setLoadingPrefill] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,25 +80,101 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
     CUSTOMER_TOOLS_SCHEMA.find((t) => t.id === selectedId) || CUSTOMER_TOOLS_SCHEMA[0];
   const ActiveIcon = getToolIcon(activeTool.id);
   const currentInputs = inputsByTool[activeTool.id] || {};
-  const activeExecution = resultByTool[activeTool.id];
+  const currentOverrides = manualOverridesByTool[activeTool.id] || {};
+  const activePrefill = prefillByTool[activeTool.id];
+  const activeHistory = historyByTool[activeTool.id] || [];
+  const activeResult = resultByTool[activeTool.id];
+  const activeExecution = activeResult?.execution;
+  const activeRecommendations = activeResult?.recommendations || [];
+
+  async function loadToolPrefill(toolId: string) {
+    setLoadingPrefill(true);
+    try {
+      const res = await customerFetch(`/api/customer?route=tool-prefill&toolId=${encodeURIComponent(toolId)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json.prefill) {
+        setPrefillByTool((prev) => ({ ...prev, [toolId]: json.prefill }));
+        // Populate only non-overridden fields so manual edits are never silently overwritten
+        setInputsByTool((prev) => {
+          const existing = prev[toolId] || {};
+          const overrides = manualOverridesByTool[toolId] || {};
+          const next = { ...existing };
+          for (const item of json.prefill.inputs || []) {
+            if (!overrides[item.key] && item.value !== null && item.value !== undefined) {
+              next[item.key] = String(item.value);
+            }
+          }
+          return { ...prev, [toolId]: next };
+        });
+      }
+      if (Array.isArray(json.history)) {
+        setHistoryByTool((prev) => ({ ...prev, [toolId]: json.history }));
+      }
+    } catch {
+      // Tools remain fully usable offline / manual even if prefill fails
+    } finally {
+      setLoadingPrefill(false);
+    }
+  }
+
+  useEffect(() => {
+    loadToolPrefill(activeTool.id);
+  }, [activeTool.id]);
 
   function updateInput(key: string, value: string) {
     setInputsByTool((prev) => ({
       ...prev,
       [activeTool.id]: { ...(prev[activeTool.id] || {}), [key]: value },
     }));
+    setManualOverridesByTool((prev) => ({
+      ...prev,
+      [activeTool.id]: { ...(prev[activeTool.id] || {}), [key]: true },
+    }));
+  }
+
+  function resetToConnectedValues() {
+    if (!activePrefill) return;
+    const next: Record<string, string> = {};
+    for (const item of activePrefill.inputs || []) {
+      if (item.value !== null && item.value !== undefined) {
+        next[item.key] = String(item.value);
+      }
+    }
+    setInputsByTool((prev) => ({ ...prev, [activeTool.id]: next }));
+    setManualOverridesByTool((prev) => ({ ...prev, [activeTool.id]: {} }));
+  }
+
+  function loadHistoryInputs(histItem: any) {
+    const next: Record<string, string> = {};
+    const overrides: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(histItem.inputData || {})) {
+      if (v !== null && v !== undefined) {
+        next[k] = String(v);
+        overrides[k] = true;
+      }
+    }
+    setInputsByTool((prev) => ({ ...prev, [activeTool.id]: next }));
+    setManualOverridesByTool((prev) => ({ ...prev, [activeTool.id]: overrides }));
+    setError(null);
   }
 
   async function handleRunTool() {
     setRunning(true);
     setError(null);
     try {
+      const hasOverrides = Object.values(currentOverrides).some(Boolean);
+      const hasConnected = (activePrefill?.inputs || []).some(
+        (i: any) => i.source === 'CONNECTED_ENTITIES' || i.source === 'CONFIRMED_WORKSPACE'
+      );
+      const inputSource = hasOverrides ? 'manual' : hasConnected ? 'document_confirmed' : 'manual';
       const res = await customerFetch('/api/customer?route=calculate', {
         method: 'POST',
         body: JSON.stringify({
           engineKind: 'tool',
           toolOrModelId: activeTool.id,
-          inputSource: 'manual',
+          inputSource,
+          inputSourceRefs: activePrefill?.connectedSources || [],
           inputData: currentInputs,
         }),
       });
@@ -90,7 +182,14 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
       if (!res.ok) {
         setError(json.errorMessage || json.error || 'Validation or calculation error.');
       } else {
-        setResultByTool((prev) => ({ ...prev, [activeTool.id]: json.execution }));
+        setResultByTool((prev) => ({
+          ...prev,
+          [activeTool.id]: {
+            execution: json.execution,
+            recommendations: Array.isArray(json.recommendations) ? json.recommendations : [],
+          },
+        }));
+        await loadToolPrefill(activeTool.id);
         onExecuted?.();
       }
     } catch (e: any) {
@@ -99,6 +198,20 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
       setRunning(false);
     }
   }
+
+  const hasAnyOverride = Object.values(currentOverrides).some(Boolean);
+  const prefillMap = new Map<string, any>(
+    (activePrefill?.inputs || []).map((item: any) => [item.key, item])
+  );
+
+  // Live client-side input review completeness
+  const liveFilledCount = activeTool.inputs.filter((inp) => {
+    const raw = currentInputs[inp.key];
+    if (raw === undefined || raw === null || raw === '') return false;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= inp.min && (inp.max === undefined || n <= inp.max);
+  }).length;
+  const liveCompletenessPct = Math.round((liveFilledCount / activeTool.inputs.length) * 100);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -126,7 +239,7 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
           <div className="max-h-[640px] space-y-2 overflow-y-auto pr-1">
             {filteredTools.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center text-xs text-[#64748B]">
-                No tools match "{search}".
+                No tools match &quot;{search}&quot;.
               </div>
             ) : (
               filteredTools.map((tool) => {
@@ -182,7 +295,7 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
       {/* Right Section – Tool Workspace */}
       <div className="space-y-5 lg:col-span-8">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs lg:p-8">
-          <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-5">
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                 <ActiveIcon className="h-5 w-5" />
@@ -201,26 +314,81 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
                 <p className="mt-1 text-sm leading-relaxed text-[#64748B]">{activeTool.purpose}</p>
               </div>
             </div>
+            {hasAnyOverride && (
+              <button
+                type="button"
+                onClick={resetToConnectedValues}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#14284B] hover:bg-slate-100"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Reset to Connected
+              </button>
+            )}
+          </div>
+
+          {/* Data Completeness & Source Strip */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#14284B]">
+                <Database className="h-3.5 w-3.5 text-[#2563EB]" />
+                Input Completeness: {liveCompletenessPct}% ({liveFilledCount}/{activeTool.inputs.length})
+              </span>
+              {activePrefill && (
+                <span className="text-[#64748B]">
+                  Period: {activePrefill.reportingPeriod} · Currency: {activePrefill.currency}
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] text-[#64748B]">
+              {loadingPrefill
+                ? 'Checking connected data...'
+                : activePrefill?.connectedSources?.length > 0
+                  ? `Connected: ${activePrefill.connectedSources.join(', ')}`
+                  : 'Manual / Workspace Input Mode'}
+            </span>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {activeTool.inputs.map((inp) => (
-              <label key={inp.key} className="block space-y-1.5">
-                <span className="block text-xs font-semibold text-[#14284B]">
-                  {inp.label} <span className="font-normal text-[#64748B]">({inp.unit})</span>
-                </span>
-                <input
-                  type="number"
-                  min={inp.min}
-                  max={inp.max}
-                  step={inp.step || 1}
-                  placeholder={inp.placeholder}
-                  value={currentInputs[inp.key] ?? ''}
-                  onChange={(e) => updateInput(inp.key, e.target.value)}
-                  className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#14284B] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
-                />
-              </label>
-            ))}
+            {activeTool.inputs.map((inp) => {
+              const meta = prefillMap.get(inp.key);
+              const isOverridden = Boolean(currentOverrides[inp.key]);
+              const badgeText = isOverridden
+                ? 'Manual Override'
+                : meta?.source === 'CONNECTED_ENTITIES'
+                  ? 'Connected Data'
+                  : meta?.source === 'CONFIRMED_WORKSPACE'
+                    ? 'Confirmed Workspace'
+                    : meta?.source === 'PREVIOUS_CALCULATION'
+                      ? 'Previous Run'
+                      : 'Unavailable';
+              const badgeColor = isOverridden
+                ? 'bg-blue-50 text-[#2563EB]'
+                : meta?.source === 'CONNECTED_ENTITIES' || meta?.source === 'CONFIRMED_WORKSPACE'
+                  ? 'bg-emerald-50 text-[#059669]'
+                  : 'bg-slate-100 text-[#64748B]';
+
+              return (
+                <label key={inp.key} className="block space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block text-xs font-semibold text-[#14284B]">
+                      {inp.label} <span className="font-normal text-[#64748B]">({inp.unit})</span>
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
+                      {badgeText}
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min={inp.min}
+                    max={inp.max}
+                    step={inp.step || 1}
+                    placeholder={inp.placeholder}
+                    value={currentInputs[inp.key] ?? ''}
+                    onChange={(e) => updateInput(inp.key, e.target.value)}
+                    className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#14284B] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
+                  />
+                </label>
+              );
+            })}
           </div>
 
           {error && (
@@ -231,7 +399,7 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
             <span className="text-xs text-[#64748B]">
-              Powered by ProfitMachines Common Calculation Engine
+              Powered by ProfitMachines Common Calculation Engine · Missing values are never assumed zero
             </span>
             <button
               type="button"
@@ -252,7 +420,7 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
                 <span>Validated Result Saved (Execution {activeExecution.executionId.slice(0, 8)})</span>
               </div>
               <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#2563EB]">
-                {activeExecution.dataClassification}
+                {activeExecution.dataClassification} · Completeness {liveCompletenessPct}%
               </span>
             </div>
 
@@ -287,6 +455,66 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
                   {activeExecution.calculationResult.assumptionsAndLimitations.join(' ')}
                 </p>
               )}
+              {activeRecommendations.length > 0 && (
+                <div className="pt-2 border-t border-[#E2E8F0]">
+                  <strong className="text-[#14284B]">Grounded Recommendations:</strong>
+                  <ul className="mt-1 list-disc pl-5 space-y-1 text-[#14284B]">
+                    {activeRecommendations.map((rec, i) => (
+                      <li key={i}>{rec}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeHistory.length > 0 && (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#14284B]">
+                <History className="h-4 w-4 text-[#2563EB]" />
+                <span>Calculation History ({activeTool.code})</span>
+              </div>
+              <span className="text-[11px] text-[#64748B]">
+                {activeHistory[0]?.persistenceStatus === 'SUPABASE_PERSISTED'
+                  ? 'Persisted in Supabase'
+                  : 'Session Memory (Pending Migration)'}
+              </span>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+              <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+                <thead className="bg-[#F8FAFC]">
+                  <tr>
+                    <th className="px-3 py-2 text-left font-semibold text-[#14284B]">Timestamp</th>
+                    <th className="px-3 py-2 text-left font-semibold text-[#14284B]">Result</th>
+                    <th className="px-3 py-2 text-left font-semibold text-[#14284B]">Source</th>
+                    <th className="px-3 py-2 text-left font-semibold text-[#14284B]">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {activeHistory.map((h) => (
+                    <tr key={h.executionId}>
+                      <td className="px-3 py-2 text-[#64748B]">
+                        {new Date(h.timestamp).toLocaleString()}
+                      </td>
+                      <td className="px-3 py-2 font-semibold text-[#14284B]">
+                        {h.calculationResult?.primaryValue || '—'}
+                      </td>
+                      <td className="px-3 py-2 text-[#64748B]">{h.inputSource}</td>
+                      <td className="px-3 py-2">
+                        <button
+                          type="button"
+                          onClick={() => loadHistoryInputs(h)}
+                          className="font-semibold text-[#2563EB] hover:underline"
+                        >
+                          Load Inputs
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

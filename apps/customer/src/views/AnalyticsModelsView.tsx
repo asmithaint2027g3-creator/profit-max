@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -51,8 +51,44 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
     return init;
   });
   const [resultsByModel, setResultsByModel] = useState<Record<string, any>>({});
+  const [baselineByModel, setBaselineByModel] = useState<Record<string, any>>({});
+  const [kpiLibrary, setKpiLibrary] = useState<any[]>([]);
+  const [prefillInfo, setPrefillInfo] = useState<any>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    customerFetch('/api/customer?route=kpi-library')
+      .then(async (r) => {
+        if (r.ok) {
+          const j = await r.json();
+          setKpiLibrary(Array.isArray(j.kpis) ? j.kpis : []);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    customerFetch(`/api/customer?route=model-prefill&modelNumber=${encodeURIComponent(selectedModel)}`)
+      .then(async (r) => {
+        if (r.ok) {
+          const j = await r.json();
+          setPrefillInfo(j.prefill || null);
+        }
+      })
+      .catch(() => {});
+  }, [selectedModel]);
+
+  function applyConnectedModelPrefill() {
+    if (!prefillInfo?.prefillValues || Object.keys(prefillInfo.prefillValues).length === 0) return;
+    setInputsByModel((prev) => ({
+      ...prev,
+      [activeSchema.modelNumber]: {
+        ...(prev[activeSchema.modelNumber] || {}),
+        ...prefillInfo.prefillValues,
+      },
+    }));
+  }
 
   const categories = ['All', ...Array.from(new Set(ANALYTICAL_MODEL_SCHEMAS.map((m) => m.category)))];
   const filtered = ANALYTICAL_MODEL_SCHEMAS.filter(
@@ -322,9 +358,31 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
               )}
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
-                <span className="text-xs text-[#64748B]">
-                  Quantitative execution via ProfitMachines Growth Science Engine
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[#64748B]">
+                    Quantitative execution via ProfitMachines Growth Science Engine
+                  </span>
+                  {prefillInfo?.prefillValues && Object.keys(prefillInfo.prefillValues).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={applyConnectedModelPrefill}
+                      className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#2563EB] hover:bg-blue-50"
+                    >
+                      Prefill Connected Metrics
+                    </button>
+                  )}
+                  {activeExecution && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBaselineByModel((prev) => ({ ...prev, [activeSchema.modelNumber]: activeExecution }))
+                      }
+                      className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#14284B] hover:bg-slate-100"
+                    >
+                      Pin as Baseline Scenario
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={handleExecuteModel}
@@ -334,6 +392,13 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                   <Play className="h-4 w-4" /> {running ? 'Running Model...' : 'Execute Analytical Model'}
                 </button>
               </div>
+              {baselineByModel[activeSchema.modelNumber] && activeExecution && (
+                <div className="mt-4 rounded-xl border border-blue-200 bg-[#EFF6FF] p-3 text-xs text-[#14284B]">
+                  <strong>Hypothetical Scenario Comparison:</strong> Baseline{' '}
+                  {baselineByModel[activeSchema.modelNumber].calculationResult?.primaryValue} vs. Current{' '}
+                  {activeExecution.calculationResult?.primaryValue}
+                </div>
+              )}
             </>
           )}
         </div>
@@ -468,6 +533,38 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
                   {activeExecution.calculationResult.assumptionsAndLimitations.join(' ')}
                 </p>
               )}
+            </div>
+          </div>
+        )}
+
+        {kpiLibrary.length > 0 && (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs lg:p-8 space-y-4">
+            <div>
+              <h2 className="text-base font-bold text-[#14284B]">KPI Intelligence Library</h2>
+              <p className="text-xs text-[#64748B]">
+                Canonical KPI definitions calculated strictly when required inputs are present and validated.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {kpiLibrary.map((kpi) => (
+                <div key={kpi.id} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold text-[#2563EB]">{kpi.category}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        kpi.status === 'CALCULATED'
+                          ? 'bg-emerald-50 text-[#059669]'
+                          : 'bg-slate-200 text-[#64748B]'
+                      }`}
+                    >
+                      {kpi.status}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-[#14284B]">{kpi.name}</div>
+                  <div className="mt-1 text-lg font-bold text-[#14284B]">{kpi.formattedValue}</div>
+                  <div className="mt-1 text-[11px] text-[#64748B]">{kpi.explanation}</div>
+                </div>
+              ))}
             </div>
           </div>
         )}

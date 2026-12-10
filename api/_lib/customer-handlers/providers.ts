@@ -104,9 +104,10 @@ export function buildProviderAuthorizeUrl(
   if (key === 'zoho_crm') {
     const clientId = encodeURIComponent(process.env.ZOHO_CLIENT_ID!);
     const redirectUri = encodeURIComponent(process.env.ZOHO_REDIRECT_URI!);
+    const zohoScope = encodeURIComponent(def.oauthScopes.join(','));
     const accountsHost = (process.env.ZOHO_ACCOUNTS_URL || 'https://accounts.zoho.com').replace(/\/+$/, '');
     return {
-      url: `${accountsHost}/oauth/v2/auth?scope=${scope}&client_id=${clientId}&response_type=code&access_type=offline&redirect_uri=${redirectUri}&state=${state}`,
+      url: `${accountsHost}/oauth/v2/auth?scope=${zohoScope}&client_id=${clientId}&response_type=code&access_type=offline&prompt=consent&redirect_uri=${redirectUri}&state=${state}`,
       missingEnvVars: [],
     };
   }

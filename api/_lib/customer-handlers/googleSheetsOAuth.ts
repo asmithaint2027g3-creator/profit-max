@@ -1,6 +1,12 @@
 import crypto from 'node:crypto';
 import { getRedisClient } from '../redis.js';
 import { isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, sbUpsert } from '../supabase-admin.js';
+import {
+  CANONICAL_METRIC_DEFINITIONS,
+  mergeCanonicalMetrics,
+  normalizeMetricRecord,
+  resolveCanonicalMetricDefinition,
+} from './canonicalMetrics.js';
 import { decryptTokenPayload, encryptTokenPayload } from './tokenCrypto.js';
 
 export type FetchLike = typeof fetch;
@@ -617,6 +623,434 @@ const DEFAULT_HEADER_TO_METRIC: Record<string, string> = {
   cac: 'cac',
   clv: 'clv',
 };
+
+export const EXTRA_SHEET_DESTINATION_FIELDS = [
+  { key: 'reporting_period', label: 'Reporting Period (Metadata)', unit: 'text' },
+  { key: 'currency', label: 'Currency Code (Metadata)', unit: 'text' },
+  { key: 'record_date', label: 'Record Date (Metadata)', unit: 'date' },
+  { key: 'account_name', label: 'Account / Company Name', unit: 'text' },
+  { key: 'lead_source', label: 'Lead Source / Channel', unit: 'text' },
+  { key: 'owner_name', label: 'Owner / Rep Name', unit: 'text' },
+  { key: 'opportunity_stage', label: 'Opportunity Stage', unit: 'text' },
+] as const;
+
+export interface SuggestedColumnMapping {
+  sourceColumn: string;
+  destinationKey: string; // canonicalKey, extra field key, or '__UNMAPPED__'
+  confidence: 'HIGH' | 'MEDIUM' | 'NONE';
+  sampleValues: string[];
+}
+
+export function suggestSheetColumnMappings(
+  headers: string[],
+  rows: any[][]
+): SuggestedColumnMapping[] {
+  return headers.map((header, idx) => {
+    const cleaned = String(header || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    const sampleValues = rows
+      .slice(0, 3)
+      .map((r) => (r[idx] !== undefined && r[idx] !== null && r[idx] !== '' ? String(r[idx]) : ''))
+      .filter(Boolean);
+
+    const canonicalDef = resolveCanonicalMetricDefinition(header);
+    if (canonicalDef) {
+      return {
+        sourceColumn: header,
+        destinationKey: canonicalDef.canonicalKey,
+        confidence: 'HIGH',
+        sampleValues,
+      };
+    }
+
+    const extraMatch = EXTRA_SHEET_DESTINATION_FIELDS.find(
+      (f) => f.key === cleaned || f.key.replace(/_/g, '') === cleaned.replace(/_/g, '')
+    );
+    if (extraMatch) {
+      return {
+        sourceColumn: header,
+        destinationKey: extraMatch.key,
+        confidence: 'HIGH',
+        sampleValues,
+      };
+    }
+
+    // Medium-confidence heuristic only for unambiguous business phrasing
+    if (cleaned.includes('deal_size') || cleaned.includes('contract_val')) {
+      return { sourceColumn: header, destinationKey: 'acv', confidence: 'MEDIUM', sampleValues };
+    }
+    if (cleaned.includes('churn')) {
+      return { sourceColumn: header, destinationKey: 'monthlyChurn', confidence: 'MEDIUM', sampleValues };
+    }
+    if (cleaned.includes('date') || cleaned === 'timestamp' || cleaned === 'period') {
+      return {
+        sourceColumn: header,
+        destinationKey: cleaned === 'period' ? 'reporting_period' : 'record_date',
+        confidence: 'MEDIUM',
+        sampleValues,
+      };
+    }
+
+    return {
+      sourceColumn: header,
+      destinationKey: '__UNMAPPED__',
+      confidence: 'NONE',
+      sampleValues,
+    };
+  });
+}
+
+export interface SheetImportValidationResult {
+  readyToConfirm: boolean;
+  recordsProcessed: number;
+  recordsValid: number;
+  recordsSkipped: number;
+  recordsFailed: number;
+  duplicateCount: number;
+  mappedColumns: Record<string, string>;
+  unmappedColumns: string[];
+  mappedMetrics: Record<string, number>;
+  detectedReportingPeriod: string | null;
+  detectedCurrency: string | null;
+  rowIssues: Array<{ rowNumber: number; field: string; message: string }>;
+  previewRows: Array<Record<string, string | number | null>>;
+}
+
+const VALID_CURRENCIES = new Set(['USD', 'EUR', 'GBP', 'INR', 'AUD', 'CAD', 'SGD', 'JPY']);
+
+export function validateAndPrepareSheetImport(params: {
+  headers: string[];
+  rows: any[][];
+  columnMappings?: Record<string, string>;
+  reportingPeriod?: string;
+  currency?: string;
+}): SheetImportValidationResult {
+  const { headers, rows, columnMappings } = params;
+  const suggestions = suggestSheetColumnMappings(headers, rows);
+
+  const mappedColumns: Record<string, string> = {};
+  const unmappedColumns: string[] = [];
+
+  headers.forEach((h, i) => {
+    const explicit = columnMappings?.[h];
+    const dest = explicit !== undefined ? explicit : suggestions[i]?.destinationKey || '__UNMAPPED__';
+    if (!dest || dest === '__UNMAPPED__') {
+      unmappedColumns.push(h);
+    } else {
+      mappedColumns[h] = dest;
+    }
+  });
+
+  const canonicalSet = new Set(CANONICAL_METRIC_DEFINITIONS.map((d) => d.canonicalKey));
+  const rowIssues: Array<{ rowNumber: number; field: string; message: string }> = [];
+  const previewRows: Array<Record<string, string | number | null>> = [];
+  const seenSignatures = new Set<string>();
+
+  let recordsProcessed = 0;
+  let recordsValid = 0;
+  let recordsSkipped = 0;
+  let recordsFailed = 0;
+  let duplicateCount = 0;
+  let latestCanonicalMetrics: Record<string, number> = {};
+  let detectedReportingPeriod: string | null = params.reportingPeriod?.trim() || null;
+  let detectedCurrency: string | null = params.currency?.trim()?.toUpperCase() || null;
+
+  rows.forEach((row, rIdx) => {
+    const rowNumber = rIdx + 2; // 1-indexed + header row
+    recordsProcessed++;
+
+    const hasAnyValue = row.some((cell) => cell !== null && cell !== undefined && String(cell).trim() !== '');
+    if (!hasAnyValue) {
+      recordsSkipped++;
+      return;
+    }
+
+    const rawMetricCandidate: Record<string, unknown> = {};
+    const previewRow: Record<string, string | number | null> = {};
+    let rowHasError = false;
+
+    headers.forEach((h, cIdx) => {
+      const dest = mappedColumns[h];
+      if (!dest) return;
+      const cell = row[cIdx];
+      const isEmpty = cell === null || cell === undefined || String(cell).trim() === '';
+
+      if (canonicalSet.has(dest)) {
+        if (!isEmpty) {
+          rawMetricCandidate[dest] = cell;
+        } else {
+          previewRow[dest] = null;
+        }
+      } else if (dest === 'record_date' && !isEmpty) {
+        const parsedDate = new Date(String(cell));
+        if (Number.isNaN(parsedDate.getTime())) {
+          rowHasError = true;
+          rowIssues.push({ rowNumber, field: h, message: `Invalid date "${cell}".` });
+        } else {
+          previewRow[dest] = parsedDate.toISOString().slice(0, 10);
+        }
+      } else if (dest === 'currency' && !isEmpty) {
+        const code = String(cell).trim().toUpperCase();
+        if (!VALID_CURRENCIES.has(code)) {
+          rowHasError = true;
+          rowIssues.push({ rowNumber, field: h, message: `Unsupported currency code "${code}".` });
+        } else {
+          detectedCurrency = code;
+          previewRow[dest] = code;
+        }
+      } else if (dest === 'reporting_period' && !isEmpty) {
+        detectedReportingPeriod = String(cell).trim();
+        previewRow[dest] = detectedReportingPeriod;
+      } else {
+        previewRow[dest] = isEmpty ? null : String(cell).trim();
+      }
+    });
+
+    const norm = normalizeMetricRecord(rawMetricCandidate);
+    if (norm.invalidFields.length > 0) {
+      rowHasError = true;
+      for (const inv of norm.invalidFields) {
+        rowIssues.push({ rowNumber, field: inv.key, message: inv.reason });
+      }
+    }
+
+    Object.assign(previewRow, norm.metrics);
+
+    if (rowHasError) {
+      recordsFailed++;
+      return;
+    }
+
+    if (Object.keys(norm.metrics).length === 0) {
+      recordsSkipped++;
+      return;
+    }
+
+    const sig = JSON.stringify(previewRow);
+    if (seenSignatures.has(sig)) {
+      duplicateCount++;
+      recordsSkipped++;
+      return;
+    }
+    seenSignatures.add(sig);
+
+    recordsValid++;
+    latestCanonicalMetrics = mergeCanonicalMetrics(latestCanonicalMetrics, norm.metrics).metrics;
+    if (previewRows.length < 15) {
+      previewRows.push(previewRow);
+    }
+  });
+
+  if (detectedCurrency && !VALID_CURRENCIES.has(detectedCurrency)) {
+    rowIssues.push({ rowNumber: 0, field: 'currency', message: `Unsupported currency "${detectedCurrency}".` });
+  }
+
+  return {
+    readyToConfirm: recordsValid > 0 && Object.keys(latestCanonicalMetrics).length > 0,
+    recordsProcessed,
+    recordsValid,
+    recordsSkipped,
+    recordsFailed,
+    duplicateCount,
+    mappedColumns,
+    unmappedColumns,
+    mappedMetrics: latestCanonicalMetrics,
+    detectedReportingPeriod,
+    detectedCurrency,
+    rowIssues,
+    previewRows,
+  };
+}
+
+export interface GoogleSheetsSyncJobRecord {
+  id: string;
+  tenantId: string;
+  providerKey: 'google_sheets';
+  spreadsheetId: string;
+  spreadsheetName: string;
+  sheetTitle: string;
+  range: string;
+  status: 'SUCCESS' | 'FAILED' | 'PARTIAL';
+  recordsProcessed: number;
+  recordsImported: number;
+  recordsSkipped: number;
+  recordsFailed: number;
+  unmappedColumns: string[];
+  errorMessage: string | null;
+  canRetry: boolean;
+  retryPayload: {
+    spreadsheetId: string;
+    spreadsheetName: string;
+    sheetTitle: string;
+    range: string;
+    columnMappings?: Record<string, string>;
+    reportingPeriod?: string;
+    currency?: string;
+  } | null;
+  startedAt: string;
+  completedAt: string;
+}
+
+const memoryGoogleSyncJobs = new Map<string, GoogleSheetsSyncJobRecord[]>();
+
+export function clearGoogleSheetsSyncJobsForTest(): void {
+  memoryGoogleSyncJobs.clear();
+}
+
+export async function recordGoogleSheetsSyncJob(params: {
+  tenantId: string;
+  spreadsheetId: string;
+  spreadsheetName?: string;
+  sheetTitle?: string;
+  range?: string;
+  status: 'SUCCESS' | 'FAILED' | 'PARTIAL';
+  recordsProcessed: number;
+  recordsImported: number;
+  recordsSkipped: number;
+  recordsFailed: number;
+  unmappedColumns?: string[];
+  errorMessage?: string;
+  retryPayload?: GoogleSheetsSyncJobRecord['retryPayload'];
+}): Promise<GoogleSheetsSyncJobRecord> {
+  const nowIso = new Date().toISOString();
+  const job: GoogleSheetsSyncJobRecord = {
+    id: crypto.randomUUID(),
+    tenantId: params.tenantId,
+    providerKey: 'google_sheets',
+    spreadsheetId: params.spreadsheetId,
+    spreadsheetName: params.spreadsheetName || params.spreadsheetId,
+    sheetTitle: params.sheetTitle || 'Default',
+    range: params.range || 'A1:Z100',
+    status: params.status,
+    recordsProcessed: params.recordsProcessed,
+    recordsImported: params.recordsImported,
+    recordsSkipped: params.recordsSkipped,
+    recordsFailed: params.recordsFailed,
+    unmappedColumns: params.unmappedColumns || [],
+    errorMessage: params.errorMessage || null,
+    canRetry: Boolean(params.retryPayload && params.spreadsheetId),
+    retryPayload: params.retryPayload || null,
+    startedAt: nowIso,
+    completedAt: nowIso,
+  };
+
+  const existing = memoryGoogleSyncJobs.get(params.tenantId) || [];
+  memoryGoogleSyncJobs.set(params.tenantId, [job, ...existing].slice(0, 50));
+
+  const prev = memoryIntegrations.get(params.tenantId);
+  memoryIntegrations.set(params.tenantId, {
+    connectionStatus: prev?.connectionStatus || 'CONNECTED',
+    accountReference: prev?.accountReference || params.spreadsheetName || params.spreadsheetId,
+    lastSuccessfulSyncAt: params.status !== 'FAILED' ? nowIso : prev?.lastSuccessfulSyncAt || null,
+    lastSyncAttemptAt: nowIso,
+    importedRecordCount:
+      params.status !== 'FAILED'
+        ? (prev?.importedRecordCount || 0) + params.recordsImported
+        : prev?.importedRecordCount || 0,
+    lastError: params.status === 'FAILED' ? params.errorMessage || 'Sync failed' : null,
+    encryptedTokens: prev?.encryptedTokens || null,
+  });
+
+  if (isSupabaseConfigured()) {
+    await sbUpdate(
+      'tenant_integrations',
+      `?user_id=eq.${encodeURIComponent(params.tenantId)}&provider_key=eq.google_sheets`,
+      {
+        last_sync_attempt_at: nowIso,
+        ...(params.status !== 'FAILED'
+          ? {
+              last_successful_sync_at: nowIso,
+              imported_record_count: params.recordsImported,
+              last_error: null,
+            }
+          : { last_error: (params.errorMessage || 'Sync failed').slice(0, 500) }),
+        updated_at: nowIso,
+      }
+    ).catch(() => {});
+
+    // Try extended columns first; fall back to base schema if migration 20261210000000 is pending
+    const extInsert = await sbInsert('integration_sync_jobs', {
+      id: job.id,
+      user_id: params.tenantId,
+      provider_key: 'google_sheets',
+      status: params.status,
+      records_imported: params.recordsImported,
+      error_message: params.errorMessage || null,
+      started_at: nowIso,
+      completed_at: nowIso,
+      spreadsheet_id: job.spreadsheetId,
+      spreadsheet_name: job.spreadsheetName,
+      sheet_title: job.sheetTitle,
+      sheet_range: job.range,
+      records_processed: job.recordsProcessed,
+      records_skipped: job.recordsSkipped,
+      records_failed: job.recordsFailed,
+      unmapped_columns: job.unmappedColumns,
+      retry_metadata: job.retryPayload,
+    });
+
+    if (!extInsert.ok) {
+      await sbInsert('integration_sync_jobs', {
+        id: job.id,
+        user_id: params.tenantId,
+        provider_key: 'google_sheets',
+        status: params.status,
+        records_imported: params.recordsImported,
+        error_message: params.errorMessage || `${job.spreadsheetName} (${job.sheetTitle})`,
+        started_at: nowIso,
+        completed_at: nowIso,
+      }).catch(() => {});
+    }
+  }
+
+  return job;
+}
+
+export async function listGoogleSheetsSyncHistory(
+  tenantId: string
+): Promise<GoogleSheetsSyncJobRecord[]> {
+  const mem = memoryGoogleSyncJobs.get(tenantId) || [];
+  if (isSupabaseConfigured()) {
+    const res = await sbSelect<any[]>(
+      'integration_sync_jobs',
+      `?user_id=eq.${encodeURIComponent(tenantId)}&provider_key=eq.google_sheets&order=started_at.desc&limit=25`
+    );
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      return res.data.map((row) => ({
+        id: String(row.id),
+        tenantId: String(row.user_id),
+        providerKey: 'google_sheets',
+        spreadsheetId: row.spreadsheet_id || '',
+        spreadsheetName: row.spreadsheet_name || 'Google Sheet',
+        sheetTitle: row.sheet_title || 'Sheet',
+        range: row.sheet_range || 'A1:Z100',
+        status: (row.status || 'SUCCESS') as GoogleSheetsSyncJobRecord['status'],
+        recordsProcessed: Number(row.records_processed ?? row.records_imported ?? 0),
+        recordsImported: Number(row.records_imported ?? 0),
+        recordsSkipped: Number(row.records_skipped ?? 0),
+        recordsFailed: Number(row.records_failed ?? 0),
+        unmappedColumns: Array.isArray(row.unmapped_columns) ? row.unmapped_columns : [],
+        errorMessage: row.error_message || null,
+        canRetry: Boolean(row.retry_metadata && row.spreadsheet_id),
+        retryPayload: row.retry_metadata || null,
+        startedAt: row.started_at,
+        completedAt: row.completed_at || row.started_at,
+      }));
+    }
+  }
+  return mem;
+}
+
+export async function getGoogleSheetsSyncJobById(
+  tenantId: string,
+  jobId: string
+): Promise<GoogleSheetsSyncJobRecord | null> {
+  const jobs = await listGoogleSheetsSyncHistory(tenantId);
+  return jobs.find((j) => j.id === jobId && j.tenantId === tenantId) || null;
+}
 
 export function extractMetricsFromSheetPreview(
   headers: string[],

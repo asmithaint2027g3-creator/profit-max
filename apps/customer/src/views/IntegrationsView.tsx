@@ -54,18 +54,42 @@ export function IntegrationsView({
   } | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [suggestedMappings, setSuggestedMappings] = useState<
+    Array<{ sourceColumn: string; destinationKey: string; confidence: string; sampleValues: string[] }>
+  >([]);
+  const [destinationFields, setDestinationFields] = useState<
+    Array<{ key: string; label: string; group: string }>
+  >([]);
+  const [columnMappings, setColumnMappings] = useState<Record<string, string>>({});
+  const [sheetReportingPeriod, setSheetReportingPeriod] = useState('Current Period');
+  const [sheetCurrency, setSheetCurrency] = useState('USD');
+  const [importValidation, setImportValidation] = useState<any>(null);
+  const [validatingImport, setValidatingImport] = useState(false);
+  const [syncHistory, setSyncHistory] = useState<any[]>([]);
+  const [retryingJobId, setRetryingJobId] = useState<string | null>(null);
+
+  // Zoho CRM Explorer state (only active when server confirms CONNECTED)
+  const [zohoModules, setZohoModules] = useState<Array<{ apiName: string; pluralLabel: string }>>([]);
+  const [zohoModule, setZohoModule] = useState('Deals');
+  const [zohoFields, setZohoFields] = useState<Array<{ apiName: string; fieldLabel: string; dataType: string }>>([]);
+  const [zohoRecords, setZohoRecords] = useState<any[]>([]);
+  const [zohoPage, setZohoPage] = useState(1);
+  const [zohoMoreRecords, setZohoMoreRecords] = useState(false);
+  const [loadingZoho, setLoadingZoho] = useState(false);
+  const [importingZoho, setImportingZoho] = useState(false);
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const oauthStatus = sp.get('oauth');
     const provider = sp.get('provider');
     const reason = sp.get('reason');
-    if (oauthStatus && provider === 'google_sheets') {
+    if (oauthStatus && (provider === 'google_sheets' || provider === 'zoho_crm')) {
+      const label = provider === 'zoho_crm' ? 'Zoho CRM' : 'Google Sheets';
       if (oauthStatus === 'connected') {
-        setNotice('Google Sheets connected securely. Server-side OAuth tokens are active.');
+        setNotice(`${label} connected securely. Server-side OAuth tokens are active.`);
         onUpdated?.();
       } else {
-        setError(`Google Sheets authorization did not complete (${reason || 'unknown_error'}).`);
+        setError(`${label} authorization did not complete (${reason || 'unknown_error'}).`);
       }
       window.history.replaceState({}, '', '/integrations');
     }
@@ -113,10 +137,17 @@ export function IntegrationsView({
       if (!res.ok) {
         setError(json.error || 'Failed to disconnect integration.');
       } else {
-        setSpreadsheets([]);
-        setSelectedSpreadsheet(null);
-        setPreviewData(null);
-        setNotice('Google Sheets disconnected and server-side OAuth tokens cleared.');
+        if (providerKey === 'google_sheets') {
+          setSpreadsheets([]);
+          setSelectedSpreadsheet(null);
+          setPreviewData(null);
+          setNotice('Google Sheets disconnected and server-side OAuth tokens cleared.');
+        } else if (providerKey === 'zoho_crm') {
+          setZohoModules([]);
+          setZohoFields([]);
+          setZohoRecords([]);
+          setNotice('Zoho CRM disconnected and server-side OAuth tokens cleared.');
+        }
         await onUpdated?.();
       }
     } catch (e: any) {
@@ -177,9 +208,29 @@ export function IntegrationsView({
     }
   }
 
+  async function loadSyncHistory() {
+    try {
+      const res = await customerFetch('/api/customer?route=google-sheets-sync-history');
+      if (res.ok) {
+        const json = await res.json();
+        setSyncHistory(Array.isArray(json.syncJobs) ? json.syncJobs : []);
+      }
+    } catch {
+      // Ignore sync history fetch failures
+    }
+  }
+
+  useEffect(() => {
+    const google = integrations.find((i) => i.key === 'google_sheets');
+    if (google?.connectionStatus === 'CONNECTED') {
+      loadSyncHistory();
+    }
+  }, [integrations]);
+
   async function loadPreview() {
     if (!selectedSpreadsheet) return;
     setError(null);
+    setImportValidation(null);
     setLoadingPreview(true);
     try {
       const qs = new URLSearchParams({
@@ -199,10 +250,47 @@ export function IntegrationsView({
         headers: json.headers || [],
         rows: json.rows || [],
       });
+      const suggestions = Array.isArray(json.suggestedMappings) ? json.suggestedMappings : [];
+      setSuggestedMappings(suggestions);
+      setDestinationFields(Array.isArray(json.destinationFields) ? json.destinationFields : []);
+      const initMap: Record<string, string> = {};
+      for (const s of suggestions) {
+        initMap[s.sourceColumn] = s.destinationKey || '__UNMAPPED__';
+      }
+      setColumnMappings(initMap);
     } catch (e: any) {
       setError(e?.message || 'Failed to preview sheet range.');
     } finally {
       setLoadingPreview(false);
+    }
+  }
+
+  async function handleValidateImportPreview() {
+    if (!selectedSpreadsheet) return;
+    setError(null);
+    setValidatingImport(true);
+    try {
+      const res = await customerFetch('/api/customer?route=google-sheets-preview-import', {
+        method: 'POST',
+        body: JSON.stringify({
+          spreadsheetId: selectedSpreadsheet.spreadsheetId,
+          sheetTitle: selectedTab,
+          range: customRange || 'A1:Z100',
+          columnMappings,
+          reportingPeriod: sheetReportingPeriod,
+          currency: sheetCurrency,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Validation preview failed.');
+        return;
+      }
+      setImportValidation(json.validation);
+    } catch (e: any) {
+      setError(e?.message || 'Validation preview failed.');
+    } finally {
+      setValidatingImport(false);
     }
   }
 
@@ -216,20 +304,27 @@ export function IntegrationsView({
         method: 'POST',
         body: JSON.stringify({
           spreadsheetId: selectedSpreadsheet.spreadsheetId,
+          spreadsheetName: selectedSpreadsheet.title,
           sheetTitle: selectedTab,
           range: customRange || 'A1:Z100',
+          columnMappings,
+          reportingPeriod: sheetReportingPeriod,
+          currency: sheetCurrency,
+          confirmed: true,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
         setError(json.error || 'Import failed.');
+        await loadSyncHistory();
         return;
       }
       const importedKeys = Object.keys(json.importedMetrics || {});
       setNotice(
-        `Read-only import complete: ${importedKeys.length} validated metric(s) imported (${importedKeys.join(', ')}).`
+        `Read-only import confirmed: ${json.recordsImported ?? json.rowCount} record(s) imported, ${json.recordsSkipped ?? 0} skipped, ${json.recordsFailed ?? 0} failed (${importedKeys.join(', ')}).`
       );
-      await onUpdated?.();
+      setImportValidation(null);
+      await Promise.all([onUpdated?.(), loadSyncHistory()]);
     } catch (e: any) {
       setError(e?.message || 'Import failed.');
     } finally {
@@ -237,8 +332,133 @@ export function IntegrationsView({
     }
   }
 
+  async function handleRetrySyncJob(jobId: string) {
+    setError(null);
+    setNotice(null);
+    setRetryingJobId(jobId);
+    try {
+      const res = await customerFetch('/api/customer?route=google-sheets-sync-retry', {
+        method: 'POST',
+        body: JSON.stringify({ jobId }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Sync retry failed.');
+      } else {
+        setNotice(`Retry succeeded: ${json.syncJob?.recordsImported ?? 0} record(s) imported.`);
+        await onUpdated?.();
+      }
+      await loadSyncHistory();
+    } catch (e: any) {
+      setError(e?.message || 'Retry failed.');
+    } finally {
+      setRetryingJobId(null);
+    }
+  }
+
   const googleProv = integrations.find((i) => i.key === 'google_sheets');
   const isGoogleConnected = googleProv?.connectionStatus === 'CONNECTED';
+  const zohoProv = integrations.find((i) => i.key === 'zoho_crm');
+  const isZohoConnected = zohoProv?.connectionStatus === 'CONNECTED';
+
+  async function discoverZohoCrmModules() {
+    setError(null);
+    setLoadingZoho(true);
+    try {
+      const res = await customerFetch('/api/customer?route=zoho-crm-modules');
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Failed to discover Zoho CRM modules.');
+        if (json.code === 'OAUTH_RECONNECT_REQUIRED') await onUpdated?.();
+        return;
+      }
+      const mods = json.modules || [];
+      setZohoModules(mods);
+      if (mods.length > 0 && !mods.some((m: any) => m.apiName === zohoModule)) {
+        setZohoModule(mods[0].apiName);
+      }
+    } catch (e: any) {
+      setError(e?.message || 'Failed to discover Zoho CRM modules.');
+    } finally {
+      setLoadingZoho(false);
+    }
+  }
+
+  async function discoverZohoCrmFields() {
+    setError(null);
+    setLoadingZoho(true);
+    try {
+      const qs = new URLSearchParams({ route: 'zoho-crm-fields', module: zohoModule });
+      const res = await customerFetch(`/api/customer?${qs.toString()}`);
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Failed to inspect Zoho CRM fields.');
+        if (json.code === 'OAUTH_RECONNECT_REQUIRED') await onUpdated?.();
+        return;
+      }
+      setZohoFields(json.fields || []);
+    } catch (e: any) {
+      setError(e?.message || 'Failed to inspect Zoho CRM fields.');
+    } finally {
+      setLoadingZoho(false);
+    }
+  }
+
+  async function loadZohoCrmRecords(page = 1) {
+    setError(null);
+    setLoadingZoho(true);
+    try {
+      const qs = new URLSearchParams({
+        route: 'zoho-crm-records',
+        module: zohoModule,
+        page: String(page),
+        perPage: '15',
+      });
+      const res = await customerFetch(`/api/customer?${qs.toString()}`);
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Failed to fetch Zoho CRM records.');
+        if (json.code === 'OAUTH_RECONNECT_REQUIRED') await onUpdated?.();
+        return;
+      }
+      setZohoRecords(json.records || []);
+      setZohoPage(json.page || page);
+      setZohoMoreRecords(Boolean(json.moreRecords));
+    } catch (e: any) {
+      setError(e?.message || 'Failed to fetch Zoho CRM records.');
+    } finally {
+      setLoadingZoho(false);
+    }
+  }
+
+  async function handleZohoImport() {
+    setError(null);
+    setNotice(null);
+    setImportingZoho(true);
+    try {
+      const res = await customerFetch('/api/customer?route=zoho-crm-import', {
+        method: 'POST',
+        body: JSON.stringify({ moduleApiName: zohoModule, page: zohoPage, perPage: 100 }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Zoho CRM import failed.');
+        if (json.code === 'OAUTH_RECONNECT_REQUIRED') await onUpdated?.();
+        return;
+      }
+      const metricKeys = Object.keys(json.importedMetrics || {});
+      setNotice(
+        `Zoho CRM read-only import complete: ${json.importedCount} ${json.moduleApiName} record(s) validated` +
+          (json.duplicateCount ? ` (${json.duplicateCount} duplicates skipped)` : '') +
+          (metricKeys.length ? ` • Metrics updated: ${metricKeys.join(', ')}` : '.')
+      );
+      await onUpdated?.();
+    } catch (e: any) {
+      setError(e?.message || 'Zoho CRM import failed.');
+    } finally {
+      setImportingZoho(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -461,18 +681,142 @@ export function IntegrationsView({
                   disabled={loadingPreview}
                   className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100"
                 >
-                  <Table2 className="h-3.5 w-3.5" /> Preview Range
+                  <Table2 className="h-3.5 w-3.5" /> Preview &amp; Map Columns
                 </button>
-                <button
-                  type="button"
-                  onClick={handleReadOnlyImport}
-                  disabled={importing}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                <input
+                  type="text"
+                  value={sheetReportingPeriod}
+                  onChange={(e) => setSheetReportingPeriod(e.target.value)}
+                  placeholder="Reporting Period"
+                  className="w-32 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                />
+                <select
+                  value={sheetCurrency}
+                  onChange={(e) => setSheetCurrency(e.target.value)}
+                  className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-xs text-[#172033]"
                 >
-                  {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                  Confirm Read-Only Import
-                </button>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="INR">INR</option>
+                </select>
+                {previewData && (
+                  <button
+                    type="button"
+                    onClick={handleValidateImportPreview}
+                    disabled={validatingImport}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {validatingImport ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                    Validate &amp; Preview Import
+                  </button>
+                )}
+                {importValidation?.readyToConfirm && (
+                  <button
+                    type="button"
+                    onClick={handleReadOnlyImport}
+                    disabled={importing}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                    Confirm Read-Only Import
+                  </button>
+                )}
               </div>
+
+              {previewData && suggestedMappings.length > 0 && (
+                <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#172033]">
+                      Interactive Column Mapping ({previewData.headers.length} columns)
+                    </span>
+                    <span className="text-[11px] text-[#64748B]">
+                      Unmapped columns are preserved for review and never forced into metrics.
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+                      <thead className="bg-[#F8FAFC]">
+                        <tr>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Source Column</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Sample</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Confidence</th>
+                          <th className="px-2.5 py-1.5 text-left font-semibold text-[#172033]">Destination Field</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E8F0]">
+                        {suggestedMappings.map((m) => (
+                          <tr key={m.sourceColumn}>
+                            <td className="px-2.5 py-1.5 font-medium text-[#172033]">{m.sourceColumn}</td>
+                            <td className="px-2.5 py-1.5 text-[#64748B] truncate max-w-[160px]">
+                              {m.sampleValues[0] || '—'}
+                            </td>
+                            <td className="px-2.5 py-1.5">
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                  m.confidence === 'HIGH'
+                                    ? 'bg-emerald-50 text-[#059669]'
+                                    : m.confidence === 'MEDIUM'
+                                      ? 'bg-blue-50 text-[#2563EB]'
+                                      : 'bg-slate-100 text-[#64748B]'
+                                }`}
+                              >
+                                {m.confidence}
+                              </span>
+                            </td>
+                            <td className="px-2.5 py-1.5">
+                              <select
+                                value={columnMappings[m.sourceColumn] ?? '__UNMAPPED__'}
+                                onChange={(e) => {
+                                  setColumnMappings((prev) => ({
+                                    ...prev,
+                                    [m.sourceColumn]: e.target.value,
+                                  }));
+                                  setImportValidation(null);
+                                }}
+                                className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-xs text-[#172033]"
+                              >
+                                <option value="__UNMAPPED__">Leave Unmapped (Preserve for Review)</option>
+                                {destinationFields.map((df) => (
+                                  <option key={df.key} value={df.key}>
+                                    {df.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {importValidation && (
+                <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-3 font-semibold text-[#172033]">
+                    <span>Processed: {importValidation.recordsProcessed}</span>
+                    <span className="text-[#059669]">Valid: {importValidation.recordsValid}</span>
+                    <span className="text-[#64748B]">Skipped: {importValidation.recordsSkipped}</span>
+                    <span className="text-[#64748B]">Duplicates: {importValidation.duplicateCount}</span>
+                    <span className="text-[#DC2626]">Failed: {importValidation.recordsFailed}</span>
+                  </div>
+                  {importValidation.unmappedColumns?.length > 0 && (
+                    <div className="text-[11px] text-[#64748B]">
+                      <strong>Preserved Unmapped Columns:</strong> {importValidation.unmappedColumns.join(', ')}
+                    </div>
+                  )}
+                  {importValidation.rowIssues?.length > 0 && (
+                    <div className="rounded bg-amber-50 p-2 text-[11px] text-amber-900 space-y-0.5">
+                      {importValidation.rowIssues.slice(0, 5).map((iss: any, idx: number) => (
+                        <div key={idx}>
+                          Row {iss.rowNumber} ({iss.field}): {iss.message}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {previewData && (
                 <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white">
@@ -500,6 +844,289 @@ export function IntegrationsView({
                   </table>
                 </div>
               )}
+            </div>
+          )}
+
+          {syncHistory.length > 0 && (
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2">
+              <div className="text-xs font-semibold text-[#172033]">Google Sheets Synchronisation History</div>
+              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white">
+                <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+                  <thead className="bg-[#F8FAFC]">
+                    <tr>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Spreadsheet / Worksheet</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Last Import</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Status</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Processed / Imported / Skipped / Failed</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Error</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {syncHistory.map((job) => (
+                      <tr key={job.id}>
+                        <td className="px-2.5 py-1.5 text-[#172033]">
+                          <div className="font-medium">{job.spreadsheetName}</div>
+                          <div className="text-[11px] text-[#64748B]">{job.sheetTitle} ({job.range})</div>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#64748B]">
+                          {new Date(job.completedAt || job.startedAt).toLocaleString()}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              job.status === 'SUCCESS'
+                                ? 'bg-emerald-50 text-[#059669]'
+                                : job.status === 'PARTIAL'
+                                  ? 'bg-amber-50 text-amber-700'
+                                  : 'bg-rose-50 text-[#DC2626]'
+                            }`}
+                          >
+                            {job.status}
+                          </span>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#172033]">
+                          {job.recordsProcessed} / {job.recordsImported} / {job.recordsSkipped} / {job.recordsFailed}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#DC2626] max-w-[180px] truncate">
+                          {job.errorMessage || '—'}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                          {job.canRetry ? (
+                            <button
+                              type="button"
+                              disabled={retryingJobId === job.id}
+                              onClick={() => handleRetrySyncJob(job.id)}
+                              className="font-semibold text-[#2563EB] hover:underline disabled:opacity-50"
+                            >
+                              {retryingJobId === job.id ? 'Retrying...' : 'Retry'}
+                            </button>
+                          ) : (
+                            <span className="text-[#64748B]">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {isZohoConnected && (
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Link2 className="h-5 w-5 text-[#2563EB]" />
+              <div>
+                <h2 className="text-base font-semibold text-[#172033]">Zoho CRM Explorer (Read-Only)</h2>
+                <p className="text-xs text-[#64748B]">
+                  Discover modules &amp; fields, preview standardized CRM records, and confirm read-only import.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={discoverZohoCrmModules}
+              disabled={loadingZoho}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {loadingZoho ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+              Discover Modules
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={zohoModule}
+              onChange={(e) => {
+                setZohoModule(e.target.value);
+                setZohoFields([]);
+                setZohoRecords([]);
+              }}
+              className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+            >
+              {(zohoModules.length > 0
+                ? zohoModules
+                : [
+                    { apiName: 'Deals', pluralLabel: 'Deals' },
+                    { apiName: 'Leads', pluralLabel: 'Leads' },
+                    { apiName: 'Contacts', pluralLabel: 'Contacts' },
+                    { apiName: 'Accounts', pluralLabel: 'Accounts' },
+                    { apiName: 'Tasks', pluralLabel: 'Tasks / Activities' },
+                  ]
+              ).map((m) => (
+                <option key={m.apiName} value={m.apiName}>
+                  {m.pluralLabel} ({m.apiName})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={discoverZohoCrmFields}
+              disabled={loadingZoho}
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100 disabled:opacity-50"
+            >
+              Inspect Fields
+            </button>
+            <button
+              type="button"
+              onClick={() => loadZohoCrmRecords(1)}
+              disabled={loadingZoho}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-slate-100 disabled:opacity-50"
+            >
+              <Table2 className="h-3.5 w-3.5" /> Preview Records
+            </button>
+            <button
+              type="button"
+              onClick={handleZohoImport}
+              disabled={importingZoho}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {importingZoho ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+              Confirm Read-Only Import
+            </button>
+          </div>
+
+          {zohoFields.length > 0 && (
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+              <div className="mb-2 text-xs font-semibold text-[#172033]">
+                Discovered Fields for {zohoModule} ({zohoFields.length})
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {zohoFields.slice(0, 24).map((f) => (
+                  <span
+                    key={f.apiName}
+                    className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] text-[#64748B]"
+                  >
+                    <strong className="text-[#172033]">{f.apiName}</strong> ({f.dataType})
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {zohoRecords.length > 0 && (
+            <div className="space-y-2">
+              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white">
+                <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+                  <thead className="bg-[#F8FAFC]">
+                    <tr>
+                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Record ID</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Stage</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Deal Value</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Currency</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Status</th>
+                      <th className="px-3 py-2 text-left font-semibold text-[#172033]">Lead Source</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {zohoRecords.map((r) => (
+                      <tr key={r.provider_record_id}>
+                        <td className="px-3 py-1.5 font-mono text-[#172033]">{r.provider_record_id}</td>
+                        <td className="px-3 py-1.5 text-[#64748B]">{r.opportunity_stage ?? '—'}</td>
+                        <td className="px-3 py-1.5 text-[#172033]">
+                          {r.deal_value !== null ? r.deal_value.toLocaleString() : '—'}
+                        </td>
+                        <td className="px-3 py-1.5 text-[#64748B]">{r.currency ?? '—'}</td>
+                        <td className="px-3 py-1.5 text-[#64748B]">{r.closed_status ?? '—'}</td>
+                        <td className="px-3 py-1.5 text-[#64748B]">{r.lead_source ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#64748B]">
+                <span>Page {zohoPage}</span>
+                <div className="flex gap-2">
+                  {zohoPage > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => loadZohoCrmRecords(zohoPage - 1)}
+                      className="font-semibold text-[#2563EB] hover:underline"
+                    >
+                      ← Previous
+                    </button>
+                  )}
+                  {zohoMoreRecords && (
+                    <button
+                      type="button"
+                      onClick={() => loadZohoCrmRecords(zohoPage + 1)}
+                      className="font-semibold text-[#2563EB] hover:underline"
+                    >
+                      Next Page →
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {syncHistory.length > 0 && (
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2">
+              <div className="text-xs font-semibold text-[#172033]">Google Sheets Synchronisation History</div>
+              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white">
+                <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+                  <thead className="bg-[#F8FAFC]">
+                    <tr>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Spreadsheet / Worksheet</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Last Import</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Status</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Processed / Imported / Skipped / Failed</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Error</th>
+                      <th className="px-2.5 py-2 text-left font-semibold text-[#172033]">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {syncHistory.map((job) => (
+                      <tr key={job.id}>
+                        <td className="px-2.5 py-1.5 text-[#172033]">
+                          <div className="font-medium">{job.spreadsheetName}</div>
+                          <div className="text-[11px] text-[#64748B]">{job.sheetTitle} ({job.range})</div>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#64748B]">
+                          {new Date(job.completedAt || job.startedAt).toLocaleString()}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              job.status === 'SUCCESS'
+                                ? 'bg-emerald-50 text-[#059669]'
+                                : job.status === 'PARTIAL'
+                                  ? 'bg-amber-50 text-amber-700'
+                                  : 'bg-rose-50 text-[#DC2626]'
+                            }`}
+                          >
+                            {job.status}
+                          </span>
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#172033]">
+                          {job.recordsProcessed} / {job.recordsImported} / {job.recordsSkipped} / {job.recordsFailed}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-[#DC2626] max-w-[180px] truncate">
+                          {job.errorMessage || '—'}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                          {job.canRetry ? (
+                            <button
+                              type="button"
+                              disabled={retryingJobId === job.id}
+                              onClick={() => handleRetrySyncJob(job.id)}
+                              className="font-semibold text-[#2563EB] hover:underline disabled:opacity-50"
+                            >
+                              {retryingJobId === job.id ? 'Retrying...' : 'Retry'}
+                            </button>
+                          ) : (
+                            <span className="text-[#64748B]">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

@@ -29,8 +29,21 @@ const DEFAULT_SCENARIO = {
 export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void }) {
   const [inputs, setInputs] = useState({ ...DEFAULT_SCENARIO });
   const [execution, setExecution] = useState<any>(null);
+  const [revSummary, setRevSummary] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function loadRevSummary() {
+    try {
+      const res = await customerFetch('/api/customer?route=revenue-intelligence-summary');
+      if (res.ok) {
+        const json = await res.json();
+        setRevSummary(json.summary);
+      }
+    } catch {
+      // Non-blocking
+    }
+  }
 
   async function runScenario(nextInputs = inputs) {
     setLoading(true);
@@ -60,6 +73,7 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
 
   useEffect(() => {
     runScenario(DEFAULT_SCENARIO);
+    loadRevSummary();
   }, []);
 
   function updateField(key: keyof typeof DEFAULT_SCENARIO, value: number) {
@@ -76,6 +90,52 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
 
   return (
     <div className="space-y-6">
+      {revSummary && (
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[#14284B]">Connected Revenue Lifecycle Intelligence</h2>
+              <p className="text-xs text-[#64748B]">
+                Period: {revSummary.reportingPeriod} · Currency: {revSummary.currency} · Backed strictly by verified data
+              </p>
+            </div>
+            <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
+              {revSummary.forecasting?.available ? 'Forecast Available' : 'Forecast Pending Inputs'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {(revSummary.lifecycleCoverage || []).map((st: any) => (
+              <div key={st.stage} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="text-[11px] font-semibold text-[#14284B]">{st.stage}</div>
+                <span
+                  className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    st.status === 'AVAILABLE'
+                      ? 'bg-emerald-50 text-[#059669]'
+                      : st.status === 'PARTIAL'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-slate-100 text-[#64748B]'
+                  }`}
+                >
+                  {st.status}
+                </span>
+                <div className="mt-1 text-[11px] text-[#64748B]">{st.summary}</div>
+              </div>
+            ))}
+          </div>
+
+          {revSummary.insights?.length > 0 && (
+            <div className="space-y-2">
+              {revSummary.insights.map((ins: any) => (
+                <div key={ins.id} className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <strong>{ins.area}:</strong> {ins.finding} <em>({ins.supportingData})</em> — {ins.recommendedAction}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <FiveVelocitySection onUpdated={onUpdated} />
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">

@@ -572,6 +572,8 @@ export async function fetchAllGoogleSheetRows(params: {
   sheetTitle?: string;
   pageSize?: number;
   maxTotalRows?: number;
+  startRowOffset?: number;
+  knownRowsAvailable?: number | null;
   fetchImpl?: FetchLike;
 }) {
   const id = extractSpreadsheetId(params.spreadsheetId);
@@ -579,16 +581,25 @@ export async function fetchAllGoogleSheetRows(params: {
     return { ok: false as const, status: 400, code: 'INVALID_SPREADSHEET_ID', error: 'Invalid spreadsheetId.' };
   }
   const pageSize = Math.min(Math.max(params.pageSize || 500, 50), 500);
-  const maxTotalRows = Math.min(Math.max(params.maxTotalRows || 2000, pageSize), 5000);
+  const maxTotalRows = Math.min(Math.max(params.maxTotalRows || 2000, pageSize), 10000);
   const tabPrefix = params.sheetTitle?.trim()
     ? `'${params.sheetTitle.trim().replace(/'/g, "''")}'!`
     : '';
 
   let headers: string[] = [];
   const allRows: any[][] = [];
-  let startRow = 1;
+  let startRow = Math.max(1, params.startRowOffset || 1);
+  let truncated = false;
 
-  while (allRows.length < maxTotalRows) {
+  if (startRow > 1) {
+    const hdrUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${encodeURIComponent(`${tabPrefix}A1:Z1`)}?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE`;
+    const hdrRes = await fetchGoogleWithBackoff(params.tenantId, hdrUrl, params.fetchImpl);
+    if (!hdrRes.ok) return hdrRes;
+    const hdrVals: any[][] = Array.isArray(hdrRes.data.values) ? hdrRes.data.values : [];
+    headers = (hdrVals[0] || []).map((h) => String(h ?? '').trim());
+  }
+
+  while (true) {
     const endRow = startRow + pageSize - 1;
     const range = `${tabPrefix}A${startRow}:Z${endRow}`;
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${encodeURIComponent(range)}?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE`;
@@ -602,12 +613,22 @@ export async function fetchAllGoogleSheetRows(params: {
       headers = (values[0] || []).map((h) => String(h ?? '').trim());
       const batch = values.slice(1).map((r) => headers.map((_, idx) => (r[idx] !== undefined && r[idx] !== null ? r[idx] : '')));
       allRows.push(...batch);
-      if (values.length < pageSize) break;
     } else {
       const batch = values.map((r) => headers.map((_, idx) => (r[idx] !== undefined && r[idx] !== null ? r[idx] : '')));
       allRows.push(...batch);
-      if (values.length < pageSize) break;
     }
+
+    if (allRows.length >= maxTotalRows) {
+      if (allRows.length > maxTotalRows || values.length >= pageSize) {
+        truncated = true;
+      }
+      if (allRows.length > maxTotalRows) {
+        allRows.length = maxTotalRows;
+      }
+      break;
+    }
+
+    if (values.length < pageSize) break;
     startRow = endRow + 1;
   }
 
@@ -616,6 +637,10 @@ export async function fetchAllGoogleSheetRows(params: {
     spreadsheetId: id,
     headers,
     rows: allRows,
+    truncated,
+    rowsFetched: allRows.length,
+    rowsAvailable: params.knownRowsAvailable ?? null,
+    maxRowsReached: truncated ? maxTotalRows : null,
   };
 }
 
@@ -851,7 +876,7 @@ export async function syncGoogleSheetConnection(params: {
 
   // Incremental diff against previously synced entities for this connection
   const entityType = categoryToEntityType(connection.businessCategory);
-  const existingEntities = (await listStandardEntities(tenantId, entityType)).filter(
+  const existingEntities = (await listStandardEntities(tenantId, entityType, { includeDeleted: true })).filter(
     (e) => e.provider === 'google_sheets' && e.payload?.connection_id === connection.id
   );
   const existingById = new Map(existingEntities.map((e) => [e.providerRecordId, e]));
@@ -889,23 +914,25 @@ export async function syncGoogleSheetConnection(params: {
     });
   }
 
-  // Documented deleted-row policy: mark absent rows as soft-deleted so historical audit remains intact without double-counting
-  for (const prev of existingEntities) {
-    if (!incomingIds.has(prev.providerRecordId) && prev.payload?.is_deleted !== true) {
-      deletedCount++;
-      toUpsert.push({
-        entityType,
-        provider: 'google_sheets',
-        providerRecordId: prev.providerRecordId,
-        sourceTimestamp: prev.sourceTimestamp,
-        currency: prev.currency,
-        reportingPeriod: prev.reportingPeriod,
-        payload: {
-          ...prev.payload,
-          is_deleted: true,
-          deleted_at: nowIso,
-        },
-      });
+  // Documented deleted-row policy: mark absent rows as soft-deleted only when sync was NOT truncated
+  if (!fetched.truncated) {
+    for (const prev of existingEntities) {
+      if (!incomingIds.has(prev.providerRecordId) && prev.payload?.is_deleted !== true) {
+        deletedCount++;
+        toUpsert.push({
+          entityType,
+          provider: 'google_sheets',
+          providerRecordId: prev.providerRecordId,
+          sourceTimestamp: prev.sourceTimestamp,
+          currency: prev.currency,
+          reportingPeriod: prev.reportingPeriod,
+          payload: {
+            ...prev.payload,
+            is_deleted: true,
+            deleted_at: nowIso,
+          },
+        });
+      }
     }
   }
 
@@ -913,10 +940,14 @@ export async function syncGoogleSheetConnection(params: {
     await upsertStandardEntities(tenantId, toUpsert);
   }
 
+  const truncationWarning = fetched.truncated
+    ? `Sync truncated at ${fetched.rowsFetched} rows (safety limit ${fetched.maxRowsReached}). Remaining rows beyond this limit were not imported.`
+    : null;
+
   connection.connectionStatus = 'CONNECTED';
   connection.lastSyncedAt = nowIso;
-  connection.lastSyncStatus = validation.recordsFailed > 0 ? 'PARTIAL' : 'SUCCESS';
-  connection.lastError = null;
+  connection.lastSyncStatus = fetched.truncated || validation.recordsFailed > 0 ? 'PARTIAL' : 'SUCCESS';
+  connection.lastError = truncationWarning;
   connection.importedRecordCount = validation.recordsValid;
   connection.validationStatus = validation.recordsFailed > 0 ? 'PARTIAL' : 'VALID';
   connection.updatedAt = nowIso;
@@ -942,7 +973,7 @@ export async function syncGoogleSheetConnection(params: {
         connection_status: connection.connectionStatus,
         last_synced_at: connection.lastSyncedAt,
         last_sync_status: connection.lastSyncStatus,
-        last_error: null,
+        last_error: truncationWarning,
         imported_record_count: connection.importedRecordCount,
         validation_status: connection.validationStatus,
         is_active: true,
@@ -958,12 +989,13 @@ export async function syncGoogleSheetConnection(params: {
     spreadsheetName: connection.spreadsheetName,
     sheetTitle: connection.sheetTitle,
     range: connection.sheetRange,
-    status: validation.recordsFailed > 0 ? 'PARTIAL' : 'SUCCESS',
+    status: fetched.truncated || validation.recordsFailed > 0 ? 'PARTIAL' : 'SUCCESS',
     recordsProcessed: validation.recordsProcessed,
     recordsImported: insertedCount + updatedCount,
     recordsSkipped: validation.recordsSkipped + unchangedCount,
     recordsFailed: validation.recordsFailed,
     unmappedColumns: validation.unmappedColumns,
+    errorMessage: truncationWarning || undefined,
   });
 
   // Merge canonical metrics respecting source precedence (only update if this connection has highest precedence or no higher-precedence sheet already set it)
@@ -975,6 +1007,11 @@ export async function syncGoogleSheetConnection(params: {
     validation,
     incremental: { insertedCount, updatedCount, unchangedCount, deletedCount },
     mergedMetrics: merged,
+    truncated: fetched.truncated,
+    rowsFetched: fetched.rowsFetched,
+    rowsAvailable: fetched.rowsAvailable,
+    maxRowsReached: fetched.maxRowsReached,
+    truncationWarning,
     syncJob,
   };
 }

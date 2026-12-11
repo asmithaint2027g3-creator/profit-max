@@ -64,6 +64,19 @@ function endOfMonth(year: number, monthZeroIdx: number): Date {
   return new Date(year, monthZeroIdx + 1, 0);
 }
 
+export function validateCustomDateRange(customStart: string, customEnd: string): {
+  valid: boolean;
+  error: string | null;
+} {
+  if (customStart && customEnd && customStart > customEnd) {
+    return {
+      valid: false,
+      error: `Start date (${customStart}) cannot be after end date (${customEnd}).`,
+    };
+  }
+  return { valid: true, error: null };
+}
+
 export function resolveReportingWindow(
   state: ReportingPeriodFilterState,
   now = new Date()
@@ -138,8 +151,10 @@ export function resolveReportingWindow(
     }
     case 'this_month': {
       const start = toIsoDate(new Date(y, m, 1));
-      const prevStart = toIsoDate(new Date(y, m - 1, 1));
-      const prevEnd = toIsoDate(endOfMonth(y, m - 1));
+      const prevStartDateObj = new Date(y, m - 1, 1);
+      const prevMonthEndObj = endOfMonth(y, m - 1);
+      const prevElapsedDay = Math.min(now.getDate(), prevMonthEndObj.getDate());
+      const prevEnd = toIsoDate(new Date(prevStartDateObj.getFullYear(), prevStartDateObj.getMonth(), prevElapsedDay));
       return {
         preset: 'this_month',
         label: 'This Month (Month to Date)',
@@ -147,8 +162,8 @@ export function resolveReportingWindow(
         endDate: todayIso,
         isPartial: true,
         partialTag: 'MTD',
-        previousLabel: 'Last Month',
-        previousStartDate: prevStart,
+        previousLabel: `Last Month (Days 1–${prevElapsedDay})`,
+        previousStartDate: toIsoDate(prevStartDateObj),
         previousEndDate: prevEnd,
       };
     }
@@ -171,9 +186,12 @@ export function resolveReportingWindow(
     }
     case 'this_quarter': {
       const qStartMonth = Math.floor(m / 3) * 3;
-      const start = toIsoDate(new Date(y, qStartMonth, 1));
+      const startDateObj = new Date(y, qStartMonth, 1);
+      const start = toIsoDate(startDateObj);
+      const elapsedMs = new Date(y, m, now.getDate()).getTime() - startDateObj.getTime();
       const prevQStart = new Date(y, qStartMonth - 3, 1);
       const prevQEnd = endOfMonth(prevQStart.getFullYear(), prevQStart.getMonth() + 2);
+      const prevElapsedEndMs = Math.min(prevQEnd.getTime(), prevQStart.getTime() + elapsedMs);
       return {
         preset: 'this_quarter',
         label: 'This Quarter (Quarter to Date)',
@@ -181,9 +199,9 @@ export function resolveReportingWindow(
         endDate: todayIso,
         isPartial: true,
         partialTag: 'QTD',
-        previousLabel: 'Last Quarter',
+        previousLabel: 'Last Quarter (Equivalent Elapsed)',
         previousStartDate: toIsoDate(prevQStart),
-        previousEndDate: toIsoDate(prevQEnd),
+        previousEndDate: toIsoDate(new Date(prevElapsedEndMs)),
       };
     }
     case 'last_quarter': {

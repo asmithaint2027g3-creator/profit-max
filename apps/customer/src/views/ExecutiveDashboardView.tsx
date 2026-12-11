@@ -38,7 +38,9 @@ import {
 import type { CustomerSessionUser } from '../auth/pkceClient';
 import { customerFetch } from '../auth/pkceClient';
 import { AaarrrFunnelSection } from '../components/AaarrrFunnelSection';
+import { WebsiteTrafficSection } from '../components/WebsiteTrafficSection';
 import { formatCurrencyValue, getCurrencySymbol, SUPPORTED_CURRENCIES } from '../lib/currency';
+import { computeExecutiveOverviewState } from '../lib/executiveAnalyticsEngine';
 import {
   DEFAULT_REPORTING_FILTER,
   filterRecordsByWindow,
@@ -47,6 +49,7 @@ import {
   ReportingPeriodFilterState,
   ReportingPeriodPreset,
   resolveReportingWindow,
+  validateCustomDateRange,
 } from '../lib/reportingPeriod';
 
 interface Props {
@@ -155,7 +158,26 @@ export function ExecutiveDashboardView({
   const updateFilter = setDateFilter ?? setLocalFilter;
 
   const resolvedWindow = useMemo(() => resolveReportingWindow(activeFilter), [activeFilter]);
+  const customRangeCheck = useMemo(
+    () =>
+      activeFilter.preset === 'custom'
+        ? validateCustomDateRange(activeFilter.customStart, activeFilter.customEnd)
+        : { valid: true, error: null },
+    [activeFilter]
+  );
   const allManualHistory: any[] = Array.isArray(workspace?.manualHistory) ? workspace.manualHistory : [];
+  const standardEntities: any[] = Array.isArray(workspace?.standardEntities) ? workspace.standardEntities : [];
+  const analytics = useMemo(
+    () =>
+      computeExecutiveOverviewState({
+        manualHistory: allManualHistory,
+        velocityHistory,
+        standardEntities,
+        resolvedWindow,
+        currency,
+      }),
+    [allManualHistory, velocityHistory, standardEntities, resolvedWindow, currency]
+  );
   const manualHistory = useMemo(
     () => filterRecordsByWindow(allManualHistory, resolvedWindow.startDate, resolvedWindow.endDate),
     [allManualHistory, resolvedWindow.startDate, resolvedWindow.endDate]
@@ -285,6 +307,11 @@ export function ExecutiveDashboardView({
   const prevRetentionPct =
     typeof prevMetrics?.monthlyChurn === 'number' ? Number((100 - prevMetrics.monthlyChurn).toFixed(1)) : null;
 
+  const effectiveRev = analytics.current.totalRevenue ?? (typeof metrics.totalRevenue === 'number' ? metrics.totalRevenue : null);
+  const effectivePipe = analytics.snapshot.pipelineValue ?? pipelineVal;
+  const effectiveCov = analytics.snapshot.pipelineCoverage ?? pipelineCoverage;
+  const effectiveWinRate = analytics.cohort.winRate ?? (typeof metrics.winRate === 'number' ? metrics.winRate : null);
+
   // Six Executive KPI Cards
   const sixKpiCards: Array<{
     id: string;
@@ -303,11 +330,11 @@ export function ExecutiveDashboardView({
       title: 'Revenue Performance',
       icon: DollarSign,
       nature: 'PERIOD',
-      value: typeof metrics.totalRevenue === 'number' ? formatCurrencyValue(metrics.totalRevenue, currency) : 'Data not available',
-      delta: growthPct(prevMetrics?.totalRevenue, metrics.totalRevenue),
-      subtitle: prevMetrics ? `vs ${previousPeriodRecord.reportingPeriod}` : activePeriodLabel,
+      value: effectiveRev !== null ? formatCurrencyValue(effectiveRev, currency) : 'Data not available',
+      delta: analytics.deltas.totalRevenue ?? growthPct(prevMetrics?.totalRevenue, metrics.totalRevenue),
+      subtitle: resolvedWindow.previousLabel ? `vs ${resolvedWindow.previousLabel}` : activePeriodLabel,
       formula: 'Confirmed revenue recognized in reporting period.',
-      spark: manualHistory.filter((r) => typeof r.metrics?.totalRevenue === 'number').map((r) => ({ v: r.metrics.totalRevenue })),
+      spark: analytics.revenueTrendSeries.map((r) => ({ v: r.revenue })),
       color: '#2563EB',
     },
     {
@@ -315,8 +342,8 @@ export function ExecutiveDashboardView({
       title: 'Pipeline Value',
       icon: Target,
       nature: 'SNAPSHOT',
-      value: pipelineVal !== null ? formatCurrencyValue(pipelineVal, currency) : 'Data not available',
-      delta: growthPct(prevPipelineVal, pipelineVal),
+      value: effectivePipe !== null ? formatCurrencyValue(effectivePipe, currency) : 'Data not available',
+      delta: analytics.deltas.pipelineValue ?? growthPct(prevPipelineVal, pipelineVal),
       subtitle: typeof metrics.pipelineValue === 'number' ? 'CRM open pipeline' : 'ESTIMATE (Opp × ACV)',
       formula: typeof metrics.pipelineValue === 'number' ? 'Confirmed open pipeline.' : 'Qualified Opportunities × ACV.',
       spark: manualHistory
@@ -329,8 +356,8 @@ export function ExecutiveDashboardView({
       title: 'Pipeline Coverage',
       icon: Layers,
       nature: 'SNAPSHOT',
-      value: pipelineCoverage !== null ? `${pipelineCoverage}x` : 'Data not available',
-      delta: growthPct(prevCoverage, pipelineCoverage),
+      value: effectiveCov !== null ? `${effectiveCov}x` : 'Data not available',
+      delta: analytics.deltas.pipelineCoverage ?? growthPct(prevCoverage, pipelineCoverage),
       subtitle: 'Pipeline ÷ Revenue ratio',
       formula: 'Active/Estimated Pipeline Value ÷ Confirmed Period Revenue.',
       spark: manualHistory
@@ -354,9 +381,9 @@ export function ExecutiveDashboardView({
       id: 'conv',
       title: 'Sales Conversion',
       icon: Percent,
-      nature: 'SNAPSHOT',
-      value: typeof metrics.winRate === 'number' ? `${metrics.winRate}%` : 'Data not available',
-      delta: growthPct(prevMetrics?.winRate, metrics.winRate),
+      nature: 'COHORT',
+      value: effectiveWinRate !== null ? `${effectiveWinRate}%` : 'Data not available',
+      delta: analytics.deltas.winRate ?? growthPct(prevMetrics?.winRate, metrics.winRate),
       subtitle: typeof metrics.opportunities === 'number' ? `${metrics.opportunities} qualified opps` : 'Eligible opportunity cohort',
       formula: '(Won Deals / Qualified Opportunities) × 100.',
       spark: manualHistory.filter((r) => typeof r.metrics?.winRate === 'number').map((r) => ({ v: r.metrics.winRate })),
@@ -378,26 +405,17 @@ export function ExecutiveDashboardView({
     },
   ];
 
-  // Row 1 Chart A: Revenue Performance Trend
-  const revenueTrendData = useMemo(
-    () =>
-      manualHistory
-        .filter((r) => typeof r?.metrics?.totalRevenue === 'number')
-        .map((r) => ({
-          period: r.reportingPeriod,
-          revenue: r.metrics.totalRevenue,
-          grossMargin: typeof r.metrics.grossMargin === 'number' ? r.metrics.grossMargin : null,
-        })),
-    [manualHistory]
-  );
+  // Row 1 Chart A: Revenue Performance Trend (dynamic granularity across manual + Google Sheets)
+  const revenueTrendData = analytics.revenueTrendSeries;
 
-  // Row 1 Chart B: Pipeline Distribution (from revenueIntelligenceSummary.pipelineIntelligence.stageDistribution)
+  // Row 1 Chart B: Pipeline Distribution (from date-filtered CRM entities or revenueIntelligenceSummary)
   const pipelineDistributionData = useMemo(() => {
+    if (analytics.pipelineDistribution.length > 0) return analytics.pipelineDistribution;
     const dist = revIntelSummary?.pipelineIntelligence?.stageDistribution || {};
     return Object.entries(dist)
       .filter(([, count]) => Number(count) > 0)
       .map(([name, value]) => ({ name, value: Number(value) }));
-  }, [revIntelSummary]);
+  }, [analytics.pipelineDistribution, revIntelSummary]);
 
   // Row 1 Chart C: Sales Conversion Funnel (Leads -> Qualified -> Opportunities -> Proposal -> Won)
   const salesFunnelRows = useMemo(() => {
@@ -463,48 +481,27 @@ export function ExecutiveDashboardView({
     return Array.from(qMap.values());
   }, [manualHistory]);
 
-  // Customer & Revenue Performance: CAC vs LTV + Revenue vs Spend + Forecasting
+  // Customer & Revenue Performance: CAC vs LTV + Revenue vs Spend (driven by central analytics engine: Sheets + Manual)
   const cacLtvComputed = useMemo(() => {
-    const smSpend =
-      typeof metrics.salesMarketingSpend === 'number'
-        ? metrics.salesMarketingSpend
-        : typeof metrics.marketingSpend === 'number' && typeof metrics.salesSpend === 'number'
-          ? metrics.marketingSpend + metrics.salesSpend
-          : null;
+    if (analytics.cohort.cac !== null && analytics.cohort.ltv !== null && analytics.cacLtvSeries.length > 0) {
+      return {
+        available: true as const,
+        cac: analytics.cohort.cac,
+        ltv: analytics.cohort.ltv,
+        ratio: analytics.cohort.ltvCacRatio,
+        chartData: analytics.cacLtvSeries,
+      };
+    }
     const missing: string[] = [];
-    if (smSpend === null) missing.push('Marketing & Sales Spend');
-    if (typeof metrics.newCustomers !== 'number' || metrics.newCustomers <= 0) missing.push('New Customers (> 0)');
-    if (typeof metrics.arpaMonthly !== 'number') missing.push('Monthly ARPA');
-    if (typeof metrics.grossMargin !== 'number') missing.push('Gross Margin (%)');
-    if (typeof metrics.monthlyChurn !== 'number' || metrics.monthlyChurn <= 0) missing.push('Monthly Churn (> 0%)');
-    if (missing.length > 0 || smSpend === null) return { available: false as const, missing };
-    const cac = Math.round(smSpend / metrics.newCustomers);
-    const ltv = Math.round((metrics.arpaMonthly * (metrics.grossMargin / 100)) / (metrics.monthlyChurn / 100));
-    const ratio = cac > 0 ? Number((ltv / cac).toFixed(2)) : null;
-    return {
-      available: true as const,
-      cac,
-      ltv,
-      ratio,
-      chartData: [
-        { metric: 'CAC', value: cac },
-        { metric: 'LTV', value: ltv },
-      ],
-    };
-  }, [metrics]);
+    if (analytics.current.salesMarketingSpend === null) missing.push('Marketing & Sales Spend');
+    if (analytics.current.newCustomers === null || analytics.current.newCustomers <= 0) missing.push('New Customers (> 0)');
+    if (analytics.current.arpaMonthly === null) missing.push('Monthly ARPA');
+    if (analytics.current.grossMargin === null) missing.push('Gross Margin (%)');
+    if (analytics.current.monthlyChurn === null || analytics.current.monthlyChurn <= 0) missing.push('Monthly Churn (> 0%)');
+    return { available: false as const, missing };
+  }, [analytics]);
 
-  const revVsSpendData = useMemo(
-    () =>
-      manualHistory
-        .filter((r) => typeof r.metrics?.totalRevenue === 'number' || typeof r.metrics?.marketingSpend === 'number')
-        .map((r) => ({
-          period: r.reportingPeriod,
-          revenue: r.metrics.totalRevenue ?? null,
-          marketingSpend: r.metrics.marketingSpend ?? null,
-          salesSpend: r.metrics.salesSpend ?? null,
-        })),
-    [manualHistory]
-  );
+  const revVsSpendData = analytics.revVsSpendSeries;
 
   // Key Insight Banner text (strictly grounded in verified data)
   const keyInsightText = useMemo(() => {
@@ -644,9 +641,15 @@ export function ExecutiveDashboardView({
           </div>
         </div>
 
-        {manualHistory.length === 0 && filteredVelocityHistory.length === 0 && (
+        {!customRangeCheck.valid && customRangeCheck.error && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-[#DC2626]">
+            {customRangeCheck.error}
+          </div>
+        )}
+
+        {!analytics.hasAnyData && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            No confirmed records match the selected date window. Select <strong>All Time</strong> or add metrics in Settings.
+            No confirmed records match the selected date window ({resolvedWindow.label}). Select <strong>All Time</strong> or connect Google Sheets.
           </div>
         )}
       </section>
@@ -950,7 +953,15 @@ export function ExecutiveDashboardView({
         )}
       </section>
 
-      {/* 6. AAARRR Growth Funnel Section */}
+      {/* 6. Website Traffic & Acquisition Performance (from WEBSITE_TRAFFIC_DATA) */}
+      <WebsiteTrafficSection
+        analytics={analytics}
+        periodLabel={resolvedWindow.label}
+        prevPeriodLabel={resolvedWindow.previousLabel}
+        onNavigate={onNavigate}
+      />
+
+      {/* 6b. AAARRR Growth Funnel Section */}
       <AaarrrFunnelSection
         activeMetrics={metrics}
         prevMetrics={prevMetrics}
@@ -961,7 +972,118 @@ export function ExecutiveDashboardView({
         prevPeriodLabel={previousPeriodRecord?.reportingPeriod || null}
       />
 
-      {/* 7. Customer & Revenue Performance (Retention + Forecast + Expenditure + CAC/LTV) */}
+      {/* 7. Commercial Unit Economics & Forecasting */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            id: 'mkt_spend',
+            title: 'Marketing Expenditure',
+            nature: 'PERIOD' as MetricNature,
+            value:
+              analytics.current.marketingSpend !== null
+                ? formatCurrencyValue(analytics.current.marketingSpend, currency)
+                : 'Data not available',
+            delta: analytics.deltas.marketingSpend,
+            subtitle: resolvedWindow.previousLabel ? `vs ${resolvedWindow.previousLabel}` : resolvedWindow.label,
+          },
+          {
+            id: 'cac',
+            title: 'Customer Acquisition Cost',
+            nature: 'COHORT' as MetricNature,
+            value:
+              analytics.cohort.cac !== null
+                ? formatCurrencyValue(analytics.cohort.cac, currency)
+                : 'Data not available',
+            delta: analytics.deltas.cac,
+            subtitle: 'S&M Spend ÷ New Customers',
+          },
+          {
+            id: 'ltv',
+            title: 'Customer Lifetime Value',
+            nature: 'COHORT' as MetricNature,
+            value:
+              analytics.cohort.ltv !== null
+                ? formatCurrencyValue(analytics.cohort.ltv, currency)
+                : 'Data not available',
+            delta: analytics.deltas.ltv,
+            subtitle: analytics.cohort.ltvCacRatio ? `LTV:CAC ${analytics.cohort.ltvCacRatio}:1` : 'ARPA × Margin ÷ Churn',
+          },
+          {
+            id: 'ret',
+            title: 'Customer Retention',
+            nature: 'COHORT' as MetricNature,
+            value:
+              analytics.cohort.retentionPct !== null
+                ? `${analytics.cohort.retentionPct}%`
+                : 'Data not available',
+            delta: analytics.deltas.retentionPct,
+            subtitle: resolvedWindow.previousLabel ? `vs ${resolvedWindow.previousLabel}` : resolvedWindow.label,
+          },
+        ].map((card) => (
+          <div
+            key={card.id}
+            className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#64748B]">{card.title}</span>
+              <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[9px] font-semibold text-[#64748B]">
+                {card.nature}
+              </span>
+            </div>
+            <div
+              className={`mt-1.5 text-lg font-bold ${
+                card.value === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'
+              }`}
+            >
+              {card.value}
+            </div>
+            <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+              {card.delta !== null && (
+                <span className={card.delta >= 0 ? 'font-semibold text-[#10B981]' : 'font-semibold text-[#DC2626]'}>
+                  {card.delta >= 0 ? `+${card.delta}%` : `${card.delta}%`}
+                </span>
+              )}
+              <span className="truncate text-[#64748B]">{card.subtitle}</span>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Revenue Forecasting (Anchored to Reporting End Date) */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-bold text-[#0F172A]">Revenue Forecasting</h4>
+            <p className="text-xs text-[#64748B]">{analytics.forecastNote}</p>
+          </div>
+          <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-semibold text-[#2563EB]">
+            ANCHORED TO {resolvedWindow.endDate || 'LATEST'}
+          </span>
+        </div>
+        {analytics.forecastAvailable ? (
+          <div className="mt-3 h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={analytics.forecastSeries}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="period" tick={{ fontSize: 10, fill: '#64748B' }} />
+                <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
+                <Tooltip formatter={(v: any) => formatCurrencyValue(Number(v), currency)} />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Line type="monotone" dataKey="historicalActual" name="Historical Actuals" stroke="#0F172A" strokeWidth={2} connectNulls />
+                <Line type="monotone" dataKey="currentActual" name="Current Period Actual" stroke="#2563EB" strokeWidth={2.5} connectNulls />
+                <Line type="monotone" dataKey="futureForecast" name="Projected Forecast" stroke="#10B981" strokeDasharray="5 5" strokeWidth={2} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className="mt-3 flex items-start gap-2 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-3.5 text-xs text-[#64748B]">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+            <span>{analytics.forecastNote}</span>
+          </div>
+        )}
+      </section>
+
+      {/* 7b. Customer & Revenue Performance (Retention + Forecast + Expenditure + CAC/LTV) */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {sixKpiCards
           .filter((c) => ['ret', 'fcst'].includes(c.id))
@@ -1154,8 +1276,13 @@ export function ExecutiveDashboardView({
             <Lightbulb className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">Key Insight</div>
-            <p className="mt-0.5 text-sm font-medium text-[#0F172A]">{keyInsightText}</p>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+              Key Insights ({resolvedWindow.label})
+            </div>
+            <p className="mt-0.5 text-sm font-medium text-[#0F172A]">{analytics.insights[0] || keyInsightText}</p>
+            {analytics.insights.length > 1 && (
+              <p className="mt-1 text-xs text-[#475569]">{analytics.insights.slice(1, 3).join(' ')}</p>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

@@ -132,18 +132,46 @@ function upsertMemoryManualPeriod(tenantId: string, record: ManualPeriodRecord):
   memoryManualHistory.set(tenantId, sortManualHistoryChronologically(next).slice(-12));
 }
 
-export async function loadTenantManualHistory(tenantId: string): Promise<ManualPeriodRecord[]> {
+export async function loadTenantManualHistory(
+  tenantId: string,
+  options?: { pageSize?: number; selectFn?: typeof sbSelect; forceRemote?: boolean }
+): Promise<ManualPeriodRecord[]> {
   const memList = memoryManualHistory.get(tenantId) || [];
   const memLatest = memoryManualInputs.get(tenantId);
   let records: ManualPeriodRecord[] = memList.length > 0 ? [...memList] : memLatest ? [memLatest] : [];
 
-  if (isSupabaseConfigured()) {
-    const manualRes = await sbSelect<any[]>(
-      'manual_input_records',
-      `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=12`
-    );
-    if (manualRes.ok && Array.isArray(manualRes.data) && manualRes.data.length > 0) {
-      const sbMapped: ManualPeriodRecord[] = manualRes.data
+  const pageSize = Math.min(Math.max(options?.pageSize ?? 200, 1), 1000);
+  const selectImpl = options?.selectFn ?? sbSelect;
+
+  if (options?.forceRemote || isSupabaseConfigured()) {
+    const allRows: any[] = [];
+    const seenIds = new Set<string>();
+    let offset = 0;
+
+    while (true) {
+      const manualRes = await selectImpl<any[]>(
+        'manual_input_records',
+        `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.asc,id.asc&limit=${pageSize}&offset=${offset}`
+      );
+      if (!manualRes.ok) {
+        throw new Error(manualRes.error || `Failed to load manual_input_records at offset ${offset} (HTTP ${manualRes.status}).`);
+      }
+      const page = Array.isArray(manualRes.data) ? manualRes.data : [];
+      for (const row of page) {
+        const rid = String(row.id);
+        if (!seenIds.has(rid)) {
+          seenIds.add(rid);
+          allRows.push(row);
+        }
+      }
+      if (page.length < pageSize) {
+        break;
+      }
+      offset += pageSize;
+    }
+
+    if (allRows.length > 0) {
+      const sbMapped: ManualPeriodRecord[] = allRows
         .filter((row) => row.metrics_jsonb?._kind !== 'five_velocity')
         .map((row) => ({
           id: row.id,
@@ -174,7 +202,7 @@ export async function loadTenantManualHistory(tenantId: string): Promise<ManualP
       });
     }
   }
-  return sortManualHistoryChronologically(Array.from(byPeriod.values())).slice(-12);
+  return sortManualHistoryChronologically(Array.from(byPeriod.values()));
 }
 
 export async function saveTenantManualPeriod(params: {
@@ -507,13 +535,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
-    const [googleState, zohoState, salesforceState, pipedriveState, standardModelSummary] = await Promise.all([
+    const [googleState, zohoState, salesforceState, pipedriveState, standardModelSummary, rawEntities] = await Promise.all([
       getGoogleSheetsIntegrationState(tenantId),
       getZohoIntegrationState(tenantId),
       getCrmIntegrationState(tenantId, 'salesforce'),
       getCrmIntegrationState(tenantId, 'pipedrive'),
       getStandardModelSummary(tenantId),
+      listStandardEntities(tenantId),
     ]);
+    const standardEntities = rawEntities.filter((e) => e.payload?.is_deleted !== true);
 
     const normalizedManual = manualRecord
       ? {
@@ -541,6 +571,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       manualHistory,
       dataQuality,
       standardModelSummary,
+      standardEntities,
       recentExecutions: runs,
       documentExtractions: extractions,
       reports,
@@ -1424,6 +1455,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       recordsSkipped: syncRes.validation.recordsSkipped,
       recordsFailed: syncRes.validation.recordsFailed,
       duplicateCount: syncRes.validation.duplicateCount,
+      truncated: syncRes.truncated,
+      rowsFetched: syncRes.rowsFetched,
+      rowsAvailable: syncRes.rowsAvailable,
+      maxRowsReached: syncRes.maxRowsReached,
+      truncationWarning: syncRes.truncationWarning,
       syncJob: syncRes.syncJob,
     });
   }

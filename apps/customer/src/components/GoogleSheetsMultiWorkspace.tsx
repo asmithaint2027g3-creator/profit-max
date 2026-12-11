@@ -282,7 +282,8 @@ export function GoogleSheetsMultiWorkspace({
       }
 
       setNotice(
-        `Connected & synced "${saveJson.connection.connectionName}": ${syncJson.recordsImported} valid record(s) (${syncJson.incremental?.insertedCount ?? 0} inserted, ${syncJson.incremental?.updatedCount ?? 0} updated).`
+        `Connected & synced "${saveJson.connection.connectionName}": ${syncJson.recordsImported} valid record(s) (${syncJson.incremental?.insertedCount ?? 0} inserted, ${syncJson.incremental?.updatedCount ?? 0} updated).` +
+          (syncJson.truncated && syncJson.truncationWarning ? ` Warning: ${syncJson.truncationWarning}` : '')
       );
       setShowBuilder(false);
       setEditingConnId(null);
@@ -308,7 +309,8 @@ export function GoogleSheetsMultiWorkspace({
         setError(json.error || 'Synchronisation failed.');
       } else {
         setNotice(
-          `Sync complete: ${json.recordsImported} valid row(s) (${json.incremental?.insertedCount ?? 0} new, ${json.incremental?.updatedCount ?? 0} updated, ${json.incremental?.deletedCount ?? 0} removed).`
+          `Sync complete: ${json.recordsImported} valid row(s) (${json.incremental?.insertedCount ?? 0} new, ${json.incremental?.updatedCount ?? 0} updated, ${json.incremental?.deletedCount ?? 0} removed).` +
+            (json.truncated && json.truncationWarning ? ` Warning: ${json.truncationWarning}` : '')
         );
       }
       await Promise.all([loadConnections(), onUpdated?.()]);

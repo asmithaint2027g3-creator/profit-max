@@ -192,31 +192,65 @@ export async function upsertStandardEntities(
 
 export async function listStandardEntities(
   tenantId: string,
-  entityType?: StandardEntityType
+  entityType?: StandardEntityType,
+  options?: {
+    includeDeleted?: boolean;
+    pageSize?: number;
+    selectFn?: typeof sbSelect;
+    forceRemote?: boolean;
+  }
 ): Promise<BaseStandardEntity[]> {
-  if (isSupabaseConfigured()) {
-    const filter = entityType
-      ? `?user_id=eq.${encodeURIComponent(tenantId)}&entity_type=eq.${encodeURIComponent(entityType)}&order=updated_at.desc&limit=200`
-      : `?user_id=eq.${encodeURIComponent(tenantId)}&order=updated_at.desc&limit=500`;
-    const res = await sbSelect<any[]>('standard_business_entities', filter);
-    if (res.ok && Array.isArray(res.data)) {
-      return res.data.map((row) => ({
-        id: String(row.id),
-        tenantId: String(row.user_id),
-        entityType: row.entity_type as StandardEntityType,
-        provider: row.provider_key as DataProviderSource,
-        providerRecordId: String(row.provider_record_id),
-        sourceTimestamp: row.source_timestamp || row.updated_at,
-        currency: row.currency || null,
-        reportingPeriod: row.reporting_period || null,
-        payload: row.payload || {},
-        updatedAt: row.updated_at,
-      }));
+  const includeDeleted = options?.includeDeleted ?? false;
+  const pageSize = Math.min(Math.max(options?.pageSize ?? 500, 1), 1000);
+  const selectImpl = options?.selectFn ?? sbSelect;
+
+  if (options?.forceRemote || isSupabaseConfigured()) {
+    const allRows: any[] = [];
+    const seenIds = new Set<string>();
+    let offset = 0;
+
+    while (true) {
+      const base = entityType
+        ? `?user_id=eq.${encodeURIComponent(tenantId)}&entity_type=eq.${encodeURIComponent(entityType)}`
+        : `?user_id=eq.${encodeURIComponent(tenantId)}`;
+      const filter = `${base}&order=updated_at.asc,id.asc&limit=${pageSize}&offset=${offset}`;
+      const res = await selectImpl<any[]>('standard_business_entities', filter);
+      if (!res.ok) {
+        throw new Error(res.error || `Failed to load standard_business_entities page at offset ${offset} (HTTP ${res.status}).`);
+      }
+      const page = Array.isArray(res.data) ? res.data : [];
+      for (const row of page) {
+        const rowId = String(row.id);
+        if (!seenIds.has(rowId)) {
+          seenIds.add(rowId);
+          allRows.push(row);
+        }
+      }
+      if (page.length < pageSize) {
+        break;
+      }
+      offset += pageSize;
     }
+
+    const mapped = allRows.map((row) => ({
+      id: String(row.id),
+      tenantId: String(row.user_id),
+      entityType: row.entity_type as StandardEntityType,
+      provider: row.provider_key as DataProviderSource,
+      providerRecordId: String(row.provider_record_id),
+      sourceTimestamp: row.source_timestamp || row.updated_at,
+      currency: row.currency || null,
+      reportingPeriod: row.reporting_period || null,
+      payload: row.payload || {},
+      updatedAt: row.updated_at,
+    }));
+
+    return includeDeleted ? mapped : mapped.filter((e) => e.payload?.is_deleted !== true);
   }
 
   const all = Array.from(getTenantMap(tenantId).values());
-  return entityType ? all.filter((e) => e.entityType === entityType) : all;
+  const byType = entityType ? all.filter((e) => e.entityType === entityType) : all;
+  return includeDeleted ? byType : byType.filter((e) => e.payload?.is_deleted !== true);
 }
 
 export async function getStandardModelSummary(tenantId: string): Promise<{

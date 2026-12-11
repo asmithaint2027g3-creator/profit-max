@@ -18,7 +18,7 @@ function run() {
   assert.equal(mtd.isPartial, true);
   assert.equal(mtd.partialTag, 'MTD');
   assert.equal(mtd.previousStartDate, '2026-11-01');
-  assert.equal(mtd.previousEndDate, '2026-11-30');
+  assert.equal(mtd.previousEndDate, '2026-11-10');
 
   const lastMonth = resolveReportingWindow({ preset: 'last_month', customStart: '', customEnd: '' }, fixedNow);
   assert.equal(lastMonth.startDate, '2026-11-01');

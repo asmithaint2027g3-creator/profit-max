@@ -19,7 +19,9 @@ import {
   Workflow,
 } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
+import { AaarrrGrowthFunnelTool } from '../components/AaarrrGrowthFunnelTool';
 import { CUSTOMER_TOOLS_SCHEMA, ToolUiSchema } from '../data/toolsSchema';
+import type { ReportingPeriodFilterState } from '../lib/reportingPeriod';
 
 function getToolIcon(toolId: string) {
   switch (toolId) {
@@ -55,8 +57,33 @@ function getToolIcon(toolId: string) {
   }
 }
 
-export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }) {
-  const [selectedId, setSelectedId] = useState<string>(CUSTOMER_TOOLS_SCHEMA[0].id);
+export function ToolsDiagnosticsView({
+  onExecuted,
+  workspace,
+  velocityHistory = [],
+  dateFilter,
+  setDateFilter,
+  currency,
+  setCurrency,
+  onNavigate,
+}: {
+  onExecuted?: () => void;
+  workspace?: any;
+  velocityHistory?: any[];
+  dateFilter?: ReportingPeriodFilterState;
+  setDateFilter?: (v: ReportingPeriodFilterState) => void;
+  currency?: string;
+  setCurrency?: (v: string) => void;
+  onNavigate?: (tab: string) => void;
+}) {
+  const [selectedId, setSelectedId] = useState<string>(() => {
+    const path = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
+    const sp = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    if (path.includes('aaarrr-growth-funnel') || sp?.get('tool') === 'aaarrr-growth-funnel') {
+      return 'aaarrr-growth-funnel';
+    }
+    return CUSTOMER_TOOLS_SCHEMA[0].id;
+  });
   const [search, setSearch] = useState('');
   const [inputsByTool, setInputsByTool] = useState<Record<string, Record<string, string>>>({});
   const [manualOverridesByTool, setManualOverridesByTool] = useState<Record<string, Record<string, boolean>>>({});
@@ -119,7 +146,9 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
   }
 
   useEffect(() => {
-    loadToolPrefill(activeTool.id);
+    if (activeTool.id !== 'aaarrr-growth-funnel') {
+      loadToolPrefill(activeTool.id);
+    }
   }, [activeTool.id]);
 
   function updateInput(key: string, value: string) {
@@ -219,7 +248,7 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
       <div className="lg:col-span-4">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#0F172A]">9 Business Tools &amp; Diagnostics</h2>
+            <h2 className="text-sm font-bold text-[#0F172A]">Business Tools &amp; Diagnostics</h2>
             <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
               {filteredTools.length} / {CUSTOMER_TOOLS_SCHEMA.length}
             </span>
@@ -252,6 +281,13 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
                     onClick={() => {
                       setSelectedId(tool.id);
                       setError(null);
+                      if (typeof window !== 'undefined') {
+                        const targetPath =
+                          tool.id === 'aaarrr-growth-funnel' ? '/tools/aaarrr-growth-funnel' : '/tools';
+                        if (window.location.pathname !== targetPath) {
+                          window.history.pushState({}, '', targetPath);
+                        }
+                      }
                     }}
                     className={`group flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-all ${
                       selected
@@ -294,6 +330,18 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
 
       {/* Right Section – Tool Workspace */}
       <div className="space-y-5 lg:col-span-8">
+        {activeTool.id === 'aaarrr-growth-funnel' ? (
+          <AaarrrGrowthFunnelTool
+            workspace={workspace}
+            velocityHistory={velocityHistory}
+            dateFilter={dateFilter}
+            setDateFilter={setDateFilter}
+            currency={currency}
+            setCurrency={setCurrency}
+            onNavigate={onNavigate}
+          />
+        ) : (
+        <>
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs lg:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-5">
             <div className="flex items-start gap-3.5">
@@ -517,6 +565,8 @@ export function ToolsDiagnosticsView({ onExecuted }: { onExecuted?: () => void }
               </table>
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </div>

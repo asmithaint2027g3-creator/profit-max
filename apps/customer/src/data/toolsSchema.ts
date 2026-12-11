@@ -12,7 +12,7 @@ export interface ToolUiSchema {
   id: string;
   code: string;
   name: string;
-  category: 'Business Calculators' | 'AI Sales & GTM Diagnostics';
+  category: 'Business Calculators' | 'AI Sales & GTM Diagnostics' | 'Growth & Revenue Intelligence';
   purpose: string;
   inputs: ToolInputSchema[];
 }
@@ -146,5 +146,13 @@ export const CUSTOMER_TOOLS_SCHEMA: ToolUiSchema[] = [
       { key: 'retention', label: 'NRR & Expansion', unit: '1–10', min: 1, max: 10, placeholder: '1–10' },
       { key: 'leadership', label: 'GTM Alignment', unit: '1–10', min: 1, max: 10, placeholder: '1–10' },
     ],
+  },
+  {
+    id: 'aaarrr-growth-funnel',
+    code: 'TOOL 10',
+    name: 'AAARRR Growth Funnel',
+    category: 'Growth & Revenue Intelligence',
+    purpose: 'Interactive six-stage lifecycle diagnostic (Awareness, Acquisition, Activation, Retention, Referral, Revenue) driven by canonical business data.',
+    inputs: [],
   },
 ];

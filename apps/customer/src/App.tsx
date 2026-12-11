@@ -74,6 +74,7 @@ const VALID_TABS = new Set(NAV_ITEMS.map((i) => i.id));
 
 function resolveTabFromLocation(): string {
   const pathSeg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (pathSeg.startsWith('tools/')) return 'tools';
   if (VALID_TABS.has(pathSeg as any)) return pathSeg;
   const sp = new URLSearchParams(window.location.search);
   if (sp.get('tool')) return 'tools';
@@ -568,7 +569,18 @@ export default function App() {
           {activeTab === 'revenue-intelligence' && (
             <RevenueIntelligenceView onUpdated={loadWorkspace} />
           )}
-          {activeTab === 'tools' && <ToolsDiagnosticsView onExecuted={loadWorkspace} />}
+          {activeTab === 'tools' && (
+            <ToolsDiagnosticsView
+              onExecuted={loadWorkspace}
+              workspace={workspace}
+              velocityHistory={velocityHistory}
+              dateFilter={dateFilter}
+              setDateFilter={setDateFilter}
+              currency={currency}
+              setCurrency={setCurrency}
+              onNavigate={setActiveTab}
+            />
+          )}
           {activeTab === 'analytics' && <AnalyticsModelsView onExecuted={loadWorkspace} />}
           {activeTab === 'documents' && <DocumentIntelligenceView onConfirmed={loadWorkspace} />}
           {activeTab === 'advisor' && <BusinessAdvisorView />}

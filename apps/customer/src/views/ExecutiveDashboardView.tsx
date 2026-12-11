@@ -37,7 +37,6 @@ import {
 } from 'lucide-react';
 import type { CustomerSessionUser } from '../auth/pkceClient';
 import { customerFetch } from '../auth/pkceClient';
-import { AaarrrFunnelSection } from '../components/AaarrrFunnelSection';
 import { WebsiteTrafficSection } from '../components/WebsiteTrafficSection';
 import { formatCurrencyValue, getCurrencySymbol, SUPPORTED_CURRENCIES } from '../lib/currency';
 import { computeExecutiveOverviewState } from '../lib/executiveAnalyticsEngine';
@@ -959,17 +958,6 @@ export function ExecutiveDashboardView({
         periodLabel={resolvedWindow.label}
         prevPeriodLabel={resolvedWindow.previousLabel}
         onNavigate={onNavigate}
-      />
-
-      {/* 6b. AAARRR Growth Funnel Section */}
-      <AaarrrFunnelSection
-        activeMetrics={metrics}
-        prevMetrics={prevMetrics}
-        latestVelocity={latestVelocity}
-        standardSummary={workspace?.standardModelSummary}
-        currency={currency}
-        activePeriodLabel={activePeriodLabel}
-        prevPeriodLabel={previousPeriodRecord?.reportingPeriod || null}
       />
 
       {/* 7. Commercial Unit Economics & Forecasting */}

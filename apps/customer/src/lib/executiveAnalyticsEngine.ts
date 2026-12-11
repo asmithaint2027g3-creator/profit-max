@@ -36,6 +36,10 @@ export interface PeriodKpiSummary {
   paidVisitors: number | null;
   websiteLeads: number | null;
   clicks: number | null;
+  impressions: number | null;
+  attributedRevenue: number | null;
+  operatingExpenses: number | null;
+  repeatCustomers: number | null;
   conversions: number | null;
   engagedVisitors: number | null;
   grossMargin: number | null;
@@ -58,12 +62,18 @@ export interface CohortKpiSummary {
   ltv: number | null;
   ltvCacRatio: number | null;
   visitorToLeadRate: number | null;
+  grossProfit: number | null;
+  ctr: number | null;
+  cpc: number | null;
+  cpl: number | null;
+  roas: number | null;
 }
 
 export interface ExecutiveAnalyticsOutput {
   granularity: ChartGranularity;
   granularityNote: string;
   hasAnyData: boolean;
+  recordsEvaluatedCount: number;
   dataSourcesUsed: string[];
   current: PeriodKpiSummary;
   previous: PeriodKpiSummary;
@@ -98,6 +108,12 @@ export interface ExecutiveAnalyticsOutput {
   trafficFunnelRows: Array<{ stage: string; count: number | null }>;
   pageEngagementSeries: Array<{ bucket: string; pageViews: number; conversions: number | null; bounceRate: number | null }>;
   hasTrafficData: boolean;
+  marketingSeries: Array<{ period: string; spend: number | null; impressions: number | null; clicks: number | null; attributedRevenue: number | null }>;
+  profitabilitySeries: Array<{ period: string; revenue: number | null; grossProfit: number | null; operatingExpenses: number | null }>;
+  revenueByProductSeries: Array<{ name: string; revenue: number }>;
+  revenueByRegionSeries: Array<{ name: string; revenue: number }>;
+  revenueBySalespersonSeries: Array<{ name: string; revenue: number }>;
+  unifiedFunnelRows: Array<{ stage: string; count: number | null; conversionPct: number | null; dropOffPct: number | null; denominatorLabel: string }>;
   insights: string[];
 }
 
@@ -274,6 +290,10 @@ function buildPeriodSummary(
   const socialVisitors = sumField(trafficPayloads, 'social_visitors');
   const paidVisitors = sumField(trafficPayloads, 'paid_visitors');
   const clicks = sumField(marketingPayloads, 'clicks') ?? sumField(trafficPayloads, 'clicks');
+  const impressions = sumField(marketingPayloads, 'impressions');
+  const attributedRevenue = sumField(marketingPayloads, 'attributed_revenue');
+  const operatingExpenses = sumField(salesPayloads, 'operating_expenses');
+  const repeatCustomers = sumField(customerPayloads, 'repeat_customers');
   const conversions = sumField(trafficPayloads, 'conversions');
   const engagedVisitors = sumField(trafficPayloads, 'engaged_visitors');
 
@@ -313,6 +333,10 @@ function buildPeriodSummary(
     paidVisitors,
     websiteLeads,
     clicks,
+    impressions,
+    attributedRevenue,
+    operatingExpenses,
+    repeatCustomers,
     conversions,
     engagedVisitors,
     grossMargin,
@@ -397,7 +421,28 @@ function buildCohortSummary(
       ? Number(((period.websiteLeads / period.visitors) * 100).toFixed(2))
       : null;
 
-  return { winRate, retentionPct, cac, ltv, ltvCacRatio, visitorToLeadRate };
+  const grossProfit =
+    period.totalRevenue !== null && period.grossMargin !== null
+      ? Math.round(period.totalRevenue * (period.grossMargin / 100))
+      : null;
+  const ctr =
+    period.impressions !== null && period.impressions > 0 && period.clicks !== null
+      ? Number(((period.clicks / period.impressions) * 100).toFixed(2))
+      : null;
+  const cpc =
+    period.clicks !== null && period.clicks > 0 && period.marketingSpend !== null
+      ? Number((period.marketingSpend / period.clicks).toFixed(2))
+      : null;
+  const cpl =
+    period.newLeads !== null && period.newLeads > 0 && period.marketingSpend !== null
+      ? Number((period.marketingSpend / period.newLeads).toFixed(2))
+      : null;
+  const roas =
+    period.marketingSpend !== null && period.marketingSpend > 0 && period.attributedRevenue !== null
+      ? Number((period.attributedRevenue / period.marketingSpend).toFixed(2))
+      : null;
+
+  return { winRate, retentionPct, cac, ltv, ltvCacRatio, visitorToLeadRate, grossProfit, ctr, cpc, cpl, roas };
 }
 
 export function computeExecutiveOverviewState(params: {
@@ -839,11 +884,111 @@ export function computeExecutiveOverviewState(params: {
 
   const hasAnyData =
     currManual.length > 0 || currVelocity.length > 0 || currEntities.length > 0 || current.totalRevenue !== null;
+  const recordsEvaluatedCount = currManual.length + currVelocity.length + currEntities.length;
+
+  // Marketing Performance Series
+  const mktMap = new Map<string, { period: string; spend: number | null; impressions: number | null; clicks: number | null; attributedRevenue: number | null }>();
+  for (const e of currEntities) {
+    if (e.entityType !== 'marketing_campaigns') continue;
+    const iso = entityIsoDate(e);
+    const label = iso ? toBucketKey(iso, granularity) : e.reportingPeriod || 'Period';
+    const cur = mktMap.get(label) || { period: label, spend: null, impressions: null, clicks: null, attributedRevenue: null };
+    const p = e.payload || {};
+    if (numOrNull(p.marketingSpend) !== null) cur.spend = (cur.spend ?? 0) + Number(p.marketingSpend);
+    if (numOrNull(p.impressions) !== null) cur.impressions = (cur.impressions ?? 0) + Number(p.impressions);
+    if (numOrNull(p.clicks) !== null) cur.clicks = (cur.clicks ?? 0) + Number(p.clicks);
+    if (numOrNull(p.attributed_revenue) !== null) cur.attributedRevenue = (cur.attributedRevenue ?? 0) + Number(p.attributed_revenue);
+    mktMap.set(label, cur);
+  }
+  const marketingSeries = Array.from(mktMap.values());
+
+  // Profitability Series
+  const profitabilitySeries = buckets
+    .filter((b) => b.revenue !== null)
+    .map((b) => {
+      const gm = b.grossMarginCount > 0 ? b.grossMarginSum / b.grossMarginCount : null;
+      const gp = b.revenue !== null && gm !== null ? Math.round(b.revenue * (gm / 100)) : null;
+      const exp =
+        b.marketingSpend !== null || b.salesSpend !== null
+          ? (b.marketingSpend ?? 0) + (b.salesSpend ?? 0)
+          : null;
+      return {
+        period: b.period,
+        revenue: b.revenue,
+        grossProfit: gp,
+        operatingExpenses: exp,
+      };
+    });
+
+  // Revenue by Product, Region, and Salesperson (from date-filtered revenue/finance/won entities)
+  const prodRevMap = new Map<string, number>();
+  const regRevMap = new Map<string, number>();
+  const repRevMap = new Map<string, number>();
+  for (const e of currEntities) {
+    const isRevEntity =
+      e.entityType === 'revenue' ||
+      e.entityType === 'finance' ||
+      (e.entityType === 'opportunities' && e.payload?.closed_status === 'won');
+    if (!isRevEntity) continue;
+    const p = e.payload || {};
+    const rev = numOrNull(p.totalRevenue) ?? numOrNull(p.deal_value);
+    if (rev === null) continue;
+    if (p.product_name) {
+      const k = String(p.product_name).trim();
+      if (k) prodRevMap.set(k, (prodRevMap.get(k) ?? 0) + rev);
+    }
+    const regionVal = p.region || p.country;
+    if (regionVal) {
+      const k = String(regionVal).trim();
+      if (k) regRevMap.set(k, (regRevMap.get(k) ?? 0) + rev);
+    }
+    const repVal = p.owner_name || p.salesperson;
+    if (repVal) {
+      const k = String(repVal).trim();
+      if (k) repRevMap.set(k, (repRevMap.get(k) ?? 0) + rev);
+    }
+  }
+  const revenueByProductSeries = Array.from(prodRevMap.entries())
+    .map(([name, revenue]) => ({ name, revenue: Number(revenue.toFixed(2)) }))
+    .sort((a, b) => b.revenue - a.revenue);
+  const revenueByRegionSeries = Array.from(regRevMap.entries())
+    .map(([name, revenue]) => ({ name, revenue: Number(revenue.toFixed(2)) }))
+    .sort((a, b) => b.revenue - a.revenue);
+  const revenueBySalespersonSeries = Array.from(repRevMap.entries())
+    .map(([name, revenue]) => ({ name, revenue: Number(revenue.toFixed(2)) }))
+    .sort((a, b) => b.revenue - a.revenue);
+
+  // Unified Funnel (Website Visitors -> Leads -> Qualified Leads -> Opportunities -> Won Customers)
+  const rawUnified = [
+    { stage: 'Website Visitors', count: current.visitors, denomLabel: 'Period Visitors' },
+    { stage: 'Leads', count: current.newLeads, denomLabel: 'Website Visitors' },
+    {
+      stage: 'Qualified Leads',
+      count: currVelocity.length > 0 ? numOrNull(currVelocity[currVelocity.length - 1]?.currentMqls) : null,
+      denomLabel: 'Total Leads',
+    },
+    { stage: 'Opportunities', count: snapshot.opportunities, denomLabel: 'Qualified Leads' },
+    { stage: 'Won Customers', count: current.newCustomers, denomLabel: 'Opportunities' },
+  ];
+  const unifiedFunnelRows = rawUnified.map((s, idx) => {
+    const prev = idx > 0 ? rawUnified[idx - 1].count : null;
+    const conv =
+      s.count !== null && prev !== null && prev > 0 ? Number(((s.count / prev) * 100).toFixed(1)) : null;
+    const drop = conv !== null ? Number((100 - conv).toFixed(1)) : null;
+    return {
+      stage: s.stage,
+      count: s.count,
+      conversionPct: conv,
+      dropOffPct: drop,
+      denominatorLabel: s.denomLabel,
+    };
+  });
 
   return {
     granularity,
     granularityNote,
     hasAnyData,
+    recordsEvaluatedCount,
     dataSourcesUsed,
     current,
     previous,
@@ -873,6 +1018,12 @@ export function computeExecutiveOverviewState(params: {
     trafficFunnelRows,
     pageEngagementSeries,
     hasTrafficData,
+    marketingSeries,
+    profitabilitySeries,
+    revenueByProductSeries,
+    revenueByRegionSeries,
+    revenueBySalespersonSeries,
+    unifiedFunnelRows,
     insights,
   };
 }

@@ -2,6 +2,7 @@ export type IntegrationProviderKey =
   | 'zoho_crm'
   | 'pipedrive'
   | 'salesforce'
+  | 'hubspot'
   | 'google_sheets';
 
 export interface ProviderDefinition {
@@ -55,6 +56,20 @@ export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition
       StageName: 'pipeline_stage',
       CloseDate: 'expected_close_date',
       IsWon: 'is_won',
+    },
+  },
+  hubspot: {
+    key: 'hubspot',
+    name: 'HubSpot CRM',
+    description: 'Sync Contacts, Companies, Deals, and Marketing Campaigns via HubSpot OAuth (or supply via Google Sheets).',
+    supportedModules: ['Contacts', 'Companies', 'Deals', 'Campaigns'],
+    requiredEnvVars: ['HUBSPOT_CLIENT_ID', 'HUBSPOT_CLIENT_SECRET', 'HUBSPOT_REDIRECT_URI'],
+    oauthScopes: ['crm.objects.deals.read', 'crm.objects.contacts.read', 'crm.objects.companies.read'],
+    defaultFieldMappings: {
+      amount: 'deal_value',
+      dealstage: 'pipeline_stage',
+      closedate: 'expected_close_date',
+      hs_analytics_source: 'acquisition_channel',
     },
   },
   google_sheets: {
@@ -127,6 +142,15 @@ export function buildProviderAuthorizeUrl(
     const loginHost = (process.env.SALESFORCE_LOGIN_URL || 'https://login.salesforce.com').replace(/\/+$/, '');
     return {
       url: `${loginHost}/services/oauth2/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}`,
+      missingEnvVars: [],
+    };
+  }
+
+  if (key === 'hubspot') {
+    const clientId = encodeURIComponent(process.env.HUBSPOT_CLIENT_ID!);
+    const redirectUri = encodeURIComponent(process.env.HUBSPOT_REDIRECT_URI!);
+    return {
+      url: `https://app.hubspot.com/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}`,
       missingEnvVars: [],
     };
   }

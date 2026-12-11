@@ -64,6 +64,8 @@ export function GoogleSheetsMultiWorkspace({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [autoConnecting, setAutoConnecting] = useState(false);
+  const [autoReport, setAutoReport] = useState<any>(null);
 
   // Builder state
   const [editingConnId, setEditingConnId] = useState<string | null>(null);
@@ -295,6 +297,39 @@ export function GoogleSheetsMultiWorkspace({
     }
   }
 
+  async function handleAutoConnectSpreadsheet(spreadsheetIdOrUrl: string) {
+    if (!spreadsheetIdOrUrl.trim()) return;
+    setError(null);
+    setNotice(null);
+    setAutoReport(null);
+    setAutoConnecting(true);
+    try {
+      const res = await customerFetch('/api/customer?route=google-sheets-auto-connect', {
+        method: 'POST',
+        body: JSON.stringify({
+          spreadsheetId: spreadsheetIdOrUrl.trim(),
+          reportingPeriod: sheetPeriod,
+          currency: sheetCurrency,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Automatic spreadsheet discovery failed.');
+        return;
+      }
+      setAutoReport(json);
+      setNotice(
+        `Auto-connected "${json.discovery?.spreadsheetName}": ${json.discovery?.tabsDiscovered} tab(s) discovered, ${json.totals?.recordsImported ?? 0} record(s) imported.`
+      );
+      setShowBuilder(false);
+      await Promise.all([loadConnections(), onUpdated?.()]);
+    } catch (e: any) {
+      setError(e?.message || 'Automatic spreadsheet discovery failed.');
+    } finally {
+      setAutoConnecting(false);
+    }
+  }
+
   async function handleSyncNow(connectionId: string) {
     setError(null);
     setNotice(null);
@@ -451,6 +486,48 @@ export function GoogleSheetsMultiWorkspace({
         </div>
       )}
 
+      {autoReport?.discovery && (
+        <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4 text-xs space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-[#020617]">
+              Automatic Discovery Report · {autoReport.discovery.spreadsheetName}
+            </span>
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#2563EB]">
+              {autoReport.discovery.tabsDiscovered} TABS DISCOVERED · {autoReport.totals?.recordsImported ?? 0} IMPORTED
+            </span>
+          </div>
+          <div className="text-[#334155]">
+            <strong>Detected Categories:</strong>{' '}
+            {(autoReport.discovery.detectedCategories || []).join(', ') || 'None'}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {(autoReport.discovery.tabs || []).map((t: any) => (
+              <div key={t.sheetTitle} className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-bold text-[#0F172A] truncate">{t.sheetTitle}</span>
+                  <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[9px] font-semibold text-[#2563EB]">
+                    {t.category}
+                  </span>
+                </div>
+                <div className="mt-1 text-[10px] text-[#64748B]">
+                  Recognized: {(t.recognizedFields || []).join(', ') || 'None'}
+                </div>
+                {t.ambiguousColumns?.length > 0 && (
+                  <div className="mt-0.5 text-[10px] text-amber-700">
+                    Ambiguous (skipped): {t.ambiguousColumns.map((a: any) => a.column).join(', ')}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {autoReport.warnings?.length > 0 && (
+            <div className="text-[11px] text-amber-800">
+              <strong>Warnings:</strong> {autoReport.warnings.join(' | ')}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Connected Spreadsheets List */}
       {isConnected && (
         <div className="space-y-3">
@@ -566,7 +643,7 @@ export function GoogleSheetsMultiWorkspace({
             </button>
           </div>
 
-          {/* Step 1: Select Spreadsheet */}
+          {/* Step 1: Select Spreadsheet (1-Click Automatic Discovery & Sync) */}
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
@@ -577,11 +654,20 @@ export function GoogleSheetsMultiWorkspace({
             />
             <button
               type="button"
+              onClick={() => handleAutoConnectSpreadsheet(manualSheetId)}
+              disabled={!manualSheetId.trim() || autoConnecting}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#10B981] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {autoConnecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+              Auto-Analyze &amp; Connect
+            </button>
+            <button
+              type="button"
               onClick={() => inspectSpreadsheet(manualSheetId)}
               disabled={!manualSheetId.trim() || loadingPreview}
               className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-100"
             >
-              Inspect URL / ID
+              Manual Inspect
             </button>
             <button
               type="button"
@@ -597,21 +683,38 @@ export function GoogleSheetsMultiWorkspace({
           {spreadsheets.length > 0 && (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {spreadsheets.map((s) => (
-                <button
+                <div
                   key={s.id}
-                  type="button"
-                  onClick={() => inspectSpreadsheet(s.id)}
-                  className={`rounded-lg border p-2.5 text-left text-xs ${
+                  className={`rounded-lg border p-2.5 text-left text-xs space-y-2 ${
                     selectedSpreadsheet?.spreadsheetId === s.id
                       ? 'border-[#2563EB] bg-[#EFF6FF]'
-                      : 'border-[#E2E8F0] bg-white hover:bg-slate-50'
+                      : 'border-[#E2E8F0] bg-white'
                   }`}
                 >
-                  <div className="font-semibold text-[#0F172A] truncate">{s.name}</div>
-                  <div className="text-[10px] text-[#64748B]">
-                    {s.modifiedTime ? `Modified ${new Date(s.modifiedTime).toLocaleDateString()}` : s.id}
+                  <div>
+                    <div className="font-semibold text-[#0F172A] truncate">{s.name}</div>
+                    <div className="text-[10px] text-[#64748B]">
+                      {s.modifiedTime ? `Modified ${new Date(s.modifiedTime).toLocaleDateString()}` : s.id}
+                    </div>
                   </div>
-                </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleAutoConnectSpreadsheet(s.id)}
+                      disabled={autoConnecting}
+                      className="rounded bg-[#10B981] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      {autoConnecting ? 'Analyzing...' : 'Auto-Analyze & Connect'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => inspectSpreadsheet(s.id)}
+                      className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#64748B] hover:text-[#0F172A]"
+                    >
+                      Manual
+                    </button>
+                  </div>
+                </div>
               ))}
               {nextPageToken && (
                 <button

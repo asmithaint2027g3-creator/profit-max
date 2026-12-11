@@ -38,8 +38,10 @@ import {
 import type { CustomerSessionUser } from '../auth/pkceClient';
 import { customerFetch } from '../auth/pkceClient';
 import { WebsiteTrafficSection } from '../components/WebsiteTrafficSection';
+import { CalculationDetailsModal, ExecutiveDomainSections } from '../components/ExecutiveDomainSections';
 import { formatCurrencyValue, getCurrencySymbol, SUPPORTED_CURRENCIES } from '../lib/currency';
 import { computeExecutiveOverviewState } from '../lib/executiveAnalyticsEngine';
+import { getMetricCalculationDetail } from '../lib/metricRegistry';
 import {
   DEFAULT_REPORTING_FILTER,
   filterRecordsByWindow,
@@ -196,6 +198,7 @@ export function ExecutiveDashboardView({
   const availableKeys = Object.keys(metrics).filter((k) => typeof metrics[k] === 'number');
 
   const [roleKey, setRoleKey] = useState<string>('ceo');
+  const [inspectMetricId, setInspectMetricId] = useState<string | null>(null);
   const [rolePayload, setRolePayload] = useState<any>(null);
   const [roleLoading, setRoleLoading] = useState<boolean>(false);
   const [roleError, setRoleError] = useState<string | null>(null);
@@ -1251,7 +1254,17 @@ export function ExecutiveDashboardView({
         </section>
       )}
 
-      {/* 8. Full-Width Key Insight Banner at Bottom */}
+      {/* 8. Domain Sections: Marketing, Profitability, Unified Funnel & Data Quality/Integration Status */}
+      <ExecutiveDomainSections
+        analytics={analytics}
+        currency={currency}
+        periodLabel={resolvedWindow.label}
+        integrations={Array.isArray(workspace?.integrations) ? workspace.integrations : []}
+        onNavigate={onNavigate}
+        onInspectMetric={(id) => setInspectMetricId(id)}
+      />
+
+      {/* 9. Full-Width Key Insight Banner at Bottom */}
       <section
         className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFDBFE] px-6 py-4 shadow-xs"
         style={{
@@ -1286,6 +1299,15 @@ export function ExecutiveDashboardView({
           </button>
         </div>
       </section>
+
+      <CalculationDetailsModal
+        detail={
+          inspectMetricId
+            ? getMetricCalculationDetail(inspectMetricId, analytics, resolvedWindow, currency, lastRefresh)
+            : null
+        }
+        onClose={() => setInspectMetricId(null)}
+      />
     </div>
   );
 }

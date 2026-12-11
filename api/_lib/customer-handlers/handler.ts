@@ -52,6 +52,7 @@ import {
   syncGoogleSheetConnection,
   validateMultiSheetImport,
 } from './googleSheetsConnections.js';
+import { autoConnectAndSyncSpreadsheet } from './googleSheetsIntelligence.js';
 import {
   consumeGoogleSheetsOAuthState,
   createGoogleSheetsOAuthState,
@@ -299,6 +300,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       'zoho-crm-callback': 'zoho_crm',
       'salesforce-callback': 'salesforce',
       'pipedrive-callback': 'pipedrive',
+      'hubspot-callback': 'hubspot',
     };
     const callbackProvider = callbackProviders[route];
     if (callbackProvider && req.method === 'GET') {
@@ -535,11 +537,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
-    const [googleState, zohoState, salesforceState, pipedriveState, standardModelSummary, rawEntities] = await Promise.all([
+    const [googleState, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
       getGoogleSheetsIntegrationState(tenantId),
       getZohoIntegrationState(tenantId),
       getCrmIntegrationState(tenantId, 'salesforce'),
       getCrmIntegrationState(tenantId, 'pipedrive'),
+      getCrmIntegrationState(tenantId, 'hubspot'),
       getStandardModelSummary(tenantId),
       listStandardEntities(tenantId),
     ]);
@@ -643,8 +646,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             lastError: zohoState.lastError,
           };
         }
-        if (p.key === 'salesforce' || p.key === 'pipedrive') {
-          const st = p.key === 'salesforce' ? salesforceState : pipedriveState;
+        if (p.key === 'salesforce' || p.key === 'pipedrive' || p.key === 'hubspot') {
+          const st = p.key === 'salesforce' ? salesforceState : p.key === 'hubspot' ? hubspotState : pipedriveState;
           const status = !cred.credentialsConfigured
             ? 'AWAITING_OAUTH_CREDENTIALS'
             : st.connectionStatus;
@@ -1464,6 +1467,61 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
+  if (route === 'google-sheets-auto-connect' && req.method === 'POST') {
+    const { spreadsheetId, reportingPeriod, currency } = req.body || {};
+    if (!spreadsheetId || typeof spreadsheetId !== 'string') {
+      return res.status(400).json({ error: 'spreadsheetId is required.' });
+    }
+    const autoRes = await autoConnectAndSyncSpreadsheet({
+      tenantId,
+      spreadsheetId,
+      reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+      currency: typeof currency === 'string' ? currency : undefined,
+    });
+    if (!autoRes.ok) {
+      return res.status(autoRes.status).json({ error: autoRes.error, code: autoRes.code });
+    }
+
+    if (Object.keys(autoRes.mergedMetrics).length > 0) {
+      const currentManual = memoryManualInputs.get(tenantId);
+      const mergedRes = mergeCanonicalMetrics(currentManual?.metrics, autoRes.mergedMetrics);
+      const period = String(reportingPeriod || currentManual?.reportingPeriod || 'Current Period');
+      const curr = String(currency || currentManual?.currency || 'USD');
+      memoryManualInputs.set(tenantId, {
+        reportingPeriod: period,
+        currency: curr,
+        metrics: mergedRes.metrics,
+        status: 'CONFIRMED',
+        updatedAt: new Date().toISOString(),
+      });
+      if (isSupabaseConfigured()) {
+        await sbInsert('manual_input_records', {
+          user_id: tenantId,
+          reporting_period: period,
+          currency: curr,
+          metrics_jsonb: mergedRes.metrics,
+          status: 'CONFIRMED',
+          updated_at: new Date().toISOString(),
+        }).catch(() => {});
+      }
+    }
+
+    writeAdminAuditLog({
+      eventName: 'GOOGLE_SHEETS_AUTO_CONNECTED',
+      actorUserId: tenantId,
+      targetType: 'google_sheet_connections',
+      targetId: autoRes.discovery.spreadsheetId,
+      result: 'SUCCESS',
+      metadata: {
+        tabsDiscovered: autoRes.discovery.tabsDiscovered,
+        detectedCategories: autoRes.discovery.detectedCategories,
+        recordsImported: autoRes.totals.recordsImported,
+      },
+    }).catch(() => {});
+
+    return res.status(200).json({ success: true, ...autoRes });
+  }
+
   if (route === 'google-sheets-sync-retry' && req.method === 'POST') {
     const { jobId } = req.body || {};
     if (!jobId || typeof jobId !== 'string') {
@@ -1750,8 +1808,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  if ((route === 'salesforce-callback' || route === 'pipedrive-callback') && req.method === 'GET') {
-    const providerKey: CrmProviderKey = route === 'salesforce-callback' ? 'salesforce' : 'pipedrive';
+  if ((route === 'salesforce-callback' || route === 'pipedrive-callback' || route === 'hubspot-callback') && req.method === 'GET') {
+    const providerKey: CrmProviderKey =
+      route === 'salesforce-callback' ? 'salesforce' : route === 'hubspot-callback' ? 'hubspot' : 'pipedrive';
     const rawError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
     const state = typeof req.query.state === 'string' ? req.query.state.trim() : '';
     const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
@@ -1780,8 +1839,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (route === 'crm-records' && req.method === 'GET') {
-    const providerKey = (req.query.providerKey === 'pipedrive' ? 'pipedrive' : 'salesforce') as CrmProviderKey;
-    const objectName = typeof req.query.objectName === 'string' ? req.query.objectName : 'Opportunity';
+    const rawProv = String(req.query.providerKey || 'salesforce');
+    const providerKey = (rawProv === 'pipedrive' ? 'pipedrive' : rawProv === 'hubspot' ? 'hubspot' : 'salesforce') as CrmProviderKey;
+    const objectName = typeof req.query.objectName === 'string' ? req.query.objectName : providerKey === 'hubspot' ? 'deals' : 'Opportunity';
     const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : 25;
     const offset = typeof req.query.offset === 'string' ? Number(req.query.offset) : 0;
     const result = await fetchCrmRecordsReadOnly({ tenantId, providerKey, objectName, limit, offset });
@@ -1793,7 +1853,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (route === 'crm-import' && req.method === 'POST') {
     const { providerKey, objectName, reportingPeriod } = req.body || {};
-    const pKey = (providerKey === 'pipedrive' ? 'pipedrive' : 'salesforce') as CrmProviderKey;
+    const pKey = (providerKey === 'pipedrive' ? 'pipedrive' : providerKey === 'hubspot' ? 'hubspot' : 'salesforce') as CrmProviderKey;
     const obj = typeof objectName === 'string' && objectName ? objectName : pKey === 'salesforce' ? 'Opportunity' : 'deals';
     const fetchRes = await fetchCrmRecordsReadOnly({ tenantId, providerKey: pKey, objectName: obj, limit: 100, offset: 0 });
     if (!fetchRes.ok) {
@@ -1833,7 +1893,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ? await createGoogleSheetsOAuthState(auth.context.userId, tenantId)
           : key === 'zoho_crm'
             ? await createZohoOAuthState(auth.context.userId, tenantId)
-            : key === 'salesforce' || key === 'pipedrive'
+            : key === 'salesforce' || key === 'pipedrive' || key === 'hubspot'
               ? await createCrmOAuthState(key, auth.context.userId, tenantId)
               : uuidv4();
       const authInfo = buildProviderAuthorizeUrl(key, state);
@@ -1873,7 +1933,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
     }
 
-    if (action === 'disconnect' && (key === 'salesforce' || key === 'pipedrive')) {
+    if (action === 'disconnect' && (key === 'salesforce' || key === 'pipedrive' || key === 'hubspot')) {
       await disconnectCrmProvider(tenantId, key);
       writeAdminAuditLog({
         eventName: `${key.toUpperCase()}_DISCONNECTED`,

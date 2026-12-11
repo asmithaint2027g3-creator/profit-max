@@ -6,7 +6,7 @@ import { PersistenceStatus, toPersistenceStatus } from './persistenceStatus.js';
 import { upsertStandardEntities, type UpsertStandardEntityInput } from './standardBusinessModel.js';
 import { deduplicateAndValidateCrmRecords, summarizeImportedCrmMetrics, type StandardizedCrmRecord } from './zohoCrmOAuth.js';
 
-export type CrmProviderKey = 'salesforce' | 'pipedrive';
+export type CrmProviderKey = 'salesforce' | 'pipedrive' | 'hubspot';
 export type FetchLike = typeof fetch;
 
 export interface CrmOAuthStateRecord {
@@ -163,6 +163,43 @@ export async function exchangeCrmAuthCode(params: {
     };
   }
 
+  if (params.providerKey === 'hubspot') {
+    const clientId = process.env.HUBSPOT_CLIENT_ID?.trim();
+    const clientSecret = process.env.HUBSPOT_CLIENT_SECRET?.trim();
+    const redirectUri = process.env.HUBSPOT_REDIRECT_URI?.trim();
+    if (!clientId || !clientSecret || !redirectUri) {
+      return { ok: false, error: 'HubSpot OAuth credentials are not configured.' };
+    }
+    const body = new URLSearchParams({
+      grant_type: 'authorization_code',
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      code: params.code,
+    });
+    const res = await fetchImpl('https://api.hubapi.com/oauth/v1/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    });
+    const json: any = await res.json().catch(() => ({}));
+    if (!res.ok || !json.access_token) {
+      return { ok: false, error: json.message || json.error_description || json.error || `HubSpot token error (${res.status})` };
+    }
+    const expiresIn = Number(json.expires_in || 1800);
+    return {
+      ok: true,
+      tokens: {
+        access_token: String(json.access_token),
+        refresh_token: json.refresh_token ? String(json.refresh_token) : undefined,
+        expiry_date: Date.now() + expiresIn * 1000,
+        instance_url: 'https://api.hubapi.com',
+        scope: json.scope ? String(json.scope) : undefined,
+        token_type: 'Bearer',
+      },
+    };
+  }
+
   // Pipedrive
   const clientId = process.env.PIPEDRIVE_CLIENT_ID?.trim();
   const clientSecret = process.env.PIPEDRIVE_CLIENT_SECRET?.trim();
@@ -170,6 +207,32 @@ export async function exchangeCrmAuthCode(params: {
   if (!clientId || !clientSecret || !redirectUri) {
     return { ok: false, error: 'Pipedrive OAuth credentials are not configured.' };
   }
+  if (providerKey === 'hubspot') {
+    const res = await fetchImpl('https://api.hubapi.com/oauth/v1/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_id: process.env.HUBSPOT_CLIENT_ID || '',
+        client_secret: process.env.HUBSPOT_CLIENT_SECRET || '',
+        refresh_token: tokens.refresh_token,
+      }).toString(),
+    });
+    const json: any = await res.json().catch(() => ({}));
+    if (!res.ok || !json.access_token) {
+      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: json.message || json.error_description || 'Refresh failed.' };
+    }
+    const updated: StoredCrmTokens = {
+      ...tokens,
+      access_token: String(json.access_token),
+      refresh_token: json.refresh_token ? String(json.refresh_token) : tokens.refresh_token,
+      expiry_date: Date.now() + Number(json.expires_in || 1800) * 1000,
+      instance_url: 'https://api.hubapi.com',
+    };
+    await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
+    return { ok: true, accessToken: updated.access_token, instanceUrl: 'https://api.hubapi.com' };
+  }
+
   const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
   const body = new URLSearchParams({
     grant_type: 'authorization_code',
@@ -212,7 +275,9 @@ export async function saveCrmConnection(
   const nowIso = new Date().toISOString();
   const k = storeKey(tenantId, providerKey);
   const prev = memoryCrmIntegrations.get(k);
-  const ref = accountReference || `${providerKey === 'salesforce' ? 'Salesforce' : 'Pipedrive'} OAuth`;
+  const ref =
+    accountReference ||
+    `${providerKey === 'salesforce' ? 'Salesforce' : providerKey === 'hubspot' ? 'HubSpot CRM' : 'Pipedrive'} OAuth`;
 
   memoryCrmIntegrations.set(k, {
     connectionStatus: 'CONNECTED',
@@ -298,7 +363,7 @@ export async function disconnectCrmProvider(
           await fetchImpl(`${loginHost}/services/oauth2/revoke?token=${encodeURIComponent(tokenToRevoke)}`, {
             method: 'POST',
           }).catch(() => {});
-        } else {
+        } else if (providerKey === 'pipedrive') {
           const clientId = process.env.PIPEDRIVE_CLIENT_ID?.trim() || '';
           const clientSecret = process.env.PIPEDRIVE_CLIENT_SECRET?.trim() || '';
           const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
@@ -407,6 +472,32 @@ export async function getValidCrmAccessToken(
     return { ok: true, accessToken: updated.access_token, instanceUrl: updated.instance_url || '' };
   }
 
+  if (providerKey === 'hubspot') {
+    const res = await fetchImpl('https://api.hubapi.com/oauth/v1/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_id: process.env.HUBSPOT_CLIENT_ID || '',
+        client_secret: process.env.HUBSPOT_CLIENT_SECRET || '',
+        refresh_token: tokens.refresh_token,
+      }).toString(),
+    });
+    const json: any = await res.json().catch(() => ({}));
+    if (!res.ok || !json.access_token) {
+      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: json.message || json.error_description || 'Refresh failed.' };
+    }
+    const updated: StoredCrmTokens = {
+      ...tokens,
+      access_token: String(json.access_token),
+      refresh_token: json.refresh_token ? String(json.refresh_token) : tokens.refresh_token,
+      expiry_date: Date.now() + Number(json.expires_in || 1800) * 1000,
+      instance_url: 'https://api.hubapi.com',
+    };
+    await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
+    return { ok: true, accessToken: updated.access_token, instanceUrl: 'https://api.hubapi.com' };
+  }
+
   const basicAuth = Buffer.from(
     `${process.env.PIPEDRIVE_CLIENT_ID || ''}:${process.env.PIPEDRIVE_CLIENT_SECRET || ''}`
   ).toString('base64');
@@ -459,6 +550,39 @@ export function mapCrmProviderRecordToCommon(
       source_provider: 'zoho_crm', // StandardizedCrmRecord interface reuse
       source_module: objectName,
       source_metadata: { provider: 'salesforce', name: raw.Name || raw.Subject || null },
+    };
+  }
+
+  if (providerKey === 'hubspot') {
+    const props = raw.properties && typeof raw.properties === 'object' ? raw.properties : raw;
+    const stage = props.dealstage ? String(props.dealstage) : props.lifecyclestage ? String(props.lifecyclestage) : null;
+    const isWon = stage?.toLowerCase() === 'closedwon';
+    const isLost = stage?.toLowerCase() === 'closedlost';
+    const closedStatus = isWon ? 'won' : isLost ? 'lost' : stage ? 'open' : null;
+    const amt = typeof props.amount === 'number' ? props.amount : props.amount ? Number(props.amount) : null;
+    return {
+      lead_id: objectName === 'contacts' ? id : null,
+      contact_id: objectName === 'contacts' ? id : null,
+      account_id: objectName === 'companies' ? id : null,
+      opportunity_id: objectName === 'deals' ? id : null,
+      deal_value: amt !== null && Number.isFinite(amt) ? amt : null,
+      currency: props.deal_currency_code ? String(props.deal_currency_code) : null,
+      opportunity_stage: stage,
+      created_at: props.createdate ? String(props.createdate) : raw.createdAt ? String(raw.createdAt) : null,
+      expected_close_date: props.closedate ? String(props.closedate) : null,
+      actual_close_date: isWon || isLost ? String(props.closedate || '') || null : null,
+      closed_status: closedStatus,
+      lead_source: props.hs_analytics_source ? String(props.hs_analytics_source) : null,
+      owner_id: props.hubspot_owner_id ? String(props.hubspot_owner_id) : null,
+      last_activity_at: props.hs_lastmodifieddate ? String(props.hs_lastmodifieddate) : raw.updatedAt ? String(raw.updatedAt) : null,
+      provider_record_id: id,
+      source_provider: 'zoho_crm',
+      source_module: objectName,
+      source_metadata: {
+        provider: 'hubspot',
+        name: props.dealname || props.name || `${props.firstname || ''} ${props.lastname || ''}`.trim() || null,
+        email: props.email ? String(props.email) : null,
+      },
     };
   }
 
@@ -523,6 +647,33 @@ export async function fetchCrmRecordsReadOnly(params: {
     return { ok: true as const, records: standardized, moreRecords: Boolean(!json.done) };
   }
 
+  if (params.providerKey === 'hubspot') {
+    const allowedObj = ['deals', 'contacts', 'companies'].includes(params.objectName.toLowerCase())
+      ? params.objectName.toLowerCase()
+      : 'deals';
+    const properties =
+      allowedObj === 'deals'
+        ? 'dealname,amount,dealstage,closedate,createdate,deal_currency_code,hubspot_owner_id,hs_analytics_source,hs_lastmodifieddate'
+        : allowedObj === 'contacts'
+          ? 'firstname,lastname,email,lifecyclestage,createdate,hs_analytics_source,hs_lastmodifieddate'
+          : 'name,domain,industry,createdate,hs_lastmodifieddate';
+    const afterParam = offset > 0 ? `&after=${offset}` : '';
+    const url = `https://api.hubapi.com/crm/v3/objects/${allowedObj}?limit=${limit}&properties=${encodeURIComponent(properties)}${afterParam}`;
+    const res = await fetchImpl(url, { headers: { Authorization: `Bearer ${tokenRes.accessToken}` } });
+    const json: any = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false as const, status: res.status, code: 'HUBSPOT_API_ERROR', error: json.message || `HTTP ${res.status}` };
+    }
+    const rawRecords = Array.isArray(json.results) ? json.results : [];
+    const standardized = rawRecords.map((r: any) => mapCrmProviderRecordToCommon('hubspot', allowedObj, r));
+    return {
+      ok: true as const,
+      records: standardized,
+      moreRecords: Boolean(json.paging?.next?.after),
+      nextCursor: json.paging?.next?.after ? String(json.paging.next.after) : null,
+    };
+  }
+
   // Pipedrive
   const allowedMod = ['deals', 'persons', 'organizations', 'leads', 'activities'].includes(params.objectName)
     ? params.objectName
@@ -555,7 +706,9 @@ export async function importCrmProviderRecords(params: {
       ? 'leads'
       : params.objectName.toLowerCase().includes('contact') || params.objectName.toLowerCase().includes('person')
         ? 'contacts'
-        : params.objectName.toLowerCase().includes('account') || params.objectName.toLowerCase().includes('org')
+        : params.objectName.toLowerCase().includes('account') ||
+            params.objectName.toLowerCase().includes('org') ||
+            params.objectName.toLowerCase().includes('compan')
           ? 'accounts'
           : params.objectName.toLowerCase().includes('task') || params.objectName.toLowerCase().includes('activit')
             ? 'activities'

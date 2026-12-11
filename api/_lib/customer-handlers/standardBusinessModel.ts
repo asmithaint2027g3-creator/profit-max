@@ -26,7 +26,8 @@ export type DataProviderSource =
   | 'google_sheets'
   | 'zoho_crm'
   | 'salesforce'
-  | 'pipedrive';
+  | 'pipedrive'
+  | 'hubspot';
 
 export interface BaseStandardEntity {
   id: string;

@@ -310,78 +310,125 @@ export function AaarrrGrowthFunnelTool({
         )}
       </div>
 
-      {/* Interactive 6-Stage AAARRR Funnel */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        {assessment.stages.map((st, idx) => {
-          const isSelected = st.id === activeStage.id;
-          const statusCls =
-            st.availabilityStatus === 'AVAILABLE'
-              ? 'bg-emerald-50 text-[#10B981]'
-              : st.availabilityStatus === 'PARTIAL'
-                ? 'bg-amber-50 text-amber-800'
-                : 'bg-slate-100 text-[#64748B]';
-          return (
-            <button
-              key={st.id}
-              type="button"
-              onClick={() => setSelectedStageId(st.id)}
-              className={`relative flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
-                isSelected
-                  ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs'
-                  : 'border-[#E2E8F0] bg-white hover:border-slate-300'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
-                    {st.order}. {st.name}
-                  </span>
-                  <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${statusCls}`}>
-                    {st.availabilityStatus}
-                  </span>
-                </div>
-                <div className="mt-1.5 text-[11px] font-medium text-[#64748B]">{st.mainMetricLabel}</div>
-                <div
-                  className={`mt-0.5 text-lg font-bold ${
-                    st.mainMetricValue === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'
-                  }`}
-                >
-                  {st.mainMetricValue}
-                </div>
-              </div>
+      {/* Interactive 6-Stage AAARRR Tapered Funnel */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#0F172A]">
+              AAARRR Growth Funnel (Awareness → Acquisition → Activation → Retention → Referral → Revenue)
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              Click any funnel stage to inspect supporting KPIs, trend, channel breakdown, formula, and denominator.
+            </p>
+          </div>
+          <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold text-[#2563EB]">
+            CLICK STAGE FOR DETAILS
+          </span>
+        </div>
 
-              <div className="mt-3 border-t border-[#E2E8F0] pt-2 text-[10px] space-y-0.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#64748B]">
-                    {st.roleKind === 'MONETARY_OUTCOME'
-                      ? 'Outcome'
-                      : st.roleKind === 'LIFECYCLE'
-                        ? 'Lifecycle'
-                        : 'Conv.'}
-                  </span>
-                  <strong className="text-[#0F172A]">
-                    {st.conversionRatePct !== null ? `${st.conversionRatePct}%` : '—'}
-                  </strong>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#64748B]">vs Prior</span>
-                  {st.deltaPct !== null ? (
-                    <span className={`inline-flex items-center gap-0.5 font-semibold ${st.deltaPct >= 0 ? 'text-[#10B981]' : 'text-[#DC2626]'}`}>
-                      {st.deltaPct >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                      {st.deltaPct >= 0 ? `+${st.deltaPct}%` : `${st.deltaPct}%`}
+        <div className="space-y-2 pt-1">
+          {assessment.stages.map((st, idx) => {
+            const isSelected = st.id === activeStage.id;
+            const funnelPalette = ['#1E3A8A', '#2563EB', '#0EA5E9', '#14B8A6', '#10B981', '#059669'];
+            const topW = 100 - idx * 12;
+            const botW = 100 - (idx + 1) * 12;
+            const topLeft = (100 - topW) / 2;
+            const topRight = 100 - topLeft;
+            const botLeft = (100 - botW) / 2;
+            const botRight = 100 - botLeft;
+
+            const statusCls =
+              st.availabilityStatus === 'AVAILABLE'
+                ? 'bg-emerald-50 text-[#10B981]'
+                : st.availabilityStatus === 'PARTIAL'
+                  ? 'bg-amber-50 text-amber-800'
+                  : 'bg-slate-100 text-[#64748B]';
+
+            return (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setSelectedStageId(st.id)}
+                className={`grid w-full grid-cols-1 items-center gap-3 rounded-xl border px-3 py-2 text-left transition md:grid-cols-12 ${
+                  isSelected
+                    ? 'border-[#2563EB] bg-[#EFF6FF]/70 shadow-xs'
+                    : 'border-transparent hover:border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                }`}
+              >
+                {/* Funnel Trapezoid Graphic */}
+                <div className="md:col-span-5 flex items-center justify-center">
+                  <div
+                    className="relative flex h-11 w-full items-center justify-center text-xs font-bold tracking-wide text-white transition-all"
+                    style={{
+                      backgroundColor:
+                        st.availabilityStatus === 'UNAVAILABLE'
+                          ? '#CBD5E1'
+                          : funnelPalette[idx % funnelPalette.length],
+                      clipPath: `polygon(${topLeft}% 0%, ${topRight}% 0%, ${botRight}% 100%, ${botLeft}% 100%)`,
+                    }}
+                  >
+                    <span className={st.availabilityStatus === 'UNAVAILABLE' ? 'text-[#475569]' : 'text-white'}>
+                      {st.order}. {st.name}
                     </span>
-                  ) : (
-                    <span className="text-[#94A3B8]">—</span>
-                  )}
+                  </div>
                 </div>
-              </div>
 
-              {idx < assessment.stages.length - 1 && (
-                <ArrowRight className="pointer-events-none absolute top-1/2 -right-2.5 hidden h-4 w-4 -translate-y-1/2 text-[#94A3B8] lg:block" />
-              )}
-            </button>
-          );
-        })}
+                {/* Stage Metric & Status */}
+                <div className="md:col-span-4 flex flex-col justify-center">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-[#0F172A]">{st.mainMetricLabel}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${statusCls}`}>
+                      {st.availabilityStatus}
+                    </span>
+                    {st.roleKind !== 'FUNNEL_VOLUME' && (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-[#64748B]">
+                        {st.roleKind === 'MONETARY_OUTCOME' ? 'OUTCOME' : 'LIFECYCLE'}
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    className={`mt-0.5 text-base font-bold ${
+                      st.mainMetricValue === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'
+                    }`}
+                  >
+                    {st.mainMetricValue}
+                  </div>
+                </div>
+
+                {/* Conversion & Trend */}
+                <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-4 text-xs">
+                  <div className="text-right">
+                    <div className="text-[10px] text-[#64748B]">
+                      {st.roleKind === 'MONETARY_OUTCOME'
+                        ? 'Outcome'
+                        : st.roleKind === 'LIFECYCLE'
+                          ? 'Lifecycle'
+                          : 'Conversion'}
+                    </div>
+                    <div className="font-bold text-[#0F172A]">
+                      {st.conversionRatePct !== null ? `${st.conversionRatePct}%` : '—'}
+                    </div>
+                  </div>
+                  <div className="text-right min-w-[64px]">
+                    <div className="text-[10px] text-[#64748B]">vs Prior</div>
+                    {st.deltaPct !== null ? (
+                      <span
+                        className={`inline-flex items-center gap-0.5 font-semibold ${
+                          st.deltaPct >= 0 ? 'text-[#10B981]' : 'text-[#DC2626]'
+                        }`}
+                      >
+                        {st.deltaPct >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                        {st.deltaPct >= 0 ? `+${st.deltaPct}%` : `${st.deltaPct}%`}
+                      </span>
+                    ) : (
+                      <span className="text-[#94A3B8]">—</span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Selected Stage Detail Analytics */}

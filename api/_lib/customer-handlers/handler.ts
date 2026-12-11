@@ -42,6 +42,17 @@ import {
   PROVIDER_CATALOG,
 } from './providers.js';
 import {
+  GoogleSheetBusinessCategory,
+  MULTI_SHEET_DESTINATION_FIELDS,
+  SyncScheduleKind,
+  deleteGoogleSheetConnection,
+  listGoogleSheetConnections,
+  saveGoogleSheetConnection,
+  suggestMultiSheetMappings,
+  syncGoogleSheetConnection,
+  validateMultiSheetImport,
+} from './googleSheetsConnections.js';
+import {
   consumeGoogleSheetsOAuthState,
   createGoogleSheetsOAuthState,
   disconnectGoogleSheets,
@@ -1031,10 +1042,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const spreadsheetId = typeof req.query.spreadsheetId === 'string' ? req.query.spreadsheetId : '';
     const sheetTitle = typeof req.query.sheetTitle === 'string' ? req.query.sheetTitle : undefined;
     const range = typeof req.query.range === 'string' ? req.query.range : undefined;
+    const category = typeof req.query.category === 'string' ? (req.query.category as GoogleSheetBusinessCategory) : undefined;
     const maxRows = typeof req.query.maxRows === 'string' ? Number(req.query.maxRows) : 25;
     const result = await previewGoogleSheetRange({ tenantId, spreadsheetId, sheetTitle, range, maxRows });
     if (!result.ok) {
       return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    if (category) {
+      const suggestedMappings = suggestMultiSheetMappings(result.headers, result.rows, category);
+      const destinationFields = MULTI_SHEET_DESTINATION_FIELDS.map((f) => ({
+        key: f.key,
+        label: f.label,
+        group: f.group,
+      }));
+      return res.status(200).json({
+        success: true,
+        ...result,
+        suggestedMappings,
+        destinationFields,
+      });
     }
     const suggestedMappings = suggestSheetColumnMappings(result.headers, result.rows);
     const destinationFields = [
@@ -1058,7 +1084,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (route === 'google-sheets-preview-import' && req.method === 'POST') {
-    const { spreadsheetId, sheetTitle, range, columnMappings, reportingPeriod, currency } = req.body || {};
+    const { spreadsheetId, sheetTitle, range, columnMappings, reportingPeriod, currency, category } = req.body || {};
     if (!spreadsheetId || typeof spreadsheetId !== 'string') {
       return res.status(400).json({ error: 'spreadsheetId is required.' });
     }
@@ -1072,13 +1098,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!preview.ok) {
       return res.status(preview.status).json({ error: preview.error, code: preview.code });
     }
-    const validation = validateAndPrepareSheetImport({
-      headers: preview.headers,
-      rows: preview.rows,
-      columnMappings: columnMappings && typeof columnMappings === 'object' ? columnMappings : undefined,
-      reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
-      currency: typeof currency === 'string' ? currency : undefined,
-    });
+    const validation = category
+      ? validateMultiSheetImport({
+          category: category as GoogleSheetBusinessCategory,
+          spreadsheetId: preview.spreadsheetId,
+          sheetTitle: typeof sheetTitle === 'string' ? sheetTitle : 'Default',
+          headers: preview.headers,
+          rows: preview.rows,
+          columnMappings: columnMappings && typeof columnMappings === 'object' ? columnMappings : undefined,
+          reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+          currency: typeof currency === 'string' ? currency : undefined,
+        })
+      : validateAndPrepareSheetImport({
+          headers: preview.headers,
+          rows: preview.rows,
+          columnMappings: columnMappings && typeof columnMappings === 'object' ? columnMappings : undefined,
+          reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+          currency: typeof currency === 'string' ? currency : undefined,
+        });
     return res.status(200).json({
       success: true,
       spreadsheetId: preview.spreadsheetId,
@@ -1274,6 +1311,121 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (route === 'google-sheets-sync-history' && req.method === 'GET') {
     const syncJobs = await listGoogleSheetsSyncHistory(tenantId);
     return res.status(200).json({ success: true, syncJobs });
+  }
+
+  if (route === 'google-sheets-connections' && req.method === 'GET') {
+    const data = await listGoogleSheetConnections(tenantId);
+    return res.status(200).json({ success: true, ...data });
+  }
+
+  if (route === 'google-sheets-connections' && req.method === 'POST') {
+    const {
+      id,
+      connectionName,
+      spreadsheetId,
+      spreadsheetName,
+      sheetId,
+      sheetTitle,
+      sheetRange,
+      businessCategory,
+      columnMappings,
+      syncSchedule,
+      sourcePrecedence,
+    } = req.body || {};
+    if (!connectionName || !spreadsheetId || !sheetTitle || !businessCategory) {
+      return res.status(400).json({
+        error: 'connectionName, spreadsheetId, sheetTitle, and businessCategory are required.',
+      });
+    }
+    const saved = await saveGoogleSheetConnection(tenantId, {
+      id: typeof id === 'string' ? id : undefined,
+      connectionName: String(connectionName),
+      spreadsheetId: String(spreadsheetId),
+      spreadsheetName: String(spreadsheetName || spreadsheetId),
+      sheetId: typeof sheetId === 'number' ? sheetId : null,
+      sheetTitle: String(sheetTitle),
+      sheetRange: typeof sheetRange === 'string' ? sheetRange : undefined,
+      businessCategory: businessCategory as GoogleSheetBusinessCategory,
+      columnMappings: columnMappings && typeof columnMappings === 'object' ? columnMappings : {},
+      syncSchedule: (syncSchedule as SyncScheduleKind) || 'MANUAL',
+      sourcePrecedence: typeof sourcePrecedence === 'number' ? sourcePrecedence : undefined,
+    });
+    return res.status(200).json({ success: true, ...saved });
+  }
+
+  if (route === 'google-sheets-connections' && req.method === 'DELETE') {
+    const connectionId =
+      typeof req.query.connectionId === 'string'
+        ? req.query.connectionId
+        : typeof req.body?.connectionId === 'string'
+          ? req.body.connectionId
+          : '';
+    if (!connectionId) {
+      return res.status(400).json({ error: 'connectionId is required.' });
+    }
+    const deleted = await deleteGoogleSheetConnection(tenantId, connectionId);
+    return res.status(200).json({ success: true, ...deleted });
+  }
+
+  if (route === 'google-sheets-connection-sync' && req.method === 'POST') {
+    const { connectionId, reportingPeriod, currency } = req.body || {};
+    if (!connectionId || typeof connectionId !== 'string') {
+      return res.status(400).json({ error: 'connectionId is required.' });
+    }
+    const { connections } = await listGoogleSheetConnections(tenantId);
+    const conn = connections.find((c) => c.id === connectionId);
+    if (!conn) {
+      return res.status(404).json({ error: 'Google Sheet connection not found for this tenant.' });
+    }
+    const syncRes = await syncGoogleSheetConnection({
+      tenantId,
+      connection: conn,
+      reportingPeriod: typeof reportingPeriod === 'string' ? reportingPeriod : undefined,
+      currency: typeof currency === 'string' ? currency : undefined,
+    });
+    if (!syncRes.ok) {
+      return res.status(syncRes.status).json({ error: syncRes.error, code: syncRes.code, validation: (syncRes as any).validation });
+    }
+
+    // Merge canonical metrics into tenant workspace without double-counting
+    if (Object.keys(syncRes.mergedMetrics).length > 0) {
+      const currentManual = memoryManualInputs.get(tenantId);
+      const mergedRes = mergeCanonicalMetrics(currentManual?.metrics, syncRes.mergedMetrics);
+      const period = String(
+        syncRes.validation.detectedReportingPeriod || reportingPeriod || currentManual?.reportingPeriod || 'Current Period'
+      );
+      const curr = String(syncRes.validation.detectedCurrency || currency || currentManual?.currency || 'USD');
+      memoryManualInputs.set(tenantId, {
+        reportingPeriod: period,
+        currency: curr,
+        metrics: mergedRes.metrics,
+        status: 'CONFIRMED',
+        updatedAt: new Date().toISOString(),
+      });
+      if (isSupabaseConfigured()) {
+        await sbInsert('manual_input_records', {
+          user_id: tenantId,
+          reporting_period: period,
+          currency: curr,
+          metrics_jsonb: mergedRes.metrics,
+          status: 'CONFIRMED',
+          updated_at: new Date().toISOString(),
+        }).catch(() => {});
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      connection: syncRes.connection,
+      incremental: syncRes.incremental,
+      importedMetrics: syncRes.mergedMetrics,
+      recordsProcessed: syncRes.validation.recordsProcessed,
+      recordsImported: syncRes.validation.recordsValid,
+      recordsSkipped: syncRes.validation.recordsSkipped,
+      recordsFailed: syncRes.validation.recordsFailed,
+      duplicateCount: syncRes.validation.duplicateCount,
+      syncJob: syncRes.syncJob,
+    });
   }
 
   if (route === 'google-sheets-sync-retry' && req.method === 'POST') {

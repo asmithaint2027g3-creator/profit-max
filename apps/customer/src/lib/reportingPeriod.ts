@@ -1,4 +1,8 @@
 export type ReportingPeriodPreset =
+  | 'today'
+  | 'yesterday'
+  | 'last_7_days'
+  | 'last_30_days'
   | 'this_month'
   | 'last_month'
   | 'this_quarter'
@@ -29,6 +33,10 @@ export interface ResolvedDateWindow {
 export type MetricNature = 'PERIOD' | 'SNAPSHOT' | 'COHORT';
 
 export const REPORTING_PERIOD_OPTIONS: Array<{ value: ReportingPeriodPreset; label: string }> = [
+  { value: 'today', label: 'Today' },
+  { value: 'yesterday', label: 'Yesterday' },
+  { value: 'last_7_days', label: 'Last 7 Days' },
+  { value: 'last_30_days', label: 'Last 30 Days' },
   { value: 'this_month', label: 'This Month (Month to Date)' },
   { value: 'last_month', label: 'Last Month' },
   { value: 'this_quarter', label: 'This Quarter (Quarter to Date)' },
@@ -65,6 +73,69 @@ export function resolveReportingWindow(
   const todayIso = toIsoDate(now);
 
   switch (state.preset) {
+    case 'today': {
+      const yest = new Date(y, m, now.getDate() - 1);
+      const yestIso = toIsoDate(yest);
+      return {
+        preset: 'today',
+        label: 'Today',
+        startDate: todayIso,
+        endDate: todayIso,
+        isPartial: true,
+        partialTag: 'MTD',
+        previousLabel: 'Yesterday',
+        previousStartDate: yestIso,
+        previousEndDate: yestIso,
+      };
+    }
+    case 'yesterday': {
+      const yest = new Date(y, m, now.getDate() - 1);
+      const yestIso = toIsoDate(yest);
+      const dayBefore = toIsoDate(new Date(y, m, now.getDate() - 2));
+      return {
+        preset: 'yesterday',
+        label: 'Yesterday',
+        startDate: yestIso,
+        endDate: yestIso,
+        isPartial: false,
+        partialTag: null,
+        previousLabel: 'Day Before Yesterday',
+        previousStartDate: dayBefore,
+        previousEndDate: dayBefore,
+      };
+    }
+    case 'last_7_days': {
+      const start = toIsoDate(new Date(y, m, now.getDate() - 6));
+      const prevEnd = toIsoDate(new Date(y, m, now.getDate() - 7));
+      const prevStart = toIsoDate(new Date(y, m, now.getDate() - 13));
+      return {
+        preset: 'last_7_days',
+        label: 'Last 7 Days',
+        startDate: start,
+        endDate: todayIso,
+        isPartial: true,
+        partialTag: 'MTD',
+        previousLabel: 'Prior 7 Days',
+        previousStartDate: prevStart,
+        previousEndDate: prevEnd,
+      };
+    }
+    case 'last_30_days': {
+      const start = toIsoDate(new Date(y, m, now.getDate() - 29));
+      const prevEnd = toIsoDate(new Date(y, m, now.getDate() - 30));
+      const prevStart = toIsoDate(new Date(y, m, now.getDate() - 59));
+      return {
+        preset: 'last_30_days',
+        label: 'Last 30 Days',
+        startDate: start,
+        endDate: todayIso,
+        isPartial: true,
+        partialTag: 'MTD',
+        previousLabel: 'Prior 30 Days',
+        previousStartDate: prevStart,
+        previousEndDate: prevEnd,
+      };
+    }
     case 'this_month': {
       const start = toIsoDate(new Date(y, m, 1));
       const prevStart = toIsoDate(new Date(y, m - 1, 1));

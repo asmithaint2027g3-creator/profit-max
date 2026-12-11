@@ -10,6 +10,7 @@ import {
   Unlink,
 } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
+import { GoogleSheetsMultiWorkspace } from '../components/GoogleSheetsMultiWorkspace';
 
 interface SheetTab {
   sheetId?: number;
@@ -480,6 +481,13 @@ export function IntegrationsView({
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> <span>{notice}</span>
         </div>
       )}
+
+      <GoogleSheetsMultiWorkspace
+        googleProvider={googleProv}
+        onConnect={(action) => handleConnect('google_sheets', action)}
+        onDisconnectAccount={() => handleDisconnect('google_sheets')}
+        onUpdated={onUpdated}
+      />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {integrations.map((prov) => {

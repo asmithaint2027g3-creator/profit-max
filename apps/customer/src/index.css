@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --pm-bg: #F8FAFC;
+  --pm-bg: #F4F7FC;
   --pm-surface: #FFFFFF;
-  --pm-secondary-surface: #F1F5F9;
-  --pm-muted-bg: #F8FAFC;
-  --pm-brand-navy: #020617;
-  --pm-navy: #0F172A;
-  --pm-blue: #2563EB;
-  --pm-blue-soft: #EFF6FF;
+  --pm-secondary-surface: #EFF4FB;
+  --pm-muted-bg: #F4F7FC;
+  --pm-brand-navy: #061A35;
+  --pm-navy: #061A35;
+  --pm-navy-card: #0B2244;
+  --pm-blue: #1264DB;
+  --pm-blue-soft: #EAF2FF;
+  --pm-cyan: #16B9D5;
   --pm-emerald: #10B981;
   --pm-emerald-soft: #ECFDF5;
-  --pm-text: #0F172A;
+  --pm-text: #14233D;
   --pm-muted: #64748B;
-  --pm-border: #E2E8F0;
+  --pm-border: #DCE5F2;
   --pm-input-bg: #FFFFFF;
   --pm-success: #10B981;
   --pm-warning: #F59E0B;
   --pm-error: #DC2626;
-  --pm-font: "Times New Roman", Times, Georgia, serif;
+  --pm-font: "Times New Roman", Times, serif;
 }
 
 html,
@@ -44,8 +46,11 @@ th,
 td,
 svg,
 svg text,
+.recharts-wrapper,
+.recharts-surface,
 .recharts-text,
 .recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text,
 .recharts-tooltip-wrapper,
 .font-sans,
 .font-mono,

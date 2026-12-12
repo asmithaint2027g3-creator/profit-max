@@ -4,21 +4,27 @@ import {
   BarChart3,
   Bell,
   Bot,
+  Briefcase,
   Building2,
   Calculator,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  DollarSign,
   FileText,
   FileUp,
   LayoutDashboard,
   Link2,
   LogOut,
+  Megaphone,
   Menu,
   Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -43,39 +49,35 @@ import { AnalyticsModelsView } from './views/AnalyticsModelsView';
 import { DocumentIntelligenceView } from './views/DocumentIntelligenceView';
 import { BusinessAdvisorView } from './views/BusinessAdvisorView';
 import { IntegrationsView } from './views/IntegrationsView';
+import { DomainIntelligenceView } from './views/DomainIntelligenceView';
 import { ReportsView } from './views/ReportsView';
 import { AccessManagementView } from './views/AccessManagementView';
 import { CustomerSettingsView } from './views/CustomerSettingsView';
+import {
+  ALL_VALID_ROUTE_IDS,
+  findRouteLabel,
+  findSectionForRoute,
+  REVENUE_INTELLIGENCE_SECTIONS,
+} from './lib/navigationSchema';
+import { DEFAULT_SHARED_DOMAIN_FILTERS, SharedDomainFilters } from './lib/domainFilterEngine';
 
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard, group: 'Executive Overview' },
-  { id: 'revenue-intelligence', label: 'Revenue Intelligence', icon: Activity, group: 'Revenue Transformation' },
-  { id: 'tools', label: 'Tools & Calculators', icon: Calculator, group: 'Tools & Diagnostics' },
-  { id: 'analytics', label: 'Analytics & Models', icon: BarChart3, group: 'Analytics & AI' },
-  { id: 'advisor', label: 'AI Business Advisor', icon: Bot, group: 'Analytics & AI' },
-  { id: 'documents', label: 'Document Intelligence', icon: FileUp, group: 'Document Intelligence' },
-  { id: 'integrations', label: 'CRM & Sheets Integrations', icon: Link2, group: 'Integrations' },
-  { id: 'reports', label: 'Reports & Insights', icon: FileText, group: 'Reports & Administration' },
-  { id: 'access', label: 'Access Management', icon: ShieldCheck, group: 'Reports & Administration' },
-  { id: 'settings', label: 'Profile & Settings', icon: Settings, group: 'Reports & Administration' },
-] as const;
-
-const NAV_GROUPS = [
-  'Executive Overview',
-  'Revenue Transformation',
-  'Tools & Diagnostics',
-  'Analytics & AI',
-  'Document Intelligence',
-  'Integrations',
-  'Reports & Administration',
-] as const;
-
-const VALID_TABS = new Set(NAV_ITEMS.map((i) => i.id));
+const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  overview: LayoutDashboard,
+  crm: Briefcase,
+  marketing: TrendingUp,
+  ads: Megaphone,
+  'customer-intel': Users,
+  'revenue-profit': DollarSign,
+  'ai-insights': Sparkles,
+  integrations: Link2,
+  'workspace-tools': Calculator,
+  'admin-ops': FileText,
+};
 
 function resolveTabFromLocation(): string {
   const pathSeg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   if (pathSeg.startsWith('tools/')) return 'tools';
-  if (VALID_TABS.has(pathSeg as any)) return pathSeg;
+  if (ALL_VALID_ROUTE_IDS.has(pathSeg)) return pathSeg;
   const sp = new URLSearchParams(window.location.search);
   if (sp.get('tool')) return 'tools';
   if (sp.get('model')) return 'analytics';
@@ -92,6 +94,11 @@ export default function App() {
   const [reportingPeriod, setReportingPeriod] = useState('Current Period');
   const [dateFilter, setDateFilter] = useState<ReportingPeriodFilterState>(DEFAULT_REPORTING_FILTER);
   const [currency, setCurrency] = useState('USD');
+  const [domainFilters, setDomainFilters] = useState<SharedDomainFilters>(DEFAULT_SHARED_DOMAIN_FILTERS);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
+    const initialSection = findSectionForRoute(resolveTabFromLocation());
+    return initialSection ? { [initialSection]: true } : {};
+  });
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -99,13 +106,37 @@ export default function App() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    setDomainFilters((prev) => {
+      if (prev.dateFilter === dateFilter && prev.currency === currency) return prev;
+      return { ...prev, dateFilter, currency };
+    });
+  }, [dateFilter, currency]);
+
+  function handleDomainFiltersChange(updater: React.SetStateAction<SharedDomainFilters>) {
+    setDomainFilters((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (next.dateFilter !== dateFilter) setDateFilter(next.dateFilter);
+      if (next.currency !== currency) setCurrency(next.currency);
+      return next;
+    });
+  }
+
   function setActiveTab(tabId: string) {
     setActiveTabState(tabId);
     setMobileMenuOpen(false);
+    const ownerSection = findSectionForRoute(tabId);
+    if (ownerSection) {
+      setExpandedSections((prev) => ({ ...prev, [ownerSection]: true }));
+    }
     const nextPath = tabId === 'overview' ? '/' : `/${tabId}`;
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
+  }
+
+  function toggleSidebarSection(sectionId: string) {
+    setExpandedSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }));
   }
 
   async function loadWorkspace(periodOverride?: string) {
@@ -270,21 +301,22 @@ export default function App() {
     );
   }
 
-  const activeNav = NAV_ITEMS.find((i) => i.id === activeTab) || NAV_ITEMS[0];
+  const activeRouteLabel = findRouteLabel(activeTab);
+  const activeSectionId = findSectionForRoute(activeTab);
   const displayName = session.user.fullName || session.user.userId;
   const displayCompany = session.user.company || 'Company not set';
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex min-h-screen bg-[#F4F7FC] text-[#14233D]">
       {/* Left Navigation Sidebar */}
       <aside
         className={`${
           mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
-        } ${sidebarCollapsed ? 'w-[72px]' : 'w-64'} shrink-0 flex-col border-r border-[#E2E8F0] bg-white transition-all lg:flex`}
+        } ${sidebarCollapsed ? 'w-[72px]' : 'w-64'} shrink-0 flex-col border-r border-[#0F2C52] bg-[#061A35] text-white transition-all lg:flex`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-4">
+        <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E2E8F0] bg-white p-0.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-white/95 p-0.5 shadow-xs">
               <img
                 src="/brand-icon.png"
                 alt="ProfitMachines Logo"
@@ -293,15 +325,15 @@ export default function App() {
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-[#020617]">ProfitMachines</div>
-                <div className="truncate text-[11px] text-[#64748B]">Revenue Intelligence</div>
+                <div className="truncate text-sm font-bold tracking-wide text-white">ProfitMachines</div>
+                <div className="truncate text-[11px] text-[#7DD3FC]">Revenue Intelligence</div>
               </div>
             )}
           </div>
           <button
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
-            className="hidden rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] lg:inline-flex"
+            className="hidden rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white lg:inline-flex"
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
@@ -310,73 +342,134 @@ export default function App() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="text-[#64748B] lg:hidden"
+            className="text-slate-300 hover:text-white lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-3 overflow-y-auto p-2.5">
-          {NAV_GROUPS.map((grp) => (
-            <div key={grp} className="space-y-0.5">
-              {!sidebarCollapsed && (
-                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">{grp}</div>
-              )}
-              {NAV_ITEMS.filter((i) => i.group === grp).map((item) => {
-                const Icon = item.icon;
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    title={item.label}
-                    className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-lg py-1.5 text-xs transition ${
-                      active
-                        ? 'border border-[#BFDBFE] bg-[#EFF6FF] font-semibold text-[#020617]'
-                        : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                    }`}
-                  >
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#2563EB]' : ''}`} />
-                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        <nav className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
+          {REVENUE_INTELLIGENCE_SECTIONS.map((sec) => {
+            const Icon = SECTION_ICONS[sec.id] || LayoutDashboard;
+            if (sec.directTab) {
+              const isActive = activeTab === sec.directTab;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => setActiveTab(sec.directTab!)}
+                  title={sec.label}
+                  className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-lg py-2 text-xs transition ${
+                    isActive
+                      ? 'bg-[#1264DB] font-semibold text-white shadow-sm'
+                      : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#7DD3FC]'}`} />
+                  {!sidebarCollapsed && <span className="truncate">{sec.label}</span>}
+                </button>
+              );
+            }
+
+            const isExpanded = Boolean(expandedSections[sec.id]);
+            const hasActiveChild = activeSectionId === sec.id;
+
+            return (
+              <div key={sec.id} className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (sidebarCollapsed) {
+                      setSidebarCollapsed(false);
+                      setExpandedSections((prev) => ({ ...prev, [sec.id]: true }));
+                    } else {
+                      toggleSidebarSection(sec.id);
+                    }
+                  }}
+                  title={sec.label}
+                  aria-expanded={isExpanded}
+                  className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-3'} rounded-lg py-2 text-xs transition ${
+                    hasActiveChild
+                      ? 'bg-[#0F2C52] font-semibold text-white'
+                      : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Icon className={`h-4 w-4 shrink-0 ${hasActiveChild ? 'text-[#16B9D5]' : 'text-slate-300'}`} />
+                    {!sidebarCollapsed && <span className="truncate">{sec.label}</span>}
+                  </span>
+                  {!sidebarCollapsed && (
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 shrink-0 text-slate-300 transition-transform ${
+                        isExpanded ? 'rotate-0' : '-rotate-90'
+                      }`}
+                    />
+                  )}
+                </button>
+                {!sidebarCollapsed && isExpanded && (
+                  <div className="ml-3.5 space-y-0.5 border-l border-white/15 pl-2.5">
+                    {sec.items.map((item) => {
+                      const isActive = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setActiveTab(item.id)}
+                          title={item.label}
+                          className={`flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-[11.5px] transition ${
+                            isActive
+                              ? 'bg-[#1264DB] font-semibold text-white shadow-xs'
+                              : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
-        <div className="border-t border-[#E2E8F0] p-3 space-y-3">
+        <div className="border-t border-white/10 p-3 space-y-3">
           {!sidebarCollapsed && (
-            <div className="rounded-xl border border-[#DBEAFE] bg-gradient-to-br from-[#F0F7FF] to-[#ECFDF5] p-3.5 text-center">
-              <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#10B981] shadow-xs">
+            <div
+              className="rounded-xl border border-white/15 p-3.5 text-center"
+              style={{
+                background: 'linear-gradient(135deg, #0B2A57 0%, #0E4A8F 60%, #0B6B6B 100%)',
+              }}
+            >
+              <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-[#16B9D5] shadow-xs">
                 <Activity className="h-4 w-4" />
               </div>
-              <div className="text-xs font-bold leading-snug text-[#0F172A]">
-                Drive Growth with AI-Powered Insights
+              <div className="text-xs font-bold leading-snug text-white">
+                Turn Revenue Opportunities Into Measurable Growth.
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('advisor')}
-                className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-white px-3 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#EFF6FF]"
+                className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1 text-[11px] font-bold text-[#061A35] shadow-xs hover:bg-slate-100"
               >
-                Explore More →
+                Explore Insights →
               </button>
             </div>
           )}
           {!sidebarCollapsed && (
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
-                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#16B9D5]" />
                 <span className="truncate">{displayCompany}</span>
               </div>
-              <div className="mt-0.5 truncate text-[11px] text-[#64748B]">{session.user.email}</div>
+              <div className="mt-0.5 truncate text-[11px] text-slate-300">{session.user.email}</div>
             </div>
           )}
           <button
             onClick={() => logoutCustomer()}
             title="Sign Out"
-            className={`${sidebarCollapsed ? 'mx-auto flex justify-center' : 'inline-flex'} items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#DC2626]`}
+            className={`${sidebarCollapsed ? 'mx-auto flex justify-center' : 'inline-flex'} items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-rose-300`}
           >
             <LogOut className="h-3.5 w-3.5" />
             {!sidebarCollapsed && <span>Sign Out</span>}
@@ -387,7 +480,7 @@ export default function App() {
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Application Header */}
-        <header className="flex h-16 items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-5 lg:px-8">
+        <header className="flex h-16 items-center justify-between gap-4 border-b border-[#DCE5F2] bg-white px-5 shadow-xs lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -399,9 +492,9 @@ export default function App() {
             </button>
             <div className="min-w-0">
               <div className="text-[11px] text-[#64748B]">
-                ProfitMachines / Workspace / {activeNav.label}
+                ProfitMachines / Workspace / {activeRouteLabel}
               </div>
-              <h1 className="truncate text-base font-bold text-[#0F172A]">{activeNav.label}</h1>
+              <h1 className="truncate text-base font-bold text-[#0F172A]">{activeRouteLabel}</h1>
             </div>
           </div>
 
@@ -584,10 +677,27 @@ export default function App() {
           {activeTab === 'analytics' && <AnalyticsModelsView onExecuted={loadWorkspace} />}
           {activeTab === 'documents' && <DocumentIntelligenceView onConfirmed={loadWorkspace} />}
           {activeTab === 'advisor' && <BusinessAdvisorView />}
-          {activeTab === 'integrations' && (
+          {(activeTab === 'integrations' || activeTab.startsWith('integrations/')) && (
             <IntegrationsView
               integrations={workspace?.integrations || []}
               onUpdated={loadWorkspace}
+              activeSection={activeTab}
+              onNavigate={setActiveTab}
+            />
+          )}
+          {(activeTab.startsWith('crm/') ||
+            activeTab.startsWith('marketing/') ||
+            activeTab.startsWith('ads/') ||
+            activeTab.startsWith('customer-intel/') ||
+            activeTab.startsWith('revenue-profit/') ||
+            activeTab.startsWith('ai-insights/')) && (
+            <DomainIntelligenceView
+              routeId={activeTab}
+              workspace={workspace}
+              velocityHistory={velocityHistory}
+              filters={domainFilters}
+              setFilters={handleDomainFiltersChange}
+              onNavigate={setActiveTab}
             />
           )}
           {activeTab === 'reports' && (

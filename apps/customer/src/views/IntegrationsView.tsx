@@ -25,13 +25,90 @@ interface SpreadsheetItem {
   modifiedTime?: string;
 }
 
+const INTEGRATION_SUBMENUS = [
+  { id: 'integrations/crm', key: 'crm', label: '1. CRM — Sales data' },
+  { id: 'integrations/marketing', key: 'marketing', label: '2. Marketing — Traffic data' },
+  { id: 'integrations/ads-social', key: 'ads-social', label: '3. Ads & Social — Campaign data' },
+  { id: 'integrations/google-sheets', key: 'google-sheets', label: '4. Business Data Sources — Google Sheets' },
+  { id: 'integrations/sync-quality', key: 'sync-quality', label: '5. Sync & Data Quality' },
+] as const;
+
+const PLANNED_MARKETING_CONNECTORS = [
+  {
+    key: 'ga4',
+    name: 'Google Analytics 4',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'Website sessions, users, bounce rate, traffic sources, and landing page conversion events.',
+    modules: ['Sessions', 'Users', 'Traffic Channels', 'Landing Pages', 'Conversions'],
+  },
+  {
+    key: 'microsoft_clarity',
+    name: 'Microsoft Clarity',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'Behavioral engagement, scroll depth, rage clicks, and page-level UX diagnostics.',
+    modules: ['Session Insights', 'Heatmaps', 'Engagement', 'Funnel Drop-offs'],
+  },
+  {
+    key: 'matomo',
+    name: 'Matomo Analytics',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'Privacy-first web analytics, organic/referral acquisition, and goal tracking.',
+    modules: ['Visitors', 'Acquisition Channels', 'Goals', 'Campaigns'],
+  },
+];
+
+const PLANNED_ADS_CONNECTORS = [
+  {
+    key: 'google_ads',
+    name: 'Google Ads',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'Search, Display, and Performance Max ad spend, impressions, clicks, CPC, and conversions.',
+    modules: ['Campaigns', 'Ad Groups', 'Keywords', 'Spend & ROAS'],
+  },
+  {
+    key: 'meta_ads',
+    name: 'Meta Ads',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'Facebook & Instagram campaign spend, reach, CTR, cost per lead, and ROAS.',
+    modules: ['Campaigns', 'Ad Sets', 'Lead Forms', 'Attribution'],
+  },
+  {
+    key: 'linkedin_ads',
+    name: 'LinkedIn Ads',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'B2B sponsored content, account-based targeting, lead gen forms, and pipeline influence.',
+    modules: ['Campaign Groups', 'Lead Gen Forms', 'Account Engagement'],
+  },
+  {
+    key: 'tiktok_ads',
+    name: 'TikTok Ads',
+    status: 'AWAITING OAUTH / API IMPLEMENTATION',
+    description: 'Short-form paid social impressions, clicks, video engagement, and conversion cost.',
+    modules: ['Campaigns', 'Ad Spend', 'Conversions'],
+  },
+];
+
+function normalizeIntegrationSection(raw?: string): 'all' | 'crm' | 'marketing' | 'ads-social' | 'google-sheets' | 'sync-quality' {
+  if (!raw) return 'all';
+  const cleaned = raw.replace(/^integrations\/?/, '');
+  if (cleaned === 'crm' || cleaned === 'marketing' || cleaned === 'ads-social' || cleaned === 'google-sheets' || cleaned === 'sync-quality') {
+    return cleaned;
+  }
+  return 'all';
+}
+
 export function IntegrationsView({
   integrations,
   onUpdated,
+  activeSection,
+  onNavigate,
 }: {
   integrations: any[];
   onUpdated?: () => Promise<void> | void;
+  activeSection?: string;
+  onNavigate?: (tab: string) => void;
 }) {
+  const section = normalizeIntegrationSection(activeSection);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
@@ -461,14 +538,65 @@ export function IntegrationsView({
     }
   }
 
+  const crmIntegrations = integrations.filter((p) => p.key !== 'google_sheets');
+  const visibleIntegrations =
+    section === 'crm'
+      ? crmIntegrations
+      : section === 'google-sheets'
+        ? integrations.filter((p) => p.key === 'google_sheets')
+        : section === 'all'
+          ? integrations
+          : [];
+
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-        <h1 className="text-xl font-semibold text-[#0F172A]">Integrations</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
-          Connect authorized business systems via provider-specific OAuth 2.0. Tokens remain encrypted server-side and
-          tenant-isolated. Statuses reflect real server-verified credentials.
-        </p>
+      <div
+        className="rounded-2xl border border-[#0F2C52] p-6 text-white shadow-md"
+        style={{
+          background:
+            'linear-gradient(110deg, #061A35 0%, #0A2E63 55%, #0F58A8 84%, #109E8C 100%)',
+        }}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span className="inline-block rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7DD3FC]">
+              Connected Ecosystem
+            </span>
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-white">Integration Centre</h1>
+            <p className="mt-1 text-xs text-slate-200">
+              Connect authorized business systems via provider-specific OAuth 2.0 or Automatic Google Sheets Intelligence.
+              Tokens remain encrypted server-side and tenant-isolated. Statuses reflect real server-verified credentials.
+            </p>
+          </div>
+          {section !== 'all' && onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('integrations')}
+              className="rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+            >
+              View All Connectors
+            </button>
+          )}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {INTEGRATION_SUBMENUS.map((sub) => {
+            const isActive = section === sub.key;
+            return (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => onNavigate?.(sub.id)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? 'border-white bg-white text-[#061A35]'
+                    : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                {sub.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {error && (
@@ -482,15 +610,18 @@ export function IntegrationsView({
         </div>
       )}
 
-      <GoogleSheetsMultiWorkspace
-        googleProvider={googleProv}
-        onConnect={(action) => handleConnect('google_sheets', action)}
-        onDisconnectAccount={() => handleDisconnect('google_sheets')}
-        onUpdated={onUpdated}
-      />
+      {(section === 'all' || section === 'google-sheets') && (
+        <GoogleSheetsMultiWorkspace
+          googleProvider={googleProv}
+          onConnect={(action) => handleConnect('google_sheets', action)}
+          onDisconnectAccount={() => handleDisconnect('google_sheets')}
+          onUpdated={onUpdated}
+        />
+      )}
 
+      {visibleIntegrations.length > 0 && (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {integrations.map((prov) => {
+        {visibleIntegrations.map((prov) => {
           const isConnecting = busyProvider === prov.key;
           const status = prov.connectionStatus || 'DISCONNECTED';
           const needsReconnect = status === 'RECONNECT_REQUIRED' || status === 'ERROR';
@@ -582,8 +713,151 @@ export function IntegrationsView({
           );
         })}
       </div>
+      )}
 
-      {isGoogleConnected && (
+      {(section === 'all' || section === 'marketing') && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-[#0F172A]">Marketing — Traffic Data Connectors</h2>
+              <p className="text-xs text-[#64748B]">
+                Direct OAuth/API connectors are awaiting implementation. Website traffic, source attribution, and landing page
+                metrics can be synced automatically today via Google Sheets.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {PLANNED_MARKETING_CONNECTORS.map((item) => (
+              <div key={item.key} className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#0F172A]">{item.name}</h3>
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                      {item.status}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#64748B]">{item.description}</p>
+                  <div className="mt-3 text-xs text-[#0F172A]">
+                    <strong>Target Modules:</strong> {item.modules.join(', ')}
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-xs">
+                  <span className="text-[#64748B]">Not yet connected</span>
+                  {onNavigate && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('integrations/google-sheets')}
+                      className="font-semibold text-[#2563EB] hover:underline"
+                    >
+                      Use Google Sheets →
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(section === 'all' || section === 'ads-social') && (
+        <div className="space-y-3">
+          <div>
+            <h2 className="text-base font-semibold text-[#0F172A]">Ads &amp; Social — Campaign Data Connectors</h2>
+            <p className="text-xs text-[#64748B]">
+              Direct ad-platform OAuth/API integrations are awaiting implementation. Campaign spend, CTR, CPC, ROAS, and
+              conversions can be synced automatically today via Google Sheets.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {PLANNED_ADS_CONNECTORS.map((item) => (
+              <div key={item.key} className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#0F172A]">{item.name}</h3>
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                      {item.status}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#64748B]">{item.description}</p>
+                  <div className="mt-3 text-xs text-[#0F172A]">
+                    <strong>Target Modules:</strong> {item.modules.join(', ')}
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-3 text-xs">
+                  <span className="text-[#64748B]">Not yet connected</span>
+                  {onNavigate && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('integrations/google-sheets')}
+                      className="font-semibold text-[#2563EB] hover:underline"
+                    >
+                      Use Google Sheets →
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {section === 'sync-quality' && (
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-[#0F172A]">Sync &amp; Data Quality Monitor</h2>
+              <p className="text-xs text-[#64748B]">
+                Live server-verified status for every configured connector and recent Google Sheets synchronisation jobs.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void onUpdated?.();
+                void loadSyncHistory();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh Status
+            </button>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+            <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+              <thead className="bg-[#F8FAFC]">
+                <tr>
+                  <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Connector</th>
+                  <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Status</th>
+                  <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Credentials</th>
+                  <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Last Sync</th>
+                  <th className="px-3 py-2 text-left font-semibold text-[#0F172A]">Last Error</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                {integrations.map((prov) => (
+                  <tr key={prov.key}>
+                    <td className="px-3 py-2 font-medium text-[#0F172A]">{prov.name}</td>
+                    <td className="px-3 py-2 font-semibold text-[#0F172A]">{prov.connectionStatus || 'DISCONNECTED'}</td>
+                    <td className="px-3 py-2 text-[#64748B]">
+                      {prov.credentialsConfigured ? 'Configured' : 'Awaiting Credentials'}
+                    </td>
+                    <td className="px-3 py-2 text-[#64748B]">
+                      {prov.lastSuccessfulSyncAt ? new Date(prov.lastSuccessfulSyncAt).toLocaleString() : 'Never'}
+                    </td>
+                    <td className="px-3 py-2 text-[#DC2626]">{prov.lastError || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {syncHistory.length === 0 && (
+            <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
+              No Google Sheets synchronisation jobs recorded yet. Connect Google Sheets to view per-tab sync diagnostics here.
+            </div>
+          )}
+        </div>
+      )}
+
+      {(section === 'all' || section === 'google-sheets') && isGoogleConnected && (
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">

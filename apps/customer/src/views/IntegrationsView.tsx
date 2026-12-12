@@ -112,6 +112,34 @@ export function IntegrationsView({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
+  const [hubspotSyncing, setHubspotSyncing] = useState(false);
+  const [hubspotSummaryOverride, setHubspotSummaryOverride] = useState<any | null>(null);
+
+  async function handleHubSpotSync(mode: 'INCREMENTAL' | 'INITIAL') {
+    setError(null);
+    setNotice(null);
+    setHubspotSyncing(true);
+    try {
+      const res = await customerFetch('/api/customer?route=hubspot-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'HubSpot synchronization failed.');
+        if (json.summary) setHubspotSummaryOverride(json.summary);
+        return;
+      }
+      setHubspotSummaryOverride(json.summary);
+      setNotice(`HubSpot ${mode.toLowerCase()} sync finished (${json.summary?.status || 'SUCCESS'}).`);
+      await onUpdated?.();
+    } catch {
+      setError('Network error while synchronizing HubSpot CRM.');
+    } finally {
+      setHubspotSyncing(false);
+    }
+  }
 
   // Google Sheets Explorer state (only active when server confirms CONNECTED)
   const [spreadsheets, setSpreadsheets] = useState<SpreadsheetItem[]>([]);
@@ -651,6 +679,80 @@ export function IntegrationsView({
                     .map(([k, v]) => `${k} → ${v}`)
                     .join(' | ')}
                 </div>
+                {prov.key === 'hubspot' && !isConnected && (
+                  <div className="mt-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2 text-[11px] text-[#475569]">
+                    <strong>Requested Read-Only Permissions:</strong> Contacts, Companies, Deals, Owners, and CRM Schemas
+                    (no write permissions requested).
+                  </div>
+                )}
+                {prov.key === 'hubspot' && isConnected && (
+                  <div className="mt-3 space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-[#0F172A]">
+                        Portal: {prov.accountReference || 'HubSpot CRM'}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={hubspotSyncing}
+                          onClick={() => handleHubSpotSync('INCREMENTAL')}
+                          className="inline-flex items-center gap-1 rounded bg-[#4F46E5] px-2.5 py-1 font-semibold text-white hover:bg-[#4338CA] disabled:opacity-50"
+                        >
+                          <RefreshCw className={`h-3 w-3 ${hubspotSyncing ? 'animate-spin' : ''}`} />
+                          {hubspotSyncing ? 'Syncing...' : 'Sync Now'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={hubspotSyncing}
+                          onClick={() => handleHubSpotSync('INITIAL')}
+                          className="rounded border border-[#E2E8F0] bg-white px-2 py-1 font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-50"
+                        >
+                          Full Resync
+                        </button>
+                      </div>
+                    </div>
+                    {(() => {
+                      const hsSum = hubspotSummaryOverride || prov.hubspotSyncSummary;
+                      if (!hsSum?.objects) return null;
+                      const rows = Object.values(hsSum.objects) as any[];
+                      return (
+                        <div className="space-y-1.5">
+                          <div className="overflow-x-auto rounded border border-[#E2E8F0] bg-white">
+                            <table className="min-w-full divide-y divide-[#E2E8F0] text-[10.5px]">
+                              <thead className="bg-[#F8FAFC]">
+                                <tr>
+                                  <th className="px-2 py-1 text-left font-semibold text-[#0F172A]">Object</th>
+                                  <th className="px-2 py-1 text-right font-semibold text-[#0F172A]">Discovered</th>
+                                  <th className="px-2 py-1 text-right font-semibold text-[#0F172A]">Imported</th>
+                                  <th className="px-2 py-1 text-right font-semibold text-[#0F172A]">Updated</th>
+                                  <th className="px-2 py-1 text-right font-semibold text-[#0F172A]">Skipped</th>
+                                  <th className="px-2 py-1 text-right font-semibold text-[#0F172A]">Failed</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#EEF2F6]">
+                                {rows.map((r) => (
+                                  <tr key={r.objectType}>
+                                    <td className="px-2 py-1 font-medium capitalize text-[#0F172A]">{r.objectType}</td>
+                                    <td className="px-2 py-1 text-right">{r.discovered}</td>
+                                    <td className="px-2 py-1 text-right text-[#10B981]">{r.imported}</td>
+                                    <td className="px-2 py-1 text-right text-[#4F46E5]">{r.updated}</td>
+                                    <td className="px-2 py-1 text-right text-[#64748B]">{r.skipped}</td>
+                                    <td className="px-2 py-1 text-right text-[#DC2626]">{r.failed}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          {Array.isArray(hsSum.warnings) && hsSum.warnings.length > 0 && (
+                            <div className="rounded bg-amber-50 px-2 py-1 text-[10.5px] text-amber-800">
+                              Sync warnings: {hsSum.warnings.join(' · ')}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
                 {!prov.credentialsConfigured && prov.missingEnvVars?.length > 0 && (
                   <div className="mt-2 rounded bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800">
                     Awaiting OAuth credentials: {prov.missingEnvVars.join(', ')}

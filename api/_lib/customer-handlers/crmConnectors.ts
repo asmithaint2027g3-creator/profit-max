@@ -25,6 +25,9 @@ export interface StoredCrmTokens {
   instance_url?: string; // Salesforce instance URL or Pipedrive api_domain
   scope?: string;
   token_type?: string;
+  hub_id?: number;
+  hub_domain?: string;
+  user_email?: string;
 }
 
 export interface CrmIntegrationSummary {
@@ -39,6 +42,7 @@ export interface CrmIntegrationSummary {
 const STATE_TTL_SECONDS = 600;
 const memoryCrmStates = new Map<string, CrmOAuthStateRecord>();
 const memoryCrmIntegrations = new Map<string, CrmIntegrationSummary & { encryptedTokens: string | null }>();
+const crmRefreshLocks = new Map<string, Promise<{ ok: true; accessToken: string; instanceUrl: string } | { ok: false; code: string; error: string }>>();
 
 function stateRedisKey(providerKey: CrmProviderKey, state: string): string {
   return `oauth_state:${providerKey}:${state}`;
@@ -124,7 +128,7 @@ export async function exchangeCrmAuthCode(params: {
   providerKey: CrmProviderKey;
   code: string;
   fetchImpl?: FetchLike;
-}): Promise<{ ok: true; tokens: StoredCrmTokens } | { ok: false; error: string }> {
+}): Promise<{ ok: true; tokens: StoredCrmTokens; accountReference?: string } | { ok: false; error: string }> {
   const fetchImpl = params.fetchImpl || fetch;
   if (params.providerKey === 'salesforce') {
     const clientId = process.env.SALESFORCE_CLIENT_ID?.trim();
@@ -187,15 +191,38 @@ export async function exchangeCrmAuthCode(params: {
       return { ok: false, error: json.message || json.error_description || json.error || `HubSpot token error (${res.status})` };
     }
     const expiresIn = Number(json.expires_in || 1800);
+    const accessToken = String(json.access_token);
+    let hubId: number | undefined;
+    let hubDomain: string | undefined;
+    let userEmail: string | undefined;
+    let accountReference = 'HubSpot CRM';
+    try {
+      const infoRes = await fetchImpl(`https://api.hubapi.com/oauth/v1/access-tokens/${encodeURIComponent(accessToken)}`);
+      if (infoRes.ok) {
+        const info: any = await infoRes.json().catch(() => ({}));
+        if (info.hub_id) hubId = Number(info.hub_id);
+        if (info.hub_domain) hubDomain = String(info.hub_domain);
+        if (info.user) userEmail = String(info.user);
+        if (hubId && hubDomain) accountReference = `HubSpot Portal #${hubId} (${hubDomain})`;
+        else if (hubId) accountReference = `HubSpot Portal #${hubId}`;
+        else if (hubDomain) accountReference = `HubSpot (${hubDomain})`;
+      }
+    } catch {
+      // Token info lookup is best-effort metadata; token exchange already succeeded
+    }
     return {
       ok: true,
+      accountReference,
       tokens: {
-        access_token: String(json.access_token),
+        access_token: accessToken,
         refresh_token: json.refresh_token ? String(json.refresh_token) : undefined,
         expiry_date: Date.now() + expiresIn * 1000,
         instance_url: 'https://api.hubapi.com',
         scope: json.scope ? String(json.scope) : undefined,
         token_type: 'Bearer',
+        hub_id: hubId,
+        hub_domain: hubDomain,
+        user_email: userEmail,
       },
     };
   }
@@ -206,31 +233,6 @@ export async function exchangeCrmAuthCode(params: {
   const redirectUri = process.env.PIPEDRIVE_REDIRECT_URI?.trim();
   if (!clientId || !clientSecret || !redirectUri) {
     return { ok: false, error: 'Pipedrive OAuth credentials are not configured.' };
-  }
-  if (providerKey === 'hubspot') {
-    const res = await fetchImpl('https://api.hubapi.com/oauth/v1/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'refresh_token',
-        client_id: process.env.HUBSPOT_CLIENT_ID || '',
-        client_secret: process.env.HUBSPOT_CLIENT_SECRET || '',
-        refresh_token: tokens.refresh_token,
-      }).toString(),
-    });
-    const json: any = await res.json().catch(() => ({}));
-    if (!res.ok || !json.access_token) {
-      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: json.message || json.error_description || 'Refresh failed.' };
-    }
-    const updated: StoredCrmTokens = {
-      ...tokens,
-      access_token: String(json.access_token),
-      refresh_token: json.refresh_token ? String(json.refresh_token) : tokens.refresh_token,
-      expiry_date: Date.now() + Number(json.expires_in || 1800) * 1000,
-      instance_url: 'https://api.hubapi.com',
-    };
-    await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
-    return { ok: true, accessToken: updated.access_token, instanceUrl: 'https://api.hubapi.com' };
   }
 
   const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
@@ -363,6 +365,10 @@ export async function disconnectCrmProvider(
           await fetchImpl(`${loginHost}/services/oauth2/revoke?token=${encodeURIComponent(tokenToRevoke)}`, {
             method: 'POST',
           }).catch(() => {});
+        } else if (providerKey === 'hubspot' && tokens.refresh_token) {
+          await fetchImpl(`https://api.hubapi.com/oauth/v1/refresh-tokens/${encodeURIComponent(tokens.refresh_token)}`, {
+            method: 'DELETE',
+          }).catch(() => {});
         } else if (providerKey === 'pipedrive') {
           const clientId = process.env.PIPEDRIVE_CLIENT_ID?.trim() || '';
           const clientSecret = process.env.PIPEDRIVE_CLIENT_SECRET?.trim() || '';
@@ -415,6 +421,33 @@ export async function disconnectCrmProvider(
   }
 }
 
+export async function markCrmReconnectRequired(
+  tenantId: string,
+  providerKey: CrmProviderKey,
+  reason: string
+): Promise<void> {
+  const k = storeKey(tenantId, providerKey);
+  const prev = memoryCrmIntegrations.get(k);
+  if (prev) {
+    memoryCrmIntegrations.set(k, {
+      ...prev,
+      connectionStatus: 'RECONNECT_REQUIRED',
+      lastError: reason,
+    });
+  }
+  if (isSupabaseConfigured()) {
+    await sbUpdate(
+      'tenant_integrations',
+      `?user_id=eq.${encodeURIComponent(tenantId)}&provider_key=eq.${encodeURIComponent(providerKey)}`,
+      {
+        connection_status: 'RECONNECT_REQUIRED',
+        last_error: reason,
+        updated_at: new Date().toISOString(),
+      }
+    ).catch(() => {});
+  }
+}
+
 export async function getValidCrmAccessToken(
   tenantId: string,
   providerKey: CrmProviderKey,
@@ -423,101 +456,126 @@ export async function getValidCrmAccessToken(
   | { ok: true; accessToken: string; instanceUrl: string }
   | { ok: false; code: 'NOT_CONNECTED' | 'OAUTH_RECONNECT_REQUIRED'; error: string }
 > {
-  const state = await getCrmIntegrationState(tenantId, providerKey);
-  if (!state.encryptedTokens || state.connectionStatus === 'DISCONNECTED') {
-    return { ok: false, code: 'NOT_CONNECTED', error: `${providerKey} is not connected.` };
-  }
-  if (state.connectionStatus === 'RECONNECT_REQUIRED') {
-    return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: state.lastError || 'Reconnect required.' };
+  const lockKey = storeKey(tenantId, providerKey);
+  const existingLock = crmRefreshLocks.get(lockKey);
+  if (existingLock) {
+    return existingLock;
   }
 
-  let tokens: StoredCrmTokens;
-  try {
-    tokens = decryptTokenPayload<StoredCrmTokens>(state.encryptedTokens);
-  } catch {
-    return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: 'Stored credentials invalid.' };
-  }
-
-  if (Date.now() < (tokens.expiry_date || 0) - 60_000 && tokens.access_token) {
-    return { ok: true, accessToken: tokens.access_token, instanceUrl: tokens.instance_url || '' };
-  }
-
-  if (!tokens.refresh_token) {
-    return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: 'Session expired; reconnect required.' };
-  }
-
-  if (providerKey === 'salesforce') {
-    const loginHost = (process.env.SALESFORCE_LOGIN_URL || 'https://login.salesforce.com').replace(/\/+$/, '');
-    const res = await fetchImpl(`${loginHost}/services/oauth2/token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'refresh_token',
-        refresh_token: tokens.refresh_token,
-        client_id: process.env.SALESFORCE_CLIENT_ID || '',
-        client_secret: process.env.SALESFORCE_CLIENT_SECRET || '',
-      }).toString(),
-    });
-    const json: any = await res.json().catch(() => ({}));
-    if (!res.ok || !json.access_token) {
-      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: json.error_description || 'Refresh failed.' };
+  const work = (async (): Promise<
+    | { ok: true; accessToken: string; instanceUrl: string }
+    | { ok: false; code: 'NOT_CONNECTED' | 'OAUTH_RECONNECT_REQUIRED'; error: string }
+  > => {
+    const state = await getCrmIntegrationState(tenantId, providerKey);
+    if (!state.encryptedTokens || state.connectionStatus === 'DISCONNECTED') {
+      return { ok: false, code: 'NOT_CONNECTED', error: `${providerKey} is not connected.` };
     }
-    const updated: StoredCrmTokens = {
-      ...tokens,
-      access_token: String(json.access_token),
-      expiry_date: Date.now() + 3600 * 1000,
-      instance_url: json.instance_url || tokens.instance_url,
-    };
-    await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
-    return { ok: true, accessToken: updated.access_token, instanceUrl: updated.instance_url || '' };
-  }
+    if (state.connectionStatus === 'RECONNECT_REQUIRED') {
+      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: state.lastError || 'Reconnect required.' };
+    }
 
-  if (providerKey === 'hubspot') {
-    const res = await fetchImpl('https://api.hubapi.com/oauth/v1/token', {
+    let tokens: StoredCrmTokens;
+    try {
+      tokens = decryptTokenPayload<StoredCrmTokens>(state.encryptedTokens);
+    } catch {
+      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: 'Stored credentials invalid.' };
+    }
+
+    if (Date.now() < (tokens.expiry_date || 0) - 60_000 && tokens.access_token) {
+      return { ok: true, accessToken: tokens.access_token, instanceUrl: tokens.instance_url || '' };
+    }
+
+    if (!tokens.refresh_token) {
+      await markCrmReconnectRequired(tenantId, providerKey, 'Session expired; reconnect required.');
+      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: 'Session expired; reconnect required.' };
+    }
+
+    if (providerKey === 'salesforce') {
+      const loginHost = (process.env.SALESFORCE_LOGIN_URL || 'https://login.salesforce.com').replace(/\/+$/, '');
+      const res = await fetchImpl(`${loginHost}/services/oauth2/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'refresh_token',
+          refresh_token: tokens.refresh_token,
+          client_id: process.env.SALESFORCE_CLIENT_ID || '',
+          client_secret: process.env.SALESFORCE_CLIENT_SECRET || '',
+        }).toString(),
+      });
+      const json: any = await res.json().catch(() => ({}));
+      if (!res.ok || !json.access_token) {
+        const errMsg = json.error_description || 'Refresh failed.';
+        await markCrmReconnectRequired(tenantId, providerKey, errMsg);
+        return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: errMsg };
+      }
+      const updated: StoredCrmTokens = {
+        ...tokens,
+        access_token: String(json.access_token),
+        expiry_date: Date.now() + 3600 * 1000,
+        instance_url: json.instance_url || tokens.instance_url,
+      };
+      await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
+      return { ok: true, accessToken: updated.access_token, instanceUrl: updated.instance_url || '' };
+    }
+
+    if (providerKey === 'hubspot') {
+      const res = await fetchImpl('https://api.hubapi.com/oauth/v1/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'refresh_token',
+          client_id: process.env.HUBSPOT_CLIENT_ID || '',
+          client_secret: process.env.HUBSPOT_CLIENT_SECRET || '',
+          refresh_token: tokens.refresh_token,
+        }).toString(),
+      });
+      const json: any = await res.json().catch(() => ({}));
+      if (!res.ok || !json.access_token) {
+        const errMsg = json.message || json.error_description || 'HubSpot authorization expired or revoked; reconnect required.';
+        await markCrmReconnectRequired(tenantId, providerKey, errMsg);
+        return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: errMsg };
+      }
+      const updated: StoredCrmTokens = {
+        ...tokens,
+        access_token: String(json.access_token),
+        refresh_token: json.refresh_token ? String(json.refresh_token) : tokens.refresh_token,
+        expiry_date: Date.now() + Number(json.expires_in || 1800) * 1000,
+        instance_url: 'https://api.hubapi.com',
+      };
+      await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
+      return { ok: true, accessToken: updated.access_token, instanceUrl: 'https://api.hubapi.com' };
+    }
+
+    const basicAuth = Buffer.from(
+      `${process.env.PIPEDRIVE_CLIENT_ID || ''}:${process.env.PIPEDRIVE_CLIENT_SECRET || ''}`
+    ).toString('base64');
+    const res = await fetchImpl('https://oauth.pipedrive.com/oauth/token', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'refresh_token',
-        client_id: process.env.HUBSPOT_CLIENT_ID || '',
-        client_secret: process.env.HUBSPOT_CLIENT_SECRET || '',
-        refresh_token: tokens.refresh_token,
-      }).toString(),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: `Basic ${basicAuth}` },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token }).toString(),
     });
     const json: any = await res.json().catch(() => ({}));
     if (!res.ok || !json.access_token) {
-      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: json.message || json.error_description || 'Refresh failed.' };
+      const errMsg = json.error_description || 'Refresh failed.';
+      await markCrmReconnectRequired(tenantId, providerKey, errMsg);
+      return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: errMsg };
     }
     const updated: StoredCrmTokens = {
       ...tokens,
       access_token: String(json.access_token),
       refresh_token: json.refresh_token ? String(json.refresh_token) : tokens.refresh_token,
-      expiry_date: Date.now() + Number(json.expires_in || 1800) * 1000,
-      instance_url: 'https://api.hubapi.com',
+      expiry_date: Date.now() + Number(json.expires_in || 3600) * 1000,
     };
     await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
-    return { ok: true, accessToken: updated.access_token, instanceUrl: 'https://api.hubapi.com' };
-  }
+    return { ok: true, accessToken: updated.access_token, instanceUrl: updated.instance_url || 'https://api.pipedrive.com' };
+  })();
 
-  const basicAuth = Buffer.from(
-    `${process.env.PIPEDRIVE_CLIENT_ID || ''}:${process.env.PIPEDRIVE_CLIENT_SECRET || ''}`
-  ).toString('base64');
-  const res = await fetchImpl('https://oauth.pipedrive.com/oauth/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: `Basic ${basicAuth}` },
-    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token }).toString(),
-  });
-  const json: any = await res.json().catch(() => ({}));
-  if (!res.ok || !json.access_token) {
-    return { ok: false, code: 'OAUTH_RECONNECT_REQUIRED', error: json.error_description || 'Refresh failed.' };
+  crmRefreshLocks.set(lockKey, work);
+  try {
+    return await work;
+  } finally {
+    crmRefreshLocks.delete(lockKey);
   }
-  const updated: StoredCrmTokens = {
-    ...tokens,
-    access_token: String(json.access_token),
-    refresh_token: json.refresh_token ? String(json.refresh_token) : tokens.refresh_token,
-    expiry_date: Date.now() + Number(json.expires_in || 3600) * 1000,
-  };
-  await saveCrmConnection(tenantId, providerKey, updated, state.accountReference || undefined);
-  return { ok: true, accessToken: updated.access_token, instanceUrl: updated.instance_url || 'https://api.pipedrive.com' };
 }
 
 export function mapCrmProviderRecordToCommon(

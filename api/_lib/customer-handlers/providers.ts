@@ -61,10 +61,18 @@ export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition
   hubspot: {
     key: 'hubspot',
     name: 'HubSpot CRM',
-    description: 'Sync Contacts, Companies, Deals, and Marketing Campaigns via HubSpot OAuth (or supply via Google Sheets).',
-    supportedModules: ['Contacts', 'Companies', 'Deals', 'Campaigns'],
+    description: 'Sync Contacts, Companies, Deals, Owners, and Pipelines via HubSpot OAuth 2.0 (read-only).',
+    supportedModules: ['Contacts', 'Companies', 'Deals', 'Owners', 'Pipelines & Stages'],
     requiredEnvVars: ['HUBSPOT_CLIENT_ID', 'HUBSPOT_CLIENT_SECRET', 'HUBSPOT_REDIRECT_URI'],
-    oauthScopes: ['crm.objects.deals.read', 'crm.objects.contacts.read', 'crm.objects.companies.read'],
+    oauthScopes: [
+      'crm.objects.contacts.read',
+      'crm.objects.companies.read',
+      'crm.objects.deals.read',
+      'crm.objects.owners.read',
+      'crm.schemas.contacts.read',
+      'crm.schemas.companies.read',
+      'crm.schemas.deals.read',
+    ],
     defaultFieldMappings: {
       amount: 'deal_value',
       dealstage: 'pipeline_stage',

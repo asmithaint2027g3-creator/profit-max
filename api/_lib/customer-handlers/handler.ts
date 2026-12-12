@@ -24,6 +24,7 @@ import {
   importCrmProviderRecords,
   saveCrmConnection,
 } from './crmConnectors.js';
+import { getHubSpotSyncSummary, syncHubSpotAccount } from './hubspotSync.js';
 import { extractMetricsFromDocumentBuffer } from './documentParser.js';
 import {
   buildModelPrefillContext,
@@ -599,6 +600,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             lastSyncAttemptAt: st.lastSyncAttemptAt,
             importedRecordCount: st.importedRecordCount,
             lastError: st.lastError,
+            ...(p.key === 'hubspot' ? { hubspotSyncSummary: getHubSpotSyncSummary(tenantId) } : {}),
           };
         }
         return {
@@ -632,6 +634,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             lastSyncAttemptAt: st.lastSyncAttemptAt,
             importedRecordCount: st.importedRecordCount,
             lastError: st.lastError,
+            ...(p.key === 'hubspot' ? { hubspotSyncSummary: getHubSpotSyncSummary(tenantId) } : {}),
           };
         }
         return {
@@ -661,6 +664,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             lastSyncAttemptAt: st.lastSyncAttemptAt,
             importedRecordCount: st.importedRecordCount,
             lastError: st.lastError,
+            ...(p.key === 'hubspot' ? { hubspotSyncSummary: getHubSpotSyncSummary(tenantId) } : {}),
           };
         }
         return {
@@ -1827,7 +1831,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!tokenRes.ok) {
       return res.redirect(302, `${redirectBase}?oauth=error&provider=${providerKey}&reason=token_exchange_failed`);
     }
-    await saveCrmConnection(tenantId, providerKey, tokenRes.tokens);
+    await saveCrmConnection(tenantId, providerKey, tokenRes.tokens, tokenRes.accountReference);
+    if (providerKey === 'hubspot') {
+      await syncHubSpotAccount({ tenantId, mode: 'INITIAL' }).catch(() => null);
+    }
     writeAdminAuditLog({
       eventName: `${providerKey.toUpperCase()}_CONNECTED`,
       actorUserId: tenantId,
@@ -1878,6 +1885,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
     return res.status(200).json({ success: true, ...imp });
+  }
+
+  if (route === 'hubspot-sync' && req.method === 'POST') {
+    const mode = req.body?.mode === 'INITIAL' ? 'INITIAL' : 'INCREMENTAL';
+    const reportingPeriod = typeof req.body?.reportingPeriod === 'string' ? req.body.reportingPeriod : null;
+    const summary = await syncHubSpotAccount({ tenantId, mode, reportingPeriod });
+    if (summary.status === 'FAILED') {
+      return res.status(422).json({
+        success: false,
+        error: summary.error || 'HubSpot synchronization failed.',
+        summary,
+      });
+    }
+    return res.status(200).json({ success: true, summary });
   }
 
   if (route === 'integrations' && req.method === 'POST') {

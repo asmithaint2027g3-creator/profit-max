@@ -3,14 +3,16 @@
 :root {
   --pm-bg: #F4F7FC;
   --pm-surface: #FFFFFF;
-  --pm-secondary-surface: #EFF4FB;
+  --pm-secondary-surface: #EEF3FA;
   --pm-muted-bg: #F4F7FC;
+  --pm-sidebar: #061A35;
+  --pm-sidebar-elevated: #0B254B;
   --pm-brand-navy: #061A35;
   --pm-navy: #061A35;
-  --pm-navy-card: #0B2244;
   --pm-blue: #1264DB;
-  --pm-blue-soft: #EAF2FF;
+  --pm-blue-soft: #EBF2FE;
   --pm-cyan: #16B9D5;
+  --pm-teal: #10B981;
   --pm-emerald: #10B981;
   --pm-emerald-soft: #ECFDF5;
   --pm-text: #14233D;
@@ -26,14 +28,16 @@
 html,
 body,
 #root,
-* {
-  font-family: var(--pm-font);
+*,
+*::before,
+*::after {
+  font-family: "Times New Roman", Times, serif !important;
 }
 
 body {
   background-color: var(--pm-bg);
   color: var(--pm-text);
-  font-family: var(--pm-font);
+  font-family: "Times New Roman", Times, serif !important;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,19 +45,79 @@ input,
 button,
 select,
 textarea,
+label,
 table,
+thead,
+tbody,
+tr,
 th,
 td,
 svg,
 svg text,
+svg tspan,
 .recharts-wrapper,
 .recharts-surface,
 .recharts-text,
 .recharts-cartesian-axis-tick-value,
 .recharts-legend-item-text,
 .recharts-tooltip-wrapper,
+.recharts-default-tooltip,
+.recharts-tooltip-label,
+.recharts-tooltip-item,
 .font-sans,
 .font-mono,
 .font-serif {
-  font-family: var(--pm-font) !important;
+  font-family: "Times New Roman", Times, serif !important;
+}
+
+/* Reusable ProfitMachines Enterprise Card & Dark Navy Chart Header */
+.pm-card {
+  background: #FFFFFF;
+  border: 1px solid #DCE5F2;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px -2px rgba(6, 26, 53, 0.06), 0 1px 3px rgba(6, 26, 53, 0.04);
+  overflow: hidden;
+}
+
+.pm-card-header {
+  background: linear-gradient(135deg, #061A35 0%, #0B254B 65%, #0D3566 100%);
+  color: #FFFFFF;
+  padding: 0.875rem 1.25rem;
+}
+
+.pm-card-badge {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #E2E8F0;
+  border-radius: 9999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.pm-hero-banner {
+  background: linear-gradient(115deg, #061A35 0%, #0B2B5C 52%, #0C508A 82%, #0E9384 100%);
+  color: #FFFFFF;
+  border-radius: 1rem;
+  box-shadow: 0 10px 26px -8px rgba(6, 26, 53, 0.32);
+}
+
+.pm-growth-banner {
+  background: linear-gradient(125deg, #0D5BD9 0%, #1264DB 42%, #16B9D5 78%, #10B981 100%);
+  color: #FFFFFF;
+  border-radius: 1rem;
+  box-shadow: 0 8px 22px -6px rgba(18, 100, 219, 0.35);
+}
+
+/* Deep navy sidebar scrollbar */
+.pm-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.pm-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pm-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
 }

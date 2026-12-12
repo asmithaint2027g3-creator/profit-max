@@ -550,35 +550,31 @@ export function IntegrationsView({
 
   return (
     <div className="space-y-6">
-      <div
-        className="rounded-2xl border border-[#0F2C52] p-6 text-white shadow-md"
-        style={{
-          background:
-            'linear-gradient(110deg, #061A35 0%, #0A2E63 55%, #0F58A8 84%, #109E8C 100%)',
-        }}
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span className="inline-block rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7DD3FC]">
-              Connected Ecosystem
-            </span>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-white">Integration Centre</h1>
-            <p className="mt-1 text-xs text-slate-200">
-              Connect authorized business systems via provider-specific OAuth 2.0 or Automatic Google Sheets Intelligence.
-              Tokens remain encrypted server-side and tenant-isolated. Statuses reflect real server-verified credentials.
-            </p>
+      <div className="pm-card">
+        <div className="pm-hero-banner rounded-b-none px-6 py-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#7DD3FC]">
+                ProfitMachines Connectivity Hub
+              </span>
+              <h1 className="mt-1 text-xl font-bold text-white">Integration Centre</h1>
+              <p className="mt-1 text-xs text-slate-200/90">
+                Connect authorized business systems via provider-specific OAuth 2.0 or Automatic Google Sheets Intelligence.
+                Tokens remain encrypted server-side and tenant-isolated. Statuses reflect real server-verified credentials.
+              </p>
+            </div>
+            {section !== 'all' && onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('integrations')}
+                className="rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+              >
+                View All Connectors
+              </button>
+            )}
           </div>
-          {section !== 'all' && onNavigate && (
-            <button
-              type="button"
-              onClick={() => onNavigate('integrations')}
-              className="rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
-            >
-              View All Connectors
-            </button>
-          )}
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 bg-white px-5 py-3.5">
           {INTEGRATION_SUBMENUS.map((sub) => {
             const isActive = section === sub.key;
             return (
@@ -588,8 +584,8 @@ export function IntegrationsView({
                 onClick={() => onNavigate?.(sub.id)}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   isActive
-                    ? 'border-white bg-white text-[#061A35]'
-                    : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                    ? 'border-[#1264DB] bg-[#1264DB] text-white shadow-sm'
+                    : 'border-[#DCE5F2] bg-[#F4F7FC] text-[#14233D] hover:border-[#1264DB] hover:bg-[#EBF2FE]'
                 }`}
               >
                 {sub.label}

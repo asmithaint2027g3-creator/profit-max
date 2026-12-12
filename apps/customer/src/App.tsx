@@ -13,6 +13,7 @@ import {
   DollarSign,
   FileText,
   FileUp,
+  Home,
   LayoutDashboard,
   Link2,
   LogOut,
@@ -308,15 +309,15 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-[#F4F7FC] text-[#14233D]">
-      {/* Left Navigation Sidebar */}
+      {/* Left Navigation Sidebar — Deep Navy (#061A35) */}
       <aside
         className={`${
           mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
-        } ${sidebarCollapsed ? 'w-[72px]' : 'w-64'} shrink-0 flex-col border-r border-[#0F2C52] bg-[#061A35] text-white transition-all lg:flex`}
+        } ${sidebarCollapsed ? 'w-[72px]' : 'w-64'} shrink-0 flex-col border-r border-[#0E2A52] bg-[#061A35] text-white transition-all lg:flex`}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-white/95 p-0.5 shadow-xs">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-white p-0.5 shadow-sm">
               <img
                 src="/brand-icon.png"
                 alt="ProfitMachines Logo"
@@ -326,7 +327,7 @@ export default function App() {
             {!sidebarCollapsed && (
               <div className="min-w-0">
                 <div className="truncate text-sm font-bold tracking-wide text-white">ProfitMachines</div>
-                <div className="truncate text-[11px] text-[#7DD3FC]">Revenue Intelligence</div>
+                <div className="truncate text-[10.5px] font-medium text-[#7DD3FC]">Revenue Intelligence</div>
               </div>
             )}
           </div>
@@ -349,7 +350,7 @@ export default function App() {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
+        <nav className="pm-sidebar-scroll flex-1 space-y-1.5 overflow-y-auto p-2.5">
           {REVENUE_INTELLIGENCE_SECTIONS.map((sec) => {
             const Icon = SECTION_ICONS[sec.id] || LayoutDashboard;
             if (sec.directTab) {
@@ -362,7 +363,7 @@ export default function App() {
                   title={sec.label}
                   className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-lg py-2 text-xs transition ${
                     isActive
-                      ? 'bg-[#1264DB] font-semibold text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#1264DB] to-[#1D7AF3] font-semibold text-white shadow-md shadow-[#1264DB]/30'
                       : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -391,17 +392,17 @@ export default function App() {
                   aria-expanded={isExpanded}
                   className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-3'} rounded-lg py-2 text-xs transition ${
                     hasActiveChild
-                      ? 'bg-[#0F2C52] font-semibold text-white'
-                      : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white'
+                      ? 'bg-white/12 font-semibold text-white'
+                      : 'font-medium text-slate-200 hover:bg-white/8 hover:text-white'
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <Icon className={`h-4 w-4 shrink-0 ${hasActiveChild ? 'text-[#16B9D5]' : 'text-slate-300'}`} />
+                    <Icon className={`h-4 w-4 shrink-0 ${hasActiveChild ? 'text-[#38BDF8]' : 'text-slate-400'}`} />
                     {!sidebarCollapsed && <span className="truncate">{sec.label}</span>}
                   </span>
                   {!sidebarCollapsed && (
                     <ChevronDown
-                      className={`h-3.5 w-3.5 shrink-0 text-slate-300 transition-transform ${
+                      className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
                         isExpanded ? 'rotate-0' : '-rotate-90'
                       }`}
                     />
@@ -419,7 +420,7 @@ export default function App() {
                           title={item.label}
                           className={`flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-[11.5px] transition ${
                             isActive
-                              ? 'bg-[#1264DB] font-semibold text-white shadow-xs'
+                              ? 'bg-[#1264DB] font-semibold text-white shadow-sm'
                               : 'text-slate-300 hover:bg-white/10 hover:text-white'
                           }`}
                         >
@@ -434,16 +435,11 @@ export default function App() {
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-3 space-y-3">
+        <div className="space-y-3 border-t border-white/10 p-3">
           {!sidebarCollapsed && (
-            <div
-              className="rounded-xl border border-white/15 p-3.5 text-center"
-              style={{
-                background: 'linear-gradient(135deg, #0B2A57 0%, #0E4A8F 60%, #0B6B6B 100%)',
-              }}
-            >
-              <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-[#16B9D5] shadow-xs">
-                <Activity className="h-4 w-4" />
+            <div className="rounded-xl border border-[#16B9D5]/30 bg-gradient-to-br from-[#0A254D] via-[#0C356A] to-[#0E6478] p-3.5 text-center shadow-inner">
+              <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-[#38BDF8]">
+                <TrendingUp className="h-4 w-4" />
               </div>
               <div className="text-xs font-bold leading-snug text-white">
                 Turn Revenue Opportunities Into Measurable Growth.
@@ -451,19 +447,19 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('advisor')}
-                className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1 text-[11px] font-bold text-[#061A35] shadow-xs hover:bg-slate-100"
+                className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1 text-[11px] font-bold text-[#061A35] shadow-sm transition hover:bg-[#EBF2FE]"
               >
-                Explore Insights →
+                Explore Analytics →
               </button>
             </div>
           )}
           {!sidebarCollapsed && (
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
-                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#16B9D5]" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
                 <span className="truncate">{displayCompany}</span>
               </div>
-              <div className="mt-0.5 truncate text-[11px] text-slate-300">{session.user.email}</div>
+              <div className="mt-0.5 truncate text-[11px] text-slate-400">{session.user.email}</div>
             </div>
           )}
           <button
@@ -480,21 +476,25 @@ export default function App() {
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Application Header */}
-        <header className="flex h-16 items-center justify-between gap-4 border-b border-[#DCE5F2] bg-white px-5 shadow-xs lg:px-8">
+        <header className="flex min-h-[72px] items-center justify-between gap-4 border-b border-[#DCE5F2] bg-white px-5 py-2.5 lg:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg border border-[#E2E8F0] p-1.5 text-[#172033] lg:hidden"
+              className="rounded-lg border border-[#DCE5F2] p-1.5 text-[#14233D] lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <div className="text-[11px] text-[#64748B]">
-                ProfitMachines / Workspace / {activeRouteLabel}
+              <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                <Home className="h-3 w-3 text-[#64748B]" />
+                <span>ProfitMachines</span>
+                <span>›</span>
+                <span className="truncate font-semibold text-[#14233D]">{activeRouteLabel}</span>
               </div>
-              <h1 className="truncate text-base font-bold text-[#0F172A]">{activeRouteLabel}</h1>
+              <h1 className="truncate text-xl font-bold tracking-tight text-[#14233D]">{activeRouteLabel}</h1>
+              <p className="truncate text-[11px] text-[#64748B]">Turn insights into measurable revenue growth.</p>
             </div>
           </div>
 
@@ -600,9 +600,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1 pr-3 pl-1.5 text-xs font-medium text-[#0F172A]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#DCE5F2] bg-[#F4F7FC] py-1 pr-3 pl-1.5 text-xs font-medium text-[#14233D]"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#061A35] text-[10px] font-bold text-white">
                   {displayName.slice(0, 2).toUpperCase()}
                 </span>
                 <span className="hidden max-w-[120px] truncate font-semibold sm:inline">{displayName}</span>

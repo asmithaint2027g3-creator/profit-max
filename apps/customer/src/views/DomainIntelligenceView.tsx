@@ -40,19 +40,19 @@ function KpiCard({
   onDetails?: () => void;
 }) {
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+    <div className="flex flex-col justify-between rounded-2xl border border-[#DCE5F2] bg-white p-4 shadow-xs transition hover:border-[#1264DB] hover:shadow-md">
       <div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-[#64748B]">{label}</span>
-          <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[9px] font-bold text-[#64748B]">{badge}</span>
+          <span className="rounded-full bg-[#EBF2FE] px-2 py-0.5 text-[9px] font-bold text-[#1264DB]">{badge}</span>
         </div>
-        <div className={`mt-1.5 text-lg font-bold ${value === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#020617]'}`}>
+        <div className={`mt-1.5 text-lg font-bold ${value === 'Data not available' ? 'text-[#94A3B8]' : 'text-[#14233D]'}`}>
           {value}
         </div>
         {sub && <div className="mt-0.5 text-[11px] text-[#64748B]">{sub}</div>}
       </div>
       {onDetails && (
-        <button type="button" onClick={onDetails} className="mt-2 text-left text-[11px] font-semibold text-[#2563EB] hover:underline">
+        <button type="button" onClick={onDetails} className="mt-2 text-left text-[11px] font-semibold text-[#1264DB] hover:underline">
           View Calculation Details →
         </button>
       )}
@@ -120,20 +120,14 @@ export function DomainIntelligenceView({
 
   return (
     <div className="space-y-5">
-      {/* Domain Page Header — Deep Navy Hero Matching Reference */}
-      <section
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0F2C52] px-6 py-5 text-white shadow-md"
-        style={{
-          background:
-            'linear-gradient(110deg, #061A35 0%, #0A2E63 55%, #0F58A8 84%, #109E8C 100%)',
-        }}
-      >
+      {/* Domain Page Header (Matching Executive Hero Banner) */}
+      <section className="pm-hero-banner flex flex-wrap items-center justify-between gap-3 px-6 py-4">
         <div>
-          <span className="inline-block rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7DD3FC]">
+          <span className="inline-block rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#7DD3FC]">
             Revenue Intelligence Workspace
           </span>
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-white">{routeTitle}</h2>
-          <p className="mt-0.5 text-xs text-slate-200">
+          <h2 className="mt-1 text-xl font-bold text-white">{routeTitle}</h2>
+          <p className="text-xs text-slate-200/90">
             Granularity: {analytics.granularity.toUpperCase()} · {evaluation.matchingEntities.length} matching entities in window
           </p>
         </div>
@@ -141,7 +135,7 @@ export function DomainIntelligenceView({
           <button
             type="button"
             onClick={() => setShowDrilldown((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
           >
             <Layers className="h-3.5 w-3.5 text-[#7DD3FC]" />
             {showDrilldown ? 'Hide Underlying Records' : `Drill Down (${evaluation.matchingEntities.length})`}
@@ -257,14 +251,8 @@ export function DomainIntelligenceView({
           </div>
 
           {/* Deal Aging & Stalled Opportunities */}
-          <div className="overflow-hidden rounded-2xl border border-[#DCE5F2] bg-white shadow-xs">
-            <div className="flex items-center justify-between gap-2 bg-[#061A35] px-5 py-3.5 text-white">
-              <h3 className="text-sm font-bold tracking-wide">Deal Aging &amp; Stalled Opportunities (&gt; 30 Days)</h3>
-              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
-                {crm.dealAgingRows.length} Records
-              </span>
-            </div>
-            <div className="p-5">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+            <h3 className="text-sm font-bold text-[#0F172A]">Deal Aging &amp; Stalled Opportunities (&gt; 30 Days)</h3>
             {crm.dealAgingRows.length > 0 ? (
               <div className="mt-3 overflow-x-auto">
                 <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
@@ -299,9 +287,8 @@ export function DomainIntelligenceView({
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-[#64748B]">No open opportunity aging records in this window.</p>
+              <p className="mt-2 text-xs text-[#64748B]">No open opportunity aging records in this window.</p>
             )}
-            </div>
           </div>
         </div>
       )}

@@ -554,7 +554,7 @@ export function IntegrationsView({
         <div className="pm-hero-banner rounded-b-none px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#7DD3FC]">
+              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#A5B4FC]">
                 ProfitMachines Connectivity Hub
               </span>
               <h1 className="mt-1 text-xl font-bold text-white">Integration Centre</h1>
@@ -584,8 +584,8 @@ export function IntegrationsView({
                 onClick={() => onNavigate?.(sub.id)}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   isActive
-                    ? 'border-[#1264DB] bg-[#1264DB] text-white shadow-sm'
-                    : 'border-[#DCE5F2] bg-[#F4F7FC] text-[#14233D] hover:border-[#1264DB] hover:bg-[#EBF2FE]'
+                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#4F46E5] hover:bg-[#EEF2FF]'
                 }`}
               >
                 {sub.label}

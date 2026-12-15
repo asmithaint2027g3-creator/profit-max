@@ -108,13 +108,37 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoModeState] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('pm_vihana_demo_mode') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [demoSeed, setDemoSeed] = useState(20261215);
 
   const isVihanaAccount = isVihanaDemoUser(session?.user?.userId);
+  const effectiveDemoMode = isVihanaAccount && demoMode;
+
+  function setDemoMode(next: boolean | ((prev: boolean) => boolean)) {
+    setDemoModeState((prev) => {
+      const resolved = typeof next === 'function' ? next(prev) : next;
+      try {
+        if (isVihanaAccount && resolved) {
+          window.sessionStorage.setItem('pm_vihana_demo_mode', '1');
+        } else {
+          window.sessionStorage.removeItem('pm_vihana_demo_mode');
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return resolved;
+    });
+  }
+
   const demoDataset = useMemo(
-    () => (isVihanaAccount && demoMode ? generateVihanaDemoDataset(session?.user?.userId, demoSeed) : null),
-    [isVihanaAccount, demoMode, session?.user?.userId, demoSeed]
+    () => (effectiveDemoMode ? generateVihanaDemoDataset(session?.user?.userId, demoSeed) : null),
+    [effectiveDemoMode, session?.user?.userId, demoSeed]
   );
 
   const effectiveWorkspace = useMemo(() => {
@@ -686,7 +710,7 @@ export default function App() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-5 lg:p-7">
-          {isVihanaAccount && demoMode && demoDataset && (
+          {isVihanaAccount && effectiveDemoMode && demoDataset && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
               <span>
                 <strong>DEMO DATA — ILLUSTRATIVE ONLY</strong> · Vihana Tenant (<code>{demoDataset.tenantId}</code>) · Seed #
@@ -703,6 +727,7 @@ export default function App() {
           )}
           {activeTab === 'overview' && (
             <ExecutiveDashboardView
+              key={effectiveDemoMode ? `demo-${demoSeed}` : 'live'}
               user={session.user}
               workspace={effectiveWorkspace}
               velocityHistory={effectiveVelocityHistory}
@@ -752,6 +777,7 @@ export default function App() {
             activeTab.startsWith('revenue-profit/') ||
             activeTab.startsWith('ai-insights/')) && (
             <DomainIntelligenceView
+              key={effectiveDemoMode ? `demo-${demoSeed}-${activeTab}` : `live-${activeTab}`}
               routeId={activeTab}
               workspace={effectiveWorkspace}
               velocityHistory={effectiveVelocityHistory}

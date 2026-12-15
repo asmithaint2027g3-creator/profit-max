@@ -223,8 +223,101 @@ export function ExecutiveDashboardView({
 
   useEffect(() => {
     let active = true;
-    setRoleLoading(true);
     const activePeriod = activeRecord?.reportingPeriod || reportingPeriod;
+
+    if (workspace?.isDemoMode) {
+      setRoleLoading(false);
+      setRoleError(null);
+      const rev = analytics.current.totalRevenue;
+      const gm = analytics.current.grossMargin;
+      const gp = rev !== null && gm !== null ? Math.round(rev * (gm / 100)) : null;
+      const cac = analytics.cohort.cac;
+      const ltv = analytics.cohort.ltv;
+      const pipe = analytics.snapshot.pipelineValue;
+      const cov = analytics.snapshot.pipelineCoverage;
+      const wr = analytics.cohort.winRate;
+      const ret = analytics.cohort.retentionPct;
+
+      const stageDist: Record<string, number> = {};
+      for (const e of standardEntities) {
+        if (e.entityType === 'opportunities' && e.payload?.opportunity_stage) {
+          const st = String(e.payload.opportunity_stage);
+          stageDist[st] = (stageDist[st] || 0) + 1;
+        }
+      }
+
+      setRolePayload({
+        roleLabel: `${roleKey.toUpperCase()} (Demo View)`,
+        roleFocus: 'Computed from isolated Vihana Demo Dataset via centralized analytics engine.',
+        kpis: [
+          {
+            id: 'rev',
+            name: 'Recognized Revenue',
+            formattedValue: rev !== null ? formatCurrencyValue(rev, currency) : 'Data not available',
+            status: rev !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: rev === null ? ['totalRevenue'] : [],
+          },
+          {
+            id: 'gp',
+            name: 'Gross Profit',
+            formattedValue: gp !== null ? formatCurrencyValue(gp, currency) : 'Data not available',
+            status: gp !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: gp === null ? ['totalRevenue', 'grossMargin'] : [],
+          },
+          {
+            id: 'pipe',
+            name: 'Open Pipeline',
+            formattedValue: pipe !== null ? formatCurrencyValue(pipe, currency) : 'Data not available',
+            status: pipe !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: pipe === null ? ['pipelineValue'] : [],
+          },
+          {
+            id: 'cov',
+            name: 'Pipeline Coverage',
+            formattedValue: cov !== null ? `${cov}x` : 'Data not available',
+            status: cov !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: cov === null ? ['pipelineValue', 'totalRevenue'] : [],
+          },
+          {
+            id: 'win',
+            name: 'Win Rate',
+            formattedValue: wr !== null ? `${wr}%` : 'Data not available',
+            status: wr !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: wr === null ? ['winRate'] : [],
+          },
+          {
+            id: 'ltv_cac',
+            name: 'LTV : CAC',
+            formattedValue: ltv !== null && cac !== null && cac > 0 ? `${(ltv / cac).toFixed(1)}:1` : 'Data not available',
+            status: ltv !== null && cac !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: ltv === null || cac === null ? ['ltv', 'cac'] : [],
+          },
+          {
+            id: 'ret',
+            name: 'Customer Retention',
+            formattedValue: ret !== null ? `${ret}%` : 'Data not available',
+            status: ret !== null ? 'CALCULATED' : 'MISSING_INPUTS',
+            reportingPeriod: activePeriod,
+            missingInputs: ret === null ? ['monthlyChurn'] : [],
+          },
+        ],
+      });
+
+      setRevIntelSummary({
+        pipelineIntelligence: {
+          stageDistribution: stageDist,
+        },
+      });
+      return;
+    }
+
+    setRoleLoading(true);
     Promise.all([
       customerFetch(
         `/api/customer?route=role-dashboard&roleKey=${encodeURIComponent(roleKey)}&reportingPeriod=${encodeURIComponent(
@@ -256,7 +349,7 @@ export function ExecutiveDashboardView({
     return () => {
       active = false;
     };
-  }, [roleKey, workspace, activeRecord?.reportingPeriod, reportingPeriod, currency]);
+  }, [roleKey, workspace, activeRecord?.reportingPeriod, reportingPeriod, currency, analytics, standardEntities]);
 
   const previousPeriodRecord = useMemo(() => {
     if (resolvedWindow.previousStartDate || resolvedWindow.previousEndDate) {

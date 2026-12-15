@@ -17,6 +17,7 @@ function runTest(name: string, fn: () => void) {
 
 runTest('Vihana-only isolation blocks all other tenants and allows only Vihaana_V', () => {
   assert.equal(isVihanaDemoUser(VIHANA_TENANT_ID), true);
+  assert.equal(isVihanaDemoUser('vihaana_v'), true);
   assert.equal(isVihanaDemoUser('Other_Customer'), false);
   assert.equal(isVihanaDemoUser(''), false);
   assert.equal(isVihanaDemoUser(null), false);
@@ -29,6 +30,24 @@ runTest('Vihana-only isolation blocks all other tenants and allows only Vihaana_
   assert.ok(ds);
   assert.equal(ds.tenantId, 'Vihaana_V');
   assert.equal(ds.currency, 'INR');
+});
+
+runTest('Default today-anchored dataset overlaps Last 30 Days, Last 90 Days, YTD, and All Time', () => {
+  const ds = generateVihanaDemoDataset('Vihaana_V', 20261215)!;
+  for (const preset of ['last_30_days', 'last_90_days', 'ytd', 'all_time'] as const) {
+    const res = evaluateDomainIntelligence({
+      manualHistory: ds.manualHistory,
+      velocityHistory: ds.velocityHistory,
+      standardEntities: ds.standardEntities,
+      domain: 'marketing',
+      filters: {
+        ...DEFAULT_SHARED_DOMAIN_FILTERS,
+        currency: 'INR',
+        dateFilter: { preset, customStart: '', customEnd: '' },
+      },
+    });
+    assert.ok(res.matchingEntities.length > 0, `Expected matching entities for preset ${preset}`);
+  }
 });
 
 runTest('Generator is deterministic and produces expected domain counts across 12 months', () => {

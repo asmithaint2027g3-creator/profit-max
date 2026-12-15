@@ -2,7 +2,7 @@ export const VIHANA_TENANT_ID = 'Vihaana_V';
 export const VIHANA_DEMO_DATASET_VERSION = '2026.12.v1';
 
 export function isVihanaDemoUser(userId?: string | null): boolean {
-  return String(userId || '').trim() === VIHANA_TENANT_ID;
+  return String(userId || '').trim().toLowerCase() === VIHANA_TENANT_ID.toLowerCase();
 }
 
 function createRng(seed: number) {
@@ -52,7 +52,7 @@ export interface VihanaDemoDataset {
 export function generateVihanaDemoDataset(
   userId?: string | null,
   seed = 20261215,
-  referenceDateIso = '2026-12-15'
+  referenceDateIso = new Date().toISOString().slice(0, 10)
 ): VihanaDemoDataset | null {
   // Strict Vihana-only isolation: never generate demo data for any other account
   if (!isVihanaDemoUser(userId)) {

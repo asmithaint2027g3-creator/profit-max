@@ -95,11 +95,15 @@ export function IntegrationsView({
   onUpdated,
   activeSection,
   onNavigate,
+  isDemoMode,
+  demoSyncHistory,
 }: {
   integrations: any[];
   onUpdated?: () => Promise<void> | void;
   activeSection?: string;
   onNavigate?: (tab: string) => void;
+  isDemoMode?: boolean;
+  demoSyncHistory?: any[];
 }) {
   const section = normalizeIntegrationSection(activeSection);
   const [notice, setNotice] = useState<string | null>(null);
@@ -700,6 +704,18 @@ export function IntegrationsView({
         </div>
       </div>
 
+      {isDemoMode && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+          <div>
+            <span className="font-bold">DEMO DATA SOURCE ACTIVE</span> — Real OAuth statuses below remain unchanged.
+            Dashboards are currently reading synthetic Vihana demo datasets without modifying live connectors.
+          </div>
+          <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
+            DEMO DATA — ILLUSTRATIVE ONLY
+          </span>
+        </div>
+      )}
+
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
@@ -1128,6 +1144,47 @@ export function IntegrationsView({
           {syncHistory.length === 0 && (
             <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
               No Google Sheets synchronisation jobs recorded yet. Connect Google Sheets to view per-tab sync diagnostics here.
+            </div>
+          )}
+
+          {isDemoMode && Array.isArray(demoSyncHistory) && demoSyncHistory.length > 0 && (
+            <div className="mt-4 space-y-2 rounded-lg border border-amber-200 bg-amber-50/40 p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                  Demo Sync History (DEMO DATA — ILLUSTRATIVE ONLY)
+                </h3>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                  Simulated Local Dataset
+                </span>
+              </div>
+              <div className="overflow-x-auto rounded-lg border border-amber-200 bg-white">
+                <table className="min-w-full divide-y divide-amber-100 text-xs">
+                  <thead className="bg-amber-50">
+                    <tr>
+                      <th className="px-3 py-2 text-left font-semibold text-amber-950">Demo Source</th>
+                      <th className="px-3 py-2 text-left font-semibold text-amber-950">Modules</th>
+                      <th className="px-3 py-2 text-left font-semibold text-amber-950">Status</th>
+                      <th className="px-3 py-2 text-right font-semibold text-amber-950">Records</th>
+                      <th className="px-3 py-2 text-left font-semibold text-amber-950">Generated At</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-amber-100 bg-white">
+                    {demoSyncHistory.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-3 py-2 font-medium text-[#0F172A]">{item.source}</td>
+                        <td className="px-3 py-2 text-[#475569]">{item.module}</td>
+                        <td className="px-3 py-2 font-semibold text-amber-700">{item.status}</td>
+                        <td className="px-3 py-2 text-right font-mono text-[#0F172A]">
+                          {Number(item.recordsImported || 0).toLocaleString()}
+                        </td>
+                        <td className="px-3 py-2 text-[#64748B]">
+                          {item.syncedAt ? new Date(item.syncedAt).toLocaleString() : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

@@ -62,7 +62,11 @@ import {
   REVENUE_INTELLIGENCE_SECTIONS,
 } from './lib/navigationSchema';
 import { DEFAULT_SHARED_DOMAIN_FILTERS, SharedDomainFilters } from './lib/domainFilterEngine';
-import { generateVihanaDemoDataset, isVihanaDemoUser } from './lib/vihanaDemoGenerator';
+import {
+  generateVihanaDemoDataset,
+  isVihanaDemoUser,
+  resolveVihanaDemoActive,
+} from './lib/vihanaDemoGenerator';
 
 const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
@@ -108,32 +112,58 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [demoMode, setDemoModeState] = useState<boolean>(() => {
+  const [demoOverride, setDemoOverride] = useState<'on' | 'off' | null>(() => {
     try {
-      return window.sessionStorage.getItem('pm_vihana_demo_mode') === '1';
+      const stored = window.sessionStorage.getItem('pm_vihana_demo_mode');
+      return stored === '1' ? 'on' : stored === '0' ? 'off' : null;
     } catch {
-      return false;
+      return null;
     }
   });
   const [demoSeed, setDemoSeed] = useState(20261215);
 
-  const isVihanaAccount = isVihanaDemoUser(session?.user?.userId);
-  const effectiveDemoMode = isVihanaAccount && demoMode;
+  const isVihanaAccount = Boolean(session?.authenticated) && isVihanaDemoUser(session?.user?.userId);
+  const effectiveDemoMode = resolveVihanaDemoActive(
+    Boolean(session?.authenticated),
+    session?.user?.userId,
+    demoOverride
+  );
 
   function setDemoMode(next: boolean | ((prev: boolean) => boolean)) {
-    setDemoModeState((prev) => {
-      const resolved = typeof next === 'function' ? next(prev) : next;
+    const resolved = typeof next === 'function' ? next(effectiveDemoMode) : next;
+    const nextOverride: 'on' | 'off' | null = isVihanaAccount ? (resolved ? 'on' : 'off') : null;
+    setDemoOverride(nextOverride);
+    try {
+      if (isVihanaAccount) {
+        window.sessionStorage.setItem('pm_vihana_demo_mode', resolved ? '1' : '0');
+      } else {
+        window.sessionStorage.removeItem('pm_vihana_demo_mode');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  useEffect(() => {
+    if (!session) return;
+    if (!session.authenticated || !isVihanaDemoUser(session.user?.userId)) {
+      setDemoOverride(null);
       try {
-        if (isVihanaAccount && resolved) {
-          window.sessionStorage.setItem('pm_vihana_demo_mode', '1');
-        } else {
-          window.sessionStorage.removeItem('pm_vihana_demo_mode');
-        }
+        window.sessionStorage.removeItem('pm_vihana_demo_mode');
       } catch {
         // Ignore storage errors
       }
-      return resolved;
-    });
+    }
+  }, [session?.authenticated, session?.user?.userId]);
+
+  function handleLogout() {
+    setDemoOverride(null);
+    try {
+      window.sessionStorage.removeItem('pm_vihana_demo_mode');
+    } catch {
+      // Ignore storage errors
+    }
+    return logoutCustomer();
   }
 
   const demoDataset = useMemo(
@@ -149,6 +179,12 @@ export default function App() {
       manualInput: demoDataset.manualHistory[demoDataset.manualHistory.length - 1] || null,
       manualHistory: demoDataset.manualHistory,
       standardEntities: demoDataset.standardEntities,
+      dataQuality: demoDataset.dataQuality,
+      recentExecutions: demoDataset.recentExecutions,
+      documentExtractions: demoDataset.documentExtractions,
+      reports: demoDataset.reports,
+      demoSyncHistory: demoDataset.demoSyncHistory,
+      demoRevenueIntelligence: demoDataset.demoRevenueIntelligence,
     };
   }, [workspace, demoDataset]);
 
@@ -209,7 +245,7 @@ export default function App() {
       if (wsRes.ok) {
         const wsJson = await wsRes.json();
         setWorkspace(wsJson);
-        if (wsJson?.manualInput?.currency) {
+        if (wsJson?.manualInput?.currency && !effectiveDemoMode) {
           setCurrency(String(wsJson.manualInput.currency).toUpperCase());
         }
         if (!periodOverride && wsJson?.manualInput?.reportingPeriod) {
@@ -347,7 +383,7 @@ export default function App() {
             Your account ({session.user.email}) does not currently have Customer Intelligence entitlement.
           </p>
           <button
-            onClick={() => logoutCustomer()}
+            onClick={() => handleLogout()}
             className="mt-5 rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#172033]"
           >
             Sign Out
@@ -518,7 +554,7 @@ export default function App() {
             </div>
           )}
           <button
-            onClick={() => logoutCustomer()}
+            onClick={() => handleLogout()}
             title="Sign Out"
             className={`${sidebarCollapsed ? 'mx-auto flex justify-center' : 'inline-flex'} items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-rose-300`}
           >
@@ -559,13 +595,13 @@ export default function App() {
                 type="button"
                 onClick={() => setDemoMode((v) => !v)}
                 className={`rounded-full border px-3 py-1 text-[11px] font-bold transition ${
-                  demoMode
+                  effectiveDemoMode
                     ? 'border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200'
                     : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#4F46E5]'
                 }`}
                 title="Switch between Live Data Mode and Vihana-only Demo Data Mode"
               >
-                {demoMode ? 'DEMO DATA (Switch to Live)' : 'LIVE DATA (Enable Demo)'}
+                {effectiveDemoMode ? 'DEMO DATA (Switch to Live)' : 'LIVE DATA (Enable Demo)'}
               </button>
             )}
             {/* Global Search */}
@@ -697,7 +733,7 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => logoutCustomer()}
+                      onClick={() => handleLogout()}
                       className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[#DC2626] hover:bg-rose-50"
                     >
                       Sign Out
@@ -745,7 +781,7 @@ export default function App() {
             />
           )}
           {activeTab === 'revenue-intelligence' && (
-            <RevenueIntelligenceView onUpdated={loadWorkspace} />
+            <RevenueIntelligenceView onUpdated={loadWorkspace} workspace={effectiveWorkspace} />
           )}
           {activeTab === 'tools' && (
             <ToolsDiagnosticsView
@@ -759,15 +795,21 @@ export default function App() {
               onNavigate={setActiveTab}
             />
           )}
-          {activeTab === 'analytics' && <AnalyticsModelsView onExecuted={loadWorkspace} />}
-          {activeTab === 'documents' && <DocumentIntelligenceView onConfirmed={loadWorkspace} />}
-          {activeTab === 'advisor' && <BusinessAdvisorView />}
+          {activeTab === 'analytics' && (
+            <AnalyticsModelsView onExecuted={loadWorkspace} workspace={effectiveWorkspace} />
+          )}
+          {activeTab === 'documents' && (
+            <DocumentIntelligenceView onConfirmed={loadWorkspace} workspace={effectiveWorkspace} />
+          )}
+          {activeTab === 'advisor' && <BusinessAdvisorView workspace={effectiveWorkspace} />}
           {(activeTab === 'integrations' || activeTab.startsWith('integrations/')) && (
             <IntegrationsView
               integrations={workspace?.integrations || []}
               onUpdated={loadWorkspace}
               activeSection={activeTab}
               onNavigate={setActiveTab}
+              isDemoMode={effectiveDemoMode}
+              demoSyncHistory={demoDataset?.demoSyncHistory}
             />
           )}
           {(activeTab.startsWith('crm/') ||
@@ -787,7 +829,7 @@ export default function App() {
             />
           )}
           {activeTab === 'reports' && (
-            <ReportsView workspace={workspace} onSaved={loadWorkspace} />
+            <ReportsView workspace={effectiveWorkspace} onSaved={loadWorkspace} />
           )}
           {activeTab === 'access' && (
             <AccessManagementView
@@ -804,7 +846,7 @@ export default function App() {
               demoControl={
                 isVihanaAccount
                   ? {
-                      demoMode,
+                      demoMode: effectiveDemoMode,
                       setDemoMode,
                       demoSeed,
                       regenerateDemo: () => setDemoSeed((s) => s + 1),

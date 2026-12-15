@@ -84,10 +84,11 @@ export function DomainIntelligenceView({
   const ctx = useMemo(
     () => ({
       evaluation,
+      manualHistory: Array.isArray(workspace?.manualHistory) ? workspace.manualHistory : [],
       aaarrr,
       currency: filters.currency,
     }),
-    [evaluation, aaarrr, filters.currency]
+    [evaluation, workspace, aaarrr, filters.currency]
   );
 
   const drillEntities = useMemo(() => {

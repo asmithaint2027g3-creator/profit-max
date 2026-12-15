@@ -5,6 +5,17 @@ export function isVihanaDemoUser(userId?: string | null): boolean {
   return String(userId || '').trim().toLowerCase() === VIHANA_TENANT_ID.toLowerCase();
 }
 
+export function resolveVihanaDemoActive(
+  authenticated: boolean,
+  userId?: string | null,
+  override?: 'on' | 'off' | null
+): boolean {
+  if (!authenticated || !isVihanaDemoUser(userId)) {
+    return false;
+  }
+  return override !== 'off';
+}
+
 function createRng(seed: number) {
   let a = seed >>> 0;
   return function next(): number {
@@ -44,6 +55,17 @@ export interface VihanaDemoDataset {
     campaigns: number;
     monthlyFinancials: number;
   };
+  dataQuality: {
+    completenessPct: number;
+    connectedSources: string[];
+    updatedAt: string;
+    missingFields: string[];
+  };
+  recentExecutions: any[];
+  demoSyncHistory: any[];
+  documentExtractions: any[];
+  reports: any[];
+  demoRevenueIntelligence: any;
   manualHistory: any[];
   velocityHistory: any[];
   standardEntities: any[];
@@ -304,6 +326,7 @@ export function generateVihanaDemoDataset(
     const periodLabel = `${MONTH_LABELS[m]} ${baseDateYear}`;
 
     const totalRevenue = Math.round(620000 + m * 48000 + (rng() * 30000 - 15000));
+    const targetRevenue = Math.round(totalRevenue * 1.08);
     const grossMargin = Number((52 + m * 0.9).toFixed(1));
     const marketingSpend = Math.round(70000 + m * 3500);
     const salesSpend = Math.round(145000 + m * 6000);
@@ -327,6 +350,7 @@ export function generateVihanaDemoDataset(
       source: 'Demonstration Dataset (Vihaana_V)',
       metrics: {
         totalRevenue,
+        targetRevenue,
         grossMargin,
         marketingSpend,
         salesSpend,
@@ -386,11 +410,25 @@ export function generateVihanaDemoDataset(
     }
   }
 
+  const nowIso = new Date().toISOString();
+  const latestManual = manualHistory[manualHistory.length - 1];
+  const latestRev = latestManual?.metrics?.totalRevenue ?? 0;
+  const oppsList = standardEntities.filter((e) => e.entityType === 'opportunities');
+  const stageDist: Record<string, number> = {};
+  let openPipeVal = 0;
+  let wonCount = 0;
+  for (const o of oppsList) {
+    const st = String(o.payload?.opportunity_stage || 'Open');
+    stageDist[st] = (stageDist[st] || 0) + 1;
+    if (o.payload?.closed_status === 'won') wonCount++;
+    else if (o.payload?.closed_status !== 'lost') openPipeVal += Number(o.payload?.deal_value || 0);
+  }
+
   return {
     tenantId: VIHANA_TENANT_ID,
     datasetVersion: VIHANA_DEMO_DATASET_VERSION,
     seed,
-    generatedAt: new Date().toISOString(),
+    generatedAt: nowIso,
     currency: 'INR',
     counts: {
       leads: 150,
@@ -400,6 +438,43 @@ export function generateVihanaDemoDataset(
       dailyTraffic: 365,
       campaigns: 12 * adCatalog.length,
       monthlyFinancials: 12,
+    },
+    dataQuality: {
+      completenessPct: 100,
+      connectedSources: ['DEMO DATA — ILLUSTRATIVE ONLY (Vihaana_V Synthetic Dataset)'],
+      updatedAt: nowIso,
+      missingFields: [],
+    },
+    recentExecutions: [
+      { id: 'demo-exec-1', tool_name: 'Revenue Calculator (Demo)', created_at: nowIso, status: 'COMPLETED', data_classification: 'DEMO_DATA', summary: `Recognized Revenue: INR ${latestRev.toLocaleString()}` },
+      { id: 'demo-exec-2', tool_name: 'CAC vs LTV Diagnostic (Demo)', created_at: nowIso, status: 'COMPLETED', data_classification: 'DEMO_DATA', summary: 'Unit economics healthy (>3:1 LTV:CAC)' },
+      { id: 'demo-exec-3', tool_name: 'AAARRR Growth Funnel (Demo)', created_at: nowIso, status: 'COMPLETED', data_classification: 'DEMO_DATA', summary: '6-stage lifecycle populated from synthetic dataset' },
+      { id: 'demo-exec-4', tool_name: 'Sales Velocity Diagnostic (Demo)', created_at: nowIso, status: 'COMPLETED', data_classification: 'DEMO_DATA', summary: 'Computed from 50 synthetic opportunities' },
+    ],
+    demoSyncHistory: [
+      { id: 'demo-sync-1', source: 'Synthetic CRM Dataset (Demo)', module: 'Leads, Contacts, Accounts, Deals', status: 'DEMO_ACTIVE', recordsImported: 330, syncedAt: nowIso },
+      { id: 'demo-sync-2', source: 'Synthetic Website Traffic (Demo)', module: 'Daily Visitors, Sessions, Landing Pages', status: 'DEMO_ACTIVE', recordsImported: 365, syncedAt: nowIso },
+      { id: 'demo-sync-3', source: 'Synthetic Ads & Social (Demo)', module: 'Google, Meta, LinkedIn, TikTok Campaigns', status: 'DEMO_ACTIVE', recordsImported: 60, syncedAt: nowIso },
+      { id: 'demo-sync-4', source: 'Synthetic Financial Ledger (Demo)', module: '12-Month Revenue, Margin, Spend, Targets', status: 'DEMO_ACTIVE', recordsImported: 12, syncedAt: nowIso },
+    ],
+    documentExtractions: [
+      { id: 'demo-doc-1', filename: 'Apex_Growth_FY2026_Revenue_Summary_DEMO.xlsx', extraction_status: 'CONFIRMED', created_at: nowIso, data_classification: 'DEMO_DATA', extracted_metrics: { totalRevenue: latestRev, grossMargin: latestManual?.metrics?.grossMargin } },
+      { id: 'demo-doc-2', filename: 'Apex_Growth_CRM_Pipeline_Snapshot_DEMO.csv', extraction_status: 'CONFIRMED', created_at: nowIso, data_classification: 'DEMO_DATA', extracted_metrics: { opportunities: 50, openPipelineValue: openPipeVal } },
+    ],
+    reports: [
+      { id: 'demo-rep-1', title: 'Executive Revenue Intelligence Brief (DEMO DATA — ILLUSTRATIVE ONLY)', reporting_period: latestManual?.reportingPeriod || 'December 2026', created_at: nowIso, data_classification: 'DEMO_DATA', summary: `Illustrative demo brief for Vihaana_V: Revenue INR ${latestRev.toLocaleString()}, Open Pipeline INR ${openPipeVal.toLocaleString()}, ${wonCount} Closed Won deals.` },
+      { id: 'demo-rep-2', title: 'AAARRR & Demand Conversion Audit (DEMO DATA — ILLUSTRATIVE ONLY)', reporting_period: 'Full Year 2026', created_at: nowIso, data_classification: 'DEMO_DATA', summary: 'Illustrative 12-month funnel and acquisition channel analysis (150 leads, 365 daily traffic logs).' },
+    ],
+    demoRevenueIntelligence: {
+      reportingPeriod: latestManual?.reportingPeriod || 'December 2026',
+      dataClassification: 'DEMO_DATA',
+      marketingDemand: { spend: latestManual?.metrics?.marketingSpend ?? 0, campaigns: 60 },
+      leadManagement: { totalLeads: 150, qualifiedLeads: 65, qualificationRate: 43.3 },
+      salesPipeline: { openOpportunities: oppsList.length - wonCount, openPipelineValue: openPipeVal },
+      dealConversion: { wonDeals: wonCount, winRate: latestManual?.metrics?.winRate ?? 25 },
+      revenueGeneration: { recognizedRevenue: latestRev, grossMarginPct: latestManual?.metrics?.grossMargin ?? 60 },
+      retentionRenewal: { retentionPct: 100 - (latestManual?.metrics?.monthlyChurn ?? 2), monthlyChurnPct: latestManual?.metrics?.monthlyChurn ?? 2 },
+      stageDistribution: stageDist,
     },
     manualHistory,
     velocityHistory,

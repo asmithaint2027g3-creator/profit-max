@@ -39,7 +39,13 @@ function getModelIcon(category: string) {
   return BarChart3;
 }
 
-export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void }) {
+export function AnalyticsModelsView({
+  onExecuted,
+  workspace,
+}: {
+  onExecuted?: () => void;
+  workspace?: any;
+}) {
   const [selectedModel, setSelectedModel] = useState<string>('01');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [search, setSearch] = useState('');
@@ -141,7 +147,20 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div className="space-y-4">
+      {workspace?.isDemoMode && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+          <div>
+            <span className="font-bold">DEMO DATA — ILLUSTRATIVE ONLY</span> ·{' '}
+            {Array.isArray(workspace?.recentExecutions) ? workspace.recentExecutions.length : 0} illustrative model
+            executions available for Vihana demo review. Running a model below uses the live Common Calculation Engine.
+          </div>
+          <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+            DEMO MODE
+          </span>
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left Section – Models Directory */}
       <div className="lg:col-span-4">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
@@ -569,6 +588,7 @@ export function AnalyticsModelsView({ onExecuted }: { onExecuted?: () => void })
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

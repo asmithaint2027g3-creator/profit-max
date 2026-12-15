@@ -27,13 +27,28 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
     error?: string;
     persistedToSupabase?: boolean;
     persistenceError?: string;
+    localDemoOnly?: boolean;
   } | null>(null);
+  const [localDemoReports, setLocalDemoReports] = useState<any[]>([]);
 
   const metrics = workspace?.manualInput?.metrics || {};
   const executions = workspace?.recentExecutions || [];
   const reportingPeriod = workspace?.manualInput?.reportingPeriod || 'Current Period';
 
   async function handleSaveReport() {
+    if (workspace?.isDemoMode) {
+      setLocalDemoReports((prev) => [
+        {
+          id: `demo-local-${Date.now()}`,
+          title: `${template}: ${title} (DEMO DATA — ILLUSTRATIVE ONLY)`,
+          reporting_period: reportingPeriod,
+          created_at: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
+      setSaveFeedback({ persistedToSupabase: false, localDemoOnly: true });
+      return;
+    }
     setSaving(true);
     setSaveFeedback(null);
     try {
@@ -73,7 +88,10 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
     doc.setFontSize(16);
     doc.text(title, 40, 50);
     doc.setFontSize(10);
-    doc.text(`Reporting Period: ${reportingPeriod} | Generated: ${new Date().toISOString()}`, 40, 70);
+    if (workspace?.isDemoMode) {
+      doc.text('DEMO DATA — ILLUSTRATIVE ONLY (Synthetic Vihana Dataset)', 40, 62);
+    }
+    doc.text(`Reporting Period: ${reportingPeriod} | Generated: ${new Date().toISOString()}`, 40, 76);
 
     let y = 100;
     doc.setFontSize(12);
@@ -130,6 +148,14 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+        {workspace?.isDemoMode && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+            <span>
+              <strong>DEMO DATA — ILLUSTRATIVE ONLY:</strong> Reports below use Vihana synthetic demo metrics. Saving a
+              snapshot keeps it in local browser state only (production Supabase is not modified).
+            </span>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold text-[#0F172A]">Reports & Insights</h1>
@@ -170,7 +196,12 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
             {saveFeedback.error}
           </div>
         )}
-        {saveFeedback && !saveFeedback.error && (
+        {saveFeedback?.localDemoOnly && (
+          <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            Snapshot saved locally in Demo Mode (DEMO DATA — ILLUSTRATIVE ONLY). Production Supabase was not modified.
+          </div>
+        )}
+        {saveFeedback && !saveFeedback.error && !saveFeedback.localDemoOnly && (
           <PersistenceNotice
             persistedToSupabase={saveFeedback.persistedToSupabase}
             persistenceError={saveFeedback.persistenceError}
@@ -210,11 +241,11 @@ export function ReportsView({ workspace, onSaved }: { workspace: any; onSaved?: 
 
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
         <h2 className="text-base font-semibold text-[#0F172A]">Saved Report History</h2>
-        {!workspace?.reports?.length ? (
+        {[...localDemoReports, ...(workspace?.reports || [])].length === 0 ? (
           <p className="mt-2 text-sm text-[#64748B]">No saved report snapshots yet.</p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm">
-            {workspace.reports.map((r: any) => (
+            {[...localDemoReports, ...(workspace?.reports || [])].map((r: any) => (
               <li key={r.id} className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-4 py-2.5">
                 <span className="font-medium text-[#0F172A]">{r.title}</span>
                 <span className="text-xs text-[#64748B]">{r.reporting_period} • {new Date(r.created_at).toLocaleString()}</span>

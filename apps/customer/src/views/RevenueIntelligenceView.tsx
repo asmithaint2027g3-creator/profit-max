@@ -26,7 +26,13 @@ const DEFAULT_SCENARIO = {
   gapPipeline: 12,
 };
 
-export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void }) {
+export function RevenueIntelligenceView({
+  onUpdated,
+  workspace,
+}: {
+  onUpdated?: () => void;
+  workspace?: any;
+}) {
   const [inputs, setInputs] = useState({ ...DEFAULT_SCENARIO });
   const [execution, setExecution] = useState<any>(null);
   const [revSummary, setRevSummary] = useState<any>(null);
@@ -34,6 +40,9 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
   const [error, setError] = useState<string | null>(null);
 
   async function loadRevSummary() {
+    if (workspace?.isDemoMode && workspace?.demoRevenueIntelligence) {
+      return;
+    }
     try {
       const res = await customerFetch('/api/customer?route=revenue-intelligence-summary');
       if (res.ok) {
@@ -74,7 +83,7 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
   useEffect(() => {
     runScenario(DEFAULT_SCENARIO);
     loadRevSummary();
-  }, []);
+  }, [workspace?.isDemoMode]);
 
   function updateField(key: keyof typeof DEFAULT_SCENARIO, value: number) {
     const next = { ...inputs, [key]: value };
@@ -87,10 +96,74 @@ export function RevenueIntelligenceView({ onUpdated }: { onUpdated?: () => void 
   }
 
   const calc = execution?.calculationResult;
+  const demoRev = workspace?.isDemoMode ? workspace?.demoRevenueIntelligence : null;
 
   return (
     <div className="space-y-6">
-      {revSummary && (
+      {demoRev && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50/40 p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[#0F172A]">Connected Revenue Lifecycle Intelligence</h2>
+              <p className="text-xs text-[#64748B]">
+                Period: {demoRev.reportingPeriod} · Currency: INR · Powered by Vihana Synthetic Dataset
+              </p>
+            </div>
+            <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
+              DEMO DATA — ILLUSTRATIVE ONLY
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="rounded-lg border border-amber-200 bg-white p-3">
+              <div className="text-[11px] font-semibold text-[#64748B]">1. Marketing &amp; Demand</div>
+              <div className="mt-1 text-base font-bold text-[#0F172A]">
+                ₹{Number(demoRev.marketingDemand?.spend || 0).toLocaleString()}
+              </div>
+              <div className="text-[11px] text-[#64748B]">{demoRev.marketingDemand?.campaigns || 0} campaigns</div>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-white p-3">
+              <div className="text-[11px] font-semibold text-[#64748B]">2. Lead Management</div>
+              <div className="mt-1 text-base font-bold text-[#0F172A]">
+                {demoRev.leadManagement?.totalLeads || 0} leads
+              </div>
+              <div className="text-[11px] text-[#64748B]">
+                {demoRev.leadManagement?.qualifiedLeads || 0} qualified ({demoRev.leadManagement?.qualificationRate || 0}%)
+              </div>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-white p-3">
+              <div className="text-[11px] font-semibold text-[#64748B]">3. Sales Pipeline</div>
+              <div className="mt-1 text-base font-bold text-[#0F172A]">
+                ₹{Number(demoRev.salesPipeline?.openPipelineValue || 0).toLocaleString()}
+              </div>
+              <div className="text-[11px] text-[#64748B]">
+                {demoRev.salesPipeline?.openOpportunities || 0} open opps
+              </div>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-white p-3">
+              <div className="text-[11px] font-semibold text-[#64748B]">4. Deal Conversion</div>
+              <div className="mt-1 text-base font-bold text-[#0F172A]">{demoRev.dealConversion?.winRate || 0}%</div>
+              <div className="text-[11px] text-[#64748B]">{demoRev.dealConversion?.wonDeals || 0} closed won</div>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-white p-3">
+              <div className="text-[11px] font-semibold text-[#64748B]">5. Revenue Generation</div>
+              <div className="mt-1 text-base font-bold text-[#0F172A]">
+                ₹{Number(demoRev.revenueGeneration?.recognizedRevenue || 0).toLocaleString()}
+              </div>
+              <div className="text-[11px] text-[#64748B]">
+                {demoRev.revenueGeneration?.grossMarginPct || 0}% gross margin
+              </div>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-white p-3">
+              <div className="text-[11px] font-semibold text-[#64748B]">6. Retention &amp; Renewal</div>
+              <div className="mt-1 text-base font-bold text-[#0F172A]">{demoRev.retentionRenewal?.retentionPct || 0}%</div>
+              <div className="text-[11px] text-[#64748B]">
+                {demoRev.retentionRenewal?.monthlyChurnPct || 0}% monthly churn
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {!demoRev && revSummary && (
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>

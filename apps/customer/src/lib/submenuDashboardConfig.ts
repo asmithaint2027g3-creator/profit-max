@@ -6,6 +6,7 @@ export type DomainKey = 'crm' | 'marketing' | 'ads' | 'customer' | 'revenue' | '
 
 export interface SubmenuEvalContext {
   evaluation: DomainFilterEvaluation;
+  manualHistory?: any[];
   aaarrr?: any;
   currency: string;
 }
@@ -1004,11 +1005,20 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
     routeId: 'revenue-profit/targets-forecasting',
     domain: 'revenue',
     title: 'Targets & Forecasting',
-    subtitle: 'Forecast fan chart, actual vs pipeline bullet, and historical baseline.',
+    subtitle: 'Forecast fan chart, actual vs target bullet, and historical baseline.',
     kpis: [
       { id: 'tf_act', label: 'Actual Revenue', badge: 'PERIOD', formula: 'Confirmed period revenue.', sourceFields: 'totalRevenue', getValue: (c) => fmtCurr(c.evaluation.analytics.current.totalRevenue, c.currency) },
       { id: 'tf_pipe', label: 'Open Pipeline', badge: 'SNAPSHOT', formula: 'Open CRM opportunity pool.', sourceFields: 'opportunities.deal_value', getValue: (c) => fmtCurr(c.evaluation.crm.openPipelineValue, c.currency) },
-      { id: 'tf_tgt', label: 'Revenue Target', badge: 'PERIOD', formula: 'Configured targetRevenue.', sourceFields: 'targetRevenue', missingHint: 'Configure targetRevenue in Settings or Google Sheets.', getValue: () => 'Data not available' },
+      {
+        id: 'tf_tgt', label: 'Revenue Target', badge: 'PERIOD', formula: 'Configured targetRevenue.', sourceFields: 'targetRevenue',
+        missingHint: 'Configure targetRevenue in Settings or Google Sheets.',
+        getValue: (c) => {
+          const hist = Array.isArray(c.manualHistory) ? c.manualHistory : [];
+          const latest = hist.length > 0 ? hist[hist.length - 1] : null;
+          const t = numOrNull(latest?.metrics?.targetRevenue);
+          return t !== null ? fmtCurr(t, c.currency) : 'Data not available';
+        },
+      },
     ],
     charts: [
       {

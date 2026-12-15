@@ -4,9 +4,12 @@ import { DEFAULT_SHARED_DOMAIN_FILTERS, evaluateDomainIntelligence } from '../ap
 import { computeExecutiveOverviewState } from '../apps/customer/src/lib/executiveAnalyticsEngine';
 import { resolveReportingWindow } from '../apps/customer/src/lib/reportingPeriod';
 import { SUBMENU_DASHBOARDS } from '../apps/customer/src/lib/submenuDashboardConfig';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   generateVihanaDemoDataset,
   isVihanaDemoUser,
+  resolveVihanaDemoActive,
   VIHANA_TENANT_ID,
 } from '../apps/customer/src/lib/vihanaDemoGenerator';
 
@@ -145,6 +148,96 @@ runTest('Executive Overview, all 19 consolidated dashboards, and both Calendar H
   assert.equal(leadCal.hasAnyDailyTimestamps, true);
   assert.equal(leadCal.skippedAggregateRecords, 0);
   assert.equal(leadCal.totalInWindow, 150);
+});
+
+runTest('Application-wide Areas A-J demo properties, targetRevenue, and 7 Executive charts data', () => {
+  const ds = generateVihanaDemoDataset('Vihaana_V', 20261215, '2026-12-15');
+  assert.ok(ds);
+
+  // Area A-J enriched properties
+  assert.equal(ds.dataQuality.completenessPct, 100);
+  assert.ok(ds.recentExecutions.length >= 4);
+  assert.ok(ds.demoSyncHistory.length >= 4);
+  assert.ok(ds.documentExtractions.length >= 2);
+  assert.ok(ds.reports.length >= 2);
+  assert.ok(ds.reports.every((r) => String(r.title).includes('DEMO DATA')));
+  assert.equal(ds.demoRevenueIntelligence.dataClassification, 'DEMO_DATA');
+
+  // Every manualHistory record includes targetRevenue
+  assert.equal(ds.manualHistory.length, 12);
+  for (const row of ds.manualHistory) {
+    assert.ok(Number(row.metrics?.targetRevenue) > 0, `Expected targetRevenue > 0 for ${row.reportingPeriod}`);
+  }
+
+  // Area F: Targets & Forecasting Revenue Target KPI evaluates from manualHistory
+  const targetsCfg = SUBMENU_DASHBOARDS['revenue-profit/targets-forecasting'];
+  assert.ok(targetsCfg, 'targets-forecasting config must exist');
+  const allTimeWindow = resolveReportingWindow({ preset: 'all_time', customStart: '', customEnd: '' }, new Date('2026-12-15T00:00:00Z'));
+  const filters = {
+    ...DEFAULT_SHARED_DOMAIN_FILTERS,
+    currency: 'INR',
+    dateFilter: { preset: 'all_time' as const, customStart: '', customEnd: '' },
+  };
+  const revProfitEval = evaluateDomainIntelligence({
+    manualHistory: ds.manualHistory,
+    velocityHistory: ds.velocityHistory,
+    standardEntities: ds.standardEntities,
+    filters,
+    domain: 'revenue-profit',
+    now: new Date('2026-12-15T00:00:00Z'),
+  });
+  const revTargetKpi = targetsCfg.kpis.find((k) => k.id === 'tf_tgt');
+  assert.ok(revTargetKpi, 'tf_tgt KPI must exist');
+  const revTargetVal = revTargetKpi.getValue({
+    evaluation: revProfitEval,
+    currency: 'INR',
+    manualHistory: ds.manualHistory,
+  });
+  assert.ok(
+    revTargetVal && revTargetVal !== 'Data not available',
+    `Revenue Target KPI should be populated, got: ${revTargetVal}`
+  );
+
+  // Area A: Executive Overview 7 advanced charts underlying data
+  const execState = computeExecutiveOverviewState({
+    manualHistory: ds.manualHistory,
+    velocityHistory: ds.velocityHistory,
+    standardEntities: ds.standardEntities,
+    resolvedWindow: allTimeWindow,
+    currency: 'INR',
+  });
+  assert.ok((execState.current.totalRevenue ?? 0) > 0, 'Waterfall/Forecast/Bullet need revenue > 0');
+  assert.ok((execState.cohort.cac ?? 0) > 0 && (execState.cohort.ltv ?? 0) > 0, 'CLV vs CAC Quadrant needs CAC & LTV');
+  assert.ok((execState.current.monthlyChurn ?? 0) > 0, 'Cohort Retention Heatmap needs churn');
+  assert.ok(execState.revenueByProductSeries.length > 0, 'Treemap/Sankey need revenueByProductSeries');
+  assert.ok(execState.revenueByRegionSeries.length > 0, 'Treemap needs revenueByRegionSeries');
+});
+
+runTest('Automatic Vihana demo activation, logout, account switching, manual override, and ReportsView wiring', () => {
+  // 1. Fresh login as Vihaana_V with no sessionStorage override -> automatically active
+  assert.equal(resolveVihanaDemoActive(true, 'Vihaana_V', null), true);
+  assert.equal(resolveVihanaDemoActive(true, 'vihaana_v', undefined), true);
+
+  // 2. Non-Vihana account never gets Demo Mode even if sessionStorage had 'on'
+  assert.equal(resolveVihanaDemoActive(true, 'Other_Customer', 'on'), false);
+  assert.equal(resolveVihanaDemoActive(true, 'admin', null), false);
+
+  // 3. Logout deactivates Demo Mode even for Vihaana_V
+  assert.equal(resolveVihanaDemoActive(false, 'Vihaana_V', 'on'), false);
+  assert.equal(resolveVihanaDemoActive(false, null, null), false);
+
+  // 4. Manual Exit Demo Mode ('off') and re-enable ('on')
+  assert.equal(resolveVihanaDemoActive(true, 'Vihaana_V', 'off'), false);
+  assert.equal(resolveVihanaDemoActive(true, 'Vihaana_V', 'on'), true);
+
+  // 5. Verify App.tsx wires ReportsView to effectiveWorkspace and uses resolveVihanaDemoActive
+  const appSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'apps/customer/src/App.tsx'),
+    'utf8'
+  );
+  assert.match(appSource, /<ReportsView\s+workspace=\{effectiveWorkspace\}/);
+  assert.match(appSource, /resolveVihanaDemoActive\(/);
+  assert.doesNotMatch(appSource, /<ReportsView\s+workspace=\{workspace\}/);
 });
 
 console.log('\nAll Vihana Demo Environment tests passed.');

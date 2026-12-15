@@ -38,6 +38,7 @@ import {
 import type { CustomerSessionUser } from '../auth/pkceClient';
 import { customerFetch } from '../auth/pkceClient';
 import { WebsiteTrafficSection } from '../components/WebsiteTrafficSection';
+import { DomainChartCard } from '../components/DomainDashboardWidgets';
 import { CalculationDetailsModal, ExecutiveDomainSections } from '../components/ExecutiveDomainSections';
 import { formatCurrencyValue, getCurrencySymbol, SUPPORTED_CURRENCIES } from '../lib/currency';
 import { computeExecutiveOverviewState } from '../lib/executiveAnalyticsEngine';
@@ -1373,6 +1374,175 @@ export function ExecutiveDashboardView({
               <BarChart3 className="h-3.5 w-3.5 text-[#2563EB]" /> Open Tools
             </button>
           </div>
+        </section>
+      )}
+
+      {/* 7B. Executive Analytical Intelligence (7 Multi-Domain Charts) */}
+      {hasAnyData && (
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <DomainChartCard
+              title="Revenue & Profitability Waterfall"
+              subtitle="Recognized Revenue → Direct Costs → Gross Profit → Commercial Spend"
+              badge="Waterfall"
+              type="waterfall"
+              currency={currency}
+              series={[{ key: 'value', label: 'Amount', isCurrency: true }]}
+              emptyHint="Requires totalRevenue and grossMargin in active window."
+              data={(() => {
+                const rev = analytics.current.totalRevenue;
+                const gm = analytics.current.grossMargin;
+                const spend = analytics.current.salesMarketingSpend;
+                if (rev === null || gm === null) return [];
+                const gp = Math.round(rev * (gm / 100));
+                const out: any[] = [
+                  { name: 'Revenue', value: rev, kind: 'start' },
+                  { name: 'Direct Cost', value: -(rev - gp), kind: 'delta' },
+                  { name: 'Gross Profit', value: gp, kind: 'total' },
+                ];
+                if (spend !== null) {
+                  out.push({ name: 'Mktg+Sales', value: -spend, kind: 'delta' });
+                  out.push({ name: 'Contribution', value: gp - spend, kind: 'total' });
+                }
+                return out;
+              })()}
+            />
+
+            <DomainChartCard
+              title="Revenue Contribution Treemap"
+              subtitle="Deal value & revenue share by Product / Region"
+              badge="Treemap"
+              type="treemap"
+              currency={currency}
+              series={[{ key: 'value', label: 'Value', isCurrency: true }]}
+              emptyHint="Connect CRM deals or sheets with product_name / region."
+              data={(() => {
+                const map = new Map<string, number>();
+                for (const e of standardEntities) {
+                  if (e.entityType !== 'opportunities') continue;
+                  const k = String(e.payload?.product_name || e.payload?.region || e.payload?.opportunity_stage || '').trim();
+                  const v = Number(e.payload?.deal_value || 0);
+                  if (k && v > 0) map.set(k, (map.get(k) || 0) + v);
+                }
+                return Array.from(map.entries()).map(([name, value]) => ({ name, value }));
+              })()}
+            />
+
+            <DomainChartCard
+              title="Revenue Journey Sankey"
+              subtitle="Lead Source → Opportunity Stage / Outcome flow"
+              badge="Sankey"
+              type="sankey"
+              currency={currency}
+              series={[{ key: 'value', label: 'Deals' }]}
+              emptyHint="Requires CRM opportunities with lead_source and opportunity_stage."
+              data={(() => {
+                const map = new Map<string, { source: string; target: string; value: number }>();
+                for (const e of standardEntities) {
+                  if (e.entityType !== 'opportunities') continue;
+                  const src = String(e.payload?.lead_source || '').trim();
+                  const tgt = String(e.payload?.opportunity_stage || '').trim();
+                  if (!src || !tgt) continue;
+                  const k = `${src}::${tgt}`;
+                  const cur = map.get(k) || { source: src, target: tgt, value: 0 };
+                  cur.value += 1;
+                  map.set(k, cur);
+                }
+                return Array.from(map.values());
+              })()}
+            />
+
+            <DomainChartCard
+              title="Customer Cohort Retention Heatmap"
+              subtitle="Retention % & Churn % across stored reporting periods"
+              badge="Cohort Heatmap"
+              type="heatmap"
+              currency={currency}
+              series={[{ key: 'value', label: 'Rate %' }]}
+              emptyHint="Requires monthlyChurn across reporting periods."
+              data={(() => {
+                const cells: Array<{ row: string; col: string; value: number; displayValue: string }> = [];
+                for (const rec of manualHistory.slice(-6)) {
+                  const ch = rec.metrics?.monthlyChurn;
+                  if (typeof ch !== 'number') continue;
+                  const ret = Number((100 - ch).toFixed(1));
+                  cells.push({ row: 'Retention %', col: rec.reportingPeriod, value: ret, displayValue: `${ret}%` });
+                  cells.push({ row: 'Churn %', col: rec.reportingPeriod, value: ch, displayValue: `${ch}%` });
+                }
+                return cells;
+              })()}
+            />
+
+            <DomainChartCard
+              title="Revenue Forecast Fan Chart"
+              subtitle="Historical actuals + projected confidence band"
+              badge="Forecast Fan"
+              type="forecast_fan"
+              currency={currency}
+              series={[{ key: 'actual', label: 'Revenue', isCurrency: true }]}
+              emptyHint="Requires 2+ historical revenue periods."
+              data={(() => {
+                if (revenueTrendData.length < 2) return [];
+                const last = revenueTrendData[revenueTrendData.length - 1].revenue;
+                const prev = revenueTrendData[revenueTrendData.length - 2].revenue;
+                const step = last - prev;
+                const spread = Math.max(Math.abs(step) * 0.6, last * 0.08);
+                const out = revenueTrendData.map((s) => ({
+                  period: s.period,
+                  actual: s.revenue as number | null,
+                  forecast: null as number | null,
+                  low: null as number | null,
+                  high: null as number | null,
+                }));
+                const p1 = Math.max(0, Math.round(last + step));
+                const p2 = Math.max(0, Math.round(last + step * 2));
+                out.push({ period: 'Next +1', actual: null, forecast: p1, low: Math.max(0, Math.round(p1 - spread)), high: Math.round(p1 + spread) });
+                out.push({ period: 'Next +2', actual: null, forecast: p2, low: Math.max(0, Math.round(p2 - spread * 1.4)), high: Math.round(p2 + spread * 1.4) });
+                return out;
+              })()}
+            />
+
+            <DomainChartCard
+              title="CLV vs CAC Quadrant"
+              subtitle="Period unit economics trajectory (CAC vs LTV)"
+              badge="Quadrant"
+              type="scatter"
+              xLabel="CAC"
+              yLabel="LTV"
+              currency={currency}
+              series={[{ key: 'x', label: 'CAC', isCurrency: true }, { key: 'y', label: 'LTV', isCurrency: true }]}
+              emptyHint="Requires spend, newCustomers, arpaMonthly, grossMargin, and monthlyChurn."
+              data={(() => {
+                const pts: Array<{ name: string; x: number; y: number; z: number }> = [];
+                for (const rec of manualHistory) {
+                  const m = rec.metrics || {};
+                  const sp = (m.marketingSpend ?? 0) + (m.salesSpend ?? 0);
+                  if (sp > 0 && m.newCustomers > 0 && m.arpaMonthly > 0 && m.grossMargin > 0 && m.monthlyChurn > 0) {
+                    const cacVal = Math.round(sp / m.newCustomers);
+                    const ltvVal = Math.round((m.arpaMonthly * (m.grossMargin / 100)) / (m.monthlyChurn / 100));
+                    pts.push({ name: rec.reportingPeriod, x: cacVal, y: ltvVal, z: m.totalRevenue || 100 });
+                  }
+                }
+                return pts;
+              })()}
+            />
+          </div>
+
+          <DomainChartCard
+            title="Revenue Target Bullet Chart"
+            subtitle="Actual Recognized Revenue vs Target Revenue"
+            badge="Bullet"
+            type="bullet"
+            currency={currency}
+            series={[{ key: 'actual', label: 'Actual Revenue', isCurrency: true }]}
+            emptyHint="Requires totalRevenue and targetRevenue."
+            data={(() => {
+              const rev = effectiveRev;
+              const tgt = typeof metrics.targetRevenue === 'number' ? metrics.targetRevenue : null;
+              if (rev === null || tgt === null) return [];
+              return [{ label: `${activePeriodLabel} Revenue vs Target`, actual: rev, target: tgt, max: Math.max(rev, tgt) * 1.15 }];
+            })()}
+          />
         </section>
       )}
 

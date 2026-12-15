@@ -3,7 +3,13 @@ import { AlertCircle, FileUp } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
 import { PersistenceNotice } from '../components/ui/EnterpriseUI';
 
-export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => void }) {
+export function DocumentIntelligenceView({
+  onConfirmed,
+  workspace,
+}: {
+  onConfirmed?: () => void;
+  workspace?: any;
+}) {
   const [extracting, setExtracting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [extraction, setExtraction] = useState<any>(null);
@@ -83,8 +89,70 @@ export function DocumentIntelligenceView({ onConfirmed }: { onConfirmed?: () => 
     }
   }
 
+  const demoDocs: any[] = workspace?.isDemoMode && Array.isArray(workspace?.documentExtractions)
+    ? workspace.documentExtractions
+    : [];
+
   return (
     <div className="space-y-6">
+      {workspace?.isDemoMode && demoDocs.length > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50/50 p-5 shadow-xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-amber-950">
+                Sample Extracted Documents (DEMO DATA — ILLUSTRATIVE ONLY)
+              </h2>
+              <p className="text-xs text-amber-900/80">
+                Synthetic extractions for Vihana demo verification. Preview any document without modifying Supabase.
+              </p>
+            </div>
+            <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+              DEMO DATA — ILLUSTRATIVE ONLY
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {demoDocs.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-white p-3 text-xs"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[#0F172A]">{doc.filename}</div>
+                  <div className="text-[#64748B]">
+                    Status: {doc.extraction_status} · Classification: {doc.data_classification}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const entries = Object.entries(doc.extracted_metrics || {});
+                    const mapped = entries.map(([metricKey, val]) => ({
+                      metricKey,
+                      label: metricKey,
+                      value: Number(val || 0),
+                      sourceReference: `${doc.filename} (DEMO)`,
+                      confidence: 0.95,
+                    }));
+                    setExtraction({
+                      id: doc.id,
+                      filename: doc.filename,
+                      extraction_status: doc.extraction_status,
+                      extracted_metrics: mapped,
+                      warnings: ['DEMO DATA — ILLUSTRATIVE ONLY: Synthetic extraction preview.'],
+                    });
+                    const initVals: Record<string, number> = {};
+                    for (const m of mapped) initVals[m.metricKey] = m.value;
+                    setEditableValues(initVals);
+                  }}
+                  className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100"
+                >
+                  Preview
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
         <h1 className="text-xl font-semibold text-[#0F172A]">Document Intelligence</h1>
         <p className="mt-1 text-sm text-[#64748B]">

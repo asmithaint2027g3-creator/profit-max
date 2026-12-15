@@ -9,7 +9,7 @@ const SAMPLE_QUESTIONS = [
   'Which business metrics are missing?',
 ];
 
-export function BusinessAdvisorView() {
+export function BusinessAdvisorView({ workspace }: { workspace?: any }) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<any[]>([]);
@@ -17,6 +17,27 @@ export function BusinessAdvisorView() {
   async function askAdvisor(qText = question) {
     const trimmed = qText.trim();
     if (!trimmed) return;
+    if (workspace?.isDemoMode) {
+      const m = workspace?.manualInput?.metrics || {};
+      const rev = Number(m.totalRevenue || 0);
+      const gm = Number(m.grossMargin || 0);
+      const cac = Number(m.cac || 0);
+      const ltv = Number(m.ltv || 0);
+      const winRate = Number(m.winRate || 0);
+      const dq = workspace?.dataQuality?.completenessPct ?? workspace?.dataQuality?.coreKpiCompleteness ?? 100;
+      const answer = `[DEMO DATA — ILLUSTRATIVE ONLY] Based on Vihana's ${workspace?.manualInput?.reportingPeriod || 'December 2026'} synthetic dataset: Revenue is ₹${rev.toLocaleString()} (${gm}% gross margin), Win Rate is ${winRate}%, CAC is ₹${cac.toLocaleString()}, LTV is ₹${ltv.toLocaleString()}, and Core KPI completeness is ${dq}%.`;
+      setHistory((prev) => [
+        {
+          question: trimmed,
+          answer,
+          missingInputs: [],
+          confidenceNote: 'Computed from Vihana client-isolated synthetic demo dataset.',
+        },
+        ...prev,
+      ]);
+      if (!qText) setQuestion('');
+      return;
+    }
     setLoading(true);
     try {
       const res = await customerFetch('/api/customer?route=advisor', {
@@ -36,9 +57,16 @@ export function BusinessAdvisorView() {
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2">
-          <Bot className="h-5 w-5 text-[#2563EB]" />
-          <h1 className="text-xl font-semibold text-[#0F172A]">AI Business Advisor</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Bot className="h-5 w-5 text-[#2563EB]" />
+            <h1 className="text-xl font-semibold text-[#0F172A]">AI Business Advisor</h1>
+          </div>
+          {workspace?.isDemoMode && (
+            <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+              DEMO DATA — ILLUSTRATIVE ONLY
+            </span>
+          )}
         </div>
         <p className="mt-1 text-sm text-[#64748B]">
           Grounded executive assistant: executes calculations strictly through the Common Engine, reports missing

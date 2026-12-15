@@ -238,6 +238,17 @@ runTest('Automatic Vihana demo activation, logout, account switching, manual ove
   assert.match(appSource, /<ReportsView\s+workspace=\{effectiveWorkspace\}/);
   assert.match(appSource, /resolveVihanaDemoActive\(/);
   assert.doesNotMatch(appSource, /<ReportsView\s+workspace=\{workspace\}/);
+  assert.match(appSource, /<AiIntelligencePanel/);
+
+  // 6. Verify CalendarHeatmapSection remains strictly exclusive to Traffic & Acquisition and Lead Analytics
+  const domainViewSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'apps/customer/src/views/DomainIntelligenceView.tsx'),
+    'utf8'
+  );
+  assert.match(
+    domainViewSource,
+    /canonicalRoute === 'marketing\/traffic-acquisition' \|\| canonicalRoute === 'crm\/lead-analytics'/
+  );
 });
 
 console.log('\nAll Vihana Demo Environment tests passed.');

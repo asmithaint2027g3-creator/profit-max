@@ -62,6 +62,7 @@ import {
   REVENUE_INTELLIGENCE_SECTIONS,
 } from './lib/navigationSchema';
 import { DEFAULT_SHARED_DOMAIN_FILTERS, SharedDomainFilters } from './lib/domainFilterEngine';
+import { AiIntelligencePanel } from './components/AiIntelligencePanel';
 import {
   generateVihanaDemoDataset,
   isVihanaDemoUser,
@@ -112,6 +113,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [aiPanelOpen, setAiPanelOpen] = useState(true);
   const [demoOverride, setDemoOverride] = useState<'on' | 'off' | null>(() => {
     try {
       const stored = window.sessionStorage.getItem('pm_vihana_demo_mode');
@@ -400,11 +402,11 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      {/* Left Navigation Sidebar — Deep Navy (#061A35) */}
+      {/* Left Navigation Sidebar — Deep Navy (#020617) */}
       <aside
         className={`${
           mobileMenuOpen ? 'fixed inset-y-0 left-0 z-50 flex' : 'hidden'
-        } ${sidebarCollapsed ? 'w-[72px]' : 'w-64'} shrink-0 flex-col border-r border-[#0E2A52] bg-[#0B1221] text-white transition-all lg:flex`}
+        } ${sidebarCollapsed ? 'w-[72px]' : 'w-60'} shrink-0 flex-col border-r border-[#0F172A] bg-[#020617] text-white transition-all lg:flex`}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <div className="flex items-center gap-2.5 overflow-hidden">
@@ -454,11 +456,11 @@ export default function App() {
                   title={sec.label}
                   className={`flex w-full items-center ${sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-lg py-2 text-xs transition ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#4F46E5] to-[#6366F1] font-semibold text-white shadow-sm shadow-[#4F46E5]/30'
-                      : 'font-medium text-slate-200 hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#2563EB] font-semibold text-white shadow-sm shadow-[#2563EB]/30'
+                      : 'font-medium text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#A5B4FC]'}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#60A5FA]'}`} />
                   {!sidebarCollapsed && <span className="truncate">{sec.label}</span>}
                 </button>
               );
@@ -511,7 +513,7 @@ export default function App() {
                           title={item.label}
                           className={`flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-[11.5px] transition ${
                             isActive
-                              ? 'bg-[#4F46E5] font-semibold text-white shadow-sm'
+                              ? 'bg-[#2563EB] font-semibold text-white shadow-sm'
                               : 'text-slate-300 hover:bg-white/10 hover:text-white'
                           }`}
                         >
@@ -658,6 +660,21 @@ export default function App() {
               )}
             </select>
 
+            {/* AI Intelligence Toggle */}
+            <button
+              type="button"
+              onClick={() => setAiPanelOpen((o) => !o)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                aiPanelOpen
+                  ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
+                  : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#2563EB]'
+              }`}
+              title={aiPanelOpen ? 'Hide AI Intelligence Panel' : 'Show AI Intelligence Panel'}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">AI Panel</span>
+            </button>
+
             {/* Notifications */}
             <div className="relative">
               <button
@@ -745,7 +762,8 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-5 lg:p-7">
+        <div className="flex min-w-0 flex-1">
+          <main className="mx-auto w-full max-w-7xl flex-1 p-5 lg:p-6">
           {isVihanaAccount && effectiveDemoMode && demoDataset && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
               <span>
@@ -858,6 +876,19 @@ export default function App() {
             />
           )}
         </main>
+          <AiIntelligencePanel
+            activeTab={activeTab}
+            activeLabel={activeRouteLabel}
+            workspace={effectiveWorkspace}
+            velocityHistory={effectiveVelocityHistory}
+            dateFilter={dateFilter}
+            domainFilters={domainFilters}
+            currency={currency}
+            isOpen={aiPanelOpen}
+            onToggle={() => setAiPanelOpen((o) => !o)}
+            onNavigate={setActiveTab}
+          />
+        </div>
       </div>
     </div>
   );

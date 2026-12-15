@@ -5,15 +5,15 @@
   --pm-surface: #FFFFFF;
   --pm-secondary-surface: #F1F5F9;
   --pm-muted-bg: #F8FAFC;
-  --pm-sidebar: #0B1221;
-  --pm-sidebar-elevated: #111A2E;
-  --pm-brand-navy: #0B1221;
+  --pm-sidebar: #020617;
+  --pm-sidebar-elevated: #0F172A;
+  --pm-brand-navy: #020617;
   --pm-navy: #0F172A;
-  --pm-blue: #4F46E5;
-  --pm-indigo: #4F46E5;
-  --pm-indigo-hover: #4338CA;
-  --pm-blue-soft: #EEF2FF;
-  --pm-cyan: #6366F1;
+  --pm-blue: #2563EB;
+  --pm-indigo: #2563EB;
+  --pm-indigo-hover: #1D4ED8;
+  --pm-blue-soft: #EFF6FF;
+  --pm-cyan: #0EA5E9;
   --pm-teal: #10B981;
   --pm-emerald: #10B981;
   --pm-emerald-soft: #ECFDF5;
@@ -24,53 +24,21 @@
   --pm-success: #10B981;
   --pm-warning: #F59E0B;
   --pm-error: #EF4444;
-  --pm-font: "Times New Roman", Times, serif;
+  --pm-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html,
 body,
-#root,
-*,
-*::before,
-*::after {
-  font-family: "Times New Roman", Times, serif !important;
+#root {
+  font-family: var(--pm-font);
 }
 
 body {
   background-color: var(--pm-bg);
   color: var(--pm-text);
-  font-family: "Times New Roman", Times, serif !important;
+  font-family: var(--pm-font);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-}
-
-input,
-button,
-select,
-textarea,
-label,
-table,
-thead,
-tbody,
-tr,
-th,
-td,
-svg,
-svg text,
-svg tspan,
-.recharts-wrapper,
-.recharts-surface,
-.recharts-text,
-.recharts-cartesian-axis-tick-value,
-.recharts-legend-item-text,
-.recharts-tooltip-wrapper,
-.recharts-default-tooltip,
-.recharts-tooltip-label,
-.recharts-tooltip-item,
-.font-sans,
-.font-mono,
-.font-serif {
-  font-family: "Times New Roman", Times, serif !important;
 }
 
 /* Linear / Stripe-inspired restrained enterprise card & header system */

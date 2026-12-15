@@ -1,5 +1,5 @@
 export interface SidebarSubmenuItem {
-  id: string; // e.g. 'crm/lead-intelligence'
+  id: string;
   label: string;
 }
 
@@ -7,7 +7,7 @@ export interface SidebarSection {
   id: string;
   label: string;
   defaultExpanded?: boolean;
-  directTab?: string; // if clicking section navigates directly without submenus
+  directTab?: string;
   items: SidebarSubmenuItem[];
 }
 
@@ -23,14 +23,10 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     label: 'CRM Intelligence',
     defaultExpanded: false,
     items: [
-      { id: 'crm/lead-intelligence', label: 'Lead Intelligence' },
-      { id: 'crm/lead-sources', label: 'Lead Sources' },
-      { id: 'crm/lead-conversion', label: 'Lead Conversion' },
-      { id: 'crm/pipeline-management', label: 'Pipeline Management' },
-      { id: 'crm/deal-opportunity-analysis', label: 'Deal & Opportunity Analysis' },
-      { id: 'crm/sales-velocity', label: 'Sales Velocity' },
-      { id: 'crm/win-loss-analysis', label: 'Win/Loss Analysis' },
-      { id: 'crm/sales-forecasting', label: 'Sales Forecasting' },
+      { id: 'crm/lead-analytics', label: 'Lead Analytics' },
+      { id: 'crm/pipeline-deal-intelligence', label: 'Pipeline & Deal Intelligence' },
+      { id: 'crm/sales-performance', label: 'Sales Performance' },
+      { id: 'crm/forecast-win-loss', label: 'Forecast & Win/Loss' },
     ],
   },
   {
@@ -38,12 +34,9 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     label: 'Marketing Intelligence',
     defaultExpanded: false,
     items: [
-      { id: 'marketing/traffic-overview', label: 'Traffic Overview' },
-      { id: 'marketing/website-analytics', label: 'Website Analytics' },
-      { id: 'marketing/visitor-behaviour', label: 'Visitor Behaviour' },
-      { id: 'marketing/acquisition-channels', label: 'Acquisition Channels' },
-      { id: 'marketing/landing-page-performance', label: 'Landing Page Performance' },
-      { id: 'marketing/visitor-to-lead-conversion', label: 'Visitor-to-Lead Conversion' },
+      { id: 'marketing/traffic-acquisition', label: 'Traffic & Acquisition' },
+      { id: 'marketing/visitor-behaviour-landing', label: 'Visitor Behaviour & Landing Pages' },
+      { id: 'marketing/visitor-conversion', label: 'Visitor Conversion' },
     ],
   },
   {
@@ -51,12 +44,9 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     label: 'Ads & Social Intelligence',
     defaultExpanded: false,
     items: [
-      { id: 'ads/campaign-overview', label: 'Campaign Overview' },
-      { id: 'ads/paid-advertising', label: 'Paid Advertising' },
-      { id: 'ads/social-media-performance', label: 'Social Media Performance' },
-      { id: 'ads/campaign-spend-roi', label: 'Campaign Spend & ROI' },
-      { id: 'ads/roas-cac', label: 'ROAS & CAC' },
-      { id: 'ads/campaign-attribution', label: 'Campaign Attribution' },
+      { id: 'ads/campaign-performance', label: 'Campaign Performance' },
+      { id: 'ads/paid-social-analytics', label: 'Paid & Social Analytics' },
+      { id: 'ads/attribution-return', label: 'Attribution & Return' },
     ],
   },
   {
@@ -64,11 +54,9 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     label: 'Customer Intelligence',
     defaultExpanded: false,
     items: [
-      { id: 'customer-intel/customer-overview', label: 'Customer Overview' },
-      { id: 'customer-intel/customer-acquisition', label: 'Customer Acquisition' },
+      { id: 'customer-intel/overview-segmentation', label: 'Customer Overview & Segmentation' },
       { id: 'customer-intel/retention-churn', label: 'Retention & Churn' },
       { id: 'customer-intel/customer-lifetime-value', label: 'Customer Lifetime Value' },
-      { id: 'customer-intel/customer-segmentation', label: 'Customer Segmentation' },
     ],
   },
   {
@@ -77,11 +65,8 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     defaultExpanded: false,
     items: [
       { id: 'revenue-profit/revenue-performance', label: 'Revenue Performance' },
-      { id: 'revenue-profit/revenue-forecasting', label: 'Revenue Forecasting' },
-      { id: 'revenue-profit/gross-profit-margin', label: 'Gross Profit & Margin' },
-      { id: 'revenue-profit/expenses', label: 'Expenses' },
-      { id: 'revenue-profit/revenue-targets', label: 'Revenue Targets' },
-      { id: 'revenue-profit/profitability-analysis', label: 'Profitability Analysis' },
+      { id: 'revenue-profit/profitability-expenses', label: 'Profitability & Expenses' },
+      { id: 'revenue-profit/targets-forecasting', label: 'Targets & Forecasting' },
     ],
   },
   {
@@ -89,11 +74,9 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     label: 'AI Revenue Insights',
     defaultExpanded: false,
     items: [
-      { id: 'ai-insights/revenue-opportunities', label: 'Revenue Opportunities' },
-      { id: 'ai-insights/pipeline-risks', label: 'Pipeline Risks' },
-      { id: 'ai-insights/conversion-bottlenecks', label: 'Conversion Bottlenecks' },
-      { id: 'ai-insights/forecast-explanations', label: 'Forecast Explanations' },
-      { id: 'ai-insights/recommended-actions', label: 'Recommended Actions' },
+      { id: 'ai-insights/growth-opportunities', label: 'Growth Opportunities' },
+      { id: 'ai-insights/risks-bottlenecks', label: 'Risks & Bottlenecks' },
+      { id: 'ai-insights/ai-recommendations', label: 'AI Recommendations' },
     ],
   },
   {
@@ -101,9 +84,9 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     label: 'Integration Centre',
     defaultExpanded: false,
     items: [
-      { id: 'integrations/crm', label: 'CRM — Sales data' },
-      { id: 'integrations/marketing', label: 'Marketing — Traffic data' },
-      { id: 'integrations/ads-social', label: 'Ads & Social — Campaign data' },
+      { id: 'integrations/crm', label: 'CRM — Sales Data' },
+      { id: 'integrations/marketing', label: 'Marketing — Traffic Data' },
+      { id: 'integrations/ads-social', label: 'Ads & Social — Campaign Data' },
       { id: 'integrations/google-sheets', label: 'Business Data Sources — Google Sheets' },
       { id: 'integrations/sync-quality', label: 'Sync & Data Quality' },
     ],
@@ -133,6 +116,52 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
   },
 ];
 
+export const LEGACY_ROUTE_ALIASES: Record<string, string> = {
+  // CRM legacy -> consolidated
+  'crm/lead-intelligence': 'crm/lead-analytics',
+  'crm/lead-sources': 'crm/lead-analytics',
+  'crm/lead-conversion': 'crm/lead-analytics',
+  'crm/pipeline-management': 'crm/pipeline-deal-intelligence',
+  'crm/deal-opportunity-analysis': 'crm/pipeline-deal-intelligence',
+  'crm/sales-velocity': 'crm/sales-performance',
+  'crm/win-loss-analysis': 'crm/forecast-win-loss',
+  'crm/sales-forecasting': 'crm/forecast-win-loss',
+  // Marketing legacy -> consolidated
+  'marketing/traffic-overview': 'marketing/traffic-acquisition',
+  'marketing/website-analytics': 'marketing/traffic-acquisition',
+  'marketing/acquisition-channels': 'marketing/traffic-acquisition',
+  'marketing/visitor-behaviour': 'marketing/visitor-behaviour-landing',
+  'marketing/landing-page-performance': 'marketing/visitor-behaviour-landing',
+  'marketing/visitor-to-lead-conversion': 'marketing/visitor-conversion',
+  // Ads legacy -> consolidated
+  'ads/campaign-overview': 'ads/campaign-performance',
+  'ads/campaign-spend-roi': 'ads/campaign-performance',
+  'ads/paid-advertising': 'ads/paid-social-analytics',
+  'ads/social-media-performance': 'ads/paid-social-analytics',
+  'ads/roas-cac': 'ads/attribution-return',
+  'ads/campaign-attribution': 'ads/attribution-return',
+  // Customer legacy -> consolidated
+  'customer-intel/customer-overview': 'customer-intel/overview-segmentation',
+  'customer-intel/customer-acquisition': 'customer-intel/overview-segmentation',
+  'customer-intel/customer-segmentation': 'customer-intel/overview-segmentation',
+  // Revenue legacy -> consolidated
+  'revenue-profit/gross-profit-margin': 'revenue-profit/profitability-expenses',
+  'revenue-profit/expenses': 'revenue-profit/profitability-expenses',
+  'revenue-profit/profitability-analysis': 'revenue-profit/profitability-expenses',
+  'revenue-profit/revenue-forecasting': 'revenue-profit/targets-forecasting',
+  'revenue-profit/revenue-targets': 'revenue-profit/targets-forecasting',
+  // AI Insights legacy -> consolidated
+  'ai-insights/revenue-opportunities': 'ai-insights/growth-opportunities',
+  'ai-insights/pipeline-risks': 'ai-insights/risks-bottlenecks',
+  'ai-insights/conversion-bottlenecks': 'ai-insights/risks-bottlenecks',
+  'ai-insights/forecast-explanations': 'ai-insights/ai-recommendations',
+  'ai-insights/recommended-actions': 'ai-insights/ai-recommendations',
+};
+
+export function resolveCanonicalRoute(routeId: string): string {
+  return LEGACY_ROUTE_ALIASES[routeId] || routeId;
+}
+
 export const ALL_VALID_ROUTE_IDS = new Set<string>([
   'overview',
   'integrations',
@@ -140,22 +169,25 @@ export const ALL_VALID_ROUTE_IDS = new Set<string>([
     ...(s.directTab ? [s.directTab] : []),
     ...s.items.map((i) => i.id),
   ]),
+  ...Object.keys(LEGACY_ROUTE_ALIASES),
 ]);
 
 export function findSectionForRoute(routeId: string): string | null {
+  const canonical = resolveCanonicalRoute(routeId);
   for (const s of REVENUE_INTELLIGENCE_SECTIONS) {
-    if (s.directTab === routeId) return s.id;
-    if (s.items.some((i) => i.id === routeId)) return s.id;
+    if (s.directTab === canonical) return s.id;
+    if (s.items.some((i) => i.id === canonical)) return s.id;
   }
-  if (routeId.startsWith('integrations/')) return 'integrations';
-  if (routeId.startsWith('tools/')) return 'workspace-tools';
+  if (canonical.startsWith('integrations/')) return 'integrations';
+  if (canonical.startsWith('tools/')) return 'workspace-tools';
   return null;
 }
 
 export function findRouteLabel(routeId: string): string {
+  const canonical = resolveCanonicalRoute(routeId);
   for (const s of REVENUE_INTELLIGENCE_SECTIONS) {
-    if (s.directTab === routeId) return s.label;
-    const found = s.items.find((i) => i.id === routeId);
+    if (s.directTab === canonical) return s.label;
+    const found = s.items.find((i) => i.id === canonical);
     if (found) return `${s.label} · ${found.label}`;
   }
   return 'Executive Overview';

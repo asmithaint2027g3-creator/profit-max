@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -16,6 +16,19 @@ import {
 } from 'recharts';
 import { AlertCircle, BarChart3, Info, Layers, Table2, X } from 'lucide-react';
 import { formatCurrencyValue } from '../lib/currency';
+import {
+  BoxPlotChartView,
+  BulletChartView,
+  DrillSelection,
+  ExpandableChartHeaderButton,
+  ForecastFanChart,
+  FullScreenChartModal,
+  InteractiveHeatmap,
+  InteractiveSankey,
+  InteractiveScatterQuadrant,
+  InteractiveTreemap,
+  InteractiveWaterfall,
+} from './AdvancedVisualizations';
 
 const PALETTE = ['#4F46E5', '#6366F1', '#10B981', '#7C3AED', '#F59E0B', '#64748B'];
 
@@ -91,6 +104,20 @@ export interface ChartSeriesSpec {
   isPercent?: boolean;
 }
 
+export type DomainChartType =
+  | 'bar'
+  | 'line'
+  | 'pie'
+  | 'funnel'
+  | 'heatmap'
+  | 'waterfall'
+  | 'sankey'
+  | 'treemap'
+  | 'scatter'
+  | 'forecast_fan'
+  | 'bullet'
+  | 'boxplot';
+
 export function DomainChartCard({
   title,
   subtitle,
@@ -101,163 +128,235 @@ export function DomainChartCard({
   series = [],
   currency,
   emptyHint,
+  xLabel,
+  yLabel,
+  onDrillSelect,
 }: {
   title: string;
   subtitle?: string;
   badge: string;
-  type: 'bar' | 'line' | 'pie' | 'funnel';
+  type: DomainChartType;
   data: Array<Record<string, any>>;
   xKey?: string;
   series?: ChartSeriesSpec[];
   currency: string;
   emptyHint: string;
+  xLabel?: string;
+  yLabel?: string;
+  onDrillSelect?: (sel: DrillSelection) => void;
 }) {
+  const [fullscreen, setFullscreen] = useState(false);
   const hasData = Array.isArray(data) && data.length > 0;
+  const primaryIsCurrency = Boolean(series[0]?.isCurrency);
+
+  const renderBody = () => {
+    if (!hasData) {
+      return (
+        <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" />
+          <span>{emptyHint}</span>
+        </div>
+      );
+    }
+    if (type === 'heatmap') {
+      return <InteractiveHeatmap cells={data as any} isCurrency={primaryIsCurrency} currency={currency} onSelect={onDrillSelect} />;
+    }
+    if (type === 'waterfall') {
+      return <InteractiveWaterfall steps={data as any} isCurrency={primaryIsCurrency} currency={currency} onSelect={onDrillSelect} />;
+    }
+    if (type === 'sankey') {
+      return <InteractiveSankey links={data as any} isCurrency={primaryIsCurrency} currency={currency} onSelect={onDrillSelect} />;
+    }
+    if (type === 'treemap') {
+      return <InteractiveTreemap nodes={data as any} isCurrency={primaryIsCurrency} currency={currency} onSelect={onDrillSelect} />;
+    }
+    if (type === 'scatter') {
+      return (
+        <InteractiveScatterQuadrant
+          points={data as any}
+          xLabel={xLabel || 'X'}
+          yLabel={yLabel || 'Y'}
+          xCurrency={Boolean(series[0]?.isCurrency)}
+          yCurrency={Boolean(series[1]?.isCurrency)}
+          currency={currency}
+          onSelect={onDrillSelect}
+        />
+      );
+    }
+    if (type === 'forecast_fan') {
+      return <ForecastFanChart series={data as any} currency={currency} />;
+    }
+    if (type === 'bullet') {
+      return <BulletChartView items={data as any} isCurrency={primaryIsCurrency} currency={currency} />;
+    }
+    if (type === 'boxplot') {
+      return <BoxPlotChartView items={data as any} isCurrency={primaryIsCurrency} currency={currency} />;
+    }
+    if (type === 'funnel') {
+      return (
+        <div className="space-y-2 py-1">
+          {data.map((row, idx) => {
+            const count = typeof row.value === 'number' ? row.value : null;
+            const prevCount = idx > 0 && typeof data[idx - 1].value === 'number' ? data[idx - 1].value : null;
+            const conv =
+              count !== null && prevCount !== null && prevCount > 0
+                ? `${((count / prevCount) * 100).toFixed(1)}% conv`
+                : null;
+            const topW = Math.max(36, 100 - idx * 14);
+            const botW = Math.max(24, 100 - (idx + 1) * 14);
+            const topLeft = (100 - topW) / 2;
+            const botLeft = (100 - botW) / 2;
+            return (
+              <button
+                key={String(row[xKey] ?? idx)}
+                type="button"
+                onClick={() => onDrillSelect?.({ label: String(row[xKey] ?? ''), matchIds: row.matchIds })}
+                className="grid w-full grid-cols-12 items-center gap-3 rounded-lg px-1 py-0.5 text-left text-xs transition hover:bg-[#F8FAFC]"
+              >
+                <div className="col-span-5">
+                  <div
+                    className="h-7 w-full"
+                    style={{
+                      backgroundColor: count !== null ? PALETTE[idx % PALETTE.length] : '#E2E8F0',
+                      clipPath: `polygon(${topLeft}% 0%, ${100 - topLeft}% 0%, ${100 - botLeft}% 100%, ${botLeft}% 100%)`,
+                    }}
+                  />
+                </div>
+                <div className="col-span-4 truncate font-semibold text-[#0F172A]">{String(row[xKey] ?? '')}</div>
+                <div className="col-span-3 text-right text-[#64748B]">
+                  {count !== null ? (
+                    <>
+                      <strong className="text-[#0F172A]">{count.toLocaleString()}</strong>
+                      {conv && <span className="block text-[10px]">{conv}</span>}
+                    </>
+                  ) : (
+                    <span className="text-[10px] text-[#94A3B8]">—</span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+    if (type === 'pie') {
+      return (
+        <div className="h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data}
+                dataKey={series[0]?.key || 'value'}
+                nameKey={xKey}
+                innerRadius={48}
+                outerRadius={78}
+                paddingAngle={2}
+              >
+                {data.map((_, i) => (
+                  <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
+                ))}
+              </Pie>
+              <Tooltip
+                formatter={(v: any) =>
+                  series[0]?.isCurrency ? formatCurrencyValue(Number(v), currency) : Number(v).toLocaleString()
+                }
+              />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      );
+    }
+    if (type === 'line') {
+      return (
+        <div className="h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: '#64748B' }} />
+              <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
+              <Tooltip
+                formatter={(v: any, name: any) => {
+                  const spec = series.find((s) => s.label === name || s.key === name);
+                  if (spec?.isCurrency) return formatCurrencyValue(Number(v), currency);
+                  if (spec?.isPercent) return `${Number(v)}%`;
+                  return Number(v).toLocaleString();
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
+              {series.map((s, idx) => (
+                <Line
+                  key={s.key}
+                  type="monotone"
+                  dataKey={s.key}
+                  name={s.label}
+                  stroke={s.color || PALETTE[idx % PALETTE.length]}
+                  strokeWidth={2.2}
+                  dot={{ r: 3 }}
+                />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      );
+    }
+    return (
+      <div className="h-56 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+            <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: '#64748B' }} />
+            <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
+            <Tooltip
+              formatter={(v: any, name: any) => {
+                const spec = series.find((s) => s.label === name || s.key === name);
+                if (spec?.isCurrency) return formatCurrencyValue(Number(v), currency);
+                if (spec?.isPercent) return `${Number(v)}%`;
+                return Number(v).toLocaleString();
+              }}
+            />
+            <Legend wrapperStyle={{ fontSize: '11px' }} />
+            {series.map((s, idx) => (
+              <Bar
+                key={s.key}
+                dataKey={s.key}
+                name={s.label}
+                fill={s.color || PALETTE[idx % PALETTE.length]}
+                radius={[4, 4, 0, 0]}
+              />
+            ))}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  };
 
   return (
-    <div className="pm-card flex flex-col">
-      <div className="pm-card-header flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="flex items-center gap-2 truncate text-sm font-bold text-white">
-            <BarChart3 className="h-4 w-4 shrink-0 text-[#A5B4FC]" />
-            <span className="truncate">{title}</span>
-          </h3>
-          {subtitle && <p className="mt-0.5 truncate text-[11px] text-slate-300">{subtitle}</p>}
+    <>
+      <div className="pm-card flex flex-col">
+        <div className="pm-card-header flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="flex items-center gap-2 truncate text-sm font-bold text-white">
+              <BarChart3 className="h-4 w-4 shrink-0 text-[#A5B4FC]" />
+              <span className="truncate">{title}</span>
+            </h3>
+            {subtitle && <p className="mt-0.5 truncate text-[11px] text-slate-300">{subtitle}</p>}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="pm-card-badge shrink-0">{hasData ? badge : 'Data Not Available'}</span>
+            {hasData && <ExpandableChartHeaderButton onClick={() => setFullscreen(true)} />}
+          </div>
         </div>
-        <span className="pm-card-badge shrink-0">{hasData ? badge : 'Data Not Available'}</span>
+
+        <div className="flex-1 p-4">{renderBody()}</div>
       </div>
 
-      <div className="flex-1 p-4">
-        {!hasData ? (
-          <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" />
-            <span>{emptyHint}</span>
-          </div>
-        ) : type === 'funnel' ? (
-          <div className="space-y-2 py-1">
-            {data.map((row, idx) => {
-              const count = typeof row.value === 'number' ? row.value : null;
-              const prevCount = idx > 0 && typeof data[idx - 1].value === 'number' ? data[idx - 1].value : null;
-              const conv =
-                count !== null && prevCount !== null && prevCount > 0
-                  ? `${((count / prevCount) * 100).toFixed(1)}% conv`
-                  : null;
-              const topW = Math.max(36, 100 - idx * 14);
-              const botW = Math.max(24, 100 - (idx + 1) * 14);
-              const topLeft = (100 - topW) / 2;
-              const botLeft = (100 - botW) / 2;
-              return (
-                <div key={String(row[xKey] ?? idx)} className="grid grid-cols-12 items-center gap-3 text-xs">
-                  <div className="col-span-5">
-                    <div
-                      className="h-7 w-full"
-                      style={{
-                        backgroundColor: count !== null ? PALETTE[idx % PALETTE.length] : '#E2E8F0',
-                        clipPath: `polygon(${topLeft}% 0%, ${100 - topLeft}% 0%, ${100 - botLeft}% 100%, ${botLeft}% 100%)`,
-                      }}
-                    />
-                  </div>
-                  <div className="col-span-4 truncate font-semibold text-[#0F172A]">{String(row[xKey] ?? '')}</div>
-                  <div className="col-span-3 text-right text-[#64748B]">
-                    {count !== null ? (
-                      <>
-                        <strong className="text-[#0F172A]">{count.toLocaleString()}</strong>
-                        {conv && <span className="block text-[10px]">{conv}</span>}
-                      </>
-                    ) : (
-                      <span className="text-[10px] text-[#94A3B8]">—</span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : type === 'pie' ? (
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={data}
-                  dataKey={series[0]?.key || 'value'}
-                  nameKey={xKey}
-                  innerRadius={48}
-                  outerRadius={78}
-                  paddingAngle={2}
-                >
-                  {data.map((_, i) => (
-                    <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(v: any) =>
-                    series[0]?.isCurrency ? formatCurrencyValue(Number(v), currency) : Number(v).toLocaleString()
-                  }
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        ) : type === 'line' ? (
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
-                <Tooltip
-                  formatter={(v: any, name: any) => {
-                    const spec = series.find((s) => s.label === name || s.key === name);
-                    if (spec?.isCurrency) return formatCurrencyValue(Number(v), currency);
-                    if (spec?.isPercent) return `${Number(v)}%`;
-                    return Number(v).toLocaleString();
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                {series.map((s, idx) => (
-                  <Line
-                    key={s.key}
-                    type="monotone"
-                    dataKey={s.key}
-                    name={s.label}
-                    stroke={s.color || PALETTE[idx % PALETTE.length]}
-                    strokeWidth={2.2}
-                    dot={{ r: 3 }}
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey={xKey} tick={{ fontSize: 10, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
-                <Tooltip
-                  formatter={(v: any, name: any) => {
-                    const spec = series.find((s) => s.label === name || s.key === name);
-                    if (spec?.isCurrency) return formatCurrencyValue(Number(v), currency);
-                    if (spec?.isPercent) return `${Number(v)}%`;
-                    return Number(v).toLocaleString();
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                {series.map((s, idx) => (
-                  <Bar
-                    key={s.key}
-                    dataKey={s.key}
-                    name={s.label}
-                    fill={s.color || PALETTE[idx % PALETTE.length]}
-                    radius={[4, 4, 0, 0]}
-                  />
-                ))}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-      </div>
-    </div>
+      {fullscreen && (
+        <FullScreenChartModal title={title} subtitle={subtitle} onClose={() => setFullscreen(false)}>
+          {renderBody()}
+        </FullScreenChartModal>
+      )}
+    </>
   );
 }
 

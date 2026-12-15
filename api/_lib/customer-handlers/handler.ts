@@ -25,6 +25,17 @@ import {
   saveCrmConnection,
 } from './crmConnectors.js';
 import { getHubSpotSyncSummary, syncHubSpotAccount } from './hubspotSync.js';
+import {
+  consumeGa4OAuthState,
+  createGa4OAuthState,
+  disconnectGa4,
+  exchangeGa4AuthCode,
+  getGa4IntegrationState,
+  listGa4AccountSummaries,
+  saveGa4Connection,
+  selectGa4PropertyAndTest,
+  syncGa4Property,
+} from './googleAnalytics4.js';
 import { extractMetricsFromDocumentBuffer } from './documentParser.js';
 import {
   buildModelPrefillContext,
@@ -298,6 +309,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if ('error' in auth) {
     const callbackProviders: Record<string, string> = {
       'google-sheets-callback': 'google_sheets',
+      'google-analytics-callback': 'google_analytics_4',
       'zoho-crm-callback': 'zoho_crm',
       'salesforce-callback': 'salesforce',
       'pipedrive-callback': 'pipedrive',
@@ -318,6 +330,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!entitlements.toolsAccess && !entitlements.analyticsAccess && !entitlements.adminAccess) {
     if (route === 'google-sheets-callback' && req.method === 'GET') {
       const target = `${DEFAULT_APP_URLS.customer}/integrations?oauth=error&provider=google_sheets&reason=entitlement_denied`;
+      return res.redirect(302, target);
+    }
+    if (route === 'google-analytics-callback' && req.method === 'GET') {
+      const target = `${DEFAULT_APP_URLS.customer}/integrations/marketing?oauth=error&provider=google_analytics_4&reason=entitlement_denied`;
       return res.redirect(302, target);
     }
     if (route === 'zoho-crm-callback' && req.method === 'GET') {
@@ -538,8 +554,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
-    const [googleState, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
+    const [googleState, ga4State, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
       getGoogleSheetsIntegrationState(tenantId),
+      getGa4IntegrationState(tenantId),
       getZohoIntegrationState(tenantId),
       getCrmIntegrationState(tenantId, 'salesforce'),
       getCrmIntegrationState(tenantId, 'pipedrive'),
@@ -647,6 +664,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             lastSyncAttemptAt: zohoState.lastSyncAttemptAt,
             importedRecordCount: zohoState.importedRecordCount,
             lastError: zohoState.lastError,
+          };
+        }
+        if (p.key === 'google_analytics_4') {
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : ga4State.connectionStatus;
+          return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: ga4State.accountReference,
+            lastSuccessfulSyncAt: ga4State.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: ga4State.lastSyncAttemptAt,
+            importedRecordCount: ga4State.importedRecordCount,
+            lastError: ga4State.lastError,
+            ga4State: {
+              selectedPropertyId: ga4State.selectedPropertyId,
+              selectedPropertyName: ga4State.selectedPropertyName,
+              timeZone: ga4State.timeZone,
+              currencyCode: ga4State.currencyCode,
+              webStreams: ga4State.webStreams,
+              syncSummary: ga4State.syncSummary,
+            },
           };
         }
         if (p.key === 'salesforce' || p.key === 'pipedrive' || p.key === 'hubspot') {
@@ -1050,6 +1091,60 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }).catch(() => {});
 
     return res.redirect(302, `${redirectBase}?oauth=connected&provider=google_sheets`);
+  }
+
+  if (route === 'google-analytics-callback' && req.method === 'GET') {
+    const rawError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
+    const state = typeof req.query.state === 'string' ? req.query.state.trim() : '';
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+    const redirectBase = `${DEFAULT_APP_URLS.customer}/integrations/marketing`;
+
+    const stateCheck = await consumeGa4OAuthState(state, auth.context.userId, tenantId);
+    if (!stateCheck.valid) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_analytics_4&reason=${encodeURIComponent(stateCheck.reason)}`);
+    }
+    if (rawError || !code) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_analytics_4&reason=${encodeURIComponent(rawError || 'missing_code')}`);
+    }
+    const tokenRes = await exchangeGa4AuthCode(code);
+    if (!tokenRes.ok) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=google_analytics_4&reason=token_exchange_failed`);
+    }
+    await saveGa4Connection(tenantId, tokenRes.tokens, 'Google Analytics 4 (Select Property)');
+    writeAdminAuditLog({
+      eventName: 'GA4_CONNECTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'google_analytics_4',
+      result: 'SUCCESS',
+    }).catch(() => {});
+    return res.redirect(302, `${redirectBase}?oauth=connected&provider=google_analytics_4`);
+  }
+
+  if (route === 'ga4-properties' && req.method === 'GET') {
+    const result = await listGa4AccountSummaries(tenantId);
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error, code: result.code });
+    }
+    return res.status(200).json({ success: true, properties: result.properties });
+  }
+
+  if (route === 'ga4-select-property' && req.method === 'POST') {
+    const propertyId = typeof req.body?.propertyId === 'string' ? req.body.propertyId : '';
+    const result = await selectGa4PropertyAndTest({ tenantId, propertyId });
+    if (!result.ok) {
+      return res.status(result.status).json({ success: false, error: result.error });
+    }
+    return res.status(200).json({ success: true, ...result });
+  }
+
+  if (route === 'ga4-sync' && req.method === 'POST') {
+    const mode = req.body?.mode === 'INITIAL' ? 'INITIAL' : 'INCREMENTAL';
+    const summary = await syncGa4Property({ tenantId, mode });
+    if (summary.status === 'FAILED') {
+      return res.status(422).json({ success: false, error: summary.error || 'GA4 sync failed.', summary });
+    }
+    return res.status(200).json({ success: true, summary });
   }
 
   if (route === 'google-sheets-spreadsheets' && req.method === 'GET') {
@@ -1912,7 +2007,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const state =
         key === 'google_sheets'
           ? await createGoogleSheetsOAuthState(auth.context.userId, tenantId)
-          : key === 'zoho_crm'
+          : key === 'google_analytics_4'
+            ? await createGa4OAuthState(auth.context.userId, tenantId)
+            : key === 'zoho_crm'
             ? await createZohoOAuthState(auth.context.userId, tenantId)
             : key === 'salesforce' || key === 'pipedrive' || key === 'hubspot'
               ? await createCrmOAuthState(key, auth.context.userId, tenantId)
@@ -1937,6 +2034,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         actorUserId: tenantId,
         targetType: 'tenant_integrations',
         targetId: 'google_sheets',
+        result: 'SUCCESS',
+      }).catch(() => {});
+      return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
+    }
+
+    if (action === 'disconnect' && key === 'google_analytics_4') {
+      await disconnectGa4(tenantId);
+      writeAdminAuditLog({
+        eventName: 'GA4_DISCONNECTED',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'google_analytics_4',
         result: 'SUCCESS',
       }).catch(() => {});
       return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });

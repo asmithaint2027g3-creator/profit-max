@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { REVENUE_INTELLIGENCE_SECTIONS } from '../apps/customer/src/lib/navigationSchema';
+import {
+  ALL_VALID_ROUTE_IDS,
+  LEGACY_ROUTE_ALIASES,
+  resolveCanonicalRoute,
+  REVENUE_INTELLIGENCE_SECTIONS,
+} from '../apps/customer/src/lib/navigationSchema';
 import { SUBMENU_DASHBOARDS } from '../apps/customer/src/lib/submenuDashboardConfig';
 import { DEFAULT_SHARED_DOMAIN_FILTERS, evaluateDomainIntelligence } from '../apps/customer/src/lib/domainFilterEngine';
 import { computeAaarrrAssessment } from '../apps/customer/src/lib/aaarrrFunnelEngine';
@@ -11,15 +16,16 @@ function runTest(name: string, fn: () => void) {
 
 const DOMAIN_SECTION_IDS = ['crm', 'marketing', 'ads', 'customer-intel', 'revenue-profit', 'ai-insights'];
 
-runTest('All 36 domain submenu routes have independent registered dashboards in SUBMENU_DASHBOARDS', () => {
+runTest('All 19 consolidated domain submenu routes and legacy aliases resolve to registered dashboards', () => {
   const routes: string[] = [];
   for (const sec of REVENUE_INTELLIGENCE_SECTIONS) {
     if (!DOMAIN_SECTION_IDS.includes(sec.id)) continue;
     for (const item of sec.items) routes.push(item.id);
   }
-  assert.equal(routes.length, 36, `Expected 36 domain submenu routes, found ${routes.length}`);
+  assert.equal(routes.length, 19, `Expected 19 consolidated domain submenu routes, found ${routes.length}`);
 
   const titles = new Set<string>();
+  const chartTypes = new Set<string>();
   for (const routeId of routes) {
     const spec = SUBMENU_DASHBOARDS[routeId];
     assert.ok(spec, `Missing independent dashboard spec for route: ${routeId}`);
@@ -29,6 +35,19 @@ runTest('All 36 domain submenu routes have independent registered dashboards in 
     assert.ok(spec.table.columns.length >= 1, `${routeId} must have table columns`);
     assert.ok(!titles.has(spec.title), `Duplicate dashboard title: ${spec.title}`);
     titles.add(spec.title);
+    for (const c of spec.charts) chartTypes.add(c.type);
+  }
+
+  // Verify diverse advanced chart types are actually configured
+  for (const expectedType of ['heatmap', 'sankey', 'waterfall', 'treemap', 'scatter', 'forecast_fan', 'bullet', 'boxplot', 'funnel']) {
+    assert.ok(chartTypes.has(expectedType), `Missing advanced chart type: ${expectedType}`);
+  }
+
+  // Verify every legacy route alias stays valid and resolves to a registered dashboard
+  for (const [legacy, target] of Object.entries(LEGACY_ROUTE_ALIASES)) {
+    assert.ok(ALL_VALID_ROUTE_IDS.has(legacy));
+    assert.equal(resolveCanonicalRoute(legacy), target);
+    assert.ok(SUBMENU_DASHBOARDS[target], `Legacy alias ${legacy} -> ${target} missing spec`);
   }
 });
 
@@ -65,7 +84,7 @@ runTest('Empty workspace data never fabricates KPI numbers or fake chart rows', 
   }
 });
 
-runTest('CRM Sales Velocity, Ads ROAS/ROI, and Revenue Gross Profit dashboards compute exact values', () => {
+runTest('Consolidated CRM Sales Velocity, Ads ROI Waterfall, and Revenue Gross Profit Bridge compute exact values', () => {
   const filters = {
     ...DEFAULT_SHARED_DOMAIN_FILTERS,
     currency: 'USD',
@@ -92,13 +111,15 @@ runTest('CRM Sales Velocity, Ads ROAS/ROI, and Revenue Gross Profit dashboards c
     currency: 'USD',
   });
   const crmCtx = { evaluation: crmEval, aaarrr: crmAaarrr, currency: 'USD' };
-  const velSpec = SUBMENU_DASHBOARDS['crm/sales-velocity'];
-  // (2 * 10000 * 0.5) / 20 = 500
+  const velSpec = SUBMENU_DASHBOARDS['crm/sales-performance'];
   assert.ok(velSpec.kpis[0].getValue(crmCtx).includes('500'));
 
-  const gpSpec = SUBMENU_DASHBOARDS['revenue-profit/gross-profit-margin'];
-  // 100000 * 0.60 = 60000
-  assert.ok(gpSpec.kpis[1].getValue(crmCtx).includes('60,000'));
+  const gpSpec = SUBMENU_DASHBOARDS['revenue-profit/profitability-expenses'];
+  assert.ok(gpSpec.kpis[0].getValue(crmCtx).includes('60,000'));
+  const gpSteps = gpSpec.charts[0].getData(crmCtx);
+  assert.equal(gpSteps[0].value, 100000);
+  assert.equal(gpSteps[1].value, -40000);
+  assert.equal(gpSteps[2].value, 60000);
 
   const adsEval = evaluateDomainIntelligence({
     manualHistory: [],
@@ -110,8 +131,8 @@ runTest('CRM Sales Velocity, Ads ROAS/ROI, and Revenue Gross Profit dashboards c
     domain: 'ads',
   });
   const adsCtx = { evaluation: adsEval, aaarrr: crmAaarrr, currency: 'USD' };
-  assert.equal(SUBMENU_DASHBOARDS['ads/campaign-spend-roi'].kpis[2].getValue(adsCtx), '250.0%');
-  assert.equal(SUBMENU_DASHBOARDS['ads/roas-cac'].kpis[0].getValue(adsCtx), '3.50x');
+  assert.equal(SUBMENU_DASHBOARDS['ads/attribution-return'].kpis[0].getValue(adsCtx), '3.50x');
+  assert.equal(SUBMENU_DASHBOARDS['ads/attribution-return'].kpis[1].getValue(adsCtx), '250.0%');
 });
 
-console.log('\nAll 36 independent dashboard tests passed.');
+console.log('\nAll 19 consolidated analytical dashboard tests passed.');

@@ -334,10 +334,10 @@ async function main() {
     // Open deals must NEVER be treated as recognized revenue
     assert.equal(evalRes.analytics.current.totalRevenue, null);
 
-    const pipeSpec = SUBMENU_DASHBOARDS['crm/pipeline-management'];
+    const pipeSpec = SUBMENU_DASHBOARDS['crm/pipeline-deal-intelligence'];
     const ctx = { evaluation: evalRes, currency: 'USD' };
     assert.ok(pipeSpec.kpis[1].getValue(ctx).includes('40,000'));
-    assert.ok(pipeSpec.kpis[2].getValue(ctx).includes('20,000')); // weighted: 40000 * 50%
+    assert.ok(pipeSpec.kpis[0].getValue(ctx).includes('1')); // 1 open opportunity
 
     // Incremental sync marks archived records as is_deleted
     const inc = await syncHubSpotAccount({

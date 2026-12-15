@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Layers } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Layers, X } from 'lucide-react';
+import { DrillSelection } from '../components/AdvancedVisualizations';
+import { CalendarHeatmapSection } from '../components/CalendarHeatmapSection';
 import {
   AnalyticalDataTable,
   DomainCalculationModal,
@@ -13,7 +15,7 @@ import { WebsiteTrafficSection } from '../components/WebsiteTrafficSection';
 import { computeAaarrrAssessment } from '../lib/aaarrrFunnelEngine';
 import { evaluateDomainIntelligence, SharedDomainFilters } from '../lib/domainFilterEngine';
 import { getMetricCalculationDetail } from '../lib/metricRegistry';
-import { findRouteLabel } from '../lib/navigationSchema';
+import { findRouteLabel, resolveCanonicalRoute } from '../lib/navigationSchema';
 import { DomainKey, SUBMENU_DASHBOARDS, SubmenuKpiSpec } from '../lib/submenuDashboardConfig';
 
 export function DomainIntelligenceView({
@@ -31,23 +33,29 @@ export function DomainIntelligenceView({
   setFilters: React.Dispatch<React.SetStateAction<SharedDomainFilters>>;
   onNavigate?: (tab: string) => void;
 }) {
-  const spec = SUBMENU_DASHBOARDS[routeId];
+  const canonicalRoute = resolveCanonicalRoute(routeId);
+  const spec = SUBMENU_DASHBOARDS[canonicalRoute];
   const domain: DomainKey = spec?.domain
-    ?? (routeId.startsWith('crm/')
+    ?? (canonicalRoute.startsWith('crm/')
       ? 'crm'
-      : routeId.startsWith('marketing/')
+      : canonicalRoute.startsWith('marketing/')
         ? 'marketing'
-        : routeId.startsWith('ads/')
+        : canonicalRoute.startsWith('ads/')
           ? 'ads'
-          : routeId.startsWith('customer-intel/')
+          : canonicalRoute.startsWith('customer-intel/')
             ? 'customer'
-            : routeId.startsWith('revenue-profit/')
+            : canonicalRoute.startsWith('revenue-profit/')
               ? 'revenue'
               : 'insights');
 
   const [inspectRegistryId, setInspectRegistryId] = useState<string | null>(null);
   const [inspectKpi, setInspectKpi] = useState<SubmenuKpiSpec | null>(null);
   const [showDrilldown, setShowDrilldown] = useState(false);
+  const [activeDrillFilter, setActiveDrillFilter] = useState<DrillSelection | null>(null);
+
+  useEffect(() => {
+    setActiveDrillFilter(null);
+  }, [canonicalRoute]);
 
   const evaluation = useMemo(
     () =>
@@ -82,10 +90,21 @@ export function DomainIntelligenceView({
     [evaluation, aaarrr, filters.currency]
   );
 
-  const pageTitle = spec?.title || findRouteLabel(routeId);
+  const drillEntities = useMemo(() => {
+    if (!activeDrillFilter) return evaluation.matchingEntities;
+    if (activeDrillFilter.matchIds && activeDrillFilter.matchIds.length > 0) {
+      const idSet = new Set(activeDrillFilter.matchIds);
+      const byId = evaluation.matchingEntities.filter((e) => idSet.has(String(e.providerRecordId || e.id || '')));
+      if (byId.length > 0) return byId;
+    }
+    const q = activeDrillFilter.label.toLowerCase();
+    return evaluation.matchingEntities.filter((e) => JSON.stringify(e.payload || {}).toLowerCase().includes(q));
+  }, [evaluation.matchingEntities, activeDrillFilter]);
+
+  const pageTitle = spec?.title || findRouteLabel(canonicalRoute);
   const pageSubtitle =
     spec?.subtitle ||
-    `Independent analytics view for ${findRouteLabel(routeId)}. Calculated strictly from connected tenant data.`;
+    `Independent analytics view for ${findRouteLabel(canonicalRoute)}. Calculated strictly from connected tenant data.`;
 
   const gridCols =
     spec && spec.kpis.length <= 2
@@ -119,13 +138,28 @@ export function DomainIntelligenceView({
             className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
           >
             <Layers className="h-3.5 w-3.5 text-[#A5B4FC]" />
-            {showDrilldown ? 'Hide Underlying Records' : `Drill Down (${evaluation.matchingEntities.length})`}
+            {showDrilldown ? 'Hide Underlying Records' : `Drill Down (${drillEntities.length})`}
           </button>
         </div>
       </section>
 
       {/* Shared Reporting & Domain-Specific Filter Bar */}
       <SharedFilterBar domain={domain} filters={filters} setFilters={setFilters} evaluation={evaluation} />
+
+      {activeDrillFilter && (
+        <div className="flex items-center justify-between rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2 text-xs text-[#0F172A]">
+          <span>
+            <strong>Chart Selection Filter:</strong> {activeDrillFilter.label} ({drillEntities.length} matching records)
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveDrillFilter(null)}
+            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-semibold text-[#4F46E5] hover:bg-slate-100"
+          >
+            <X className="h-3 w-3" /> Clear Filter
+          </button>
+        </div>
+      )}
 
       {spec ? (
         <>
@@ -153,7 +187,7 @@ export function DomainIntelligenceView({
             })}
           </section>
 
-          {/* Optional Live Website Traffic Telemetry Widget (Traffic Overview & Website Analytics) */}
+          {/* Optional Live Website Traffic Telemetry Widget */}
           {spec.showTrafficWidget && (
             <WebsiteTrafficSection
               analytics={evaluation.analytics}
@@ -163,7 +197,27 @@ export function DomainIntelligenceView({
             />
           )}
 
-          {/* Dedicated Charts Row */}
+          {/* Calendar Heatmap — STRICTLY ONLY on Traffic & Acquisition and Lead Analytics */}
+          {(canonicalRoute === 'marketing/traffic-acquisition' || canonicalRoute === 'crm/lead-analytics') && (
+            <CalendarHeatmapSection
+              mode={canonicalRoute === 'marketing/traffic-acquisition' ? 'traffic' : 'leads'}
+              entities={evaluation.matchingEntities}
+              resolvedWindow={evaluation.resolvedWindow}
+              lastSyncedAt={
+                (Array.isArray(workspace?.integrations) ? workspace.integrations : [])
+                  .map((i: any) => i.lastSuccessfulSyncAt)
+                  .filter(Boolean)
+                  .sort()
+                  .pop() || null
+              }
+              onSelectDateRecords={(sel) => {
+                setActiveDrillFilter(sel);
+                setShowDrilldown(true);
+              }}
+            />
+          )}
+
+          {/* Dedicated Advanced Interactive Charts Row */}
           <section className={`grid gap-4 ${chartGridCols}`}>
             {spec.charts.map((chart) => (
               <DomainChartCard
@@ -174,9 +228,15 @@ export function DomainIntelligenceView({
                 type={chart.type}
                 data={chart.getData(ctx)}
                 xKey={chart.xKey}
+                xLabel={chart.xLabel}
+                yLabel={chart.yLabel}
                 series={chart.series}
                 currency={filters.currency}
                 emptyHint={chart.emptyHint}
+                onDrillSelect={(sel) => {
+                  setActiveDrillFilter(sel);
+                  setShowDrilldown(true);
+                }}
               />
             ))}
           </section>
@@ -199,7 +259,7 @@ export function DomainIntelligenceView({
       {/* Drill-Down Source Records Drawer */}
       {showDrilldown && (
         <DomainDrillDownDrawer
-          entities={evaluation.matchingEntities}
+          entities={drillEntities}
           onClose={() => setShowDrilldown(false)}
         />
       )}

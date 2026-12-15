@@ -58,9 +58,11 @@ import {
   ALL_VALID_ROUTE_IDS,
   findRouteLabel,
   findSectionForRoute,
+  resolveCanonicalRoute,
   REVENUE_INTELLIGENCE_SECTIONS,
 } from './lib/navigationSchema';
 import { DEFAULT_SHARED_DOMAIN_FILTERS, SharedDomainFilters } from './lib/domainFilterEngine';
+import { generateVihanaDemoDataset, isVihanaDemoUser } from './lib/vihanaDemoGenerator';
 
 const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
@@ -78,7 +80,7 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>>
 function resolveTabFromLocation(): string {
   const pathSeg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   if (pathSeg.startsWith('tools/')) return 'tools';
-  if (ALL_VALID_ROUTE_IDS.has(pathSeg)) return pathSeg;
+  if (ALL_VALID_ROUTE_IDS.has(pathSeg)) return resolveCanonicalRoute(pathSeg);
   const sp = new URLSearchParams(window.location.search);
   if (sp.get('tool')) return 'tools';
   if (sp.get('model')) return 'analytics';
@@ -106,6 +108,34 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoSeed, setDemoSeed] = useState(20261215);
+
+  const isVihanaAccount = isVihanaDemoUser(session?.user?.userId);
+  const demoDataset = useMemo(
+    () => (isVihanaAccount && demoMode ? generateVihanaDemoDataset(session?.user?.userId, demoSeed) : null),
+    [isVihanaAccount, demoMode, session?.user?.userId, demoSeed]
+  );
+
+  const effectiveWorkspace = useMemo(() => {
+    if (!demoDataset) return workspace;
+    return {
+      ...(workspace || {}),
+      isDemoMode: true,
+      manualInput: demoDataset.manualHistory[demoDataset.manualHistory.length - 1] || null,
+      manualHistory: demoDataset.manualHistory,
+      standardEntities: demoDataset.standardEntities,
+    };
+  }, [workspace, demoDataset]);
+
+  const effectiveVelocityHistory = useMemo(
+    () => (demoDataset ? demoDataset.velocityHistory : velocityHistory),
+    [demoDataset, velocityHistory]
+  );
+
+  useEffect(() => {
+    if (demoDataset) setCurrency('INR');
+  }, [demoDataset]);
 
   useEffect(() => {
     setDomainFilters((prev) => {
@@ -124,13 +154,14 @@ export default function App() {
   }
 
   function setActiveTab(tabId: string) {
-    setActiveTabState(tabId);
+    const resolved = resolveCanonicalRoute(tabId);
+    setActiveTabState(resolved);
     setMobileMenuOpen(false);
-    const ownerSection = findSectionForRoute(tabId);
+    const ownerSection = findSectionForRoute(resolved);
     if (ownerSection) {
       setExpandedSections((prev) => ({ ...prev, [ownerSection]: true }));
     }
-    const nextPath = tabId === 'overview' ? '/' : `/${tabId}`;
+    const nextPath = resolved === 'overview' ? '/' : `/${resolved}`;
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
@@ -499,6 +530,20 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
+            {isVihanaAccount && (
+              <button
+                type="button"
+                onClick={() => setDemoMode((v) => !v)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-bold transition ${
+                  demoMode
+                    ? 'border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#4F46E5]'
+                }`}
+                title="Switch between Live Data Mode and Vihana-only Demo Data Mode"
+              >
+                {demoMode ? 'DEMO DATA (Switch to Live)' : 'LIVE DATA (Enable Demo)'}
+              </button>
+            )}
             {/* Global Search */}
             <div className="relative hidden md:block">
               <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
@@ -641,11 +686,26 @@ export default function App() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-5 lg:p-7">
+          {isVihanaAccount && demoMode && demoDataset && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
+              <span>
+                <strong>DEMO DATA — ILLUSTRATIVE ONLY</strong> · Vihana Tenant (<code>{demoDataset.tenantId}</code>) · Seed #
+                {demoDataset.seed} · Isolated from live production records.
+              </span>
+              <button
+                type="button"
+                onClick={() => setDemoMode(false)}
+                className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0F172A] shadow-xs hover:bg-amber-100"
+              >
+                Exit Demo Mode
+              </button>
+            </div>
+          )}
           {activeTab === 'overview' && (
             <ExecutiveDashboardView
               user={session.user}
-              workspace={workspace}
-              velocityHistory={velocityHistory}
+              workspace={effectiveWorkspace}
+              velocityHistory={effectiveVelocityHistory}
               reportingPeriod={reportingPeriod}
               setReportingPeriod={(next) => {
                 setReportingPeriod(next);
@@ -665,8 +725,8 @@ export default function App() {
           {activeTab === 'tools' && (
             <ToolsDiagnosticsView
               onExecuted={loadWorkspace}
-              workspace={workspace}
-              velocityHistory={velocityHistory}
+              workspace={effectiveWorkspace}
+              velocityHistory={effectiveVelocityHistory}
               dateFilter={dateFilter}
               setDateFilter={setDateFilter}
               currency={currency}
@@ -693,8 +753,8 @@ export default function App() {
             activeTab.startsWith('ai-insights/')) && (
             <DomainIntelligenceView
               routeId={activeTab}
-              workspace={workspace}
-              velocityHistory={velocityHistory}
+              workspace={effectiveWorkspace}
+              velocityHistory={effectiveVelocityHistory}
               filters={domainFilters}
               setFilters={handleDomainFiltersChange}
               onNavigate={setActiveTab}
@@ -713,8 +773,20 @@ export default function App() {
           {activeTab === 'settings' && (
             <CustomerSettingsView
               user={session.user}
-              workspace={workspace}
+              workspace={effectiveWorkspace}
               onSaved={refreshSessionAndWorkspace}
+              demoControl={
+                isVihanaAccount
+                  ? {
+                      demoMode,
+                      setDemoMode,
+                      demoSeed,
+                      regenerateDemo: () => setDemoSeed((s) => s + 1),
+                      resetDemo: () => setDemoSeed(20261215),
+                      demoDataset,
+                    }
+                  : undefined
+              }
             />
           )}
         </main>

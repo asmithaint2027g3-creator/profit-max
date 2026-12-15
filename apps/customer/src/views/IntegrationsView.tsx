@@ -35,13 +35,6 @@ const INTEGRATION_SUBMENUS = [
 
 const PLANNED_MARKETING_CONNECTORS = [
   {
-    key: 'ga4',
-    name: 'Google Analytics 4',
-    status: 'AWAITING OAUTH / API IMPLEMENTATION',
-    description: 'Website sessions, users, bounce rate, traffic sources, and landing page conversion events.',
-    modules: ['Sessions', 'Users', 'Traffic Channels', 'Landing Pages', 'Conversions'],
-  },
-  {
     key: 'microsoft_clarity',
     name: 'Microsoft Clarity',
     status: 'AWAITING OAUTH / API IMPLEMENTATION',
@@ -114,6 +107,88 @@ export function IntegrationsView({
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
   const [hubspotSyncing, setHubspotSyncing] = useState(false);
   const [hubspotSummaryOverride, setHubspotSummaryOverride] = useState<any | null>(null);
+  const [ga4Properties, setGa4Properties] = useState<Array<{ accountId: string; accountName: string; propertyId: string; displayName: string }>>([]);
+  const [ga4LoadingProps, setGa4LoadingProps] = useState(false);
+  const [ga4SelectedPropId, setGa4SelectedPropId] = useState('');
+  const [ga4Syncing, setGa4Syncing] = useState(false);
+  const [ga4SyncOverride, setGa4SyncOverride] = useState<any | null>(null);
+
+  async function loadGa4Properties() {
+    setError(null);
+    setGa4LoadingProps(true);
+    try {
+      const res = await customerFetch('/api/customer?route=ga4-properties');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error || 'Unable to load Google Analytics properties.');
+        return;
+      }
+      const list = Array.isArray(json.properties) ? json.properties : [];
+      setGa4Properties(list);
+      if (list.length > 0 && !ga4SelectedPropId) {
+        setGa4SelectedPropId(list[0].propertyId);
+      }
+      if (list.length === 0) {
+        setNotice('No Google Analytics 4 properties found on the authorized Google account.');
+      }
+    } catch {
+      setError('Network error while loading GA4 properties.');
+    } finally {
+      setGa4LoadingProps(false);
+    }
+  }
+
+  async function handleSelectGa4Property() {
+    if (!ga4SelectedPropId) return;
+    setError(null);
+    setNotice(null);
+    setGa4Syncing(true);
+    try {
+      const res = await customerFetch('/api/customer?route=ga4-select-property', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ propertyId: ga4SelectedPropId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'Failed to verify and connect GA4 property.');
+        return;
+      }
+      if (json.syncSummary) setGa4SyncOverride(json.syncSummary);
+      setNotice(`Connected GA4 property ${json.propertyName} (${json.propertyId}) and synced ${json.syncSummary?.recordsRetrieved ?? 0} records.`);
+      await onUpdated?.();
+    } catch {
+      setError('Network error while connecting GA4 property.');
+    } finally {
+      setGa4Syncing(false);
+    }
+  }
+
+  async function handleGa4Sync(mode: 'INCREMENTAL' | 'INITIAL') {
+    setError(null);
+    setNotice(null);
+    setGa4Syncing(true);
+    try {
+      const res = await customerFetch('/api/customer?route=ga4-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'GA4 synchronization failed.');
+        if (json.summary) setGa4SyncOverride(json.summary);
+        return;
+      }
+      setGa4SyncOverride(json.summary);
+      setNotice(`GA4 ${mode.toLowerCase()} sync finished (${json.summary?.recordsRetrieved ?? 0} records).`);
+      await onUpdated?.();
+    } catch {
+      setError('Network error while synchronizing GA4.');
+    } finally {
+      setGa4Syncing(false);
+    }
+  }
 
   async function handleHubSpotSync(mode: 'INCREMENTAL' | 'INITIAL') {
     setError(null);
@@ -566,15 +641,17 @@ export function IntegrationsView({
     }
   }
 
-  const crmIntegrations = integrations.filter((p) => p.key !== 'google_sheets');
+  const crmIntegrations = integrations.filter((p) => p.key !== 'google_sheets' && p.key !== 'google_analytics_4');
   const visibleIntegrations =
     section === 'crm'
       ? crmIntegrations
-      : section === 'google-sheets'
-        ? integrations.filter((p) => p.key === 'google_sheets')
-        : section === 'all'
-          ? integrations
-          : [];
+      : section === 'marketing'
+        ? integrations.filter((p) => p.key === 'google_analytics_4')
+        : section === 'google-sheets'
+          ? integrations.filter((p) => p.key === 'google_sheets')
+          : section === 'all'
+            ? integrations
+            : [];
 
   return (
     <div className="space-y-6">
@@ -679,6 +756,107 @@ export function IntegrationsView({
                     .map(([k, v]) => `${k} → ${v}`)
                     .join(' | ')}
                 </div>
+                {prov.key === 'google_analytics_4' && !isConnected && (
+                  <div className="mt-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-[11px] text-[#475569]">
+                    <strong>Requested Read-Only Permission:</strong>{' '}
+                    <code>https://www.googleapis.com/auth/analytics.readonly</code> (no edit or admin access).
+                  </div>
+                )}
+                {prov.key === 'google_analytics_4' && isConnected && (
+                  <div className="mt-3 space-y-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="font-semibold text-[#0F172A]">
+                          {prov.ga4State?.selectedPropertyName
+                            ? `Property: ${prov.ga4State.selectedPropertyName} (${prov.ga4State.selectedPropertyId})`
+                            : 'Select a GA4 Property to analyze'}
+                        </div>
+                        {prov.ga4State?.timeZone && (
+                          <div className="text-[10.5px] text-[#64748B]">
+                            Timezone: {prov.ga4State.timeZone} · Currency: {prov.ga4State.currencyCode || 'USD'}
+                          </div>
+                        )}
+                        {Array.isArray(prov.ga4State?.webStreams) && prov.ga4State.webStreams.length > 0 && (
+                          <div className="text-[10.5px] text-[#64748B]">
+                            Stream: {prov.ga4State.webStreams[0].displayName} ({prov.ga4State.webStreams[0].measurementId || '—'})
+                            {prov.ga4State.webStreams[0].defaultUri ? ` · ${prov.ga4State.webStreams[0].defaultUri}` : ''}
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={ga4LoadingProps}
+                        onClick={loadGa4Properties}
+                        className="rounded border border-[#E2E8F0] bg-white px-2.5 py-1 font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-50"
+                      >
+                        {ga4LoadingProps
+                          ? 'Loading...'
+                          : prov.ga4State?.selectedPropertyId
+                            ? 'Change Property'
+                            : 'Load Properties'}
+                      </button>
+                    </div>
+
+                    {ga4Properties.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={ga4SelectedPropId}
+                          onChange={(e) => setGa4SelectedPropId(e.target.value)}
+                          aria-label="Select GA4 property"
+                          className="flex-1 rounded border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] text-[#0F172A]"
+                        >
+                          {ga4Properties.map((p) => (
+                            <option key={p.propertyId} value={p.propertyId}>
+                              {p.accountName} — {p.displayName} ({p.propertyId})
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={ga4Syncing || !ga4SelectedPropId}
+                          onClick={handleSelectGa4Property}
+                          className="rounded bg-[#4F46E5] px-3 py-1 font-semibold text-white hover:bg-[#4338CA] disabled:opacity-50"
+                        >
+                          {ga4Syncing ? 'Verifying...' : 'Verify & Sync Property'}
+                        </button>
+                      </div>
+                    )}
+
+                    {prov.ga4State?.selectedPropertyId && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2">
+                        <div className="text-[10.5px] text-[#64748B]">
+                          Records synced: <strong className="text-[#0F172A]">{prov.importedRecordCount ?? 0}</strong>
+                          {(ga4SyncOverride || prov.ga4State?.syncSummary)?.dateRangeStart && (
+                            <span>
+                              {' '}
+                              · Window: {(ga4SyncOverride || prov.ga4State?.syncSummary).dateRangeStart} →{' '}
+                              {(ga4SyncOverride || prov.ga4State?.syncSummary).dateRangeEnd}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={ga4Syncing}
+                            onClick={() => handleGa4Sync('INCREMENTAL')}
+                            className="inline-flex items-center gap-1 rounded bg-[#4F46E5] px-2.5 py-1 font-semibold text-white hover:bg-[#4338CA] disabled:opacity-50"
+                          >
+                            <RefreshCw className={`h-3 w-3 ${ga4Syncing ? 'animate-spin' : ''}`} />
+                            {ga4Syncing ? 'Syncing...' : 'Sync Now'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={ga4Syncing}
+                            onClick={() => handleGa4Sync('INITIAL')}
+                            className="rounded border border-[#E2E8F0] bg-white px-2 py-1 font-semibold text-[#0F172A] hover:bg-slate-100 disabled:opacity-50"
+                          >
+                            Full 90d Resync
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {prov.key === 'hubspot' && !isConnected && (
                   <div className="mt-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2 text-[11px] text-[#475569]">
                     <strong>Requested Read-Only Permissions:</strong> Contacts, Companies, Deals, Owners, and CRM Schemas

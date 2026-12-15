@@ -286,7 +286,7 @@ export function evaluateDomainIntelligence(params: {
       const daysOpen = Number.isFinite(cMs) ? Math.max(0, Math.round((refEndMs - cMs) / 86400000)) : null;
       dealAgingRows.push({
         id: r.providerRecordId,
-        name: String(p.lead_name || p.source_metadata?.name || p.account_name || r.providerRecordId),
+        name: String(p.deal_name || p.lead_name || p.source_metadata?.name || p.account_name || r.providerRecordId),
         owner: owner || 'Unassigned',
         stage: stage || 'Open',
         value: numOrNull(p.deal_value),
@@ -316,7 +316,9 @@ export function evaluateDomainIntelligence(params: {
       stageDistribution: Array.from(stageMap.values()),
       leadSourcePerformance: Array.from(sourceMap.values()),
       salespersonPerformance: Array.from(ownerMap.values()),
-      dealAgingRows: dealAgingRows.slice(0, 25),
+      dealAgingRows: [...dealAgingRows]
+        .sort((a, b) => (b.value !== null ? 1 : 0) - (a.value !== null ? 1 : 0) || (b.daysOpen ?? 0) - (a.daysOpen ?? 0))
+        .slice(0, 50),
     },
     matchingEntities,
     options,

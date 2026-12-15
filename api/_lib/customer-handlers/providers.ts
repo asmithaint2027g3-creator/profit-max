@@ -3,7 +3,8 @@ export type IntegrationProviderKey =
   | 'pipedrive'
   | 'salesforce'
   | 'hubspot'
-  | 'google_sheets';
+  | 'google_sheets'
+  | 'google_analytics_4';
 
 export interface ProviderDefinition {
   key: IntegrationProviderKey;
@@ -97,6 +98,24 @@ export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition
       Win_Rate: 'win_rate_pct',
     },
   },
+  google_analytics_4: {
+    key: 'google_analytics_4',
+    name: 'Google Analytics 4',
+    description: 'Sync real GA4 traffic, engagement, acquisition channels, landing pages, devices, geography, and key events.',
+    supportedModules: ['Account Summaries', 'Properties & Streams', 'Traffic & Engagement', 'Acquisition & Landing Pages'],
+    requiredEnvVars: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET'],
+    oauthScopes: ['https://www.googleapis.com/auth/analytics.readonly'],
+    defaultFieldMappings: {
+      totalUsers: 'visitors',
+      newUsers: 'new_visitors',
+      sessions: 'sessions',
+      screenPageViews: 'page_views',
+      engagementRate: 'engagement_rate',
+      bounceRate: 'bounce_rate',
+      landingPagePlusQueryString: 'landing_page',
+      sessionDefaultChannelGroup: 'channel',
+    },
+  },
 };
 
 export function getProviderCredentialStatus(key: IntegrationProviderKey): {
@@ -159,6 +178,21 @@ export function buildProviderAuthorizeUrl(
     const redirectUri = encodeURIComponent(process.env.HUBSPOT_REDIRECT_URI!);
     return {
       url: `https://app.hubspot.com/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}`,
+      missingEnvVars: [],
+    };
+  }
+
+  if (key === 'google_analytics_4') {
+    const clientId = encodeURIComponent(process.env.GOOGLE_OAUTH_CLIENT_ID!);
+    const fallbackRedirect = process.env.GOOGLE_OAUTH_REDIRECT_URI
+      ? `${new URL(process.env.GOOGLE_OAUTH_REDIRECT_URI).origin}/api/customer?route=google-analytics-callback`
+      : '';
+    const redirectUri = encodeURIComponent((process.env.GOOGLE_GA4_REDIRECT_URI || fallbackRedirect).trim());
+    if (!redirectUri) {
+      return { url: null, missingEnvVars: ['GOOGLE_GA4_REDIRECT_URI'] };
+    }
+    return {
+      url: `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&prompt=consent&state=${state}`,
       missingEnvVars: [],
     };
   }

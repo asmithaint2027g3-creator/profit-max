@@ -24,6 +24,7 @@ export type DataProviderSource =
   | 'manual'
   | 'document_upload'
   | 'google_sheets'
+  | 'google_analytics_4'
   | 'zoho_crm'
   | 'salesforce'
   | 'pipedrive'

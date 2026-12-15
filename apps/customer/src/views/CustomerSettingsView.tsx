@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, CheckCircle2, Save, ShieldCheck } from 'lucide-react';
+import { Building2, CheckCircle2, Database, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 import { customerFetch, CustomerSessionUser } from '../auth/pkceClient';
+import { isVihanaDemoUser, VihanaDemoDataset } from '../lib/vihanaDemoGenerator';
 
 const METRIC_FIELDS = [
   { key: 'totalRevenue', label: 'Total Revenue', unit: 'currency' },
@@ -17,14 +18,25 @@ const METRIC_FIELDS = [
   { key: 'monthlyChurn', label: 'Monthly Churn', unit: '%' },
 ];
 
+export interface VihanaDemoControlProps {
+  demoMode: boolean;
+  setDemoMode: (v: boolean) => void;
+  demoSeed: number;
+  regenerateDemo: () => void;
+  resetDemo: () => void;
+  demoDataset: VihanaDemoDataset | null;
+}
+
 export function CustomerSettingsView({
   user,
   workspace,
   onSaved,
+  demoControl,
 }: {
   user: CustomerSessionUser;
   workspace: any;
   onSaved: () => void;
+  demoControl?: VihanaDemoControlProps;
 }) {
   const [fullName, setFullName] = useState(user.fullName || '');
   const [company, setCompany] = useState(user.company || '');
@@ -281,6 +293,103 @@ export function CustomerSettingsView({
           </button>
         </div>
       </div>
+
+      {/* Vihana-Only Demo Environment Administration */}
+      {isVihanaDemoUser(user.userId) && demoControl && (
+        <div className="pm-card p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <Database className="h-4 w-4 text-[#4F46E5]" /> Vihana Demo Data Environment (Isolated)
+              </div>
+              <p className="mt-0.5 text-xs text-[#64748B]">
+                Restricted strictly to tenant <strong>{user.userId}</strong>. Demo Mode runs in isolated memory and never
+                modifies or mixes with live production records.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => demoControl.setDemoMode(!demoControl.demoMode)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  demoControl.demoMode
+                    ? 'bg-amber-500 text-[#0F172A] hover:bg-amber-400'
+                    : 'bg-[#4F46E5] text-white hover:bg-[#4338CA]'
+                }`}
+              >
+                {demoControl.demoMode ? 'Disable Demo Mode (Switch to Live)' : 'Enable Demo Mode'}
+              </button>
+              <button
+                type="button"
+                onClick={demoControl.regenerateDemo}
+                className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                <RefreshCw className="h-3.5 w-3.5 text-[#4F46E5]" /> Regenerate Dataset
+              </button>
+              <button
+                type="button"
+                onClick={demoControl.resetDemo}
+                className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
+              >
+                Reset Default Seed
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+              <div className="text-[10px] text-[#64748B]">Data Mode</div>
+              <div className="font-bold text-[#0F172A]">{demoControl.demoMode ? 'DEMO DATA' : 'LIVE DATA'}</div>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+              <div className="text-[10px] text-[#64748B]">Seed / Version</div>
+              <div className="font-bold text-[#0F172A]">
+                #{demoControl.demoSeed} · {demoControl.demoDataset?.datasetVersion || '2026.12.v1'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+              <div className="text-[10px] text-[#64748B]">Generated At</div>
+              <div className="font-bold text-[#0F172A]">
+                {demoControl.demoDataset?.generatedAt
+                  ? new Date(demoControl.demoDataset.generatedAt).toLocaleString()
+                  : 'Inactive (Live Mode)'}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+              <div className="text-[10px] text-[#64748B]">Total Demo Entities</div>
+              <div className="font-bold text-[#0F172A]">
+                {demoControl.demoDataset ? demoControl.demoDataset.standardEntities.length : 0}
+              </div>
+            </div>
+          </div>
+
+          {demoControl.demoDataset && (
+            <div className="flex flex-wrap gap-2 text-[11px] text-[#475569]">
+              <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-semibold text-[#4F46E5]">
+                Leads: {demoControl.demoDataset.counts.leads}
+              </span>
+              <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-semibold text-[#4F46E5]">
+                Contacts: {demoControl.demoDataset.counts.contacts}
+              </span>
+              <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-semibold text-[#4F46E5]">
+                Opportunities: {demoControl.demoDataset.counts.opportunities}
+              </span>
+              <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-semibold text-[#4F46E5]">
+                Accounts: {demoControl.demoDataset.counts.accounts}
+              </span>
+              <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 font-semibold text-[#059669]">
+                Daily Traffic: {demoControl.demoDataset.counts.dailyTraffic}
+              </span>
+              <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-semibold text-[#B45309]">
+                Campaigns: {demoControl.demoDataset.counts.campaigns}
+              </span>
+              <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 font-semibold text-[#0F172A]">
+                Financial Months: {demoControl.demoDataset.counts.monthlyFinancials}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Security & Session */}
       <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">

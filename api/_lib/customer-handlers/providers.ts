@@ -4,7 +4,8 @@ export type IntegrationProviderKey =
   | 'salesforce'
   | 'hubspot'
   | 'google_sheets'
-  | 'google_analytics_4';
+  | 'google_analytics_4'
+  | 'microsoft_clarity';
 
 export interface ProviderDefinition {
   key: IntegrationProviderKey;
@@ -116,6 +117,25 @@ export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition
       sessionDefaultChannelGroup: 'channel',
     },
   },
+  microsoft_clarity: {
+    key: 'microsoft_clarity',
+    name: 'Microsoft Clarity',
+    description: 'Behavioral UX insights via Clarity Data Export API: scroll depth, engagement time, rage clicks, dead clicks, and landing-page friction.',
+    supportedModules: ['Project Live Insights (1-3d)', 'UX Friction (Rage/Dead Clicks)', 'Scroll Depth & Engagement', 'URL / Channel / Campaign Breakdown'],
+    requiredEnvVars: ['INTEGRATION_TOKEN_ENCRYPTION_KEY'],
+    oauthScopes: ['Data Export API Bearer Token (Read-Only, 10 req/day/project)'],
+    defaultFieldMappings: {
+      TotalSessionCount: 'clarity_sessions',
+      DistinctUserCount: 'clarity_distinct_users',
+      ScrollDepth: 'avg_scroll_depth',
+      EngagementTime: 'avg_engagement_time',
+      DeadClickCount: 'dead_clicks',
+      RageClickCount: 'rage_clicks',
+      QuickbackClick: 'quickback_clicks',
+      ErrorClickCount: 'error_clicks',
+      ScriptErrorCount: 'script_errors',
+    },
+  },
 };
 
 export function getProviderCredentialStatus(key: IntegrationProviderKey): {
@@ -142,6 +162,10 @@ export function buildProviderAuthorizeUrl(
   const def = PROVIDER_CATALOG[key];
   const scope = encodeURIComponent(def.oauthScopes.join(' '));
   const state = encodeURIComponent(stateToken);
+
+  if (key === 'microsoft_clarity') {
+    return { url: null, missingEnvVars: [] };
+  }
 
   if (key === 'zoho_crm') {
     const clientId = encodeURIComponent(process.env.ZOHO_CLIENT_ID!);

@@ -8,6 +8,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 import Home from './pages/Home';
 import ScrollToTopAndHash from './components/ScrollToTopAndHash';
+import { useClarityTracking } from './lib/clarityTracker';
 import ResourcesHubLandingPage from './pages/resources-hub/ResourcesHubLandingPage';
 import IndustryResourceHubsPage from './pages/resources-hub/IndustryResourceHubsPage';
 import FunctionalResourceHubsPage from './pages/resources-hub/FunctionalResourceHubsPage';
@@ -187,6 +188,7 @@ function AnalyticsTracker() {
   useAnalytics();
   useTrafficAnalysis();
   useContextAwareChat();
+  useClarityTracking();
   return null;
 }
 

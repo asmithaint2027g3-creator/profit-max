@@ -415,7 +415,7 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
     showTrafficWidget: true,
     kpis: [
       { id: 'ta_vis', label: 'Unique Visitors', badge: 'PERIOD', formula: 'Sum of unique visitors.', sourceFields: 'visitors', getValue: (c) => fmtNum(c.evaluation.analytics.current.visitors) },
-      { id: 'ta_ses', label: 'Sessions', badge: 'PERIOD', formula: 'Sum of sessions.', sourceFields: 'sessions', getValue: (c) => fmtNum(sumField(webRowsOf(c), 'sessions')) },
+      { id: 'ta_ses', label: 'Sessions', badge: 'PERIOD', formula: 'Sum of sessions (GA4/Sheets or Clarity).', sourceFields: 'sessions / clarity_sessions', getValue: (c) => fmtNum(sumField(webRowsOf(c), 'sessions') ?? sumField(webRowsOf(c), 'clarity_sessions')) },
       { id: 'ta_pv', label: 'Page Views', badge: 'PERIOD', formula: 'Sum of page_views.', sourceFields: 'page_views', getValue: (c) => fmtNum(sumField(webRowsOf(c), 'page_views')) },
       {
         id: 'ta_eng', label: 'Engagement Rate', badge: 'COHORT', formula: 'Engaged Sessions ÷ Sessions × 100', sourceFields: 'engaged_sessions, sessions',
@@ -423,6 +423,18 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
           const eng = sumField(webRowsOf(c), 'engaged_sessions');
           const s = sumField(webRowsOf(c), 'sessions');
           return eng !== null && s !== null && s > 0 ? `${((eng / s) * 100).toFixed(1)}%` : 'Data not available';
+        },
+      },
+      {
+        id: 'ta_clarity_friction', label: 'UX Friction Signals (Clarity)', badge: 'COHORT',
+        formula: 'Rage Clicks + Dead Clicks from Microsoft Clarity.', sourceFields: 'rage_clicks, dead_clicks',
+        missingHint: 'Connect Microsoft Clarity in Integration Centre to measure UX friction.',
+        getValue: (c) => {
+          const clarityRows = webRowsOf(c).filter((r) => r.provider === 'microsoft_clarity');
+          if (clarityRows.length === 0) return 'Data not available';
+          const rage = sumField(clarityRows, 'rage_clicks') ?? 0;
+          const dead = sumField(clarityRows, 'dead_clicks') ?? 0;
+          return fmtNum(rage + dead);
         },
       },
     ],
@@ -478,7 +490,7 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
           date: r.payload?.event_date || r.reportingPeriod || '—',
           channel: r.payload?.channel || r.payload?.ga4_report_type || '—',
           visitors: r.payload?.visitors ?? '—',
-          sessions: r.payload?.sessions ?? r.payload?.channel_sessions ?? '—',
+          sessions: r.payload?.sessions ?? r.payload?.channel_sessions ?? r.payload?.clarity_sessions ?? '—',
         })),
     },
   },
@@ -487,10 +499,10 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
     routeId: 'marketing/visitor-behaviour-landing',
     domain: 'marketing',
     title: 'Visitor Behaviour & Landing Pages',
-    subtitle: 'Landing page treemap, device × country heatmap, and engagement quality metrics.',
+    subtitle: 'Landing page treemap, device × country heatmap, and Microsoft Clarity UX friction & scroll depth.',
     kpis: [
       { id: 'vbl_ret', label: 'Returning Visitors', badge: 'PERIOD', formula: 'Sum of returning_visitors.', sourceFields: 'returning_visitors', getValue: (c) => fmtNum(sumField(webRowsOf(c), 'returning_visitors')) },
-      { id: 'vbl_ses', label: 'Landing Page Sessions', badge: 'PERIOD', formula: 'Sum of landing page sessions.', sourceFields: 'landing_page_sessions / sessions', getValue: (c) => fmtNum(sumField(webRowsOf(c), 'landing_page_sessions') ?? sumField(webRowsOf(c), 'sessions')) },
+      { id: 'vbl_ses', label: 'Landing Page Sessions', badge: 'PERIOD', formula: 'Sum of landing page sessions.', sourceFields: 'landing_page_sessions / sessions / clarity_sessions', getValue: (c) => fmtNum(sumField(webRowsOf(c), 'landing_page_sessions') ?? sumField(webRowsOf(c), 'sessions') ?? sumField(webRowsOf(c), 'clarity_sessions')) },
       {
         id: 'vbl_pps', label: 'Pages per Session', badge: 'COHORT', formula: 'Page Views ÷ Sessions', sourceFields: 'page_views, sessions',
         getValue: (c) => {
@@ -499,14 +511,36 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
           return pv !== null && s !== null && s > 0 ? (pv / s).toFixed(2) : 'Data not available';
         },
       },
+      {
+        id: 'vbl_scroll', label: 'Avg Scroll Depth (Clarity)', badge: 'COHORT',
+        formula: 'Mean scroll depth % across Microsoft Clarity records.', sourceFields: 'avg_scroll_depth',
+        missingHint: 'Connect Microsoft Clarity to measure scroll depth.',
+        getValue: (c) => {
+          const vals = webRowsOf(c)
+            .filter((r) => r.provider === 'microsoft_clarity')
+            .map((r) => numOrNull(r.payload?.avg_scroll_depth))
+            .filter((v): v is number => v !== null);
+          return vals.length > 0 ? `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)}%` : 'Data not available';
+        },
+      },
+      {
+        id: 'vbl_rage', label: 'Rage & Dead Clicks (Clarity)', badge: 'COHORT',
+        formula: 'Sum of rage_clicks + dead_clicks from Microsoft Clarity.', sourceFields: 'rage_clicks, dead_clicks',
+        missingHint: 'Connect Microsoft Clarity to measure rage and dead clicks.',
+        getValue: (c) => {
+          const clarityRows = webRowsOf(c).filter((r) => r.provider === 'microsoft_clarity');
+          if (clarityRows.length === 0) return 'Data not available';
+          return fmtNum((sumField(clarityRows, 'rage_clicks') ?? 0) + (sumField(clarityRows, 'dead_clicks') ?? 0));
+        },
+      },
     ],
     charts: [
       {
         id: 'vbl_treemap', title: 'Landing Page Traffic Treemap', subtitle: 'Click a page to inspect matching records', badge: 'Treemap',
         type: 'treemap', series: [{ key: 'value', label: 'Sessions' }],
-        emptyHint: 'Requires landing_page and sessions columns (from GA4 or Google Sheets).',
+        emptyHint: 'Requires landing_page and sessions columns (from GA4, Clarity, or Google Sheets).',
         getData: (c) =>
-          groupCount(webRowsOf(c), (r) => String(r.payload?.landing_page || '').trim(), (r) => numOrNull(r.payload?.landing_page_sessions ?? r.payload?.sessions) ?? 0)
+          groupCount(webRowsOf(c), (r) => String(r.payload?.landing_page || '').trim(), (r) => numOrNull(r.payload?.landing_page_sessions ?? r.payload?.sessions ?? r.payload?.clarity_sessions) ?? 0)
             .filter((x) => x.value > 0)
             .slice(0, 12),
       },
@@ -515,6 +549,25 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
         type: 'heatmap', series: [{ key: 'value', label: 'Sessions' }],
         emptyHint: 'Requires device and country dimensions (synced via GA4).',
         getData: (c) => buildHeatmapFromPairs(webRowsOf(c), (r) => String(r.payload?.device || '').trim(), (r) => String(r.payload?.country || '').trim(), (r) => numOrNull(r.payload?.geo_sessions ?? r.payload?.sessions) ?? 1).slice(0, 30),
+      },
+      {
+        id: 'vbl_clarity_friction', title: 'Page UX Friction (Microsoft Clarity)', subtitle: 'Rage clicks and dead clicks by landing page', badge: 'Bar',
+        type: 'bar', xKey: 'page',
+        series: [
+          { key: 'rageClicks', label: 'Rage Clicks', color: '#EF4444' },
+          { key: 'deadClicks', label: 'Dead Clicks', color: '#F59E0B' },
+        ],
+        emptyHint: 'Connect Microsoft Clarity in Integration Centre to inspect page-level rage & dead clicks.',
+        getData: (c) =>
+          webRowsOf(c)
+            .filter((r) => r.provider === 'microsoft_clarity' && r.payload?.landing_page)
+            .map((r) => ({
+              page: String(r.payload.landing_page).slice(0, 36),
+              rageClicks: numOrNull(r.payload.rage_clicks) ?? 0,
+              deadClicks: numOrNull(r.payload.dead_clicks) ?? 0,
+            }))
+            .filter((x) => x.rageClicks > 0 || x.deadClicks > 0)
+            .slice(0, 10),
       },
     ],
     table: {

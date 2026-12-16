@@ -4,6 +4,7 @@ import { Send, Calendar, CheckCircle2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { submitToSheet } from '../../lib/sheets';
+import { getPseudonymousJourneyId, trackClarityFormInteraction } from '../lib/clarityTracker';
 import { validateBusinessEmail, validatePhone, FormErrorBanner, HoneypotField } from './forms/FormFeedback';
 
 
@@ -43,13 +44,16 @@ export default function LeadCaptureSection() {
     setIsSubmitting(true);
 
     try {
+      const journeyId = getPseudonymousJourneyId();
       const res = await submitToSheet('Inbound Leads', {
         formName: 'AI Sales Diagnostic Consultation',
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        source: 'Get Started Section'
+        source: 'Get Started Section',
+        ...(journeyId ? { journeyId } : {}),
       });
+      trackClarityFormInteraction('ai_sales_diagnostic_consultation', 'submitted');
 
       setSubmissionId(res.submissionId);
       setSubmitted(true);

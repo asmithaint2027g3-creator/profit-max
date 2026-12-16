@@ -35,13 +35,6 @@ const INTEGRATION_SUBMENUS = [
 
 const PLANNED_MARKETING_CONNECTORS = [
   {
-    key: 'microsoft_clarity',
-    name: 'Microsoft Clarity',
-    status: 'AWAITING OAUTH / API IMPLEMENTATION',
-    description: 'Behavioral engagement, scroll depth, rage clicks, and page-level UX diagnostics.',
-    modules: ['Session Insights', 'Heatmaps', 'Engagement', 'Funnel Drop-offs'],
-  },
-  {
     key: 'matomo',
     name: 'Matomo Analytics',
     status: 'AWAITING OAUTH / API IMPLEMENTATION',
@@ -116,6 +109,90 @@ export function IntegrationsView({
   const [ga4SelectedPropId, setGa4SelectedPropId] = useState('');
   const [ga4Syncing, setGa4Syncing] = useState(false);
   const [ga4SyncOverride, setGa4SyncOverride] = useState<any | null>(null);
+  const [clarityProjectId, setClarityProjectId] = useState('');
+  const [clarityApiToken, setClarityApiToken] = useState('');
+  const [clarityDays, setClarityDays] = useState<1 | 2 | 3>(3);
+  const [clarityBusy, setClarityBusy] = useState(false);
+  const [claritySyncOverride, setClaritySyncOverride] = useState<any | null>(null);
+  const [clarityJobs, setClarityJobs] = useState<any[]>([]);
+  const [clarityHistoryOpen, setClarityHistoryOpen] = useState(false);
+
+  async function loadClarityHistory() {
+    try {
+      const res = await customerFetch('/api/customer?route=clarity-sync-history');
+      if (res.ok) {
+        const json = await res.json();
+        setClarityJobs(Array.isArray(json.jobs) ? json.jobs : []);
+      }
+    } catch {
+      // Non-blocking
+    }
+  }
+
+  async function handleClarityConnect(e: React.FormEvent) {
+    e.preventDefault();
+    if (!clarityProjectId.trim() || !clarityApiToken.trim()) {
+      setError('Enter both your Microsoft Clarity Project ID and Data Export API token.');
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setClarityBusy(true);
+    try {
+      const res = await customerFetch('/api/customer?route=clarity-connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: clarityProjectId.trim(),
+          apiToken: clarityApiToken.trim(),
+          numOfDays: clarityDays,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'Failed to connect Microsoft Clarity.');
+        return;
+      }
+      setClarityApiToken('');
+      if (json.syncSummary) setClaritySyncOverride(json.syncSummary);
+      setNotice(
+        `Connected Microsoft Clarity (${json.projectId}) and synced ${json.syncSummary?.recordsRetrieved ?? 0} behavioral records.`
+      );
+      await loadClarityHistory();
+      await onUpdated?.();
+    } catch {
+      setError('Network error while connecting Microsoft Clarity.');
+    } finally {
+      setClarityBusy(false);
+    }
+  }
+
+  async function handleClaritySync() {
+    setError(null);
+    setNotice(null);
+    setClarityBusy(true);
+    try {
+      const res = await customerFetch('/api/customer?route=clarity-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ numOfDays: clarityDays }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'Microsoft Clarity sync failed.');
+        if (json.summary) setClaritySyncOverride(json.summary);
+        return;
+      }
+      setClaritySyncOverride(json.summary);
+      setNotice(`Microsoft Clarity ${clarityDays}d sync finished (${json.summary?.recordsRetrieved ?? 0} records).`);
+      await loadClarityHistory();
+      await onUpdated?.();
+    } catch {
+      setError('Network error while synchronizing Microsoft Clarity.');
+    } finally {
+      setClarityBusy(false);
+    }
+  }
 
   async function loadGa4Properties() {
     setError(null);
@@ -645,12 +722,14 @@ export function IntegrationsView({
     }
   }
 
-  const crmIntegrations = integrations.filter((p) => p.key !== 'google_sheets' && p.key !== 'google_analytics_4');
+  const crmIntegrations = integrations.filter(
+    (p) => p.key !== 'google_sheets' && p.key !== 'google_analytics_4' && p.key !== 'microsoft_clarity'
+  );
   const visibleIntegrations =
     section === 'crm'
       ? crmIntegrations
       : section === 'marketing'
-        ? integrations.filter((p) => p.key === 'google_analytics_4')
+        ? integrations.filter((p) => p.key === 'google_analytics_4' || p.key === 'microsoft_clarity')
         : section === 'google-sheets'
           ? integrations.filter((p) => p.key === 'google_sheets')
           : section === 'all'
@@ -873,6 +952,132 @@ export function IntegrationsView({
                     )}
                   </div>
                 )}
+                {prov.key === 'microsoft_clarity' && !isConnected && (
+                  <form onSubmit={handleClarityConnect} className="mt-3 space-y-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px]">
+                    <div className="font-semibold text-[#0F172A]">Connect Clarity Data Export API (Read-Only)</div>
+                    <p className="text-[#64748B]">
+                      Generate a Data Export token in Clarity (Settings → Data Export). Tokens are encrypted at rest and never exposed to the browser.
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        value={clarityProjectId}
+                        onChange={(e) => setClarityProjectId(e.target.value)}
+                        placeholder="Clarity Project ID (e.g. abc123xyz)"
+                        className="rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] text-[#0F172A]"
+                      />
+                      <input
+                        type="password"
+                        value={clarityApiToken}
+                        onChange={(e) => setClarityApiToken(e.target.value)}
+                        placeholder="Data Export Bearer Token"
+                        autoComplete="off"
+                        className="rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] text-[#0F172A]"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="flex items-center gap-1.5 text-[#475569]">
+                        <span>Window:</span>
+                        <select
+                          value={clarityDays}
+                          onChange={(e) => setClarityDays(Number(e.target.value) as 1 | 2 | 3)}
+                          className="rounded border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] text-[#0F172A]"
+                        >
+                          <option value={1}>Last 24h (1 day)</option>
+                          <option value={2}>Last 48h (2 days)</option>
+                          <option value={3}>Last 72h (3 days)</option>
+                        </select>
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={clarityBusy}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                      >
+                        {clarityBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
+                        {clarityBusy ? 'Verifying & Syncing...' : 'Verify & Connect Clarity'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+                {prov.key === 'microsoft_clarity' && isConnected && (
+                  <div className="mt-3 space-y-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="font-semibold text-[#0F172A]">
+                          Project ID: {prov.clarityState?.projectId || 'Configured'}
+                        </div>
+                        <div className="text-[10.5px] text-[#64748B]">
+                          Records synced: <strong className="text-[#0F172A]">{prov.importedRecordCount ?? 0}</strong> ·
+                          API Quota Today:{' '}
+                          <strong className="text-[#0F172A]">
+                            {(claritySyncOverride || prov.clarityState)?.apiRequestsUsedToday ?? 0} /{' '}
+                            {prov.clarityState?.dailyRequestLimit ?? 10}
+                          </strong>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <select
+                          value={clarityDays}
+                          onChange={(e) => setClarityDays(Number(e.target.value) as 1 | 2 | 3)}
+                          aria-label="Clarity sync period"
+                          className="rounded border border-[#E2E8F0] bg-white px-2 py-1 text-[11px] text-[#0F172A]"
+                        >
+                          <option value={1}>24h (1d)</option>
+                          <option value={2}>48h (2d)</option>
+                          <option value={3}>72h (3d)</option>
+                        </select>
+                        <button
+                          type="button"
+                          disabled={clarityBusy}
+                          onClick={handleClaritySync}
+                          className="inline-flex items-center gap-1 rounded bg-[#2563EB] px-2.5 py-1 font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                        >
+                          <RefreshCw className={`h-3 w-3 ${clarityBusy ? 'animate-spin' : ''}`} />
+                          {clarityBusy ? 'Syncing...' : 'Sync Now'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = !clarityHistoryOpen;
+                            setClarityHistoryOpen(next);
+                            if (next) void loadClarityHistory();
+                          }}
+                          className="rounded border border-[#E2E8F0] bg-white px-2 py-1 font-semibold text-[#0F172A] hover:bg-slate-100"
+                        >
+                          {clarityHistoryOpen ? 'Hide History' : 'Sync History'}
+                        </button>
+                      </div>
+                    </div>
+                    {clarityHistoryOpen && (
+                      <div className="overflow-x-auto rounded border border-[#E2E8F0] bg-white">
+                        {clarityJobs.length === 0 ? (
+                          <div className="p-2.5 text-[10.5px] text-[#64748B]">No Clarity sync jobs recorded yet.</div>
+                        ) : (
+                          <table className="min-w-full divide-y divide-[#E2E8F0] text-[10.5px]">
+                            <thead className="bg-[#F8FAFC]">
+                              <tr>
+                                <th className="px-2 py-1 text-left font-semibold text-[#0F172A]">Status</th>
+                                <th className="px-2 py-1 text-right font-semibold text-[#0F172A]">Records</th>
+                                <th className="px-2 py-1 text-left font-semibold text-[#0F172A]">Started</th>
+                                <th className="px-2 py-1 text-left font-semibold text-[#0F172A]">Note</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#EEF2F6]">
+                              {clarityJobs.map((j, idx) => (
+                                <tr key={j.id || idx}>
+                                  <td className="px-2 py-1 font-semibold text-[#0F172A]">{j.status}</td>
+                                  <td className="px-2 py-1 text-right">{j.recordsImported}</td>
+                                  <td className="px-2 py-1 text-[#64748B]">{j.startedAt ? new Date(j.startedAt).toLocaleString() : '—'}</td>
+                                  <td className="px-2 py-1 text-[#64748B]">{j.errorMessage || '—'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {prov.key === 'hubspot' && !isConnected && (
                   <div className="mt-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-2 text-[11px] text-[#475569]">
                     <strong>Requested Read-Only Permissions:</strong> Contacts, Companies, Deals, Owners, and CRM Schemas
@@ -966,14 +1171,16 @@ export function IntegrationsView({
                 <div className="flex items-center gap-2">
                   {isConnected && (
                     <>
-                      <button
-                        type="button"
-                        disabled={isConnecting}
-                        onClick={() => handleConnect(prov.key, 'reconnect')}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" /> Reconnect
-                      </button>
+                      {prov.key !== 'microsoft_clarity' && (
+                        <button
+                          type="button"
+                          disabled={isConnecting}
+                          onClick={() => handleConnect(prov.key, 'reconnect')}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" /> Reconnect
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={isConnecting}
@@ -984,7 +1191,7 @@ export function IntegrationsView({
                       </button>
                     </>
                   )}
-                  {!isConnected && (
+                  {!isConnected && prov.key !== 'microsoft_clarity' && (
                     <button
                       type="button"
                       disabled={isConnecting}

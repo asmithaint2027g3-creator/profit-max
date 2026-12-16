@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Cookie } from 'lucide-react';
+import { notifyClarityConsentChange } from '../lib/clarityTracker';
 import { Button } from './ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -28,6 +29,7 @@ export default function CookieConsent() {
     } catch {
       // Storage failure handled gracefully
     }
+    notifyClarityConsentChange('accepted');
     setIsVisible(false);
   };
 
@@ -37,6 +39,7 @@ export default function CookieConsent() {
     } catch {
       // Storage failure handled gracefully
     }
+    notifyClarityConsentChange('declined');
     setIsVisible(false);
   };
 

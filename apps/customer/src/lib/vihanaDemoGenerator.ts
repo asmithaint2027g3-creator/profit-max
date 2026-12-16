@@ -315,6 +315,38 @@ export function generateVihanaDemoDataset(
     { name: 'Brand Demand Capture', platform: 'Google Ads' },
   ];
 
+  // 6b. 5 Microsoft Clarity Landing Page UX Friction Entities (Demo)
+  const latestYmd = endDate.toISOString().slice(0, 10);
+  landingPages.forEach((lp, idx) => {
+    standardEntities.push({
+      id: `demo-clarity-lp-${idx + 1}`,
+      userId: VIHANA_TENANT_ID,
+      entityType: 'website_analytics',
+      provider: 'microsoft_clarity',
+      providerRecordId: `demo-clarity-lp-${idx + 1}`,
+      sourceTimestamp: `${latestYmd}T00:00:00Z`,
+      reportingPeriod: latestYmd.slice(0, 7),
+      dataClassification: 'DEMO_DATA',
+      payload: {
+        clarity_report_type: 'url',
+        project_id: 'demo_clarity_proj',
+        reporting_window_days: 3,
+        event_date: latestYmd,
+        landing_page: lp,
+        clarity_sessions: 380 + idx * 95,
+        clarity_distinct_users: 290 + idx * 70,
+        avg_scroll_depth: Number((58 + idx * 5.2).toFixed(1)),
+        avg_engagement_time: Number((42 + idx * 7.5).toFixed(1)),
+        rage_clicks: 4 + idx * 3,
+        dead_clicks: 11 + idx * 4,
+        quickback_clicks: 6 + idx * 2,
+        source_provider: 'microsoft_clarity',
+        data_classification: 'DEMO_DATA',
+        demo_tenant: VIHANA_TENANT_ID,
+      },
+    });
+  });
+
   // 7. 12 Months of Financial & Velocity Records (Jan 2026 .. Dec 2026)
   const manualHistory: any[] = [];
   const velocityHistory: any[] = [];

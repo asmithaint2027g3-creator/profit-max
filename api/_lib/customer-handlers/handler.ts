@@ -36,6 +36,14 @@ import {
   selectGa4PropertyAndTest,
   syncGa4Property,
 } from './googleAnalytics4.js';
+import {
+  connectClarityProject,
+  disconnectClarity,
+  getClarityIntegrationState,
+  listClaritySyncHistory,
+  normalizeClarityNumOfDays,
+  syncClarityProject,
+} from './microsoftClarity.js';
 import { extractMetricsFromDocumentBuffer } from './documentParser.js';
 import {
   buildModelPrefillContext,
@@ -554,9 +562,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
-    const [googleState, ga4State, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
+    const [googleState, ga4State, clarityState, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
       getGoogleSheetsIntegrationState(tenantId),
       getGa4IntegrationState(tenantId),
+      getClarityIntegrationState(tenantId),
       getZohoIntegrationState(tenantId),
       getCrmIntegrationState(tenantId, 'salesforce'),
       getCrmIntegrationState(tenantId, 'pipedrive'),
@@ -687,6 +696,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               currencyCode: ga4State.currencyCode,
               webStreams: ga4State.webStreams,
               syncSummary: ga4State.syncSummary,
+            },
+          };
+        }
+        if (p.key === 'microsoft_clarity') {
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : clarityState.connectionStatus;
+          return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: clarityState.accountReference,
+            lastSuccessfulSyncAt: clarityState.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: clarityState.lastSyncAttemptAt,
+            importedRecordCount: clarityState.importedRecordCount,
+            lastError: clarityState.lastError,
+            clarityState: {
+              projectId: clarityState.projectId,
+              apiRequestsUsedToday: clarityState.apiRequestsUsedToday,
+              dailyRequestLimit: clarityState.dailyRequestLimit,
+              syncSummary: clarityState.syncSummary,
             },
           };
         }
@@ -1145,6 +1176,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(422).json({ success: false, error: summary.error || 'GA4 sync failed.', summary });
     }
     return res.status(200).json({ success: true, summary });
+  }
+
+  if (route === 'clarity-connect' && req.method === 'POST') {
+    const projectId = typeof req.body?.projectId === 'string' ? req.body.projectId : '';
+    const apiToken = typeof req.body?.apiToken === 'string' ? req.body.apiToken : '';
+    const numOfDays = normalizeClarityNumOfDays(req.body?.numOfDays);
+    const result = await connectClarityProject({ tenantId, projectId, apiToken, numOfDays });
+    if (!result.ok) {
+      return res.status(result.status).json({
+        success: false,
+        code: result.code || 'CLARITY_CONNECT_FAILED',
+        error: result.error,
+      });
+    }
+    writeAdminAuditLog({
+      eventName: 'CLARITY_CONNECTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'microsoft_clarity',
+      result: 'SUCCESS',
+    }).catch(() => {});
+    return res.status(200).json({
+      success: true,
+      projectId: result.projectId,
+      persistedToSupabase: result.persistedToSupabase,
+      persistenceError: result.persistenceError,
+      syncSummary: result.syncSummary,
+    });
+  }
+
+  if (route === 'clarity-sync' && req.method === 'POST') {
+    const numOfDays = normalizeClarityNumOfDays(req.body?.numOfDays);
+    const summary = await syncClarityProject({ tenantId, numOfDays });
+    if (summary.status === 'FAILED') {
+      return res.status(422).json({ success: false, error: summary.error || 'Microsoft Clarity sync failed.', summary });
+    }
+    return res.status(200).json({ success: true, summary });
+  }
+
+  if (route === 'clarity-sync-history' && req.method === 'GET') {
+    const jobs = await listClaritySyncHistory(tenantId);
+    return res.status(200).json({ jobs });
   }
 
   if (route === 'google-sheets-spreadsheets' && req.method === 'GET') {
@@ -2046,6 +2119,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         actorUserId: tenantId,
         targetType: 'tenant_integrations',
         targetId: 'google_analytics_4',
+        result: 'SUCCESS',
+      }).catch(() => {});
+      return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
+    }
+
+    if (action === 'disconnect' && key === 'microsoft_clarity') {
+      await disconnectClarity(tenantId);
+      writeAdminAuditLog({
+        eventName: 'CLARITY_DISCONNECTED',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'microsoft_clarity',
         result: 'SUCCESS',
       }).catch(() => {});
       return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });

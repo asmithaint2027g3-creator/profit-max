@@ -254,6 +254,39 @@ async function main() {
     assert.ok(anomalies.some((a) => a.metricId === 'monthlyChurn'));
   });
 
+  await runTest('Lead status filter and multi-level Country/State/City geo hierarchy work accurately', async () => {
+    const { generateVihanaDemoDataset } = await import('../apps/customer/src/lib/vihanaDemoGenerator');
+    const demo = generateVihanaDemoDataset('Vihaana_V', 20261215, '2026-12-17');
+    assert.ok(demo, 'Expected Vihana demo dataset to be generated');
+    const fullEval = evaluateDomainIntelligence({
+      manualHistory: demo.manualHistory,
+      velocityHistory: demo.velocityHistory,
+      standardEntities: demo.standardEntities,
+      filters: { ...DEFAULT_SHARED_DOMAIN_FILTERS, dateFilter: { ...DEFAULT_SHARED_DOMAIN_FILTERS.dateFilter, preset: 'all_time' } },
+      domain: 'crm',
+      now: new Date('2026-12-17T12:00:00Z'),
+    });
+    const indiaCities = new Set(fullEval.crm.geoBreakdown.filter((g) => g.country === 'India').map((g) => g.city));
+    assert.ok(indiaCities.size >= 2, `Expected multiple Indian cities in geoBreakdown, got ${Array.from(indiaCities).join(', ')}`);
+
+    assert.ok(fullEval.options.leadStatuses.length >= 2, 'Expected multiple leadStatuses options');
+    const targetStatus = fullEval.options.leadStatuses[0];
+    const filteredEval = evaluateDomainIntelligence({
+      manualHistory: demo.manualHistory,
+      velocityHistory: demo.velocityHistory,
+      standardEntities: demo.standardEntities,
+      filters: {
+        ...DEFAULT_SHARED_DOMAIN_FILTERS,
+        dateFilter: { ...DEFAULT_SHARED_DOMAIN_FILTERS.dateFilter, preset: 'all_time' },
+        leadStatus: targetStatus,
+      },
+      domain: 'crm',
+      now: new Date('2026-12-17T12:00:00Z'),
+    });
+    const leadEntities = filteredEval.matchingEntities.filter((e) => e.entityType === 'leads');
+    assert.ok(leadEntities.length > 0 && leadEntities.every((e) => e.payload?.lead_status === targetStatus));
+  });
+
   console.log('\nAll Master Completion tests passed.');
 }
 

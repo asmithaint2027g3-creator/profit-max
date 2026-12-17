@@ -8,6 +8,7 @@ import {
   DomainChartCard,
   DomainDrillDownDrawer,
   DomainMetricCard,
+  GeoLeadDrilldownPanel,
 } from '../components/DomainDashboardWidgets';
 import { CalculationDetailsModal } from '../components/ExecutiveDomainSections';
 import { SharedFilterBar } from '../components/SharedFilterBar';
@@ -296,6 +297,18 @@ export function DomainIntelligenceView({
               />
             ))}
           </section>
+
+          {/* Geographical Lead Intelligence (Country -> State -> City) — CRM Lead Analytics */}
+          {canonicalRoute === 'crm/lead-analytics' && (
+            <GeoLeadDrilldownPanel
+              geoBreakdown={evaluation.crm.geoBreakdown}
+              currency={filters.currency}
+              onSelectRecords={(sel) => {
+                setActiveDrillFilter(sel);
+                setShowDrilldown(true);
+              }}
+            />
+          )}
 
           {/* Dedicated Analytical Table */}
           <AnalyticalDataTable

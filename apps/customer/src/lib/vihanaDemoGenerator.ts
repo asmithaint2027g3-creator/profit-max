@@ -152,14 +152,31 @@ export function generateVihanaDemoDataset(
     const status = leadStatuses[i % leadStatuses.length];
     const owner = owners[i % owners.length];
     const region = regions[i % regions.length];
-    const cityMap: Record<string, { state: string; city: string }> = {
-      India: { state: 'Karnataka', city: 'Bengaluru' },
-      UAE: { state: 'Dubai', city: 'Dubai' },
-      Singapore: { state: 'Central', city: 'Singapore' },
-      UK: { state: 'England', city: 'London' },
-      USA: { state: 'California', city: 'San Francisco' },
+    const cityOptions: Record<string, Array<{ state: string; city: string }>> = {
+      India: [
+        { state: 'Karnataka', city: 'Bengaluru' },
+        { state: 'Maharashtra', city: 'Mumbai' },
+        { state: 'Tamil Nadu', city: 'Chennai' },
+      ],
+      UAE: [
+        { state: 'Dubai', city: 'Dubai' },
+        { state: 'Abu Dhabi', city: 'Abu Dhabi' },
+      ],
+      Singapore: [
+        { state: 'Central', city: 'Singapore' },
+        { state: 'East', city: 'Tampines' },
+      ],
+      UK: [
+        { state: 'England', city: 'London' },
+        { state: 'Greater Manchester', city: 'Manchester' },
+      ],
+      USA: [
+        { state: 'California', city: 'San Francisco' },
+        { state: 'New York', city: 'New York' },
+      ],
     };
-    const geo = cityMap[region] || { state: region, city: region };
+    const geoChoices = cityOptions[region] || [{ state: region, city: region }];
+    const geo = geoChoices[i % geoChoices.length];
     standardEntities.push({
       id: `demo-lead-${i}`,
       tenantId: VIHANA_TENANT_ID,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AlertCircle, BarChart3, Info, Layers, Table2, X } from 'lucide-react';
+import { AlertCircle, ArrowUpDown, BarChart3, ChevronLeft, ChevronRight, Globe2, Info, Layers, Search, Table2, X } from 'lucide-react';
 import { formatCurrencyValue } from '../lib/currency';
 import {
   BoxPlotChartView,
@@ -379,9 +379,62 @@ export function AnalyticalDataTable({
   rows: Array<Record<string, any>>;
   emptyHint: string;
 }) {
+  const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  useEffect(() => {
+    setPage(1);
+  }, [rows, search]);
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((row) =>
+      columns.some((col) => String(row[col.key] ?? '').toLowerCase().includes(q))
+    );
+  }, [rows, columns, search]);
+
+  const sortedRows = useMemo(() => {
+    if (!sortKey) return filteredRows;
+    const parseSortable = (val: unknown): number | string => {
+      if (typeof val === 'number') return val;
+      const s = String(val ?? '').trim();
+      const numStr = s.replace(/[₹$€£,%+\s]/g, '').replace(/,/g, '');
+      const n = Number(numStr);
+      if (s && numStr && Number.isFinite(n)) return n;
+      return s.toLowerCase();
+    };
+    return [...filteredRows].sort((a, b) => {
+      const av = parseSortable(a[sortKey]);
+      const bv = parseSortable(b[sortKey]);
+      if (typeof av === 'number' && typeof bv === 'number') {
+        return sortDir === 'asc' ? av - bv : bv - av;
+      }
+      return sortDir === 'asc'
+        ? String(av).localeCompare(String(bv))
+        : String(bv).localeCompare(String(av));
+    });
+  }, [filteredRows, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const toggleSort = (key: string) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir('desc');
+    }
+  };
+
   return (
     <div className="pm-card">
-      <div className="pm-card-header flex items-center justify-between gap-2">
+      <div className="pm-card-header flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-bold text-white">
             <Table2 className="h-4 w-4 text-[#A5B4FC]" />
@@ -389,7 +442,21 @@ export function AnalyticalDataTable({
           </h3>
           {subtitle && <p className="mt-0.5 text-[11px] text-slate-300">{subtitle}</p>}
         </div>
-        <span className="pm-card-badge shrink-0">{rows.length} rows</span>
+        <div className="flex items-center gap-2">
+          {rows.length > 0 && (
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search table..."
+                className="w-40 rounded-lg border border-white/20 bg-white/10 py-1 pl-7 pr-2 text-[11px] text-white placeholder:text-slate-300 focus:outline-none focus:ring-1 focus:ring-[#A5B4FC]"
+              />
+            </div>
+          )}
+          <span className="pm-card-badge shrink-0">{filteredRows.length} rows</span>
+        </div>
       </div>
       <div className="p-4">
         {rows.length === 0 ? (
@@ -397,40 +464,233 @@ export function AnalyticalDataTable({
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" />
             <span>{emptyHint}</span>
           </div>
+        ) : filteredRows.length === 0 ? (
+          <div className="flex items-center justify-between rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
+            <span>No rows match "{search}".</span>
+            <button type="button" onClick={() => setSearch('')} className="font-semibold text-[#4F46E5] hover:underline">
+              Clear search
+            </button>
+          </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
-            <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
-              <thead className="bg-[#F8FAFC]">
-                <tr>
-                  {columns.map((col) => (
-                    <th
-                      key={col.key}
-                      className={`px-3 py-2 font-bold text-[#0F172A] ${
-                        col.align === 'right' ? 'text-right' : 'text-left'
-                      }`}
-                    >
-                      {col.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EEF3FA] bg-white">
-                {rows.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-[#F8FAFC]">
+          <>
+            <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+              <table className="min-w-full divide-y divide-[#E2E8F0] text-xs">
+                <thead className="bg-[#F8FAFC]">
+                  <tr>
                     {columns.map((col) => (
-                      <td
+                      <th
                         key={col.key}
-                        className={`px-3 py-2 text-[#0F172A] ${
+                        className={`px-3 py-2 font-bold text-[#0F172A] ${
                           col.align === 'right' ? 'text-right' : 'text-left'
                         }`}
                       >
-                        {row[col.key] ?? '—'}
-                      </td>
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(col.key)}
+                          className={`inline-flex items-center gap-1 hover:text-[#4F46E5] ${
+                            col.align === 'right' ? 'flex-row-reverse' : ''
+                          }`}
+                        >
+                          <span>{col.label}</span>
+                          <ArrowUpDown className={`h-3 w-3 ${sortKey === col.key ? 'text-[#4F46E5]' : 'text-slate-400'}`} />
+                        </button>
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#EEF3FA] bg-white">
+                  {pagedRows.map((row, idx) => (
+                    <tr key={idx} className="hover:bg-[#F8FAFC]">
+                      {columns.map((col) => (
+                        <td
+                          key={col.key}
+                          className={`px-3 py-2 text-[#0F172A] ${
+                            col.align === 'right' ? 'text-right' : 'text-left'
+                          }`}
+                        >
+                          {row[col.key] ?? '—'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {totalPages > 1 && (
+              <div className="mt-3 flex items-center justify-between text-[11px] text-[#64748B]">
+                <span>
+                  Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, sortedRows.length)} of {sortedRows.length}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E8F0] px-2 py-1 font-semibold text-[#0F172A] disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                  </button>
+                  <span className="px-1.5 font-semibold text-[#0F172A]">
+                    {safePage} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E8F0] px-2 py-1 font-semibold text-[#0F172A] disabled:opacity-40"
+                  >
+                    Next <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function GeoLeadDrilldownPanel({
+  geoBreakdown,
+  currency,
+  onSelectRecords,
+}: {
+  geoBreakdown: Array<{
+    region: string;
+    country: string;
+    state: string;
+    city: string;
+    leads: number;
+    qualified: number;
+    disqualified: number;
+    wonDeals: number;
+    wonRevenue: number;
+    matchIds: string[];
+  }>;
+  currency: any;
+  onSelectRecords: (sel: DrillSelection) => void;
+}) {
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const [selectedState, setSelectedState] = useState<string | null>(null);
+
+  const grouped = useMemo(() => {
+    const map = new Map<
+      string,
+      { label: string; leads: number; qualified: number; wonDeals: number; wonRevenue: number; matchIds: string[] }
+    >();
+    for (const row of geoBreakdown) {
+      if (selectedCountry && row.country !== selectedCountry) continue;
+      if (selectedState && row.state !== selectedState) continue;
+      const key = !selectedCountry ? row.country : !selectedState ? row.state : row.city;
+      const cur = map.get(key) || { label: key, leads: 0, qualified: 0, wonDeals: 0, wonRevenue: 0, matchIds: [] };
+      cur.leads += row.leads;
+      cur.qualified += row.qualified;
+      cur.wonDeals += row.wonDeals;
+      cur.wonRevenue += row.wonRevenue;
+      cur.matchIds.push(...row.matchIds);
+      map.set(key, cur);
+    }
+    return Array.from(map.values()).sort((a, b) => b.leads - a.leads || b.wonRevenue - a.wonRevenue);
+  }, [geoBreakdown, selectedCountry, selectedState]);
+
+  const levelLabel = !selectedCountry ? 'Country' : !selectedState ? 'State / Province' : 'City';
+
+  return (
+    <div className="pm-card">
+      <div className="pm-card-header flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+            <Globe2 className="h-4 w-4 text-[#A5B4FC]" />
+            <span>Geographical Lead Intelligence — Country → State → City</span>
+          </h3>
+          <p className="mt-0.5 text-[11px] text-slate-300">
+            CRM Leads & Deals only — excludes website sessions & ad reach. Click a {levelLabel.toLowerCase()} to drill down.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCountry(null);
+              setSelectedState(null);
+            }}
+            className={`rounded-full px-2.5 py-0.5 font-semibold ${
+              !selectedCountry ? 'bg-[#4F46E5] text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+            }`}
+          >
+            All Countries
+          </button>
+          {selectedCountry && (
+            <>
+              <span className="text-slate-400">›</span>
+              <button
+                type="button"
+                onClick={() => setSelectedState(null)}
+                className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                  !selectedState ? 'bg-[#4F46E5] text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                }`}
+              >
+                {selectedCountry}
+              </button>
+            </>
+          )}
+          {selectedState && (
+            <>
+              <span className="text-slate-400">›</span>
+              <span className="rounded-full bg-[#4F46E5] px-2.5 py-0.5 font-semibold text-white">{selectedState}</span>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="p-4">
+        {grouped.length === 0 ? (
+          <div className="flex items-start gap-2 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" />
+            <span>No CRM records with Country / State / City metadata in the selected window.</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {grouped.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  if (!selectedCountry) {
+                    setSelectedCountry(item.label);
+                  } else if (!selectedState) {
+                    setSelectedState(item.label);
+                  } else {
+                    onSelectRecords({
+                      label: `${selectedCountry} › ${selectedState} › ${item.label}`,
+                      matchIds: item.matchIds,
+                    });
+                  }
+                }}
+                className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left transition hover:border-[#4F46E5] hover:bg-white hover:shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#0F172A]">{item.label}</span>
+                  <span className="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#4F46E5]">
+                    {item.leads} leads
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#E2E8F0] pt-2 text-[11px]">
+                  <div>
+                    <div className="text-[#64748B]">Qualified</div>
+                    <div className="font-semibold text-[#0F172A]">{item.qualified}</div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">Won Deals</div>
+                    <div className="font-semibold text-[#0F172A]">{item.wonDeals}</div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">Revenue</div>
+                    <div className="font-semibold text-[#059669]">{formatCurrencyValue(item.wonRevenue, currency)}</div>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         )}
       </div>

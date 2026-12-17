@@ -35,6 +35,7 @@ export function SharedFilterBar({
     if (filters.team && filters.team !== 'all') activeChips.push(`Team: ${filters.team}`);
     if (filters.salesOwner !== 'all') activeChips.push(`Owner: ${filters.salesOwner}`);
     if (filters.leadSource !== 'all') activeChips.push(`Lead Source: ${filters.leadSource}`);
+    if (filters.leadStatus && filters.leadStatus !== 'all') activeChips.push(`Lead Status: ${filters.leadStatus}`);
     if (filters.dealStage !== 'all') activeChips.push(`Stage: ${filters.dealStage}`);
     if (filters.dealStatus !== 'all') activeChips.push(`Status: ${filters.dealStatus}`);
   }
@@ -207,6 +208,20 @@ export function SharedFilterBar({
                   </option>
                 ))}
               </select>
+              {evaluation.options.leadStatuses.length > 0 && (
+                <select
+                  value={filters.leadStatus}
+                  onChange={(e) => setFilters((f) => ({ ...f, leadStatus: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Lead Statuses</option>
+                  {evaluation.options.leadStatuses.map((ls) => (
+                    <option key={ls} value={ls}>
+                      {ls}
+                    </option>
+                  ))}
+                </select>
+              )}
               <select
                 value={filters.dealStage}
                 onChange={(e) => setFilters((f) => ({ ...f, dealStage: e.target.value }))}

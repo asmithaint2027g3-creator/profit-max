@@ -16,6 +16,7 @@ export interface SharedDomainFilters {
   salesOwner: string;
   team: string;
   leadSource: string;
+  leadStatus: string;
   dealStage: string;
   dealStatus: string;
   product: string;
@@ -40,6 +41,7 @@ export const DEFAULT_SHARED_DOMAIN_FILTERS: SharedDomainFilters = {
   salesOwner: 'all',
   team: 'all',
   leadSource: 'all',
+  leadStatus: 'all',
   dealStage: 'all',
   dealStatus: 'all',
   product: 'all',
@@ -149,6 +151,7 @@ export interface DomainFilterEvaluation {
     salesOwners: string[];
     teams: string[];
     leadSources: string[];
+    leadStatuses: string[];
     dealStages: string[];
     products: string[];
     industries: string[];
@@ -194,6 +197,7 @@ export function evaluateDomainIntelligence(params: {
     salesOwners: uniq(activeEntities.map((e) => e.payload?.owner_name || e.payload?.salesperson)),
     teams: uniq(activeEntities.map((e) => e.payload?.team || e.payload?.team_name)),
     leadSources: uniq(activeEntities.map((e) => e.payload?.lead_source)),
+    leadStatuses: uniq(activeEntities.map((e) => e.payload?.lead_status)),
     dealStages: uniq(activeEntities.map((e) => e.payload?.opportunity_stage || e.payload?.lead_status)),
     products: uniq(activeEntities.map((e) => e.payload?.product_name)),
     industries: uniq(activeEntities.map((e) => e.payload?.industry)),
@@ -217,6 +221,7 @@ export function evaluateDomainIntelligence(params: {
       if (filters.salesOwner !== 'all' && (p.owner_name || p.salesperson) !== filters.salesOwner) return false;
       if (filters.team && filters.team !== 'all' && (p.team || p.team_name) !== filters.team) return false;
       if (filters.leadSource !== 'all' && p.lead_source !== filters.leadSource) return false;
+      if (filters.leadStatus && filters.leadStatus !== 'all' && e.entityType === 'leads' && p.lead_status !== filters.leadStatus) return false;
       if (filters.dealStage !== 'all' && (p.opportunity_stage || p.lead_status) !== filters.dealStage) return false;
       if (filters.dealStatus !== 'all' && p.closed_status !== filters.dealStatus) return false;
       if (filters.product !== 'all' && p.product_name !== filters.product) return false;

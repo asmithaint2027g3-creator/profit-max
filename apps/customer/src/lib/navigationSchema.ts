@@ -27,7 +27,6 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
       { id: 'crm/pipeline-deal-intelligence', label: 'Pipeline & Deal Intelligence' },
       { id: 'crm/sales-performance', label: 'Sales Performance' },
       { id: 'crm/forecast-win-loss', label: 'Forecast & Win/Loss' },
-      { id: 'crm/lead-to-revenue-attribution', label: 'Lead-to-Revenue Attribution' },
     ],
   },
   {
@@ -103,6 +102,19 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
       { id: 'analytics', label: 'Analytics & Models' },
       { id: 'advisor', label: 'AI Business Advisor' },
       { id: 'documents', label: 'Document Intelligence' },
+    ],
+  },
+  {
+    id: 'workflow',
+    label: 'Workflow & Work Management',
+    defaultExpanded: false,
+    items: [
+      { id: 'workflow/dashboard', label: 'My Workflow Dashboard' },
+      { id: 'workflow/create', label: 'Create Work Request' },
+      { id: 'workflow/worklist', label: 'My Worklist' },
+      { id: 'workflow/board', label: 'Workflow Board' },
+      { id: 'workflow/notifications', label: 'Notifications' },
+      { id: 'workflow/history', label: 'Work History' },
     ],
   },
   {

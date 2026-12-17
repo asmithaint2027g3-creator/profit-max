@@ -27,6 +27,7 @@ import { ContentManagementModule } from './admin/ContentManagementModule';
 import { AdminControlModule, PermissionsMatrixModule, UsersModule } from './admin/UsersAndPermissionsModule';
 import { ApplicationsMonitoringModule, EngineAnalyticsModule, LeadsOperationsModule } from './admin/OperationsModules';
 import { InfrastructureIntegrationsModule, ReportsExportsModule, SecurityAuditModule, SystemSettingsModule } from './admin/GovernanceAndInfraModules';
+import { WorkManagementCentre } from './admin/WorkManagementCentre';
 
 type ControlTab =
   | 'overview'
@@ -36,6 +37,7 @@ type ControlTab =
   | 'applications'
   | 'tools-analytics'
   | 'models-analytics'
+  | 'work-management'
   | 'leads'
   | 'content'
   | 'infra'
@@ -210,6 +212,7 @@ export function SuperAdminDashboard({ user }: Props) {
         { id: 'applications', label: 'Applications Health', icon: Boxes },
         { id: 'tools-analytics', label: '9 Business Tools', icon: Calculator },
         { id: 'models-analytics', label: '25 Analytical Models', icon: BarChart3 },
+        { id: 'work-management', label: 'Work Management & Jira', icon: Inbox },
       ],
     },
     {
@@ -495,6 +498,7 @@ export function SuperAdminDashboard({ user }: Props) {
             />
           )}
           {tab === 'applications' && <ApplicationsMonitoringModule appHealth={appHealth} />}
+          {tab === 'work-management' && <WorkManagementCentre />}
           {tab === 'tools-analytics' && (
             <EngineAnalyticsModule
               title="9 Business Tools Analytics"

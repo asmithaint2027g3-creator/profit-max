@@ -44,6 +44,17 @@ import {
   normalizeClarityNumOfDays,
   syncClarityProject,
 } from './microsoftClarity.js';
+import {
+  addWorkRequestAttachment,
+  addWorkRequestComment,
+  createWorkRequest,
+  getWorkRequestAttachmentForDownload,
+  getWorkRequestDetail,
+  listWorkflowNotifications,
+  listWorkRequests,
+  markNotificationRead,
+  transitionWorkRequest,
+} from '../workflow/workflowEngine.js';
 import { extractMetricsFromDocumentBuffer } from './documentParser.js';
 import {
   buildModelPrefillContext,
@@ -2352,6 +2363,115 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     return res.status(200).json({ success: true, report, persistedToSupabase, persistenceError });
+  }
+
+  if (route === 'workflow-requests' && req.method === 'GET') {
+    const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+    const priority = typeof req.query.priority === 'string' ? req.query.priority : undefined;
+    const rows = await listWorkRequests({ tenantId, status, priority });
+    // Strip internal Jira identifiers from customer responses
+    const safeRows = rows.map((r) => ({ ...r, jiraIssueId: null, jiraIssueKey: null, jiraProjectKey: null }));
+    return res.status(200).json({ requests: safeRows });
+  }
+
+  if (route === 'workflow-requests' && req.method === 'POST') {
+    const { title, description, category, priority, dueDate } = req.body || {};
+    const result = await createWorkRequest({
+      tenantId,
+      userId: auth.context.userId,
+      title,
+      description,
+      category,
+      priority,
+      dueDate,
+    });
+    if (!result.ok) return res.status(result.status).json({ error: result.error });
+    const safe = { ...result.request, jiraIssueId: null, jiraIssueKey: null, jiraProjectKey: null };
+    return res.status(201).json({ success: true, request: safe });
+  }
+
+  if (route === 'workflow-request-detail' && req.method === 'GET') {
+    const id = typeof req.query.id === 'string' ? req.query.id : '';
+    if (!id) return res.status(400).json({ error: 'Work request id is required.' });
+    const detail = await getWorkRequestDetail({ id, actorScope: 'CUSTOMER', tenantId });
+    if (!detail) return res.status(404).json({ error: 'Work request not found.' });
+    return res.status(200).json(detail);
+  }
+
+  if (route === 'workflow-request-comment' && req.method === 'POST') {
+    const { workRequestId, body } = req.body || {};
+    const result = await addWorkRequestComment({
+      workRequestId: String(workRequestId || ''),
+      actorScope: 'CUSTOMER',
+      actorUserId: auth.context.userId,
+      actorRole: 'CUSTOMER',
+      tenantId,
+      body: String(body || ''),
+      visibility: 'CUSTOMER_VISIBLE',
+    });
+    if (!result.ok) return res.status(result.status).json({ error: result.error });
+    return res.status(201).json({ success: true, comment: result.comment });
+  }
+
+  if (route === 'workflow-request-respond' && req.method === 'POST') {
+    const { workRequestId, message } = req.body || {};
+    const id = String(workRequestId || '');
+    const msg = String(message || '').trim();
+    if (!id || !msg) return res.status(400).json({ error: 'workRequestId and message are required.' });
+    const cRes = await addWorkRequestComment({
+      workRequestId: id,
+      actorScope: 'CUSTOMER',
+      actorUserId: auth.context.userId,
+      actorRole: 'CUSTOMER',
+      tenantId,
+      body: msg,
+      visibility: 'CUSTOMER_VISIBLE',
+    });
+    if (!cRes.ok) return res.status(cRes.status).json({ error: cRes.error });
+    const tRes = await transitionWorkRequest({
+      id,
+      toStatus: 'UNDER_ADMIN_REVIEW',
+      actorScope: 'CUSTOMER',
+      actorUserId: auth.context.userId,
+      actorRole: 'CUSTOMER',
+      tenantId,
+      reason: 'Customer provided clarification / requested re-review.',
+    });
+    if (!tRes.ok) return res.status(tRes.status).json({ error: tRes.error });
+    return res.status(200).json({ success: true, request: { ...tRes.request, jiraIssueId: null, jiraIssueKey: null, jiraProjectKey: null } });
+  }
+
+  if (route === 'workflow-request-attachment' && req.method === 'POST') {
+    const { workRequestId, filename, mimeType, contentBase64 } = req.body || {};
+    const resAtt = await addWorkRequestAttachment({
+      workRequestId: String(workRequestId || ''),
+      actorScope: 'CUSTOMER',
+      actorUserId: auth.context.userId,
+      tenantId,
+      filename: String(filename || ''),
+      mimeType: String(mimeType || 'application/octet-stream'),
+      contentBase64: String(contentBase64 || ''),
+    });
+    if (!resAtt.ok) return res.status(resAtt.status).json({ error: resAtt.error });
+    return res.status(201).json({ success: true, attachment: resAtt.attachment });
+  }
+
+  if (route === 'workflow-request-attachment' && req.method === 'GET') {
+    const id = typeof req.query.id === 'string' ? req.query.id : '';
+    const att = await getWorkRequestAttachmentForDownload({ attachmentId: id, actorScope: 'CUSTOMER', tenantId });
+    if (!att) return res.status(404).json({ error: 'Attachment not found.' });
+    return res.status(200).json({ attachment: att });
+  }
+
+  if (route === 'workflow-notifications' && req.method === 'GET') {
+    const notifications = await listWorkflowNotifications({ recipientScope: 'CUSTOMER', tenantId });
+    return res.status(200).json({ notifications });
+  }
+
+  if (route === 'workflow-notifications' && req.method === 'POST') {
+    const id = String(req.body?.id || '');
+    const ok = await markNotificationRead({ id, recipientScope: 'CUSTOMER', tenantId });
+    return res.status(ok ? 200 : 404).json({ success: ok });
   }
 
   return res.status(400).json({ error: `Unsupported route/method: ${req.method} ${route}` });

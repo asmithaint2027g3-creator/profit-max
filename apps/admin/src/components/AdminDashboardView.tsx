@@ -9,8 +9,9 @@ import {
   Users,
 } from 'lucide-react';
 import { adminFetch, AdminSessionUser, logoutAdmin } from '../auth/pkceClient';
+import { WorkManagementCentre } from './admin/WorkManagementCentre';
 
-type AdminTab = 'overview' | 'users' | 'requests' | 'apps';
+type AdminTab = 'overview' | 'users' | 'requests' | 'work-management' | 'apps';
 
 interface Props {
   user: AdminSessionUser;
@@ -85,6 +86,7 @@ export function AdminDashboardView({ user, role }: Props) {
     { id: 'overview', label: 'Admin Overview', icon: LayoutDashboard },
     { id: 'users', label: 'Assigned User Management', icon: Users },
     { id: 'requests', label: 'Registration & Requests', icon: Inbox },
+    { id: 'work-management', label: 'Work Management & Jira', icon: BarChart3 },
     { id: 'apps', label: 'Permitted App Monitoring', icon: Boxes },
   ];
 
@@ -253,6 +255,8 @@ export function AdminDashboardView({ user, role }: Props) {
               ))}
             </div>
           )}
+
+          {tab === 'work-management' && <WorkManagementCentre />}
 
           {tab === 'apps' && (
             <div className="bg-white rounded-xl border border-slate-200 p-4 text-xs space-y-2">

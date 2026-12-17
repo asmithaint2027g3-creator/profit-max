@@ -16,6 +16,7 @@ import {
   Home,
   LayoutDashboard,
   Link2,
+  ListChecks,
   LogOut,
   Megaphone,
   Menu,
@@ -52,6 +53,7 @@ import { BusinessAdvisorView } from './views/BusinessAdvisorView';
 import { IntegrationsView } from './views/IntegrationsView';
 import { DomainIntelligenceView } from './views/DomainIntelligenceView';
 import { ReportsView } from './views/ReportsView';
+import { WorkflowManagementView } from './views/WorkflowManagementView';
 import { AccessManagementView } from './views/AccessManagementView';
 import { CustomerSettingsView } from './views/CustomerSettingsView';
 import {
@@ -79,6 +81,7 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   'ai-insights': Sparkles,
   integrations: Link2,
   'workspace-tools': Calculator,
+  workflow: ListChecks,
   'admin-ops': FileText,
 };
 
@@ -848,6 +851,9 @@ export default function App() {
           )}
           {activeTab === 'reports' && (
             <ReportsView workspace={effectiveWorkspace} onSaved={loadWorkspace} />
+          )}
+          {activeTab.startsWith('workflow') && (
+            <WorkflowManagementView activeRoute={activeTab} onNavigate={setActiveTab} />
           )}
           {activeTab === 'access' && (
             <AccessManagementView

@@ -1,4 +1,5 @@
 import { formatCurrencyValue } from './currency';
+import { computeSignupCohortRetention } from './cohortRetentionEngine';
 import { DomainFilterEvaluation } from './domainFilterEngine';
 import type { ChartSeriesSpec, DomainChartType, TableColumnSpec } from '../components/DomainDashboardWidgets';
 
@@ -178,6 +179,20 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
       { id: 'la_qual', label: 'Qualified Leads', badge: 'COHORT', formula: 'Leads with MQL/SQL/Qualified status.', sourceFields: 'leads.lead_status', getValue: (c) => fmtNum(c.evaluation.crm.qualifiedLeads) },
       { id: 'la_rate', label: 'Lead Qualification Rate', badge: 'COHORT', formula: 'Qualified Leads ÷ Total Leads × 100', sourceFields: 'leads.lead_status', getValue: (c) => fmtNum(c.evaluation.crm.leadConversionRate, '%') },
       {
+        id: 'la_disq', label: 'Disqualification Rate', badge: 'COHORT',
+        formula: 'Disqualified Leads ÷ Eligible Leads × 100', sourceFields: 'leads.lead_status',
+        getValue: (c) => fmtNum(c.evaluation.crm.qualification.disqualificationRatePct, '%'),
+      },
+      {
+        id: 'la_resp', label: 'Avg First Response', badge: 'COHORT',
+        formula: 'Mean (first_contacted_at − created_at) across valid leads', sourceFields: 'leads.first_contacted_at',
+        missingHint: 'Requires first_contacted_at and created_at on CRM leads.',
+        getValue: (c) =>
+          c.evaluation.crm.responseTime.avgHours !== null
+            ? `${c.evaluation.crm.responseTime.avgHours}h (${c.evaluation.crm.responseTime.leadsWithResponse} leads)`
+            : 'Data not available',
+      },
+      {
         id: 'la_age', label: 'Average Lead Age', badge: 'SNAPSHOT',
         formula: 'Mean days elapsed since lead creation.', sourceFields: 'leads.lead_created_date',
         getValue: (c) => {
@@ -213,12 +228,22 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
         emptyHint: 'Requires owner_name and lead_status on lead records.',
         getData: (c) => buildHeatmapFromPairs(leadRowsOf(c), (r) => String(r.payload?.owner_name || r.payload?.salesperson || 'Unassigned'), (r) => String(r.payload?.lead_status || 'Open')),
       },
+      {
+        id: 'la_geo_treemap', title: 'Geographical Lead Distribution', subtitle: 'Lead volume by Country / Region (CRM records only)', badge: 'Treemap',
+        type: 'treemap', series: [{ key: 'value', label: 'Leads' }],
+        emptyHint: 'Requires country or region on CRM lead records.',
+        getData: (c) =>
+          groupCount(leadRowsOf(c), (r) => String(r.payload?.country || r.payload?.region || '').trim())
+            .filter((x) => x.name && x.count > 0)
+            .map((x) => ({ name: x.name, value: x.count, matchIds: x.matchIds })),
+      },
     ],
     table: {
       title: 'Lead Record Drill-Down',
       columns: [
         { key: 'name', label: 'Lead' },
         { key: 'source', label: 'Source' },
+        { key: 'country', label: 'Country / Region' },
         { key: 'status', label: 'Status' },
         { key: 'owner', label: 'Owner' },
         { key: 'created', label: 'Created' },
@@ -228,9 +253,104 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
         leadRowsOf(c).slice(0, 50).map((r) => ({
           name: r.payload?.lead_name || r.providerRecordId || '—',
           source: r.payload?.lead_source || '—',
+          country: r.payload?.country || r.payload?.region || '—',
           status: r.payload?.lead_status || '—',
           owner: r.payload?.owner_name || r.payload?.salesperson || '—',
           created: r.payload?.lead_created_date || r.payload?.event_date || '—',
+        })),
+    },
+  },
+
+  'crm/lead-to-revenue-attribution': {
+    routeId: 'crm/lead-to-revenue-attribution',
+    domain: 'crm',
+    title: 'Lead-to-Revenue Attribution',
+    subtitle: 'Trace original lead sources and geographies through unique deal outcomes to won revenue.',
+    kpis: [
+      { id: 'lra_won', label: 'Attributed Won Revenue', badge: 'PERIOD', formula: 'SUM(deal_value) across unique Closed Won deals.', sourceFields: 'opportunities.deal_value, closed_status', metricRegistryId: 'attributed_won_revenue', getValue: (c) => fmtCurr(c.evaluation.crm.attributedWonRevenue, c.currency) },
+      { id: 'lra_rpl', label: 'Revenue per Lead', badge: 'COHORT', formula: 'Attributed Won Revenue ÷ Total Leads', sourceFields: 'deal_value, totalLeads', metricRegistryId: 'revenue_per_lead', getValue: (c) => fmtCurr(c.evaluation.crm.revenuePerLead, c.currency) },
+      {
+        id: 'lra_ltc', label: 'Lead-to-Customer Rate', badge: 'COHORT',
+        formula: 'Won Deals ÷ Total Leads × 100', sourceFields: 'wonDeals, totalLeads',
+        getValue: (c) => {
+          const w = c.evaluation.crm.wonDeals;
+          const l = c.evaluation.crm.totalLeads;
+          return w !== null && l !== null && l > 0 ? `${((w / l) * 100).toFixed(1)}%` : 'Data not available';
+        },
+      },
+      {
+        id: 'lra_adv', label: 'Avg Won Deal Value', badge: 'COHORT',
+        formula: 'Attributed Won Revenue ÷ Won Deals', sourceFields: 'deal_value, wonDeals',
+        getValue: (c) => {
+          const rev = c.evaluation.crm.attributedWonRevenue;
+          const w = c.evaluation.crm.wonDeals;
+          return rev !== null && w !== null && w > 0 ? fmtCurr(rev / w, c.currency) : 'Data not available';
+        },
+      },
+    ],
+    charts: [
+      {
+        id: 'lra_sankey', title: 'Lead Source → Deal Outcome Sankey', subtitle: 'Unique deal value flow (no double-counting)', badge: 'Sankey',
+        type: 'sankey', series: [{ key: 'value', label: 'Value', isCurrency: true }],
+        emptyHint: 'Requires CRM opportunities with lead_source and deal_value.',
+        getData: (c) => {
+          const map = new Map<string, { source: string; target: string; value: number; matchIds: string[] }>();
+          for (const r of oppRowsOf(c)) {
+            const src = String(r.payload?.lead_source || 'Direct / Unattributed').trim();
+            const out = r.payload?.closed_status === 'won' ? 'Closed Won' : r.payload?.closed_status === 'lost' ? 'Closed Lost' : 'Open Pipeline';
+            const val = numOrNull(r.payload?.deal_value) ?? 0;
+            if (val <= 0) continue;
+            const k = `${src}::${out}`;
+            const cur = map.get(k) || { source: src, target: out, value: 0, matchIds: [] };
+            cur.value += val;
+            const id = eid(r);
+            if (id) cur.matchIds.push(id);
+            map.set(k, cur);
+          }
+          return Array.from(map.values()).slice(0, 20);
+        },
+      },
+      {
+        id: 'lra_source_treemap', title: 'Won Revenue by Lead Source', subtitle: 'Click a source to inspect attributed deals', badge: 'Treemap',
+        type: 'treemap', series: [{ key: 'value', label: 'Won Revenue', isCurrency: true }],
+        emptyHint: 'Requires Closed Won opportunities with lead_source and deal_value.',
+        getData: (c) =>
+          groupCount(
+            oppRowsOf(c).filter((r) => r.payload?.closed_status === 'won'),
+            (r) => String(r.payload?.lead_source || 'Direct / Unattributed').trim(),
+            (r) => numOrNull(r.payload?.deal_value) ?? 0
+          ).filter((x) => x.value > 0),
+      },
+      {
+        id: 'lra_geo_heatmap', title: 'Region × Lead Source Won Value', subtitle: 'Attributed won deal value by geography & source', badge: 'Heatmap',
+        type: 'heatmap', series: [{ key: 'value', label: 'Won Revenue', isCurrency: true }],
+        emptyHint: 'Requires country/region and lead_source on Closed Won deals.',
+        getData: (c) =>
+          buildHeatmapFromPairs(
+            oppRowsOf(c).filter((r) => r.payload?.closed_status === 'won'),
+            (r) => String(r.payload?.country || r.payload?.region || 'Unspecified'),
+            (r) => String(r.payload?.lead_source || 'Direct'),
+            (r) => numOrNull(r.payload?.deal_value) ?? 0
+          ),
+      },
+    ],
+    table: {
+      title: 'Attributed Lead-to-Revenue Ledger',
+      columns: [
+        { key: 'region', label: 'Country / Region' },
+        { key: 'leads', label: 'Leads', align: 'right' },
+        { key: 'qualified', label: 'Qualified', align: 'right' },
+        { key: 'wonDeals', label: 'Won Deals', align: 'right' },
+        { key: 'wonRevenue', label: 'Won Revenue', align: 'right' },
+      ],
+      emptyHint: 'No geographical or source-attributed CRM records in active window.',
+      getRows: (c) =>
+        c.evaluation.crm.geoBreakdown.map((g) => ({
+          region: g.region,
+          leads: g.leads,
+          qualified: g.qualified,
+          wonDeals: g.wonDeals,
+          wonRevenue: fmtCurr(g.wonRevenue, c.currency),
         })),
     },
   },
@@ -255,7 +375,15 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
         id: 'pdi_funnel', title: 'Pipeline Stage Funnel', subtitle: 'Click a stage to inspect deals', badge: 'Funnel',
         type: 'funnel', xKey: 'name', series: [{ key: 'value', label: 'Count' }],
         emptyHint: 'Connect CRM or import opportunities with opportunity_stage.',
-        getData: (c) => c.evaluation.crm.stageDistribution.map((s) => ({ name: s.name, value: s.count })),
+        getData: (c) =>
+          c.evaluation.crm.stageDistribution.map((s) => ({
+            name: s.name,
+            value: s.count,
+            matchIds: oppRowsOf(c)
+              .filter((r) => String(r.payload?.opportunity_stage || r.payload?.lead_status || '').trim() === s.name)
+              .map(eid)
+              .filter(Boolean) as string[],
+          })),
       },
       {
         id: 'pdi_treemap', title: 'Pipeline Concentration Treemap', subtitle: 'Share of pipeline value by stage', badge: 'Treemap',
@@ -264,7 +392,15 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
         getData: (c) =>
           c.evaluation.crm.stageDistribution
             .filter((s) => s.value > 0)
-            .map((s) => ({ name: s.name, value: s.value, sublabel: `${s.count} deals` })),
+            .map((s) => ({
+              name: s.name,
+              value: s.value,
+              sublabel: `${s.count} deals`,
+              matchIds: oppRowsOf(c)
+                .filter((r) => String(r.payload?.opportunity_stage || r.payload?.lead_status || '').trim() === s.name)
+                .map(eid)
+                .filter(Boolean) as string[],
+            })),
       },
       {
         id: 'pdi_scatter', title: 'Deal Size vs Age Scatter', subtitle: 'Identify large aging deals at risk', badge: 'Scatter',
@@ -363,6 +499,15 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
       { id: 'fwl_lost', label: 'Lost Deals', badge: 'PERIOD', formula: 'Closed lost count.', sourceFields: 'closed_status', getValue: (c) => fmtNum(c.evaluation.crm.lostDeals) },
       { id: 'fwl_win', label: 'Win Rate', badge: 'COHORT', formula: 'Won ÷ (Won + Lost) × 100', sourceFields: 'closed_status', getValue: (c) => fmtNum(c.evaluation.crm.winRate, '%') },
       { id: 'fwl_pipe', label: 'Open Pipeline', badge: 'SNAPSHOT', formula: 'Sum of open deal_value.', sourceFields: 'deal_value', getValue: (c) => fmtCurr(c.evaluation.crm.openPipelineValue, c.currency) },
+      {
+        id: 'fwl_slip', label: 'Close-Date Slippage', badge: 'COHORT',
+        formula: 'Deals closed after expected_close_date.', sourceFields: 'expected_close_date, actual_close_date',
+        missingHint: 'Requires expected_close_date and actual_close_date on CRM deals.',
+        getValue: (c) =>
+          c.evaluation.crm.stageHistory.closeDateSlippageCount !== null
+            ? `${c.evaluation.crm.stageHistory.closeDateSlippageCount} deals`
+            : 'Data not available',
+      },
     ],
     charts: [
       {
@@ -383,6 +528,20 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
             { name: 'Closed Lost', value: lostDeals ?? 0 },
           ].filter((x) => x.value > 0);
         },
+      },
+      {
+        id: 'fwl_loss_reasons', title: 'Lost Deal Reasons Treemap', subtitle: 'Lost pipeline value by recorded loss reason', badge: 'Treemap',
+        type: 'treemap', series: [{ key: 'value', label: 'Lost Value', isCurrency: true }],
+        emptyHint: 'Requires closed_status = lost and loss_reason on CRM opportunities.',
+        getData: (c) =>
+          c.evaluation.crm.lossAnalysis.lossReasons
+            .filter((r) => r.value > 0 || r.count > 0)
+            .map((r) => ({
+              name: r.reason,
+              value: r.value > 0 ? r.value : r.count,
+              sublabel: `${r.count} lost`,
+              matchIds: r.matchIds,
+            })),
       },
     ],
     table: {
@@ -874,10 +1033,35 @@ export const SUBMENU_DASHBOARDS: Record<string, SubmenuDashboardSpec> = {
       { id: 'rc_ret', label: 'Retention Rate', badge: 'COHORT', formula: '100 − Monthly Churn Rate', sourceFields: 'monthlyChurn', getValue: (c) => fmtNum(c.evaluation.analytics.cohort.retentionPct, '%') },
       { id: 'rc_churn', label: 'Monthly Churn Rate', badge: 'COHORT', formula: 'Reported monthly churn.', sourceFields: 'monthlyChurn', getValue: (c) => fmtNum(c.evaluation.analytics.current.monthlyChurn, '%') },
       { id: 'rc_new', label: 'New Customers', badge: 'PERIOD', formula: 'New customers in window.', sourceFields: 'newCustomers', getValue: (c) => fmtNum(c.evaluation.analytics.current.newCustomers) },
+      {
+        id: 'rc_m1', label: 'Month-1 Cohort Retention', badge: 'COHORT',
+        formula: 'Retained Customers at Month 1 ÷ Original Cohort Size × 100', sourceFields: 'customers.signup_date, churn_date',
+        missingHint: 'Requires customer/account records with signup_date.',
+        getValue: (c) => fmtNum(computeSignupCohortRetention(c.evaluation.matchingEntities).month1RetentionPct, '%'),
+      },
+      {
+        id: 'rc_m3', label: 'Month-3 Cohort Retention', badge: 'COHORT',
+        formula: 'Retained Customers at Month 3 ÷ Original Cohort Size × 100', sourceFields: 'customers.signup_date, churn_date',
+        missingHint: 'Requires customer/account records with signup_date (3+ months history).',
+        getValue: (c) => fmtNum(computeSignupCohortRetention(c.evaluation.matchingEntities).month3RetentionPct, '%'),
+      },
     ],
     charts: [
       {
-        id: 'rc_curve', title: 'Retention Curve Across Periods', subtitle: 'Cohort retention % by reporting period', badge: 'Retention Curve',
+        id: 'rc_cohort_matrix', title: 'Signup-Month Cohort Retention Matrix', subtitle: 'Retained % by signup month and months since signup', badge: 'Cohort Matrix',
+        type: 'heatmap', series: [{ key: 'value', label: 'Retention %', isPercent: true }],
+        emptyHint: 'Requires customer/account records with signup_date (and optional churn_date). Does not substitute 100 - monthlyChurn.',
+        getData: (c) =>
+          computeSignupCohortRetention(c.evaluation.matchingEntities).cells.map((cell) => ({
+            row: cell.cohortMonth,
+            col: `M+${cell.monthOffset}`,
+            value: cell.retentionPct,
+            label: `${cell.cohortMonth} M+${cell.monthOffset}: ${cell.retentionPct}% (${cell.retainedCount}/${cell.cohortSize})`,
+            matchIds: cell.matchIds,
+          })),
+      },
+      {
+        id: 'rc_curve', title: 'Retention Curve Across Periods', subtitle: 'Period retention % across reporting history', badge: 'Retention Curve',
         type: 'line', xKey: 'period', series: [{ key: 'retentionPct', label: 'Retention (%)', color: '#10B981', isPercent: true }],
         emptyHint: 'Requires 2+ periods with monthlyChurn to plot cohort retention curve.',
         getData: (c) => c.evaluation.analytics.customerAcqRetSeries.filter((x) => x.retentionPct !== null),

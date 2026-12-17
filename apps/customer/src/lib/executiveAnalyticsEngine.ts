@@ -42,6 +42,9 @@ export interface PeriodKpiSummary {
   repeatCustomers: number | null;
   conversions: number | null;
   engagedVisitors: number | null;
+  activeUsers: number | null;
+  bounceRate: number | null;
+  avgEngagementTime: number | null;
   grossMargin: number | null;
   arpaMonthly: number | null;
   monthlyChurn: number | null;
@@ -294,8 +297,21 @@ function buildPeriodSummary(
   const attributedRevenue = sumField(marketingPayloads, 'attributed_revenue');
   const operatingExpenses = sumField(salesPayloads, 'operating_expenses');
   const repeatCustomers = sumField(customerPayloads, 'repeat_customers');
-  const conversions = sumField(trafficPayloads, 'conversions');
+  const conversions = sumField(trafficPayloads, 'conversions') ?? sumField(trafficPayloads, 'key_events');
   const engagedVisitors = sumField(trafficPayloads, 'engaged_visitors');
+  const activeUsers = sumField(trafficPayloads, 'active_users');
+  const bounceVals = trafficPayloads
+    .map((p) => numOrNull(p.bounce_rate))
+    .filter((v): v is number => v !== null);
+  const bounceRate =
+    bounceVals.length > 0 ? Number((bounceVals.reduce((a, b) => a + b, 0) / bounceVals.length).toFixed(2)) : null;
+  const engTimeVals = trafficPayloads
+    .map((p) => numOrNull(p.avg_engagement_time))
+    .filter((v): v is number => v !== null);
+  const avgEngagementTime =
+    engTimeVals.length > 0
+      ? Number((engTimeVals.reduce((a, b) => a + b, 0) / engTimeVals.length).toFixed(1))
+      : null;
 
   const websiteLeads =
     sumField(trafficPayloads, 'newLeads') ??
@@ -339,6 +355,9 @@ function buildPeriodSummary(
     repeatCustomers,
     conversions,
     engagedVisitors,
+    activeUsers,
+    bounceRate,
+    avgEngagementTime,
     grossMargin,
     arpaMonthly,
     monthlyChurn,
@@ -748,8 +767,9 @@ export function computeExecutiveOverviewState(params: {
     tb.visitors += numOrNull(p.visitors) ?? 0;
     tb.sessions += numOrNull(p.sessions) ?? 0;
     tb.pageViews += numOrNull(p.page_views) ?? 0;
-    if (numOrNull(p.conversions) !== null) {
-      tb.conversions += Number(p.conversions);
+    const convVal = numOrNull(p.conversions) ?? numOrNull(p.key_events);
+    if (convVal !== null) {
+      tb.conversions += convVal;
       tb.hasConv = true;
     }
     trafficBucketMap.set(bKey, tb);
@@ -771,8 +791,9 @@ export function computeExecutiveOverviewState(params: {
         lr.leads += Number(p.newLeads);
         lr.hasLeads = true;
       }
-      if (numOrNull(p.conversions) !== null) {
-        lr.conversions += Number(p.conversions);
+      const lpConvVal = numOrNull(p.conversions) ?? numOrNull(p.key_events);
+      if (lpConvVal !== null) {
+        lr.conversions += lpConvVal;
         lr.hasConv = true;
       }
       landingMap.set(lp, lr);

@@ -1336,6 +1336,10 @@ export function ExecutiveDashboardView({
             <option value="cmo">CMO</option>
             <option value="revops">RevOps Leader</option>
             <option value="sales_manager">Sales Manager</option>
+            <option value="business_analyst">Business Analyst</option>
+            <option value="sales_rep">Sales Representative</option>
+            <option value="csm">Customer Success Manager</option>
+            <option value="website_analyst">Website Analyst</option>
           </select>
         </div>
         {roleLoading && !rolePayload ? (

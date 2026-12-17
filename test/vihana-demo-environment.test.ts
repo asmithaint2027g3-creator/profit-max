@@ -251,4 +251,72 @@ runTest('Automatic Vihana demo activation, logout, account switching, manual ove
   );
 });
 
+runTest('CRM Lead-to-Revenue Attribution, geo breakdown, industry filter, and GA4 key_events fallback', () => {
+  const ds = generateVihanaDemoDataset('Vihaana_V', 20261215, '2026-12-15');
+  assert.ok(ds);
+
+  const lraCfg = SUBMENU_DASHBOARDS['crm/lead-to-revenue-attribution'];
+  assert.ok(lraCfg, 'crm/lead-to-revenue-attribution must be registered');
+
+  const allTimeWindow = resolveReportingWindow({ preset: 'all_time', customStart: '', customEnd: '' }, new Date('2026-12-15T00:00:00Z'));
+  const filters = {
+    ...DEFAULT_SHARED_DOMAIN_FILTERS,
+    currency: 'INR',
+    dateFilter: { preset: 'all_time' as const, customStart: '', customEnd: '' },
+  };
+
+  const crmEval = evaluateDomainIntelligence({
+    manualHistory: ds.manualHistory,
+    velocityHistory: ds.velocityHistory,
+    standardEntities: ds.standardEntities,
+    filters,
+    domain: 'crm',
+    now: new Date('2026-12-15T00:00:00Z'),
+  });
+  assert.ok((crmEval.crm.attributedWonRevenue ?? 0) > 0, 'attributedWonRevenue must be > 0');
+  assert.ok((crmEval.crm.revenuePerLead ?? 0) > 0, 'revenuePerLead must be > 0');
+  assert.ok(crmEval.crm.geoBreakdown.length > 0, 'geoBreakdown must be populated');
+
+  // Industry filter narrows leads
+  const saasEval = evaluateDomainIntelligence({
+    manualHistory: ds.manualHistory,
+    velocityHistory: ds.velocityHistory,
+    standardEntities: ds.standardEntities,
+    filters: { ...filters, industry: 'SaaS' },
+    domain: 'crm',
+    now: new Date('2026-12-15T00:00:00Z'),
+  });
+  assert.ok(saasEval.matchingEntities.length > 0 && saasEval.matchingEntities.length < crmEval.matchingEntities.length);
+
+  // GA4 key_events -> conversions + activeUsers/bounceRate/avgEngagementTime
+  const ga4Exec = computeExecutiveOverviewState({
+    manualHistory: [],
+    velocityHistory: [],
+    standardEntities: [
+      {
+        id: 'ga4-1',
+        entityType: 'website_analytics',
+        provider: 'google_analytics_4',
+        providerRecordId: 'ga4:1:daily:2026-12-10',
+        sourceTimestamp: '2026-12-10T00:00:00Z',
+        payload: {
+          event_date: '2026-12-10',
+          visitors: 500,
+          active_users: 420,
+          sessions: 600,
+          bounce_rate: 41.5,
+          avg_engagement_time: 52.3,
+          key_events: 18,
+        },
+      },
+    ],
+    resolvedWindow: allTimeWindow,
+    currency: 'INR',
+  });
+  assert.equal(ga4Exec.current.conversions, 18);
+  assert.equal(ga4Exec.current.activeUsers, 420);
+  assert.equal(ga4Exec.current.bounceRate, 41.5);
+  assert.equal(ga4Exec.current.avgEngagementTime, 52.3);
+});
+
 console.log('\nAll Vihana Demo Environment tests passed.');

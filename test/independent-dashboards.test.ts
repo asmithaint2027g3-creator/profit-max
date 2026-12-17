@@ -16,13 +16,13 @@ function runTest(name: string, fn: () => void) {
 
 const DOMAIN_SECTION_IDS = ['crm', 'marketing', 'ads', 'customer-intel', 'revenue-profit', 'ai-insights'];
 
-runTest('All 19 consolidated domain submenu routes and legacy aliases resolve to registered dashboards', () => {
+runTest('All 20 consolidated domain submenu routes and legacy aliases resolve to registered dashboards', () => {
   const routes: string[] = [];
   for (const sec of REVENUE_INTELLIGENCE_SECTIONS) {
     if (!DOMAIN_SECTION_IDS.includes(sec.id)) continue;
     for (const item of sec.items) routes.push(item.id);
   }
-  assert.equal(routes.length, 19, `Expected 19 consolidated domain submenu routes, found ${routes.length}`);
+  assert.equal(routes.length, 20, `Expected 20 consolidated domain submenu routes, found ${routes.length}`);
 
   const titles = new Set<string>();
   const chartTypes = new Set<string>();

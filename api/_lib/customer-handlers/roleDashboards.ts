@@ -3,7 +3,17 @@ import { computeKpiLibrary, KpiDefinitionResult } from './kpiIntelligenceLibrary
 import { buildRevenueIntelligenceSummary } from './revenueIntelligenceEngine.js';
 import { deriveCanonicalMetricsFromEntities } from './standardBusinessModel.js';
 
-export type ExecutiveRoleKey = 'ceo' | 'cfo' | 'cro' | 'cmo' | 'revops' | 'sales_manager';
+export type ExecutiveRoleKey =
+  | 'ceo'
+  | 'cfo'
+  | 'cro'
+  | 'cmo'
+  | 'revops'
+  | 'sales_manager'
+  | 'business_analyst'
+  | 'sales_rep'
+  | 'csm'
+  | 'website_analyst';
 
 export const EXECUTIVE_ROLE_SPECS: Record<
   ExecutiveRoleKey,
@@ -39,6 +49,26 @@ export const EXECUTIVE_ROLE_SPECS: Record<
     focus: 'Team pipeline, win rate, deal size, sales cycle length, and velocity.',
     kpiIds: ['kpi-pipeline-value', 'kpi-win-rate', 'kpi-acv', 'kpi-cycle-days', 'kpi-sales-velocity'],
   },
+  business_analyst: {
+    label: 'Business Analyst',
+    focus: 'Cross-domain business performance, revenue, margins, conversion analysis, and data quality.',
+    kpiIds: ['kpi-arr', 'kpi-gross-margin', 'kpi-lead-conversion', 'kpi-win-rate', 'kpi-cac', 'kpi-ltv'],
+  },
+  sales_rep: {
+    label: 'Sales Representative',
+    focus: 'Assigned pipeline progress, personal win rate, deal cycle, and sales velocity.',
+    kpiIds: ['kpi-pipeline-value', 'kpi-win-rate', 'kpi-acv', 'kpi-cycle-days', 'kpi-sales-velocity'],
+  },
+  csm: {
+    label: 'Customer Success Manager',
+    focus: 'Customer retention, churn risk, lifetime value, and account-level economics.',
+    kpiIds: ['kpi-retention', 'kpi-ltv', 'kpi-cac', 'kpi-arr'],
+  },
+  website_analyst: {
+    label: 'Website Analyst',
+    focus: 'Website traffic, engagement, visitor-to-lead conversion, and landing-page performance.',
+    kpiIds: ['kpi-lead-conversion', 'kpi-marketing-roi', 'kpi-cac'],
+  },
 };
 
 export function resolveAuthorizedExecutiveRoles(
@@ -48,18 +78,29 @@ export function resolveAuthorizedExecutiveRoles(
   const roleUpper = (platformRole || 'USER').toUpperCase();
   if (roleUpper === 'SUPER_ADMIN' || roleUpper === 'ADMIN') {
     return {
-      allowedRoles: ['ceo', 'cfo', 'cro', 'cmo', 'revops', 'sales_manager'],
+      allowedRoles: [
+        'ceo',
+        'cfo',
+        'cro',
+        'cmo',
+        'revops',
+        'sales_manager',
+        'business_analyst',
+        'sales_rep',
+        'csm',
+        'website_analyst',
+      ],
       defaultRole: 'ceo',
     };
   }
   if (roleUpper === 'SALES_MANAGER') {
-    return { allowedRoles: ['sales_manager', 'cro'], defaultRole: 'sales_manager' };
+    return { allowedRoles: ['sales_manager', 'cro', 'sales_rep'], defaultRole: 'sales_manager' };
   }
   if (roleUpper === 'OPERATIONS_MANAGER' || roleUpper === 'ANALYST') {
-    return { allowedRoles: ['revops', 'cfo'], defaultRole: 'revops' };
+    return { allowedRoles: ['business_analyst', 'revops', 'cfo'], defaultRole: 'business_analyst' };
   }
   if (roleUpper === 'CONTENT_MANAGER') {
-    return { allowedRoles: ['cmo'], defaultRole: 'cmo' };
+    return { allowedRoles: ['cmo', 'website_analyst'], defaultRole: 'cmo' };
   }
 
   // Standard USER: map executive job title if provided, defaulting to CEO/Founder overview without granting admin rights
@@ -69,6 +110,10 @@ export function resolveAuthorizedExecutiveRoles(
   if (jt.includes('cmo') || jt.includes('marketing')) return { allowedRoles: ['cmo', 'ceo'], defaultRole: 'cmo' };
   if (jt.includes('revops') || jt.includes('operations')) return { allowedRoles: ['revops', 'ceo'], defaultRole: 'revops' };
   if (jt.includes('sales manager')) return { allowedRoles: ['sales_manager', 'ceo'], defaultRole: 'sales_manager' };
+  if (jt.includes('business analyst') || jt.includes('analyst')) return { allowedRoles: ['business_analyst', 'ceo'], defaultRole: 'business_analyst' };
+  if (jt.includes('sales rep') || jt.includes('account executive')) return { allowedRoles: ['sales_rep', 'ceo'], defaultRole: 'sales_rep' };
+  if (jt.includes('customer success') || jt.includes('csm')) return { allowedRoles: ['csm', 'ceo'], defaultRole: 'csm' };
+  if (jt.includes('website') || jt.includes('web analyst')) return { allowedRoles: ['website_analyst', 'ceo'], defaultRole: 'website_analyst' };
   return { allowedRoles: ['ceo'], defaultRole: 'ceo' };
 }
 

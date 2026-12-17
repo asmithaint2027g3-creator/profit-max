@@ -27,7 +27,12 @@ export function SharedFilterBar({
   const activeChips: string[] = [];
   if (filters.dataSource !== 'all') activeChips.push(`Source: ${filters.dataSource}`);
   if (filters.region !== 'all') activeChips.push(`Region: ${filters.region}`);
+  if (filters.country && filters.country !== 'all') activeChips.push(`Country: ${filters.country}`);
+  if (filters.state && filters.state !== 'all') activeChips.push(`State: ${filters.state}`);
+  if (filters.city && filters.city !== 'all') activeChips.push(`City: ${filters.city}`);
+  if (filters.industry && filters.industry !== 'all') activeChips.push(`Industry: ${filters.industry}`);
   if (domain === 'crm') {
+    if (filters.team && filters.team !== 'all') activeChips.push(`Team: ${filters.team}`);
     if (filters.salesOwner !== 'all') activeChips.push(`Owner: ${filters.salesOwner}`);
     if (filters.leadSource !== 'all') activeChips.push(`Lead Source: ${filters.leadSource}`);
     if (filters.dealStage !== 'all') activeChips.push(`Stage: ${filters.dealStage}`);
@@ -132,10 +137,52 @@ export function SharedFilterBar({
               ))}
             </select>
           )}
+          {evaluation.options.states.length > 0 && (
+            <select
+              value={filters.state}
+              onChange={(e) => setFilters((f) => ({ ...f, state: e.target.value }))}
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 font-medium text-[#0F172A]"
+            >
+              <option value="all">All States</option>
+              {evaluation.options.states.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          )}
+          {evaluation.options.cities.length > 0 && (
+            <select
+              value={filters.city}
+              onChange={(e) => setFilters((f) => ({ ...f, city: e.target.value }))}
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 font-medium text-[#0F172A]"
+            >
+              <option value="all">All Cities</option>
+              {evaluation.options.cities.map((ct) => (
+                <option key={ct} value={ct}>
+                  {ct}
+                </option>
+              ))}
+            </select>
+          )}
 
           {/* Domain-specific filters */}
           {domain === 'crm' && (
             <>
+              {evaluation.options.teams.length > 0 && (
+                <select
+                  value={filters.team}
+                  onChange={(e) => setFilters((f) => ({ ...f, team: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Teams</option>
+                  {evaluation.options.teams.map((tm) => (
+                    <option key={tm} value={tm}>
+                      {tm}
+                    </option>
+                  ))}
+                </select>
+              )}
               <select
                 value={filters.salesOwner}
                 onChange={(e) => setFilters((f) => ({ ...f, salesOwner: e.target.value }))}
@@ -182,7 +229,50 @@ export function SharedFilterBar({
                 <option value="won">Won</option>
                 <option value="lost">Lost</option>
               </select>
+              {evaluation.options.industries.length > 0 && (
+                <select
+                  value={filters.industry}
+                  onChange={(e) => setFilters((f) => ({ ...f, industry: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Industries</option>
+                  {evaluation.options.industries.map((ind) => (
+                    <option key={ind} value={ind}>
+                      {ind}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {evaluation.options.products.length > 0 && (
+                <select
+                  value={filters.product}
+                  onChange={(e) => setFilters((f) => ({ ...f, product: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Products</option>
+                  {evaluation.options.products.map((pr) => (
+                    <option key={pr} value={pr}>
+                      {pr}
+                    </option>
+                  ))}
+                </select>
+              )}
             </>
+          )}
+
+          {domain === 'customer' && evaluation.options.industries.length > 0 && (
+            <select
+              value={filters.industry}
+              onChange={(e) => setFilters((f) => ({ ...f, industry: e.target.value }))}
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+            >
+              <option value="all">All Industries</option>
+              {evaluation.options.industries.map((ind) => (
+                <option key={ind} value={ind}>
+                  {ind}
+                </option>
+              ))}
+            </select>
           )}
 
           {domain === 'marketing' && (
@@ -213,22 +303,54 @@ export function SharedFilterBar({
                   ))}
                 </select>
               )}
+              {evaluation.options.devices.length > 0 && (
+                <select
+                  value={filters.device}
+                  onChange={(e) => setFilters((f) => ({ ...f, device: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Devices</option>
+                  {evaluation.options.devices.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              )}
             </>
           )}
 
-          {domain === 'ads' && evaluation.options.campaigns.length > 0 && (
-            <select
-              value={filters.campaign}
-              onChange={(e) => setFilters((f) => ({ ...f, campaign: e.target.value }))}
-              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
-            >
-              <option value="all">All Campaigns</option>
-              {evaluation.options.campaigns.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+          {domain === 'ads' && (
+            <>
+              {evaluation.options.platforms.length > 0 && (
+                <select
+                  value={filters.platform}
+                  onChange={(e) => setFilters((f) => ({ ...f, platform: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Platforms</option>
+                  {evaluation.options.platforms.map((pl) => (
+                    <option key={pl} value={pl}>
+                      {pl}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {evaluation.options.campaigns.length > 0 && (
+                <select
+                  value={filters.campaign}
+                  onChange={(e) => setFilters((f) => ({ ...f, campaign: e.target.value }))}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"
+                >
+                  <option value="all">All Campaigns</option>
+                  {evaluation.options.campaigns.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </>
           )}
         </div>
 

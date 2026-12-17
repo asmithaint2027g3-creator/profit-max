@@ -27,6 +27,7 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
       { id: 'crm/pipeline-deal-intelligence', label: 'Pipeline & Deal Intelligence' },
       { id: 'crm/sales-performance', label: 'Sales Performance' },
       { id: 'crm/forecast-win-loss', label: 'Forecast & Win/Loss' },
+      { id: 'crm/lead-to-revenue-attribution', label: 'Lead-to-Revenue Attribution' },
     ],
   },
   {

@@ -111,7 +111,12 @@ export function generateVihanaDemoDataset(
     const region = regions[i % regions.length];
     const industry = segments[i % segments.length];
     const owner = owners[i % owners.length];
-    const createdDay = new Date(startDate.getTime() + Math.floor(rng() * 300) * 86400000).toISOString().slice(0, 10);
+    const createdDateObj = new Date(startDate.getTime() + Math.floor(rng() * 300) * 86400000);
+    const createdDay = createdDateObj.toISOString().slice(0, 10);
+    const churnDay =
+      i % 7 === 0
+        ? new Date(Math.min(endDate.getTime(), createdDateObj.getTime() + 65 * 86400000)).toISOString().slice(0, 10)
+        : null;
     standardEntities.push({
       id: `demo-acc-${i}`,
       tenantId: VIHANA_TENANT_ID,
@@ -130,6 +135,8 @@ export function generateVihanaDemoDataset(
         country: region,
         owner_name: owner,
         created_at: createdDay,
+        signup_date: createdDay,
+        ...(churnDay ? { churn_date: churnDay } : {}),
         data_classification: 'DEMO_DATA',
         demo_tenant: VIHANA_TENANT_ID,
       },
@@ -145,6 +152,14 @@ export function generateVihanaDemoDataset(
     const status = leadStatuses[i % leadStatuses.length];
     const owner = owners[i % owners.length];
     const region = regions[i % regions.length];
+    const cityMap: Record<string, { state: string; city: string }> = {
+      India: { state: 'Karnataka', city: 'Bengaluru' },
+      UAE: { state: 'Dubai', city: 'Dubai' },
+      Singapore: { state: 'Central', city: 'Singapore' },
+      UK: { state: 'England', city: 'London' },
+      USA: { state: 'California', city: 'San Francisco' },
+    };
+    const geo = cityMap[region] || { state: region, city: region };
     standardEntities.push({
       id: `demo-lead-${i}`,
       tenantId: VIHANA_TENANT_ID,
@@ -159,11 +174,15 @@ export function generateVihanaDemoDataset(
         lead_id: `demo-lead-${i}`,
         lead_name: `Prospect ${pad2(i)} (${segments[i % segments.length]})`,
         company: accountNames[i % accountNames.length],
+        industry: segments[i % segments.length],
         lead_source: source,
         lead_status: status,
+        lead_score: 45 + (i % 50),
         owner_name: owner,
         region,
         country: region,
+        state: geo.state,
+        city: geo.city,
         lead_created_date: iso,
         event_date: iso,
         data_classification: 'DEMO_DATA',

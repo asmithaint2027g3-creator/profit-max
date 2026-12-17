@@ -14,6 +14,7 @@ import { customerFetch } from '../auth/pkceClient';
 import { formatCurrencyValue } from '../lib/currency';
 import { evaluateDomainIntelligence, SharedDomainFilters } from '../lib/domainFilterEngine';
 import { computeExecutiveOverviewState } from '../lib/executiveAnalyticsEngine';
+import { detectStatisticalAnomalies } from '../lib/anomalyDetectionEngine';
 import { ReportingPeriodFilterState, resolveReportingWindow } from '../lib/reportingPeriod';
 
 interface AiIntelligencePanelProps {
@@ -243,6 +244,17 @@ export function AiIntelligencePanel({
     recommendations.push(
       'Inspect Revenue & Profitability Waterfall and Target Bullet Chart for margin and quota gaps.'
     );
+    const anomalies = detectStatisticalAnomalies({
+      manualHistory,
+      trafficTrendSeries: exec.trafficTrendsSeries,
+    });
+    for (const anom of anomalies.slice(0, 2)) {
+      insights.push({
+        tone: anom.severity === 'high' ? 'risk' : 'info',
+        title: `Statistical Signal: ${anom.metricName} (${anom.percentageDiff >= 0 ? '+' : ''}${anom.percentageDiff}%)`,
+        detail: `${anom.comparisonPeriod} · ${anom.detectionMethod} (z=${anom.zScore}, ${anom.confidence} confidence). ${anom.suggestedInvestigation}`,
+      });
+    }
     return {
       headline: `Executive intelligence grounded in ${manualHistory.length} reporting period(s) and ${standardEntities.length} canonical records.`,
       windowLabel: resolvedWindow.label,

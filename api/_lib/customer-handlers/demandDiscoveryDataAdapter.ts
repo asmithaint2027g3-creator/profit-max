@@ -1,4 +1,4 @@
-import { isVihanaDemoAccount } from './demoDataset.js';
+import { buildVihanaDemoAgentEntities, isVihanaDemoAccount } from './demoDataset.js';
 import {
   BaseStandardEntity,
   listStandardEntities,
@@ -105,7 +105,17 @@ export async function loadDemandDiscoveryAgentData(
     BaseStandardEntity[]
   >;
 
-  const allEntities = results.flat();
+  let allEntities = results.flat();
+
+  // Strictly isolated Vihana-only in-memory demo fallback when Vihaana_V has 0 persisted Supabase entities
+  if (allEntities.length === 0 && isVihanaDemoAccount(tenantId)) {
+    const vihanaDemo = buildVihanaDemoAgentEntities(tenantId, referenceDateIso);
+    if (vihanaDemo) {
+      byType.accounts = vihanaDemo.accounts;
+      byType.opportunities = vihanaDemo.opportunities;
+      allEntities = [...vihanaDemo.accounts, ...vihanaDemo.opportunities];
+    }
+  }
   const currencies = new Set<string>();
   const providers = new Set<string>();
   let anyDemoEntity = false;

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="stGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="#020617"/>
+  <rect width="800" height="450" fill="url(#stGlow)"/>
+  <!-- Validation to Scale Pathway -->
+  <path d="M110 280 Q260 280, 390 210 T690 120" stroke="#2563EB" stroke-width="4"/>
+  <path d="M110 280 Q260 280, 390 210 T690 120" stroke="#10B981" stroke-width="2" stroke-dasharray="8 8"/>
+  <!-- Stage 1: 0-to-1 Validation -->
+  <g>
+    <rect x="70" y="230" width="120" height="100" rx="16" fill="#0F172A" stroke="#2563EB" stroke-width="2.5"/>
+    <circle cx="130" cy="268" r="14" fill="#2563EB"/>
+    <rect x="96" y="296" width="68" height="8" rx="4" fill="#93C5FD"/>
+  </g>
+  <!-- Stage 2: Repeatable Pipeline -->
+  <g>
+    <rect x="330" y="160" width="130" height="100" rx="16" fill="#0F172A" stroke="#3B82F6" stroke-width="2.5"/>
+    <circle cx="395" cy="198" r="14" fill="#60A5FA"/>
+    <rect x="360" y="226" width="70" height="8" rx="4" fill="#BFDBFE"/>
+  </g>
+  <!-- Stage 3: Team-Led Scale -->
+  <g>
+    <rect x="590" y="75" width="140" height="110" rx="16" fill="#0F172A" stroke="#10B981" stroke-width="2.5"/>
+    <circle cx="660" cy="116" r="16" fill="#10B981"/>
+    <rect x="620" y="148" width="80" height="8" rx="4" fill="#6EE7B7"/>
+  </g>
+  <!-- Foundation Bar -->
+  <rect x="70" y="370" width="660" height="28" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="90" y="381" width="180" height="6" rx="3" fill="#2563EB" fill-opacity="0.7"/>
+  <rect x="290" y="381" width="210" height="6" rx="3" fill="#10B981" fill-opacity="0.7"/>
+</svg>

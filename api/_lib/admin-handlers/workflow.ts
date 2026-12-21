@@ -8,6 +8,7 @@ import {
   consumeJiraAdminOAuthState,
   createJiraAdminOAuthState,
   createJiraIssueForWorkRequest,
+  createJiraIssueForWorkflowTask,
   disconnectJiraAdmin,
   exchangeJiraAuthCode,
   getJiraAdminConnectionState,
@@ -16,6 +17,7 @@ import {
   processJiraWebhookPayload,
   reconcileLinkedJiraIssues,
   saveJiraAdminConnection,
+  syncEligibleWorkflowTasksToJira,
   verifyJiraWebhookSignature,
 } from '../workflow/jiraOfficial.js';
 import {
@@ -30,6 +32,27 @@ import {
   type WorkRequestPriority,
   type WorkRequestStatus,
 } from '../workflow/workflowEngine.js';
+import {
+  archiveWorkflowTemplate,
+  assignWorkflowTemplateToTenant,
+  createNewTemplateVersion,
+  createWorkflowTemplate,
+  evaluateAndEscalateWorkflowSlas,
+  getWorkflowInstanceDetail,
+  getWorkflowTemplateDetail,
+  listWorkflowInstances,
+  listWorkflowMonitoringOverview,
+  listWorkflowTemplates,
+  listVerificationQueueTasks,
+  prepareEligibleJiraTasksForInstance,
+  publishWorkflowTemplate,
+  seedDemandDiscoveryTemplate,
+  syncWorkflowKpiSnapshots,
+  updateInstanceTaskProgress,
+  updateWorkflowTemplate,
+  verifyAndCompleteTask,
+  type TemplateStatus,
+} from '../workflow/businessWorkflowEngine.js';
 
 export async function workflowAdminHandler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
@@ -90,6 +113,51 @@ export async function workflowAdminHandler(req: VercelRequest, res: VercelRespon
     if (section === 'notifications') {
       const notifications = await listWorkflowNotifications({ recipientScope: 'ADMIN' });
       return res.status(200).json({ notifications });
+    }
+
+    if (section === 'templates') {
+      const status = typeof req.query?.status === 'string' ? (req.query.status as TemplateStatus) : undefined;
+      const templates = await listWorkflowTemplates({ status });
+      return res.status(200).json({ templates });
+    }
+
+    if (section === 'template-detail') {
+      const id = String(req.query?.id || '').trim();
+      if (!id) return res.status(400).json({ error: 'Template id is required.' });
+      const detail = await getWorkflowTemplateDetail(id);
+      if (!detail) return res.status(404).json({ error: 'Workflow template not found.' });
+      return res.status(200).json(detail);
+    }
+
+    if (section === 'instances') {
+      const tenantId = typeof req.query?.tenantId === 'string' && req.query.tenantId !== 'ALL' ? req.query.tenantId : undefined;
+      const instances = await listWorkflowInstances({ actorScope: 'ADMIN', tenantId });
+      return res.status(200).json({ instances });
+    }
+
+    if (section === 'instance-detail') {
+      const id = String(req.query?.id || '').trim();
+      if (!id) return res.status(400).json({ error: 'Instance id is required.' });
+      const detail = await getWorkflowInstanceDetail({ instanceId: id, actorScope: 'ADMIN' });
+      if (!detail) return res.status(404).json({ error: 'Workflow instance not found.' });
+      return res.status(200).json(detail);
+    }
+
+    if (section === 'eligible-jira-tasks') {
+      const id = String(req.query?.id || '').trim();
+      if (!id) return res.status(400).json({ error: 'Instance id is required.' });
+      const tasks = await prepareEligibleJiraTasksForInstance(id);
+      return res.status(200).json({ tasks });
+    }
+
+    if (section === 'monitoring') {
+      const monitoring = await listWorkflowMonitoringOverview();
+      return res.status(200).json({ monitoring });
+    }
+
+    if (section === 'verification-queue') {
+      const queue = await listVerificationQueueTasks();
+      return res.status(200).json({ queue });
     }
 
     return res.status(400).json({ error: `Unsupported workflow section: ${section}` });
@@ -249,6 +317,140 @@ export async function workflowAdminHandler(req: VercelRequest, res: VercelRespon
       }).catch(() => {});
 
       return res.status(200).json({ success: true, request: tr.request });
+    }
+
+    if (action === 'seed_demand_discovery') {
+      const r = await seedDemandDiscoveryTemplate(writeGuard.userId);
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, template: r.template });
+    }
+
+    if (action === 'create_template') {
+      const r = await createWorkflowTemplate({
+        actorScope: 'ADMIN',
+        adminUserId: writeGuard.userId,
+        key: req.body?.key,
+        name: req.body?.name,
+        businessObjective: req.body?.businessObjective,
+        description: req.body?.description,
+        targetKpis: req.body?.targetKpis,
+        stages: req.body?.stages,
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(201).json({ success: true, template: r.template });
+    }
+
+    if (action === 'update_template') {
+      const r = await updateWorkflowTemplate({
+        actorScope: 'ADMIN',
+        templateId: String(req.body?.templateId || ''),
+        name: req.body?.name,
+        businessObjective: req.body?.businessObjective,
+        description: req.body?.description,
+        targetKpis: req.body?.targetKpis,
+        stages: req.body?.stages,
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, template: r.template });
+    }
+
+    if (action === 'publish_template') {
+      const r = await publishWorkflowTemplate({
+        actorScope: 'ADMIN',
+        templateId: String(req.body?.templateId || ''),
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, template: r.template });
+    }
+
+    if (action === 'archive_template') {
+      const r = await archiveWorkflowTemplate({
+        actorScope: 'ADMIN',
+        templateId: String(req.body?.templateId || ''),
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, template: r.template });
+    }
+
+    if (action === 'version_template') {
+      const r = await createNewTemplateVersion({
+        actorScope: 'ADMIN',
+        adminUserId: writeGuard.userId,
+        templateId: String(req.body?.templateId || ''),
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(201).json({ success: true, template: r.template });
+    }
+
+    if (action === 'assign_template') {
+      const r = await assignWorkflowTemplateToTenant({
+        actorScope: 'ADMIN',
+        adminUserId: writeGuard.userId,
+        templateId: String(req.body?.templateId || ''),
+        tenantId: String(req.body?.tenantId || ''),
+        startDate: req.body?.startDate,
+        dueDate: req.body?.dueDate,
+        kpiTargets: req.body?.kpiTargets,
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(201).json({ success: true, instance: r.instance, worklists: r.worklists, tasks: r.tasks });
+    }
+
+    if (action === 'update_instance_task') {
+      const r = await updateInstanceTaskProgress({
+        taskId: String(req.body?.taskId || ''),
+        actorScope: 'ADMIN',
+        actorUserId: writeGuard.userId,
+        action: req.body?.taskAction || 'START',
+        submissionPayload: req.body?.submissionPayload,
+        note: req.body?.note,
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, task: r.task });
+    }
+
+    if (action === 'verify_instance_task') {
+      const r = await verifyAndCompleteTask({
+        actorScope: 'ADMIN',
+        adminUserId: writeGuard.userId,
+        taskId: String(req.body?.taskId || ''),
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, task: r.task });
+    }
+
+    if (action === 'evaluate_slas') {
+      const r = await evaluateAndEscalateWorkflowSlas({
+        tenantId: typeof req.body?.tenantId === 'string' ? req.body.tenantId : undefined,
+      });
+      return res.status(200).json({ success: true, ...r });
+    }
+
+    if (action === 'sync_kpis') {
+      const snapshots = await syncWorkflowKpiSnapshots({
+        instanceId: String(req.body?.instanceId || ''),
+        tenantId: String(req.body?.tenantId || ''),
+        metricValues: req.body?.metricValues && typeof req.body.metricValues === 'object' ? req.body.metricValues : {},
+      });
+      return res.status(200).json({ success: true, snapshots });
+    }
+
+    if (action === 'sync_task_jira') {
+      const r = await createJiraIssueForWorkflowTask({
+        taskId: String(req.body?.taskId || ''),
+        adminUserId: writeGuard.userId,
+        assigneeAccountId: typeof req.body?.assigneeAccountId === 'string' ? req.body.assigneeAccountId : undefined,
+      });
+      if (!r.ok) return res.status(r.status).json({ error: r.error });
+      return res.status(200).json({ success: true, ...r });
+    }
+
+    if (action === 'sync_instance_jira') {
+      const r = await syncEligibleWorkflowTasksToJira({
+        instanceId: String(req.body?.instanceId || ''),
+        adminUserId: writeGuard.userId,
+      });
+      return res.status(200).json({ success: true, ...r });
     }
 
     return res.status(400).json({ error: `Unsupported workflow action: ${action}` });

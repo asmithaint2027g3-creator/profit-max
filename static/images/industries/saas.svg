@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="saasGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="#020617"/>
+  <rect width="800" height="450" fill="url(#saasGlow)"/>
+  <!-- Concentric Compounding ARR/NRR Rings -->
+  <circle cx="400" cy="225" r="170" stroke="#1E293B" stroke-width="2"/>
+  <circle cx="400" cy="225" r="130" stroke="#2563EB" stroke-width="3" stroke-dasharray="14 8"/>
+  <circle cx="400" cy="225" r="88" stroke="#10B981" stroke-width="3.5"/>
+  <circle cx="400" cy="225" r="44" fill="#0F172A" stroke="#60A5FA" stroke-width="2.5"/>
+  <circle cx="400" cy="225" r="14" fill="#10B981"/>
+  <!-- Lifecycle Orbital Nodes -->
+  <g>
+    <rect x="115" y="195" width="110" height="60" rx="12" fill="#0F172A" stroke="#2563EB" stroke-width="2"/>
+    <rect x="135" y="216" width="70" height="7" rx="3.5" fill="#93C5FD"/>
+    <rect x="135" y="231" width="46" height="5" rx="2.5" fill="#475569"/>
+  </g>
+  <g>
+    <rect x="575" y="195" width="110" height="60" rx="12" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+    <rect x="595" y="216" width="70" height="7" rx="3.5" fill="#6EE7B7"/>
+    <rect x="595" y="231" width="46" height="5" rx="2.5" fill="#475569"/>
+  </g>
+  <g>
+    <rect x="345" y="34" width="110" height="54" rx="12" fill="#0F172A" stroke="#3B82F6" stroke-width="2"/>
+    <rect x="365" y="54" width="70" height="7" rx="3.5" fill="#93C5FD"/>
+  </g>
+  <g>
+    <rect x="345" y="362" width="110" height="54" rx="12" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+    <rect x="365" y="382" width="70" height="7" rx="3.5" fill="#6EE7B7"/>
+  </g>
+</svg>

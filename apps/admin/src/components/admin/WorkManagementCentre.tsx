@@ -14,8 +14,19 @@ import {
   X,
 } from 'lucide-react';
 import { adminFetch } from '../../auth/pkceClient';
+import { BusinessWorkflowBuilderPanel } from './BusinessWorkflowBuilderPanel';
 
-type SubTab = 'overview' | 'incoming' | 'all' | 'board' | 'jira' | 'sync';
+type SubTab =
+  | 'overview'
+  | 'incoming'
+  | 'all'
+  | 'board'
+  | 'templates'
+  | 'assign'
+  | 'monitoring'
+  | 'verification'
+  | 'jira'
+  | 'sync';
 
 const STATUS_STYLE: Record<string, string> = {
   SUBMITTED: 'bg-slate-100 text-slate-700',
@@ -227,6 +238,10 @@ export function WorkManagementCentre() {
             { id: 'incoming', label: `Incoming (${stats.incoming})` },
             { id: 'all', label: `All Requests (${stats.total})` },
             { id: 'board', label: 'Workflow Board' },
+            { id: 'templates', label: 'Templates & Builder' },
+            { id: 'assign', label: 'Assign to Tenant' },
+            { id: 'monitoring', label: 'Workflow Monitoring' },
+            { id: 'verification', label: 'Verification Queue' },
             { id: 'jira', label: 'Jira Integration Settings' },
             { id: 'sync', label: `Jira Sync Monitor (${syncEvents.length})` },
           ].map((t) => (
@@ -260,6 +275,14 @@ export function WorkManagementCentre() {
           <span className="flex-1">{notice}</span>
           <button type="button" onClick={() => setNotice(null)} className="underline">Dismiss</button>
         </div>
+      )}
+
+      {(subTab === 'templates' || subTab === 'assign' || subTab === 'monitoring' || subTab === 'verification') && (
+        <BusinessWorkflowBuilderPanel
+          mode={subTab}
+          onNotice={(msg) => setNotice(msg)}
+          onError={(msg) => setError(msg)}
+        />
       )}
 
       {subTab === 'overview' && (

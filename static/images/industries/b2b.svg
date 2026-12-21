@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="b2bGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="b2bLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#020617"/>
+  <rect width="800" height="450" fill="url(#b2bGlow)"/>
+  <g stroke="#1E293B" stroke-width="1" opacity="0.55">
+    <line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="180" x2="800" y2="180"/>
+    <line x1="0" y1="270" x2="800" y2="270"/><line x1="0" y1="360" x2="800" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="450"/><line x1="320" y1="0" x2="320" y2="450"/>
+    <line x1="480" y1="0" x2="480" y2="450"/><line x1="640" y1="0" x2="640" y2="450"/>
+  </g>
+  <!-- Buying Committee Relationship Links -->
+  <g stroke="url(#b2bLine)" stroke-width="2.5" opacity="0.85">
+    <line x1="400" y1="225" x2="180" y2="120"/>
+    <line x1="400" y1="225" x2="620" y2="120"/>
+    <line x1="400" y1="225" x2="180" y2="330"/>
+    <line x1="400" y1="225" x2="620" y2="330"/>
+    <line x1="180" y1="120" x2="620" y2="120" stroke-dasharray="6 6" opacity="0.5"/>
+    <line x1="180" y1="330" x2="620" y2="330" stroke-dasharray="6 6" opacity="0.5"/>
+    <line x1="180" y1="120" x2="180" y2="330" stroke-dasharray="4 6" opacity="0.4"/>
+    <line x1="620" y1="120" x2="620" y2="330" stroke-dasharray="4 6" opacity="0.4"/>
+  </g>
+  <!-- Outer Rings -->
+  <circle cx="400" cy="225" r="150" stroke="#2563EB" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="8 8"/>
+  <circle cx="400" cy="225" r="95" stroke="#10B981" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Central Account Hub -->
+  <rect x="342" y="185" width="116" height="80" rx="16" fill="#0F172A" stroke="#2563EB" stroke-width="2.5"/>
+  <circle cx="400" cy="215" r="14" fill="#2563EB" fill-opacity="0.25" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="366" y="238" width="68" height="8" rx="4" fill="#10B981" fill-opacity="0.75"/>
+  <!-- Stakeholder Nodes -->
+  <g>
+    <rect x="120" y="92" width="120" height="56" rx="12" fill="#0F172A" stroke="#3B82F6" stroke-width="2"/>
+    <circle cx="148" cy="120" r="10" fill="#2563EB"/>
+    <rect x="168" y="112" width="54" height="6" rx="3" fill="#93C5FD"/>
+    <rect x="168" y="124" width="38" height="5" rx="2.5" fill="#475569"/>
+  </g>
+  <g>
+    <rect x="560" y="92" width="120" height="56" rx="12" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+    <circle cx="588" cy="120" r="10" fill="#10B981"/>
+    <rect x="608" y="112" width="54" height="6" rx="3" fill="#6EE7B7"/>
+    <rect x="608" y="124" width="38" height="5" rx="2.5" fill="#475569"/>
+  </g>
+  <g>
+    <rect x="120" y="302" width="120" height="56" rx="12" fill="#0F172A" stroke="#10B981" stroke-width="2"/>
+    <circle cx="148" cy="330" r="10" fill="#10B981"/>
+    <rect x="168" y="322" width="54" height="6" rx="3" fill="#6EE7B7"/>
+    <rect x="168" y="334" width="38" height="5" rx="2.5" fill="#475569"/>
+  </g>
+  <g>
+    <rect x="560" y="302" width="120" height="56" rx="12" fill="#0F172A" stroke="#3B82F6" stroke-width="2"/>
+    <circle cx="588" cy="330" r="10" fill="#2563EB"/>
+    <rect x="608" y="322" width="54" height="6" rx="3" fill="#93C5FD"/>
+    <rect x="608" y="334" width="38" height="5" rx="2.5" fill="#475569"/>
+  </g>
+</svg>

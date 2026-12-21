@@ -11,6 +11,14 @@ import {
   transitionWorkRequest,
   type WorkRequestStatus,
 } from './workflowEngine.js';
+import {
+  getInstanceTaskById,
+  getWorkflowInstanceDetail,
+  handleJiraTaskStatusSync,
+  linkTaskToJiraIssue,
+  prepareEligibleJiraTasksForInstance,
+  setTaskJiraSyncStatus,
+} from './businessWorkflowEngine.js';
 
 export type FetchLike = typeof fetch;
 
@@ -600,6 +608,172 @@ export async function createJiraIssueForWorkRequest(params: {
   return { ok: true, jiraIssueId, jiraIssueKey, alreadyExisted: false };
 }
 
+export async function createJiraIssueForWorkflowTask(params: {
+  taskId: string;
+  adminUserId: string;
+  assigneeAccountId?: string;
+  fetchImpl?: FetchLike;
+}): Promise<
+  | { ok: true; jiraIssueId: string; jiraIssueKey: string; jiraProjectKey: string; alreadyExisted: boolean }
+  | { ok: false; status: number; error: string }
+> {
+  const fetchImpl = params.fetchImpl || fetch;
+  const task = await getInstanceTaskById(params.taskId);
+  if (!task) return { ok: false, status: 404, error: 'Workflow task not found.' };
+
+  if (task.assigneeType !== 'INTERNAL_TEAM') {
+    return { ok: false, status: 400, error: 'CUSTOMER-owned tasks cannot be synced to Jira.' };
+  }
+  if (!task.syncToJira) {
+    return { ok: false, status: 400, error: 'Task is not configured for Jira synchronization.' };
+  }
+  if (task.status === 'LOCKED') {
+    return { ok: false, status: 409, error: 'LOCKED tasks cannot be synced to Jira until dependencies complete.' };
+  }
+  if (task.jiraIssueKey && task.jiraIssueId) {
+    return {
+      ok: true,
+      jiraIssueId: task.jiraIssueId,
+      jiraIssueKey: task.jiraIssueKey,
+      jiraProjectKey: task.jiraProjectKey || 'PROF',
+      alreadyExisted: true,
+    };
+  }
+  if (task.jiraSyncStatus === 'SYNCING') {
+    return { ok: false, status: 409, error: 'Jira sync already in progress for this task.' };
+  }
+
+  const st = await getJiraAdminConnectionState();
+  const projectKey = st.selectedProjectKey || 'PROF';
+  if (st.connectionStatus !== 'CONNECTED' || !st.cloudId || !st.selectedIssueTypeId) {
+    return {
+      ok: false,
+      status: 422,
+      error: 'Official Jira connection and issue type must be configured by Admin before creating Jira issues.',
+    };
+  }
+
+  const tok = await getValidJiraAccessToken(fetchImpl);
+  if (!tok.ok) return { ok: false, status: 401, error: tok.error };
+
+  await setTaskJiraSyncStatus(task.id, 'SYNCING');
+
+  const instDetail = await getWorkflowInstanceDetail({ instanceId: task.instanceId, actorScope: 'ADMIN' });
+  const wl = instDetail?.worklists.find((w) => w.id === task.worklistId);
+
+  const priorityMap: Record<string, string> = {
+    URGENT: 'Highest',
+    HIGH: 'High',
+    MEDIUM: 'Medium',
+    LOW: 'Low',
+  };
+
+  const fields: Record<string, any> = {
+    project: { key: projectKey },
+    summary: `[${instDetail?.instance.instanceCode || 'WF'}] ${task.title}`.slice(0, 250),
+    issuetype: { id: st.selectedIssueTypeId },
+    priority: { name: priorityMap[task.priority] || 'Medium' },
+    description: {
+      type: 'doc',
+      version: 1,
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: `Tenant: ${task.tenantId} | Workflow: ${instDetail?.instance.name || task.instanceId} | Worklist: ${wl?.name || task.worklistId} | Task Key: ${task.taskKey}\n\n${task.description || 'Internal workflow execution task.'}`,
+            },
+          ],
+        },
+      ],
+    },
+  };
+  if (task.dueAt) fields.duedate = String(task.dueAt).slice(0, 10);
+  if (params.assigneeAccountId) fields.assignee = { accountId: params.assigneeAccountId };
+
+  const callJira = () =>
+    fetchImpl(`https://api.atlassian.com/ex/jira/${encodeURIComponent(st.cloudId!)}/rest/api/3/issue`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tok.accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ fields }),
+    });
+
+  let attempts = 1;
+  let res = await callJira();
+  if (res.status === 429) {
+    attempts = 2;
+    const retryAfterSec = Number(res.headers?.get?.('retry-after') || '0');
+    if (retryAfterSec > 0 && retryAfterSec <= 2) {
+      await new Promise((r) => setTimeout(r, retryAfterSec * 1000));
+    }
+    res = await callJira();
+  }
+
+  const json: any = await res.json().catch(() => ({}));
+  if (!res.ok || !json.key) {
+    await setTaskJiraSyncStatus(task.id, 'FAILED');
+    const err = json.errorMessages?.[0] || JSON.stringify(json.errors || {}) || `Jira task issue creation failed (${res.status})`;
+    await recordJiraSyncEvent({
+      workRequestId: null,
+      jiraIssueKey: null,
+      eventType: 'TASK_ISSUE_CREATE',
+      idempotencyKey: `task_create:${task.id}:${Date.now()}`,
+      status: 'FAILED',
+      payloadSummary: { taskId: task.id, projectKey },
+      errorMessage: err,
+      attempts,
+    });
+    return { ok: false, status: res.status || 502, error: err };
+  }
+
+  const jiraIssueId = String(json.id);
+  const jiraIssueKey = String(json.key);
+  await linkTaskToJiraIssue({
+    taskId: task.id,
+    jiraIssueId,
+    jiraIssueKey,
+    jiraProjectKey: projectKey,
+  });
+  await recordJiraSyncEvent({
+    workRequestId: null,
+    jiraIssueKey,
+    eventType: 'TASK_ISSUE_CREATE',
+    idempotencyKey: `task_create:${task.id}:${jiraIssueKey}`,
+    status: 'SUCCESS',
+    payloadSummary: { taskId: task.id, projectKey, instanceId: task.instanceId },
+    errorMessage: null,
+    attempts,
+  });
+
+  return { ok: true, jiraIssueId, jiraIssueKey, jiraProjectKey: projectKey, alreadyExisted: false };
+}
+
+export async function syncEligibleWorkflowTasksToJira(params: {
+  instanceId: string;
+  adminUserId: string;
+  fetchImpl?: FetchLike;
+}): Promise<{ synced: Array<{ taskId: string; jiraIssueKey: string }>; errors: Array<{ taskId: string; error: string }> }> {
+  const eligible = await prepareEligibleJiraTasksForInstance(params.instanceId);
+  const synced: Array<{ taskId: string; jiraIssueKey: string }> = [];
+  const errors: Array<{ taskId: string; error: string }> = [];
+
+  for (const tk of eligible) {
+    const res = await createJiraIssueForWorkflowTask({
+      taskId: tk.id,
+      adminUserId: params.adminUserId,
+      fetchImpl: params.fetchImpl,
+    });
+    if (res.ok) synced.push({ taskId: tk.id, jiraIssueKey: res.jiraIssueKey });
+    else errors.push({ taskId: tk.id, error: res.error });
+  }
+  return { synced, errors };
+}
+
 export function verifyJiraWebhookSignature(rawBody: Buffer | string, signatureHeader?: string): boolean {
   const secret = process.env.JIRA_WEBHOOK_SECRET?.trim();
   if (!secret || !signatureHeader) return false;
@@ -622,18 +796,44 @@ export function verifyJiraWebhookSignature(rawBody: Buffer | string, signatureHe
 export async function processJiraWebhookPayload(params: {
   payload: any;
   idempotencyKey?: string;
-}): Promise<{ ok: boolean; action: string; workRequestId?: string; skipped?: boolean; error?: string }> {
+}): Promise<{ ok: boolean; action: string; workRequestId?: string; taskId?: string; skipped?: boolean; error?: string }> {
   const issueKey = String(params.payload?.issue?.key || '').trim();
-  if (!issueKey) return { ok: false, action: 'ignored', error: 'Missing Jira issue key.' };
-
-  const req = await findWorkRequestByJiraKey(issueKey);
-  if (!req) {
-    return { ok: false, action: 'unlinked_issue', error: `No ProfitMachines request linked to ${issueKey}.` };
-  }
+  const issueId = String(params.payload?.issue?.id || '').trim();
+  if (!issueKey && !issueId) return { ok: false, action: 'ignored', error: 'Missing Jira issue key.' };
 
   const webhookEvent = String(params.payload?.webhookEvent || 'jira:issue_updated');
   const ts = String(params.payload?.timestamp || params.payload?.comment?.updated || '');
-  const idempKey = params.idempotencyKey || `webhook:${issueKey}:${webhookEvent}:${ts || crypto.createHash('sha1').update(JSON.stringify(params.payload)).digest('hex')}`;
+  const idempKey =
+    params.idempotencyKey ||
+    `webhook:${issueKey || issueId}:${webhookEvent}:${ts || crypto.createHash('sha1').update(JSON.stringify(params.payload)).digest('hex')}`;
+
+  const req = issueKey ? await findWorkRequestByJiraKey(issueKey) : null;
+  if (!req) {
+    // Check if linked to a workflow_instance_task
+    const jiraStatusRaw = String(params.payload?.issue?.fields?.status?.name || '').trim();
+    const isNew = await recordJiraSyncEvent({
+      workRequestId: null,
+      jiraIssueKey: issueKey || null,
+      eventType: webhookEvent,
+      idempotencyKey: idempKey,
+      status: 'SUCCESS',
+      payloadSummary: { webhookEvent, issueKey, scope: 'workflow_instance_tasks' },
+      errorMessage: null,
+      attempts: 1,
+    });
+    if (!isNew) {
+      return { ok: true, action: 'duplicate_skipped', skipped: true };
+    }
+    const taskSync = await handleJiraTaskStatusSync({
+      jiraIssueKey: issueKey || undefined,
+      jiraIssueId: issueId || undefined,
+      jiraStatus: jiraStatusRaw || 'In Progress',
+    });
+    if (!taskSync.ok) {
+      return { ok: false, action: 'unlinked_issue', error: `No ProfitMachines request or workflow task linked to ${issueKey || issueId}.` };
+    }
+    return { ok: true, action: 'workflow_task_synced', taskId: taskSync.task?.id };
+  }
 
   const isNew = await recordJiraSyncEvent({
     workRequestId: req.id,

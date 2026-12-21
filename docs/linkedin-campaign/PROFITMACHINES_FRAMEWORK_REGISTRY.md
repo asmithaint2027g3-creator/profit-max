@@ -1,0 +1,53 @@
+# ProfitMachines Framework Registry (Central IP Governance)
+
+> **Status:** Active Governance Registry (Applies to all 100 LinkedIn Posts `#001`–`#100`)  
+> **Master Narrative:** *Revenue growth is the result of a connected Revenue Operating System — where Marketing, Sales, Revenue Operations, Customer Success, Customer Experience, and Leadership operate as one unified commercial architecture.*  
+> **Governance Rules:**
+> 1. No framework name may be redefined after registration.
+> 2. Reuse across posts must preserve the exact definition, business problem, and executive outcome.
+> 3. No duplicate frameworks with different names describing the same concept.
+> 4. Every post must actively build its argument around at least one registered ProfitMachines Framework, Diagnostic, Scorecard, Operating Model, Architecture, Blueprint, or Engine.
+
+---
+
+## Tier 1 Frameworks — Core ProfitMachines Intellectual Property
+*(Reused across the entire 100-post ecosystem to anchor the connected Revenue Operating System narrative.)*
+
+| Framework Name | Category | Definition | Business Problem Solved | Executive Outcome | Revenue Operating System Connection | Related Posts | Status |
+|---|---|---|---|---|---|---|---|
+| **ProfitMachines Revenue Operating System** | Core Operating Model | An integrated commercial architecture uniting demand discovery, qualification, deal execution, customer growth, and financial telemetry under shared governance. | Siloed departments optimizing conflicting local metrics while leaking revenue and margin across handoffs. | Enterprise Value, Operating Leverage, Predictable Revenue Growth | *Foundational Backbone* — connects Marketing, Sales, RevOps, CS, CX, and Leadership into one system. | `#001–#020` (ecosystem-wide) | Active |
+| **ProfitMachines Pipeline Velocity Engine** | Pipeline & Conversion Engine | A quantitative throughput model governing how Qualified Opportunities, Win Rate, Average Deal Size, and Sales Cycle Length compound into daily revenue velocity. | Activity-driven selling that inflates raw pipeline volume while slowing cycle speed and eroding deal quality. | Revenue Growth, Operating Leverage | Connects Demand Engineering, Sales Execution, and RevOps around daily throughput rather than vanity activity. | `#001, #003, #007, #008, #014, #015, #019` | Active |
+| **ProfitMachines Value-to-Margin Architecture** | Economics & Margin Architecture | A commercial alignment model linking ICP unit economics, balance-sheet value framing, pricing discipline, and post-sale retention. | Margin erosion from bad-fit customers, feature-based selling, and late-stage discounting. | Profitability (Gross Margin), Retention, Enterprise Value | Connects Marketing targeting, Sales value framing, Finance pricing governance, and CS expansion. | `#005, #006, #008, #013, #017, #018` | Active |
+| **ProfitMachines Telemetry & Forecast Governance Model** | Intelligence & Governance Operating Model | An evidence-based control model replacing subjective CRM opinions with buyer-verified stage gates, signal triangulation, and closed-loop post-deal intelligence. | Unreliable revenue forecasts, ghost pipeline, and biased self-reported CRM narratives. | Forecast Accuracy, Operating Leverage | Connects RevOps telemetry, Sales leadership inspection, and CFO/Board financial planning. | `#004, #007, #010, #016, #020` | Active |
+
+---
+
+## Tier 2 Frameworks — Supporting Operational Frameworks
+*(Operationalize Tier 1 IP across specific commercial workflows.)*
+
+| Framework Name | Category | Tier 1 Parent | Definition | Business Problem Solved | Executive Outcome | Revenue Operating System Connection | Related Posts | Status |
+|---|---|---|---|---|---|---|---|---|
+| **ProfitMachines 4-Quadrant Profit Pool Diagnostic** | Demand Discovery Diagnostic | ProfitMachines Revenue Operating System | A 2×2 commercial scan surfacing Dormant Fit, Dark-Funnel Intent, Tier Expansion, and Micro-Niches inside existing ecosystems. | Over-reliance on expensive cold top-of-funnel spend while high-margin demand sits undetected. | Revenue Growth, Operating Leverage | Links Marketing intent, CRM history, and CS expansion signals into one pipeline source. | `#001` | Active |
+| **ProfitMachines 4-Layer ICP Precision Blueprint** | ICP & Segmentation Blueprint | ProfitMachines Value-to-Margin Architecture | A four-layer account filter progressing through Firmographics, Technographics, Operational Pain Triggers, and Unit-Economics Potential. | Chasing surface-level logos that create long sales cycles, delivery strain, and early churn. | Profitability, Retention, Operating Leverage | Aligns Marketing targeting, Sales qualification, and CS retention economics. | `#005` | Active |
+| **ProfitMachines Signal Triangulation Framework** | Demand Intelligence Framework | ProfitMachines Telemetry & Forecast Governance Model | A three-point validation gate requiring Intent Surge, ICP Fit, and Organizational Triggers before sales engagement. | Wasting rep capacity on raw single-click intent noise. | Operating Leverage, Revenue Growth | Bridges Marketing signal capture with disciplined Sales outreach. | `#004` | Active |
+| **ProfitMachines Objective Stage-Gate Scorecard** | Pipeline Governance Scorecard | ProfitMachines Telemetry & Forecast Governance Model | A milestone scorecard requiring verifiable buyer actions and dwell-time thresholds to advance pipeline stages. | Subjective rep optimism inflating forecasts and hiding stalled deals. | Forecast Accuracy, Operating Leverage | Standardizes Sales execution, RevOps telemetry, and CFO commit visibility. | `#002, #007, #010` | Active |
+| **ProfitMachines Problem-to-Value Bridge** | Value Selling Architecture | ProfitMachines Value-to-Margin Architecture | A four-tier translation path connecting Functional Pain → Operational Drag → Revenue Leakage → Executive P&L Impact. | CFO rejections caused by reps pitching software features instead of financial outcomes. | Revenue Growth, Profitability | Translates frontline user pain into CFO/CEO capital allocation language. | `#013, #017` | Active |
+| **ProfitMachines Frictionless Buying Blueprint** | Buyer Experience Blueprint | ProfitMachines Pipeline Velocity Engine | An end-to-end journey design removing intake, dossier, pricing-opacity, and late legal/security handoff friction. | Self-inflicted administrative delays that stall qualified enterprise buyers. | Revenue Growth, Operating Leverage, CX | Unites Marketing intake, Sales handoffs, Deal Desk, and Legal/InfoSec. | `#014, #019` | Active |
+
+---
+
+## Tier 3 Frameworks — Topic-Specific Diagnostics
+*(Focused analytical diagnostics for individual posts, explicitly linked to Tier 1/2 IP.)*
+
+| Framework Name | Category | Parent Tier 1/2 Framework | Definition | Business Problem Solved | Executive Outcome | Related Posts | Status |
+|---|---|---|---|---|---|---|---|
+| **ProfitMachines Lead Response Decay Diagnostic** | Speed-to-Lead Diagnostic | ProfitMachines Pipeline Velocity Engine | A latency audit mapping how routing delays between buyer inquiry and first substantive touch erode conversion momentum. | Inbound demand cooling in manual CRM queues. | Revenue Growth, Operating Leverage | `#003` | Active |
+| **ProfitMachines Account Accessibility Scorecard** | Territory Prioritization Scorecard | ProfitMachines Value-to-Margin Architecture | A three-filter scoring model weighing Expansion Potential, Execution Friction, and P&L Executive Access. | Sales capacity burned on prestigious logos with zero economic entry point. | Operating Leverage, Profitability | `#006` | Active |
+| **ProfitMachines Shared Revenue Scorecard** | GTM Alignment Scorecard | ProfitMachines Revenue Operating System | A unified accountability model tying Marketing pipeline credit and Sales execution to qualified progression and retention. | Marketing hitting lead volume while Sales misses revenue targets. | Revenue Growth, Profitability, Operating Leverage | `#009` | Active |
+| **ProfitMachines Conversion Loss Root-Cause Diagnostic** | Win/Loss Forensics Diagnostic | ProfitMachines Telemetry & Forecast Governance Model | A post-mortem lens separating surface CRM excuses ("price/timing") from upstream execution gaps across discovery, demo, value framing, and legal. | Repeated late-stage losses misdiagnosed as pricing problems. | Profitability, Forecast Accuracy | `#011` | Active |
+| **ProfitMachines Consultative Discovery Diagnostic** | Sales Execution Diagnostic | ProfitMachines Problem-to-Value Bridge | A three-pillar questioning discipline probing Downstream Consequences, Priority Trade-Offs, and Consensus Friction. | Interrogation-style calls that keep buyers guarded and deals surface-level. | Revenue Growth, Operating Leverage | `#012` | Active |
+| **ProfitMachines Value-Led Follow-Up Blueprint** | Deal Momentum Blueprint | ProfitMachines Pipeline Velocity Engine | A three-step post-meeting cadence anchoring on agreed outcomes, unprompted clarity, and specific micro-commitments. | Generic "checking in" emails that erode executive credibility. | Operating Leverage, Revenue Growth | `#015` | Active |
+| **ProfitMachines Stalled Deal Triage Matrix** | Active Pipeline Diagnostic | ProfitMachines Telemetry & Forecast Governance Model | A 2×2 triage decision grid separating rescuable stalls (sponsor escalation, ROI quantification, priority re-alignment) from ghost pipeline. | Stale opportunities consuming rep hours and distorting executive forecasts. | Forecast Accuracy, Operating Leverage | `#016` | Active |
+| **ProfitMachines Board-Ready Proposal Blueprint** | Deal Desk Blueprint | ProfitMachines Value-to-Margin Architecture | A five-section executive memo structure (Cost of Delay, Architecture, Financial Logic, Risk Governance, Commercial Tiers). | Proposals failing internal CFO review because they read like product brochures. | Revenue Growth, Profitability | `#017` | Active |
+| **ProfitMachines Constructive Objection Diagnostic** | Negotiation Diagnostic | ProfitMachines Value-to-Margin Architecture | A three-step response model (Validate & Isolate, Surface Total Cost Trade-Offs, Anchor on Verified Evidence). | Defensive feature-arguing or premature discounting under price pressure. | Profitability (Gross Margin), Win Rate | `#018` | Active |
+| **ProfitMachines Win/Loss Intelligence Loop** | Closed-Loop Learning Engine | ProfitMachines Telemetry & Forecast Governance Model | An unbiased post-deal review system inspecting Buying Catalysts, Buying-Committee Reach, and Value-to-Price Perception. | Biased rep notes hiding repeatable GTM, pricing, and positioning flaws. | Enterprise Value, Forecast Accuracy, Profitability | `#020` | Active |

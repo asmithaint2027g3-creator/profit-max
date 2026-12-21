@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Layers, X } from 'lucide-react';
 import { DrillSelection } from '../components/AdvancedVisualizations';
 import { CalendarHeatmapSection } from '../components/CalendarHeatmapSection';
+import { DemandDiscoveryPanel } from '../components/DemandDiscoveryPanel';
 import {
   AnalyticalDataTable,
   DomainCalculationModal,
@@ -307,6 +308,16 @@ export function DomainIntelligenceView({
                 setActiveDrillFilter(sel);
                 setShowDrilldown(true);
               }}
+            />
+          )}
+
+          {/* Demand Discovery & ICP Precision Agent — AI Revenue Insights -> Growth Opportunities */}
+          {canonicalRoute === 'ai-insights/growth-opportunities' && (
+            <DemandDiscoveryPanel
+              resolvedWindow={evaluation.resolvedWindow}
+              currency={filters.currency}
+              isDemoMode={Boolean(workspace?.isDemoMode)}
+              onNavigate={onNavigate}
             />
           )}
 

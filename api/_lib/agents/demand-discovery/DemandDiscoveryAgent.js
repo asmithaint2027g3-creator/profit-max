@@ -1,0 +1,11 @@
+export { AgentValidationError, handleSafeAgentError } from '../revenue-performance/utils/error-handler.js';
+export { validateSchemaNode } from '../revenue-performance/validation/schema-validator.js';
+export { scoreTargetAccounts } from './analytics/account-scoring-engine.js';
+export { evaluateClosedLostRevival } from './analytics/closed-lost-revival-evaluator.js';
+export { detectActiveDormantAccounts } from './analytics/dormant-account-detector.js';
+export { analyzeIcpProfile } from './analytics/icp-profile-analyzer.js';
+export { loadDemandDiscoveryConfig } from './core/agent-config.js';
+export { createDemandDiscoveryContext } from './core/agent-context.js';
+export { DemandDiscoveryAgent } from './core/agent-executor.js';
+export { buildDemandDiscoveryFallbackInsights } from './insights/fallback-insight-generator.js';
+export { validateDemandDiscoveryInput } from './validation/input-validator.js';

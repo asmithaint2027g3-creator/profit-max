@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="b2cGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#020617"/>
+  <rect width="800" height="450" fill="url(#b2cGlow)"/>
+  <!-- Omnichannel Streams -->
+  <path d="M90 100 C220 100, 260 205, 360 215" stroke="#2563EB" stroke-width="4" opacity="0.8"/>
+  <path d="M90 185 C220 185, 260 220, 360 225" stroke="#60A5FA" stroke-width="4" opacity="0.8"/>
+  <path d="M90 270 C220 270, 260 235, 360 232" stroke="#10B981" stroke-width="4" opacity="0.8"/>
+  <path d="M90 355 C220 355, 260 250, 360 242" stroke="#34D399" stroke-width="4" opacity="0.8"/>
+  <!-- Channel Nodes -->
+  <circle cx="90" cy="100" r="16" fill="#0F172A" stroke="#2563EB" stroke-width="3"/>
+  <circle cx="90" cy="185" r="16" fill="#0F172A" stroke="#60A5FA" stroke-width="3"/>
+  <circle cx="90" cy="270" r="16" fill="#0F172A" stroke="#10B981" stroke-width="3"/>
+  <circle cx="90" cy="355" r="16" fill="#0F172A" stroke="#34D399" stroke-width="3"/>
+  <!-- Conversion Engine Hub -->
+  <rect x="360" y="150" width="130" height="150" rx="22" fill="#0F172A" stroke="url(#flowGrad)" stroke-width="3"/>
+  <circle cx="425" cy="210" r="24" fill="#2563EB" fill-opacity="0.25" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="385" y="255" width="80" height="10" rx="5" fill="#10B981"/>
+  <!-- Retention & CLV Loop -->
+  <path d="M490 225 H610" stroke="#10B981" stroke-width="4"/>
+  <circle cx="655" cy="225" r="56" fill="#0F172A" stroke="#10B981" stroke-width="3"/>
+  <circle cx="655" cy="225" r="36" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <circle cx="655" cy="225" r="12" fill="#10B981"/>
+</svg>

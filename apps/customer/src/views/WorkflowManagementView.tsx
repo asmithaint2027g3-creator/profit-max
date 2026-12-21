@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { customerFetch } from '../auth/pkceClient';
+import { CustomerBusinessWorkflowsPanel } from '../components/CustomerBusinessWorkflowsPanel';
 
 const STATUS_BADGES: Record<string, string> = {
   SUBMITTED: 'bg-slate-100 text-slate-700',
@@ -314,6 +315,7 @@ export function WorkflowManagementView({
         <div className="mt-4 flex flex-wrap gap-1.5">
           {[
             { id: 'workflow/dashboard', label: 'My Dashboard' },
+            { id: 'workflow/assigned', label: 'My Assigned Workflows' },
             { id: 'workflow/create', label: 'Create Request' },
             { id: 'workflow/worklist', label: `My Worklist (${requests.length})` },
             { id: 'workflow/board', label: 'Workflow Board' },
@@ -352,9 +354,27 @@ export function WorkflowManagementView({
         </div>
       )}
 
+      {/* Assigned Business Workflows */}
+      {section === 'assigned' && (
+        <CustomerBusinessWorkflowsPanel onNavigate={onNavigate} notifications={notifications} />
+      )}
+
       {/* 1. Dashboard Overview */}
       {section === 'dashboard' && (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs">
+            <div>
+              <div className="font-bold text-[#0F172A]">Structured Business Workflows &amp; Outcomes</div>
+              <div className="text-[#475569]">View Admin-assigned workflows, complete customer tasks, and track live KPI targets.</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('workflow/assigned')}
+              className="rounded-lg bg-[#2563EB] px-3.5 py-1.5 font-semibold text-white hover:bg-[#1D4ED8]"
+            >
+              Open My Assigned Workflows →
+            </button>
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
               <div className="text-xs font-medium text-[#64748B]">Total Requests</div>

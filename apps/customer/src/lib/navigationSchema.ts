@@ -111,6 +111,7 @@ export const REVENUE_INTELLIGENCE_SECTIONS: SidebarSection[] = [
     defaultExpanded: false,
     items: [
       { id: 'workflow/dashboard', label: 'My Workflow Dashboard' },
+      { id: 'workflow/assigned', label: 'My Assigned Workflows' },
       { id: 'workflow/create', label: 'Create Work Request' },
       { id: 'workflow/worklist', label: 'My Worklist' },
       { id: 'workflow/board', label: 'Workflow Board' },

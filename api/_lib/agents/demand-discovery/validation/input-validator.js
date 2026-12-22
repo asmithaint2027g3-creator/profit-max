@@ -54,4 +54,37 @@ export function validateDemandDiscoveryInput(input) {
       }
     }
   }
+  if (input.scoringWeights !== undefined) {
+    const sw = input.scoringWeights;
+    if (!sw || typeof sw !== 'object' || Array.isArray(sw)) {
+      throw new AgentValidationError('scoringWeights must be a plain object with the 4 ICP dimensions.', 400);
+    }
+    const expectedKeys = ['firmographic', 'technographic', 'business_pain', 'commercial_economics'];
+    const actualKeys = Object.keys(sw);
+    if (
+      actualKeys.length !== expectedKeys.length ||
+      expectedKeys.some((k) => !Object.prototype.hasOwnProperty.call(sw, k))
+    ) {
+      throw new AgentValidationError(
+        'scoringWeights must include exactly: firmographic, technographic, business_pain, commercial_economics.',
+        400
+      );
+    }
+    let total = 0;
+    for (const k of expectedKeys) {
+      const val = sw[k];
+      if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
+        throw new AgentValidationError(`scoringWeights.${k} must be a finite non-negative number.`, 400);
+      }
+      total += val;
+    }
+    const isPctTotal = Math.abs(total - 100) <= 1e-4;
+    const isDecimalTotal = Math.abs(total - 1) <= 1e-6;
+    if (!isPctTotal && !isDecimalTotal) {
+      throw new AgentValidationError(
+        `scoringWeights must total 100% (or 1.0 in decimal form); received ${Number(total.toFixed(4))}.`,
+        400
+      );
+    }
+  }
 }

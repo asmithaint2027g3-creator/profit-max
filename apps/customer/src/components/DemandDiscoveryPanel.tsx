@@ -30,6 +30,40 @@ interface ScoringWeightsInput {
   commercial_economics: number;
 }
 
+const DEFAULT_SCORING_WEIGHTS: ScoringWeightsInput = {
+  firmographic: 35,
+  technographic: 15,
+  business_pain: 20,
+  commercial_economics: 30,
+};
+
+const WEIGHT_DIMENSION_META: Array<{
+  key: keyof ScoringWeightsInput;
+  label: string;
+  description: string;
+}> = [
+  {
+    key: 'firmographic',
+    label: 'Firmographic',
+    description: 'Industry, company size, revenue and geography.',
+  },
+  {
+    key: 'technographic',
+    label: 'Technographic',
+    description: 'Technologies and software used by the company.',
+  },
+  {
+    key: 'business_pain',
+    label: 'Business Pain',
+    description: 'Business challenges that our solution can address.',
+  },
+  {
+    key: 'commercial_economics',
+    label: 'Commercial Economics',
+    description: 'Budget, deal value, ROI and commercial suitability.',
+  },
+];
+
 export function DemandDiscoveryPanel({
   resolvedWindow,
   currency,
@@ -39,12 +73,16 @@ export function DemandDiscoveryPanel({
 }: DemandDiscoveryPanelProps) {
   const [inactivityThresholdDays, setInactivityThresholdDays] = useState<number>(90);
   const [showAdvancedWeights, setShowAdvancedWeights] = useState<boolean>(false);
-  const [weights, setWeights] = useState<ScoringWeightsInput>({
-    firmographic: 30,
-    technographic: 20,
-    business_pain: 25,
-    commercial_economics: 25,
-  });
+  const [weights, setWeights] = useState<ScoringWeightsInput>({ ...DEFAULT_SCORING_WEIGHTS });
+
+  const totalWeight =
+    weights.firmographic +
+    weights.technographic +
+    weights.business_pain +
+    weights.commercial_economics;
+  const weightsValid =
+    Object.values(weights).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0) &&
+    Math.abs(totalWeight - 100) <= 1e-4;
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +91,10 @@ export function DemandDiscoveryPanel({
   async function handleRunAnalysis() {
     if (!Number.isInteger(inactivityThresholdDays) || inactivityThresholdDays < 1) {
       setError('Inactivity threshold must be a positive whole number of days (at least 1).');
+      return;
+    }
+    if (!weightsValid) {
+      setError(`ICP weights must total 100% (currently ${totalWeight}%). Please adjust or reset to defaults.`);
       return;
     }
 
@@ -81,7 +123,7 @@ export function DemandDiscoveryPanel({
           reportingPeriod,
           currency,
           inactivityThresholdDays,
-          ...(showAdvancedWeights ? { scoringWeights: weights } : {}),
+          scoringWeights: weights,
         }),
       });
 
@@ -152,7 +194,7 @@ export function DemandDiscoveryPanel({
           <button
             type="button"
             onClick={handleRunAnalysis}
-            disabled={loading}
+            disabled={loading || !weightsValid}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
@@ -199,44 +241,81 @@ export function DemandDiscoveryPanel({
               <span className="text-[11px] font-bold uppercase tracking-wide text-[#0F172A]">
                 4-Layer ICP Weights
               </span>
-              <StatusBadge tone="amber">Optional · Provisional</StatusBadge>
+              <StatusBadge tone={weightsValid ? 'amber' : 'rose'}>
+                {weightsValid ? `Total: ${totalWeight}% · Provisional` : `Total: ${totalWeight}% (Must be 100%)`}
+              </StatusBadge>
             </div>
             <p className="mt-1.5 text-[11px] text-[#64748B]">
               Firmographic ({weights.firmographic}%), Technographic ({weights.technographic}%), Business Pain (
               {weights.business_pain}%), Commercial ({weights.commercial_economics}%).
             </p>
-            <button
-              type="button"
-              onClick={() => setShowAdvancedWeights((v) => !v)}
-              className="mt-1.5 text-[11px] font-semibold text-[#2563EB] hover:underline"
-            >
-              {showAdvancedWeights ? 'Hide Weight Overrides' : 'Customize Draft Weights'}
-            </button>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowAdvancedWeights((v) => !v)}
+                className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+              >
+                {showAdvancedWeights ? 'Hide Advanced ICP Weights' : 'Advanced ICP Weights'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setWeights({ ...DEFAULT_SCORING_WEIGHTS })}
+                className="text-[11px] font-semibold text-[#475569] hover:text-[#0F172A] hover:underline"
+              >
+                Reset to Default
+              </button>
+            </div>
           </div>
         </div>
 
+        <p className="mt-3 text-[11px] text-[#64748B]">
+          ICP weights define how important each characteristic is when identifying your ideal customers. You can use the
+          recommended defaults or customise them based on your business priorities.
+        </p>
+
+        {!weightsValid && (
+          <div className="mt-2 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              ICP weights must total 100% (currently {totalWeight}%). Adjust the percentages or click Reset to Default.
+            </span>
+          </div>
+        )}
+
         {showAdvancedWeights && (
-          <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-amber-200 bg-amber-50/50 p-3 sm:grid-cols-4">
-            {(
-              [
-                ['firmographic', 'Firmographic (%)'],
-                ['technographic', 'Technographic (%)'],
-                ['business_pain', 'Business Pain (%)'],
-                ['commercial_economics', 'Commercial Econ (%)'],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="block text-[11px] font-semibold text-[#0F172A]">
-                {label}
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={weights[key]}
-                  onChange={(e) => setWeights((prev) => ({ ...prev, [key]: Math.max(0, Number(e.target.value) || 0) }))}
-                  className="mt-1 w-full rounded border border-[#CBD5E1] bg-white px-2 py-1 text-xs"
-                />
-              </label>
-            ))}
+          <div className="mt-3 space-y-3 rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#0F172A]">
+                Advanced ICP Weights (Provisional — Pending Business Approval)
+              </span>
+              <span className={`text-xs font-bold ${weightsValid ? 'text-[#047857]' : 'text-rose-700'}`}>
+                Total: {totalWeight}%
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {WEIGHT_DIMENSION_META.map(({ key, label, description }) => (
+                <label key={key} className="block rounded-md border border-[#E2E8F0] bg-white p-2.5">
+                  <span className="block text-[11px] font-bold text-[#0F172A]">{label} (%)</span>
+                  <span className="mt-0.5 block text-[10px] text-[#64748B]">{description}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={weights[key]}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const parsed = raw === '' ? 0 : Number(raw);
+                      setWeights((prev) => ({
+                        ...prev,
+                        [key]: Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 0,
+                      }));
+                    }}
+                    className="mt-1.5 w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-1 text-xs font-semibold text-[#0F172A]"
+                  />
+                </label>
+              ))}
+            </div>
           </div>
         )}
 

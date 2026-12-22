@@ -38,6 +38,7 @@ import {
   createNewTemplateVersion,
   createWorkflowTemplate,
   evaluateAndEscalateWorkflowSlas,
+  getInstanceTaskEvidenceForDownload,
   getWorkflowInstanceDetail,
   getWorkflowTemplateDetail,
   listWorkflowInstances,
@@ -158,6 +159,18 @@ export async function workflowAdminHandler(req: VercelRequest, res: VercelRespon
     if (section === 'verification-queue') {
       const queue = await listVerificationQueueTasks();
       return res.status(200).json({ queue });
+    }
+
+    if (section === 'task-evidence') {
+      const taskId = typeof req.query.taskId === 'string' ? req.query.taskId : '';
+      const attachmentId = typeof req.query.attachmentId === 'string' ? req.query.attachmentId : '';
+      const evidence = await getInstanceTaskEvidenceForDownload({
+        taskId,
+        attachmentId,
+        actorScope: 'ADMIN',
+      });
+      if (!evidence) return res.status(404).json({ error: 'Evidence attachment not found.' });
+      return res.status(200).json({ evidence });
     }
 
     return res.status(400).json({ error: `Unsupported workflow section: ${section}` });

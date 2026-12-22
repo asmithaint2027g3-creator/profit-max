@@ -151,7 +151,7 @@ async function run() {
     assert.equal(state.statusCode, 200);
     assert.equal(capturedUrl, 'https://vaaya.ai/api/llm/v1/chat/completions');
     assert.equal(capturedAuth, 'Bearer secret_vaaya_key_123');
-    assert.equal(capturedBody.model, 'vaaya/mid');
+    assert.equal(capturedBody.model, 'vaaya/free');
     assert.equal(capturedBody.max_cost_cents, undefined, 'Must not send undocumented max_cost_cents');
     assert.equal(capturedBody.messages?.[0]?.role, 'system');
     assert.equal(capturedBody.messages?.[1]?.role, 'user');

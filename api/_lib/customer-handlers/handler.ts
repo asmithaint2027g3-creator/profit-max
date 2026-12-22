@@ -56,11 +56,14 @@ import {
   transitionWorkRequest,
 } from '../workflow/workflowEngine.js';
 import {
+  getInstanceTaskEvidenceForDownload,
   getWorkflowInstanceDetail,
   listWorkflowInstances,
   syncWorkflowKpiSnapshots,
   updateInstanceTaskProgress,
+  uploadInstanceTaskEvidence,
 } from '../workflow/businessWorkflowEngine.js';
+import { computeWorkflowKpiMetricsForTenant } from '../workflow/workflowKpiSync.js';
 import { extractMetricsFromDocumentBuffer } from './documentParser.js';
 import {
   buildModelPrefillContext,
@@ -2522,27 +2525,56 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ success: true, task: safeTask });
   }
 
+  if (route === 'workflow-instance-task-evidence' && req.method === 'POST') {
+    const { taskId, filename, mimeType, contentBase64 } = req.body || {};
+    const evRes = await uploadInstanceTaskEvidence({
+      taskId: String(taskId || ''),
+      actorScope: 'CUSTOMER',
+      actorUserId: auth.context.userId,
+      tenantId,
+      filename: String(filename || ''),
+      mimeType: String(mimeType || 'application/octet-stream'),
+      contentBase64: String(contentBase64 || ''),
+    });
+    if (!evRes.ok) return res.status(evRes.status).json({ error: evRes.error });
+    return res.status(201).json({ success: true, evidence: evRes.evidence });
+  }
+
+  if (route === 'workflow-instance-task-evidence' && req.method === 'GET') {
+    const taskId = typeof req.query.taskId === 'string' ? req.query.taskId : '';
+    const attachmentId = typeof req.query.attachmentId === 'string' ? req.query.attachmentId : '';
+    if (!taskId || !attachmentId) {
+      return res.status(400).json({ error: 'taskId and attachmentId are required.' });
+    }
+    const evidence = await getInstanceTaskEvidenceForDownload({
+      taskId,
+      attachmentId,
+      actorScope: 'CUSTOMER',
+      tenantId,
+    });
+    if (!evidence) return res.status(404).json({ error: 'Evidence attachment not found.' });
+    return res.status(200).json({ evidence });
+  }
+
   if (route === 'workflow-instance-kpi-sync' && req.method === 'POST') {
-    const instanceId = String(req.body?.instanceId || '');
+    const instanceId = String(req.body?.instanceId || '').trim();
     if (!instanceId) return res.status(400).json({ error: 'instanceId is required.' });
-    const entities = await listStandardEntities(tenantId);
-    const derived = deriveCanonicalMetricsFromEntities(entities);
-    const totalLeads = derived.totalLeads ?? null;
-    const sqls = derived.sqls ?? null;
-    const qualifiedRate =
-      totalLeads !== null && totalLeads > 0 && sqls !== null ? Math.round((sqls / totalLeads) * 1000) / 10 : null;
-    const opps = derived.opportunities ?? null;
-    const won = derived.wonDeals ?? null;
-    const convRate = opps !== null && opps > 0 && won !== null ? Math.round((won / opps) * 1000) / 10 : null;
-    const metricValues: Record<string, number | null> = {
-      total_leads: totalLeads,
-      lead_qualification_rate: qualifiedRate,
-      qualified_pipeline_value: derived.pipelineValue ?? null,
-      sales_conversion_rate: convRate,
-      total_recognized_revenue: derived.totalRevenue ?? null,
-    };
-    const snapshots = await syncWorkflowKpiSnapshots({ instanceId, tenantId, metricValues });
-    return res.status(200).json({ success: true, snapshots });
+    const manualHistory = await loadTenantManualHistory(tenantId);
+    const kpiSummary = await computeWorkflowKpiMetricsForTenant({ tenantId, manualHistory });
+    const snapshots = await syncWorkflowKpiSnapshots({
+      instanceId,
+      tenantId,
+      metricValues: kpiSummary.metricValues,
+    });
+    if (snapshots.length === 0) {
+      return res.status(404).json({ error: 'Workflow instance not found for this tenant.' });
+    }
+    return res.status(200).json({
+      success: true,
+      dataClassification: kpiSummary.dataClassification,
+      derivedMetrics: kpiSummary.derivedDetails,
+      snapshots,
+    });
   }
 
   if (route === 'demand-discovery-analyze' && req.method === 'POST') {

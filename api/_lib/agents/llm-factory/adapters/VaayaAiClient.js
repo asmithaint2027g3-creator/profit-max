@@ -1,5 +1,5 @@
 const DEFAULT_VAAYA_BASE_URL = 'https://vaaya.ai';
-const DEFAULT_VAAYA_MODEL = 'vaaya/mid';
+const DEFAULT_VAAYA_MODEL = 'vaaya/free';
 const DEFAULT_TIMEOUT_MS = 8000;
 
 function parseChatCompletionInsights(raw) {

@@ -1509,9 +1509,55 @@ export function BusinessWorkflowBuilderPanel({
                 </div>
 
                 {tk.submissionPayloadJson && Object.keys(tk.submissionPayloadJson).length > 0 && (
-                  <pre className="overflow-x-auto rounded-lg bg-[#F8FAFC] p-2.5 text-[11px] text-[#0F172A] border border-[#E2E8F0]">
-                    {JSON.stringify(tk.submissionPayloadJson, null, 2)}
-                  </pre>
+                  <div className="space-y-1.5">
+                    <pre className="overflow-x-auto rounded-lg bg-[#F8FAFC] p-2.5 text-[11px] text-[#0F172A] border border-[#E2E8F0]">
+                      {JSON.stringify(
+                        {
+                          ...tk.submissionPayloadJson,
+                          ...(Array.isArray(tk.submissionPayloadJson.evidenceAttachments)
+                            ? {
+                                evidenceAttachments: tk.submissionPayloadJson.evidenceAttachments.map((ev: any) => ({
+                                  id: ev.id,
+                                  filename: ev.filename,
+                                  mimeType: ev.mimeType,
+                                  sizeBytes: ev.sizeBytes,
+                                  uploadedAt: ev.uploadedAt,
+                                })),
+                              }
+                            : {}),
+                        },
+                        null,
+                        2
+                      )}
+                    </pre>
+                    {Array.isArray(tk.submissionPayloadJson.evidenceAttachments) &&
+                      tk.submissionPayloadJson.evidenceAttachments.map((ev: any) => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={async () => {
+                            const res = await adminFetch(
+                              `/api/admin/workflow?section=task-evidence&taskId=${encodeURIComponent(tk.id)}&attachmentId=${encodeURIComponent(ev.id)}`
+                            );
+                            const j = await res.json();
+                            if (!res.ok || !j.evidence?.contentBase64) return;
+                            const bin = atob(j.evidence.contentBase64);
+                            const bytes = new Uint8Array(bin.length);
+                            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                            const blob = new Blob([bytes], { type: j.evidence.mimeType || 'application/octet-stream' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = j.evidence.filename || ev.filename || 'evidence';
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="mr-2 inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-50"
+                        >
+                          Download {ev.filename}
+                        </button>
+                      ))}
+                  </div>
                 )}
 
                 <div className="flex flex-wrap items-center gap-2">

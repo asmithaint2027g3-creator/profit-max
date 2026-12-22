@@ -14,7 +14,12 @@ export function buildDemandDiscoveryFallbackInsights({
   if (dataClassification === 'UNAVAILABLE') return [];
 
   const insights = [];
-  const qual = dataClassification === 'PARTIAL_DATA' ? 'PARTIAL_DATA' : 'VERIFIED_ACTUALS';
+  const qual =
+    dataClassification === 'DEMO_DATA'
+      ? 'DEMO_DATA'
+      : dataClassification === 'PARTIAL_DATA'
+        ? 'PARTIAL_DATA'
+        : 'VERIFIED_ACTUALS';
 
   if (icpProfile.commercialEconomics.available && icpProfile.commercialEconomics.overallWinRatePct !== null) {
     const topInd = icpProfile.firmographic.topIndustries[0] || 'Core Segment';
@@ -59,16 +64,35 @@ export function buildDemandDiscoveryFallbackInsights({
   }
 
   if (insights.length === 0 && prioritizedAccounts.length > 0) {
-    insights.push({
-      area: 'Demand Discovery',
-      reportingPeriod: reportingPeriodLabel,
-      finding: `Evaluated ${prioritizedAccounts.length} target account(s) using available ICP dimensions (scoring config: PENDING_BUSINESS_APPROVAL).`,
-      supportingData: `prioritizedAccounts=${prioritizedAccounts.length}`,
-      whyItMatters: 'Provisional scoring highlights accounts with available firmographic and commercial alignment.',
-      recommendedAction: 'Connect missing technographic or closed-opportunity data to increase ICP confidence.',
-      recommendedRoute: 'crm/lead-analytics',
-      dataQualityQualification: 'PARTIAL_DATA',
-    });
+    const anyDimensionAvailable = Boolean(
+      icpProfile?.firmographic?.available ||
+        icpProfile?.technographic?.available ||
+        icpProfile?.businessPain?.available ||
+        icpProfile?.commercialEconomics?.available
+    );
+    insights.push(
+      anyDimensionAvailable
+        ? {
+            area: 'Demand Discovery',
+            reportingPeriod: reportingPeriodLabel,
+            finding: `Evaluated ${prioritizedAccounts.length} target account(s) using available ICP dimensions (scoring config: PENDING_BUSINESS_APPROVAL).`,
+            supportingData: `prioritizedAccounts=${prioritizedAccounts.length}`,
+            whyItMatters: 'Provisional scoring highlights accounts with available ICP dimension evidence.',
+            recommendedAction: 'Connect missing technographic or closed-opportunity data to increase ICP confidence.',
+            recommendedRoute: 'crm/lead-analytics',
+            dataQualityQualification: dataClassification === 'DEMO_DATA' ? 'DEMO_DATA' : 'PARTIAL_DATA',
+          }
+        : {
+            area: 'Demand Discovery',
+            reportingPeriod: reportingPeriodLabel,
+            finding: `Evaluated ${prioritizedAccounts.length} account(s), but all four ICP dimensions are unavailable; accounts remain UNSCORED (scoring config: PENDING_BUSINESS_APPROVAL).`,
+            supportingData: `prioritizedAccounts=${prioritizedAccounts.length}, availableDimensions=0`,
+            whyItMatters: 'Missing firmographic, technographic, business pain, and commercial data prevents evidence-based ICP scoring.',
+            recommendedAction: 'Sync CRM accounts, closed opportunities, or Google Sheets attributes before prioritizing accounts.',
+            recommendedRoute: 'crm/lead-analytics',
+            dataQualityQualification: dataClassification === 'DEMO_DATA' ? 'DEMO_DATA' : 'PARTIAL_DATA',
+          }
+    );
   }
 
   return insights;

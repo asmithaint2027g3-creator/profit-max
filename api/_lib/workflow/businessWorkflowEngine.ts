@@ -202,6 +202,20 @@ const memInstances = new Map<string, WorkflowInstanceRecord>();
 const memInstanceWorklists = new Map<string, WorkflowInstanceWorklistRecord>();
 const memInstanceTasks = new Map<string, WorkflowInstanceTaskRecord>();
 const memKpiSnapshots = new Map<string, WorkflowKpiSnapshotRecord>();
+const memKpiSnapshotOrder = new Map<string, number>();
+let memKpiSnapshotSeq = 0;
+let lastSnapshotMs = 0;
+
+function nextMonotonicSnapshotIso(): string {
+  const nowMs = Date.now();
+  lastSnapshotMs = nowMs > lastSnapshotMs ? nowMs : lastSnapshotMs + 1;
+  return new Date(lastSnapshotMs).toISOString();
+}
+
+function recordMemKpiSnapshot(snap: WorkflowKpiSnapshotRecord): void {
+  memKpiSnapshots.set(snap.id, snap);
+  memKpiSnapshotOrder.set(snap.id, ++memKpiSnapshotSeq);
+}
 
 export function clearBusinessWorkflowMemoryForTest(): void {
   memTemplates.clear();
@@ -212,6 +226,9 @@ export function clearBusinessWorkflowMemoryForTest(): void {
   memInstanceWorklists.clear();
   memInstanceTasks.clear();
   memKpiSnapshots.clear();
+  memKpiSnapshotOrder.clear();
+  memKpiSnapshotSeq = 0;
+  lastSnapshotMs = 0;
 }
 
 function nowIso(): string {
@@ -1208,6 +1225,7 @@ export async function assignWorkflowTemplateToTenant(params: {
         updated_at: ts,
       });
     }
+    const snapTs = nextMonotonicSnapshotIso();
     for (const kpi of instance.kpiTargetsJson) {
       await sbInsert('workflow_kpi_snapshots', {
         id: crypto.randomUUID(),
@@ -1218,16 +1236,17 @@ export async function assignWorkflowTemplateToTenant(params: {
         target_value: kpi.targetValue,
         current_value: null,
         unit: kpi.unit,
-        captured_at: ts,
+        captured_at: snapTs,
       });
     }
   } else {
     memInstances.set(instance.id, instance);
     for (const wl of clonedWorklists) memInstanceWorklists.set(wl.id, wl);
     for (const tk of clonedTasks) memInstanceTasks.set(tk.id, tk);
+    const snapTs = nextMonotonicSnapshotIso();
     for (const kpi of instance.kpiTargetsJson) {
       const snapId = crypto.randomUUID();
-      memKpiSnapshots.set(snapId, {
+      recordMemKpiSnapshot({
         id: snapId,
         instanceId: instance.id,
         tenantId,
@@ -1236,7 +1255,7 @@ export async function assignWorkflowTemplateToTenant(params: {
         targetValue: kpi.targetValue,
         currentValue: null,
         unit: kpi.unit,
-        capturedAt: ts,
+        capturedAt: snapTs,
       });
     }
   }
@@ -1581,8 +1600,9 @@ export async function syncWorkflowKpiSnapshots(params: {
   instanceId: string;
   tenantId: string;
   metricValues: Record<string, number | null>;
+  capturedAtOverride?: string;
 }): Promise<WorkflowKpiSnapshotRecord[]> {
-  const ts = nowIso();
+  const ts = params.capturedAtOverride || nextMonotonicSnapshotIso();
   let instance: WorkflowInstanceRecord | null = null;
   if (isSupabaseConfigured()) {
     const res = await sbSelect('workflow_instances', `id=eq.${encodeURIComponent(params.instanceId)}&tenant_id=eq.${encodeURIComponent(params.tenantId)}&limit=1`);
@@ -1620,7 +1640,7 @@ export async function syncWorkflowKpiSnapshots(params: {
         captured_at: snap.capturedAt,
       });
     } else {
-      memKpiSnapshots.set(snap.id, snap);
+      recordMemKpiSnapshot(snap);
     }
     snapshots.push(snap);
   }
@@ -1680,7 +1700,11 @@ export async function getWorkflowInstanceDetail(params: {
   } else {
     kpiSnapshots = Array.from(memKpiSnapshots.values())
       .filter((k) => k.instanceId === instance!.id)
-      .sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
+      .sort((a, b) => {
+        const tDiff = new Date(b.capturedAt).getTime() - new Date(a.capturedAt).getTime();
+        if (tDiff !== 0) return tDiff;
+        return (memKpiSnapshotOrder.get(b.id) ?? 0) - (memKpiSnapshotOrder.get(a.id) ?? 0);
+      });
   }
 
   const enrichedWorklists = worklists.map((wl) => ({
@@ -1865,6 +1889,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_upload_offering',
                 taskOrder: 1,
                 title: 'Upload offering & pricing documentation',
+                description: 'Objective: Provide current product/service catalog and pricing tiers. Completion: Upload PDF/CSV/XLSX offering doc and submit for RevOps review.',
                 assigneeType: 'CUSTOMER',
                 priority: 'HIGH',
                 slaHours: 24,
@@ -1876,6 +1901,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_define_value_prop',
                 taskOrder: 2,
                 title: 'Define core value proposition & margin tiers',
+                description: 'Objective: Formalize commercial value drivers and margin floors. Completion: Approved value-tier matrix ready for ICP modeling.',
                 assigneeType: 'INTERNAL_TEAM',
                 assigneeRole: 'RevOps Architect',
                 priority: 'HIGH',
@@ -1883,6 +1909,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 dependsOnTaskKeys: ['dd_upload_offering'],
                 approvalRule: 'ADMIN_APPROVAL',
                 syncToJira: true,
+                linkedModuleRoute: 'analytics',
               },
             ],
           },
@@ -1898,6 +1925,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_build_icp',
                 taskOrder: 1,
                 title: 'Build 4-layer ICP precision profile',
+                description: 'Objective: Construct Firmographic, Technographic, Business Pain, and Commercial Economics ICP profile. Completion: 4-layer profile published.',
                 assigneeType: 'INTERNAL_TEAM',
                 assigneeRole: 'Growth Strategist',
                 priority: 'HIGH',
@@ -1911,12 +1939,14 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_confirm_icp',
                 taskOrder: 2,
                 title: 'Customer sign-off on target ICP criteria',
+                description: 'Objective: Review and approve the 4-layer ICP criteria and provisional weights. Completion: Customer sign-off recorded.',
                 assigneeType: 'CUSTOMER',
                 priority: 'HIGH',
                 slaHours: 24,
                 dependsOnTaskKeys: ['dd_build_icp'],
                 approvalRule: 'CUSTOMER_SIGNOFF',
                 syncToJira: false,
+                linkedModuleRoute: 'ai-insights/growth-opportunities',
               },
             ],
           },
@@ -1939,6 +1969,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_geo_market_audit',
                 taskOrder: 1,
                 title: 'Audit geographical lead coverage & whitespace',
+                description: 'Objective: Identify regional lead density and underserved ICP markets. Completion: Geo whitespace summary verified.',
                 assigneeType: 'INTERNAL_TEAM',
                 priority: 'MEDIUM',
                 slaHours: 72,
@@ -1963,6 +1994,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_connect_sources',
                 taskOrder: 1,
                 title: 'Connect CRM and Website Traffic data sources',
+                description: 'Objective: Authorize CRM (HubSpot/Zoho/Salesforce/Pipedrive) and GA4/Clarity. Completion: Synced data confirmed and submitted.',
                 assigneeType: 'CUSTOMER',
                 priority: 'URGENT',
                 slaHours: 24,
@@ -1974,12 +2006,14 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_buying_triggers',
                 taskOrder: 2,
                 title: 'Synthesize buyer pain & operational triggers',
+                description: 'Objective: Extract recurring loss reasons, dormant patterns, and buyer pain triggers. Completion: Trigger brief verified.',
                 assigneeType: 'INTERNAL_TEAM',
                 priority: 'HIGH',
                 slaHours: 48,
                 dependsOnTaskKeys: ['dd_connect_sources'],
                 approvalRule: 'NONE',
                 syncToJira: true,
+                linkedModuleRoute: 'ai-insights/growth-opportunities',
               },
             ],
           },
@@ -2002,6 +2036,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_intent_pages',
                 taskOrder: 1,
                 title: 'Analyze high-intent landing pages & conversion drop-offs',
+                description: 'Objective: Evaluate visitor behavior on high-intent pages (/pricing, /demo). Completion: Landing page conversion report completed.',
                 assigneeType: 'INTERNAL_TEAM',
                 priority: 'HIGH',
                 slaHours: 48,
@@ -2024,6 +2059,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_lead_qual_rules',
                 taskOrder: 1,
                 title: 'Verify lead qualification criteria & response SLA',
+                description: 'Objective: Validate MQL-to-SQL criteria and response SLAs. Completion: Admin approval of qualification rules.',
                 assigneeType: 'INTERNAL_TEAM',
                 priority: 'URGENT',
                 slaHours: 48,
@@ -2053,6 +2089,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_aaarrr_check',
                 taskOrder: 1,
                 title: 'Run AAARRR growth funnel & ROAS attribution review',
+                description: 'Objective: Validate funnel unit economics and qualified pipeline value. Completion: Admin approval of funnel validation.',
                 assigneeType: 'INTERNAL_TEAM',
                 priority: 'HIGH',
                 slaHours: 48,
@@ -2076,6 +2113,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_sales_handoff',
                 taskOrder: 1,
                 title: 'Assign qualified pipeline & verify sales handoff SLA',
+                description: 'Objective: Confirm sales team acceptance of qualified accounts and pipeline SLAs. Completion: Handoff confirmation submitted.',
                 assigneeType: 'CUSTOMER',
                 priority: 'URGENT',
                 slaHours: 24,
@@ -2107,6 +2145,7 @@ export async function seedDemandDiscoveryTemplate(adminUserId: string): Promise<
                 taskKey: 'dd_monthly_scorecard',
                 taskOrder: 1,
                 title: 'Review monthly attributed won revenue vs target',
+                description: 'Objective: Reconcile recognized revenue and conversion rate against Demand Discovery KPI targets. Completion: Scorecard reviewed.',
                 assigneeType: 'INTERNAL_TEAM',
                 priority: 'MEDIUM',
                 slaHours: 72,
@@ -2205,4 +2244,126 @@ export async function listVerificationQueueTasks(): Promise<
     }
   }
   return queue;
+}
+
+const EVIDENCE_ALLOWED_MIMES = new Set([
+  'application/pdf',
+  'text/csv',
+  'text/plain',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'application/json',
+  'image/png',
+  'image/jpeg',
+]);
+const MAX_EVIDENCE_BYTES = 2 * 1024 * 1024;
+
+export interface WorkflowTaskEvidenceRecord {
+  id: string;
+  taskId: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedByUserId: string;
+  uploadedAt: string;
+  contentBase64?: string;
+}
+
+/**
+ * Store validated evidence file on a Customer-owned workflow_instance_task.
+ * Enforces tenant isolation, MIME allowlist, and 2 MB size cap.
+ */
+export async function uploadInstanceTaskEvidence(params: {
+  taskId: string;
+  actorScope: 'CUSTOMER' | 'ADMIN';
+  actorUserId: string;
+  tenantId?: string;
+  filename: string;
+  mimeType: string;
+  contentBase64: string;
+}): Promise<{ ok: true; evidence: Omit<WorkflowTaskEvidenceRecord, 'contentBase64'> } | { ok: false; status: number; error: string }> {
+  const existing = await getInstanceTaskById(params.taskId);
+  if (!existing) {
+    return { ok: false, status: 404, error: 'Workflow task not found.' };
+  }
+  if (params.actorScope === 'CUSTOMER') {
+    if (!params.tenantId || existing.tenantId !== params.tenantId) {
+      return { ok: false, status: 404, error: 'Workflow task not found.' };
+    }
+    if (existing.assigneeType !== 'CUSTOMER') {
+      return { ok: false, status: 403, error: 'Forbidden: Customers cannot upload evidence to internal team tasks.' };
+    }
+  }
+
+  const filename = String(params.filename || '').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+  const mimeType = String(params.mimeType || 'application/octet-stream').trim();
+  if (!filename) {
+    return { ok: false, status: 400, error: 'Valid filename is required.' };
+  }
+  if (!EVIDENCE_ALLOWED_MIMES.has(mimeType)) {
+    return { ok: false, status: 400, error: `Unsupported evidence file type: ${mimeType}` };
+  }
+
+  const rawB64 = String(params.contentBase64 || '').replace(/^data:[^;]+;base64,/, '');
+  const buf = Buffer.from(rawB64, 'base64');
+  if (buf.length === 0 || buf.length > MAX_EVIDENCE_BYTES) {
+    return { ok: false, status: 400, error: 'Evidence file must be between 1 byte and 2 MB.' };
+  }
+
+  const uploadedAt = nowIso();
+  const evidenceRecord: WorkflowTaskEvidenceRecord = {
+    id: crypto.randomUUID(),
+    taskId: existing.id,
+    filename,
+    mimeType,
+    sizeBytes: buf.length,
+    uploadedByUserId: params.actorUserId,
+    uploadedAt,
+    contentBase64: rawB64,
+  };
+
+  const prevPayload = existing.submissionPayloadJson && typeof existing.submissionPayloadJson === 'object'
+    ? { ...existing.submissionPayloadJson }
+    : {};
+  const prevList = Array.isArray(prevPayload.evidenceAttachments) ? prevPayload.evidenceAttachments : [];
+  const nextPayload = {
+    ...prevPayload,
+    evidenceAttachments: [...prevList, evidenceRecord],
+  };
+
+  if (isSupabaseConfigured()) {
+    const upd = await sbUpdate('workflow_instance_tasks', `id=eq.${encodeURIComponent(existing.id)}`, {
+      submission_payload_json: nextPayload,
+      updated_at: uploadedAt,
+    });
+    if (!upd.ok) {
+      return { ok: false, status: 500, error: upd.error || 'Failed to persist task evidence.' };
+    }
+  } else {
+    memInstanceTasks.set(existing.id, {
+      ...existing,
+      submissionPayloadJson: nextPayload,
+      updatedAt: uploadedAt,
+    });
+  }
+
+  const { contentBase64: _omit, ...safeEvidence } = evidenceRecord;
+  return { ok: true, evidence: safeEvidence };
+}
+
+export async function getInstanceTaskEvidenceForDownload(params: {
+  taskId: string;
+  attachmentId: string;
+  actorScope: 'CUSTOMER' | 'ADMIN';
+  tenantId?: string;
+}): Promise<WorkflowTaskEvidenceRecord | null> {
+  const existing = await getInstanceTaskById(params.taskId);
+  if (!existing) return null;
+  if (params.actorScope === 'CUSTOMER' && (!params.tenantId || existing.tenantId !== params.tenantId)) {
+    return null;
+  }
+  const list = Array.isArray(existing.submissionPayloadJson?.evidenceAttachments)
+    ? (existing.submissionPayloadJson.evidenceAttachments as WorkflowTaskEvidenceRecord[])
+    : [];
+  return list.find((item) => item.id === params.attachmentId) || null;
 }

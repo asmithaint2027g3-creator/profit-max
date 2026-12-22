@@ -738,6 +738,7 @@
               "enum": [
                 "VERIFIED_ACTUALS",
                 "PARTIAL_DATA",
+                "DEMO_DATA",
                 "REQUIRES_HISTORICAL_SNAPSHOTS"
               ]
             }

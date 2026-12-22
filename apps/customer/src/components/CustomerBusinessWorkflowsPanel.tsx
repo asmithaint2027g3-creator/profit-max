@@ -73,7 +73,12 @@ export function CustomerBusinessWorkflowsPanel({
   // Customer task modal state
   const [activeTask, setActiveTask] = useState<any | null>(null);
   const [taskNote, setTaskNote] = useState('');
-  const [evidenceFile, setEvidenceFile] = useState<{ filename: string; mimeType: string; sizeBytes: number } | null>(null);
+  const [evidenceFile, setEvidenceFile] = useState<{
+    filename: string;
+    mimeType: string;
+    sizeBytes: number;
+    contentBase64: string;
+  } | null>(null);
   const [submittingTask, setSubmittingTask] = useState(false);
 
   const loadInstances = useCallback(async () => {
@@ -144,11 +149,47 @@ export function CustomerBusinessWorkflowsPanel({
   function handleSelectEvidenceFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setEvidenceFile({
-      filename: file.name,
-      mimeType: file.type || 'application/octet-stream',
-      sizeBytes: file.size,
-    });
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Evidence file must be 2 MB or smaller.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      const contentBase64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      setEvidenceFile({
+        filename: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        sizeBytes: file.size,
+        contentBase64,
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleDownloadEvidence(taskId: string, attachmentId: string, filename: string) {
+    try {
+      const res = await customerFetch(
+        `/api/customer?route=workflow-instance-task-evidence&taskId=${encodeURIComponent(taskId)}&attachmentId=${encodeURIComponent(attachmentId)}`
+      );
+      const j = await res.json();
+      if (!res.ok || !j.evidence?.contentBase64) {
+        setError(j.error || 'Failed to download evidence.');
+        return;
+      }
+      const bin = atob(j.evidence.contentBase64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: j.evidence.mimeType || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || j.evidence.filename || 'evidence';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      setError(e?.message || 'Failed to download evidence.');
+    }
   }
 
   async function handleCustomerTaskAction(action: 'START' | 'SUBMIT' | 'APPROVE') {
@@ -156,9 +197,32 @@ export function CustomerBusinessWorkflowsPanel({
     setSubmittingTask(true);
     setError(null);
     try {
+      if (evidenceFile && evidenceFile.contentBase64) {
+        const upRes = await customerFetch('/api/customer?route=workflow-instance-task-evidence', {
+          method: 'POST',
+          body: JSON.stringify({
+            taskId: activeTask.id,
+            filename: evidenceFile.filename,
+            mimeType: evidenceFile.mimeType,
+            contentBase64: evidenceFile.contentBase64,
+          }),
+        });
+        const upJson = await upRes.json();
+        if (!upRes.ok) {
+          setError(upJson.error || 'Failed to upload evidence file.');
+          return;
+        }
+      }
+
       const submissionPayload: Record<string, unknown> = {};
       if (taskNote.trim()) submissionPayload.customerNote = taskNote.trim();
-      if (evidenceFile) submissionPayload.evidenceAttachment = evidenceFile;
+      if (evidenceFile) {
+        submissionPayload.evidenceAttachment = {
+          filename: evidenceFile.filename,
+          mimeType: evidenceFile.mimeType,
+          sizeBytes: evidenceFile.sizeBytes,
+        };
+      }
 
       const res = await customerFetch('/api/customer?route=workflow-instance-task-update', {
         method: 'POST',
@@ -587,8 +651,24 @@ export function CustomerBusinessWorkflowsPanel({
               <span className="font-semibold text-[#0F172A]">Attach Supporting Evidence (Optional)</span>
               <div className="flex items-center gap-2">
                 <input type="file" onChange={handleSelectEvidenceFile} className="text-[11px]" />
-                {evidenceFile && <span className="text-[11px] text-[#10B981] font-semibold">{evidenceFile.filename}</span>}
+                {evidenceFile && <span className="text-[11px] text-[#10B981] font-semibold">{evidenceFile.filename} ({Math.round(evidenceFile.sizeBytes / 1024)} KB)</span>}
               </div>
+              {Array.isArray(activeTask.submissionPayloadJson?.evidenceAttachments) &&
+                activeTask.submissionPayloadJson.evidenceAttachments.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    <p className="text-[11px] font-semibold text-[#64748B]">Uploaded Evidence Files:</p>
+                    {activeTask.submissionPayloadJson.evidenceAttachments.map((ev: any) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => void handleDownloadEvidence(activeTask.id, ev.id, ev.filename)}
+                        className="mr-2 inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-50"
+                      >
+                        {ev.filename} ({Math.round((ev.sizeBytes || 0) / 1024)} KB)
+                      </button>
+                    ))}
+                  </div>
+                )}
             </label>
 
             <div className="flex flex-wrap justify-end gap-2 border-t border-[#E2E8F0] pt-3">

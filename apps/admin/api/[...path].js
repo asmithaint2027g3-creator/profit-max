@@ -1,5 +1,5 @@
 const PRODUCTION_API_ORIGIN = 'https://profit-max-delta.vercel.app';
-const HOP_BY_HOP_HEADERS = new Set([
+const STRIPPED_REQUEST_HEADERS = new Set([
   'connection',
   'keep-alive',
   'proxy-authenticate',
@@ -10,6 +10,9 @@ const HOP_BY_HOP_HEADERS = new Set([
   'upgrade',
   'host',
   'content-length',
+  // Never allow client-controlled Vercel bypass headers to pass through
+  'x-vercel-protection-bypass',
+  'x-vercel-set-bypass-cookie',
 ]);
 
 /**
@@ -88,8 +91,20 @@ export function createApiProxyHandler({ env = process.env, fetchImpl = fetch } =
     const forwardHeaders = {};
     for (const [key, value] of Object.entries(req.headers || {})) {
       const lower = key.toLowerCase();
-      if (HOP_BY_HOP_HEADERS.has(lower) || value === undefined) continue;
+      if (STRIPPED_REQUEST_HEADERS.has(lower) || value === undefined) continue;
       forwardHeaders[lower] = Array.isArray(value) ? value.join(', ') : String(value);
+    }
+
+    // Attach server-side Protection Bypass secret ONLY for Preview requests to the intended staging origin
+    const bypassSecret = String(
+      env.PREVIEW_VERCEL_AUTOMATION_BYPASS_SECRET || env.VERCEL_AUTOMATION_BYPASS_SECRET || ''
+    ).trim();
+    if (
+      resolved.mode === 'preview' &&
+      bypassSecret &&
+      new URL(upstreamUrl).origin === resolved.targetOrigin
+    ) {
+      forwardHeaders['x-vercel-protection-bypass'] = bypassSecret;
     }
 
     const method = String(req.method || 'GET').toUpperCase();

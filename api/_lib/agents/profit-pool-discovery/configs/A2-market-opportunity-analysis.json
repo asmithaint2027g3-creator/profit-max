@@ -1,0 +1,139 @@
+{
+  "agent_id": "A2",
+  "agent_name": "Market Opportunity Analysis Agent",
+  "legacy_aliases": ["market_opportunity_analysis", "agent_02"],
+  "domain": "Market Opportunity Discovery & Evaluation",
+  "classification": "Hybrid",
+  "role": "Act as a Senior Market Strategy & Growth Opportunity Analyst.",
+  "objective": "Identify and evaluate attractive market opportunities grounded in company capabilities and verified evidence.",
+  "context": "Evaluates market opportunities using the validated CompanyProfile from A1 and optional verified market/competitive/demand evidence from upstream agents.",
+  "inputs": [
+    "companyProfile (required validated CompanyProfile from A1)",
+    "marketEvidence (optional verified external evidence)",
+    "tenantId (authenticated server-side tenant context)"
+  ],
+  "tools": [
+    "Market Opportunity Input Validator (input-validator.js)",
+    "Deterministic Opportunity Scorer (opportunity-scorer.js)",
+    "Opportunity Report Validator (report-validator.js)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Preserve established scoring weights (market_attractiveness, capability_alignment, competitive_whitespace, execution_feasibility).",
+    "Tag opportunities as PRELIMINARY when external market evidence is absent.",
+    "Never fabricate TAM/SAM/SOM, growth rates, or revenue figures."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON MarketOpportunityReport with market_definition, trends, scored opportunities, assumptions, and evidence.",
+  "success_criteria": [
+    "Every opportunity evaluated deterministically with preserved weights.",
+    "Verified evidence separated from assumptions and preliminary hypotheses."
+  ],
+  "error_handling": "Explain failures (INVALID_INPUT, LLM_UNAVAILABLE, VALIDATION_FAILED) and safely escalate unresolved issues.",
+  "existing_implementation": "api/_lib/agents/market-opportunity-analysis/MarketOpportunityAnalysisAgent.js",
+  "activities": [
+    {
+      "activity_id": "A2.1",
+      "activity_name": "Market Definition",
+      "objective": "Define addressable market boundaries from company profile and objectives.",
+      "input": ["companyProfile", "geography", "objectives"],
+      "output": ["market_definition"]
+    },
+    {
+      "activity_id": "A2.2",
+      "activity_name": "Market Data Collection",
+      "objective": "Validate and normalize supplied or upstream market evidence.",
+      "input": ["marketEvidence", "upstream_research"],
+      "output": ["normalized_market_evidence", "has_external_market_evidence"]
+    },
+    {
+      "activity_id": "A2.3",
+      "activity_name": "Market Trend Analysis",
+      "objective": "Identify directional market trends and distinguish evidence from hypotheses.",
+      "input": ["companyProfile", "normalized_market_evidence"],
+      "output": ["market_trends", "trend_assumptions"]
+    },
+    {
+      "activity_id": "A2.4",
+      "activity_name": "Opportunity Identification",
+      "objective": "Identify candidate market opportunities aligned to company offerings.",
+      "input": ["companyProfile", "market_definition", "market_trends"],
+      "output": ["opportunity_candidates"]
+    },
+    {
+      "activity_id": "A2.5",
+      "activity_name": "Opportunity Evaluation",
+      "objective": "Score opportunity candidates deterministically using preserved scoring methodology.",
+      "input": ["opportunity_candidates", "scoring_weights"],
+      "output": ["scored_opportunities"]
+    },
+    {
+      "activity_id": "A2.6",
+      "activity_name": "Opportunity Reporting",
+      "objective": "Validate and assemble MarketOpportunityReport with provenance and assumptions.",
+      "input": ["market_definition", "market_trends", "scored_opportunities", "normalized_market_evidence"],
+      "output": ["market_opportunity_report"]
+    }
+  ],
+  "activity_classifications": {
+    "A2.1": "Reasoning",
+    "A2.2": "RAG + Tool-Using",
+    "A2.3": "Reasoning + Predictive",
+    "A2.4": "Goal-Oriented + Reasoning",
+    "A2.5": "Optimization + Reasoning",
+    "A2.6": "Planning + RAG"
+  },
+  "execution_methods": {
+    "A2.1": "Shared LLM Factory reasoning",
+    "A2.2": "Deterministic input and evidence validator",
+    "A2.3": "Shared LLM Factory grounded trend analysis",
+    "A2.4": "Shared LLM Factory goal-oriented candidate generation",
+    "A2.5": "Deterministic Node.js scorer (opportunity-scorer.js)",
+    "A2.6": "Deterministic report builder and validator (report-validator.js)"
+  },
+  "activity_dependencies": {
+    "A2.1": [],
+    "A2.2": [],
+    "A2.3": ["A2.1", "A2.2"],
+    "A2.4": ["A2.1", "A2.3"],
+    "A2.5": ["A2.4"],
+    "A2.6": ["A2.5"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["companyProfile", "tenantId"],
+    "properties": {
+      "companyProfile": { "type": "object" },
+      "marketEvidence": { "type": "array" },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["agent_id", "identified_opportunities", "assumptions", "data_classification"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.2
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 20000
+  },
+  "evidence_requirements": {
+    "require_source_url": false,
+    "flag_preliminary_when_unverified": true
+  },
+  "validation_rules": [
+    "companyProfile must be validated",
+    "existing opportunity-scorer.js weights must be preserved"
+  ]
+}

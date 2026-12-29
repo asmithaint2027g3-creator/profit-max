@@ -1,0 +1,147 @@
+{
+  "agent_id": "A7",
+  "agent_name": "ICP Definition Agent",
+  "legacy_aliases": ["icp_definition", "agent_03"],
+  "domain": "Ideal Customer Profile Engineering",
+  "classification": "Hybrid",
+  "role": "Act as a Senior B2B Ideal Customer Profile & Segmentation Architect.",
+  "objective": "Define and validate an Ideal Customer Profile using company, market and customer evidence.",
+  "context": "Maps existing Agent 03 (IcpDefinitionAgent.js) to canonical A7. Distinguishes a PROVISIONAL ICP (when CRM customer data is unavailable) from a CUSTOMER_DATA_VALIDATED ICP.",
+  "inputs": [
+    "companyProfile (from A1)",
+    "marketOpportunityReport (from A2)",
+    "tenantId (authenticated server-side tenant context)"
+  ],
+  "tools": [
+    "Tenant Business Entity Store (standardBusinessModel.ts)",
+    "ICP Input & Schema Validators (input-validator.js, icp-validator.js)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Reuse existing IcpDefinitionAgent.js without duplicating ICP logic.",
+    "Tag ICP as PROVISIONAL when tenant CRM customer/opportunity data is unavailable.",
+    "Never invent customer revenue, employee counts, or technology usage."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON IdealCustomerProfile with customer_dataset_status, segments, 4-layer attributes, mandatory/preferred/exclusion criteria, and evidence.",
+  "success_criteria": [
+    "All four ICP layers (Firmographic, Technographic, Pain & Need, Economics) structured and validated.",
+    "Verified facts, assumptions, and missing information clearly separated."
+  ],
+  "error_handling": "Explain failures (INVALID_INPUT, LLM_UNAVAILABLE, VALIDATION_FAILED) and safely escalate unresolved issues.",
+  "existing_implementation": "api/_lib/agents/icp-definition/IcpDefinitionAgent.js",
+  "activities": [
+    {
+      "activity_id": "A7.1",
+      "activity_name": "Customer Data Collection",
+      "objective": "Retrieve tenant-scoped customer, account, and opportunity records or report unavailable.",
+      "input": ["tenantId"],
+      "output": ["customer_dataset_status", "customer_records"]
+    },
+    {
+      "activity_id": "A7.2",
+      "activity_name": "Customer Segmentation",
+      "objective": "Segment available customers or target market cohorts into primary and secondary segments.",
+      "input": ["customer_records", "marketOpportunityReport"],
+      "output": ["customer_segments"]
+    },
+    {
+      "activity_id": "A7.3",
+      "activity_name": "High-Value Customer Analysis",
+      "objective": "Compute deterministic win-rate, deal value, and retention traits when CRM data exists.",
+      "input": ["customer_records"],
+      "output": ["high_value_characteristics"]
+    },
+    {
+      "activity_id": "A7.4",
+      "activity_name": "ICP Attribute Identification",
+      "objective": "Identify 4-layer ICP attributes (Firmographic, Technographic, Pain & Need, Economics).",
+      "input": ["companyProfile", "marketOpportunityReport", "high_value_characteristics"],
+      "output": ["icp_attributes"]
+    },
+    {
+      "activity_id": "A7.5",
+      "activity_name": "ICP Rule Definition",
+      "objective": "Define mandatory, preferred, and exclusion criteria for account qualification.",
+      "input": ["icp_attributes"],
+      "output": ["mandatory_criteria", "preferred_criteria", "exclusion_criteria"]
+    },
+    {
+      "activity_id": "A7.6",
+      "activity_name": "ICP Validation",
+      "objective": "Validate ICP consistency, provenance, and provisional vs customer-validated mode.",
+      "input": ["icp_attributes", "customer_dataset_status"],
+      "output": ["validation_status", "icp_mode"]
+    },
+    {
+      "activity_id": "A7.7",
+      "activity_name": "ICP Profile Generation",
+      "objective": "Assemble final IdealCustomerProfile with supporting evidence and assumptions.",
+      "input": ["customer_segments", "icp_attributes", "mandatory_criteria", "validation_status"],
+      "output": ["ideal_customer_profile"]
+    }
+  ],
+  "activity_classifications": {
+    "A7.1": "Tool-Using",
+    "A7.2": "Classification + Reasoning",
+    "A7.3": "Reasoning + Deterministic",
+    "A7.4": "Reasoning",
+    "A7.5": "Planning + Deterministic",
+    "A7.6": "Reasoning + Classification",
+    "A7.7": "Goal-Oriented + RAG"
+  },
+  "execution_methods": {
+    "A7.1": "Tenant-scoped DB entity query",
+    "A7.2": "Deterministic cohort grouping and IcpDefinitionAgent segmentation",
+    "A7.3": "Deterministic CRM ACV and win-rate calculator",
+    "A7.4": "Existing IcpDefinitionAgent.js via Shared LLM Factory",
+    "A7.5": "Deterministic criteria rule structurer",
+    "A7.6": "Existing icp-validator.js deterministic validation",
+    "A7.7": "Existing IcpDefinitionAgent.js report synthesis"
+  },
+  "activity_dependencies": {
+    "A7.1": [],
+    "A7.2": ["A7.1"],
+    "A7.3": ["A7.1"],
+    "A7.4": ["A7.2", "A7.3"],
+    "A7.5": ["A7.4"],
+    "A7.6": ["A7.5"],
+    "A7.7": ["A7.6"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["companyProfile", "marketOpportunityReport", "tenantId"],
+    "properties": {
+      "companyProfile": { "type": "object" },
+      "marketOpportunityReport": { "type": "object" },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["icp_name", "primary_target_segments", "four_layer_icp", "exclusion_criteria", "icp_mode"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.2
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 20000
+  },
+  "evidence_requirements": {
+    "distinguish_provisional_vs_validated": true
+  },
+  "validation_rules": [
+    "preserve IcpDefinitionAgent.js behavior",
+    "never invent customer metrics when CRM is empty"
+  ]
+}

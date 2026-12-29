@@ -49,10 +49,14 @@ export function createAgentAiClient(options = {}) {
   if (vaayaClient && geminiClient) {
     return {
       provider: 'vaaya+gemini-fallback',
+      model: vaayaClient.model,
       async generateInsights(params) {
         const primary = await vaayaClient.generateInsights(params);
         if (primary) return primary;
         return geminiClient.generateInsights(params);
+      },
+      async generateStructuredJson(params) {
+        return vaayaClient.generateStructuredJson(params);
       },
     };
   }

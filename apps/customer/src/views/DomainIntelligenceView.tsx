@@ -3,6 +3,7 @@ import { Layers, X } from 'lucide-react';
 import { DrillSelection } from '../components/AdvancedVisualizations';
 import { CalendarHeatmapSection } from '../components/CalendarHeatmapSection';
 import { DemandDiscoveryPanel } from '../components/DemandDiscoveryPanel';
+import { ProfitPoolWorkflowPanel } from '../components/ProfitPoolWorkflowPanel';
 import {
   AnalyticalDataTable,
   DomainCalculationModal,
@@ -311,14 +312,17 @@ export function DomainIntelligenceView({
             />
           )}
 
-          {/* Demand Discovery & ICP Precision Agent — AI Revenue Insights -> Growth Opportunities */}
+          {/* Profit Pool Discovery (3-Agent Workflow: Agent 01 -> Agent 02 -> Agent 03) + Demand Discovery */}
           {canonicalRoute === 'ai-insights/growth-opportunities' && (
-            <DemandDiscoveryPanel
-              resolvedWindow={evaluation.resolvedWindow}
-              currency={filters.currency}
-              isDemoMode={Boolean(workspace?.isDemoMode)}
-              onNavigate={onNavigate}
-            />
+            <>
+              <ProfitPoolWorkflowPanel isDemoMode={Boolean(workspace?.isDemoMode)} />
+              <DemandDiscoveryPanel
+                resolvedWindow={evaluation.resolvedWindow}
+                currency={filters.currency}
+                isDemoMode={Boolean(workspace?.isDemoMode)}
+                onNavigate={onNavigate}
+              />
+            </>
           )}
 
           {/* Dedicated Analytical Table */}

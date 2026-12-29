@@ -1,8 +1,4 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import {
-  DemandDiscoveryAgent,
-  handleSafeAgentError,
-} from '../agents/demand-discovery/DemandDiscoveryAgent.js';
 import { createAgentAiClient } from '../agents/llm-factory/LlmFactory.js';
 import { checkRateLimit } from '../rate-limiter.js';
 import { loadDemandDiscoveryAgentData } from './demandDiscoveryDataAdapter.js';
@@ -11,7 +7,17 @@ export interface DemandDiscoveryHandlerDeps {
   rateLimiter?: typeof checkRateLimit;
   dataLoader?: typeof loadDemandDiscoveryAgentData;
   aiClientFactory?: () => ReturnType<typeof createAgentAiClient>;
-  agentFactory?: () => DemandDiscoveryAgent;
+  agentFactory?: () => { analyze: (input: Record<string, unknown>) => Promise<unknown> };
+}
+
+function handleSafeAgentError(err: unknown) {
+  const anyErr = err as { status?: number; message?: string } | null;
+  const status = typeof anyErr?.status === 'number' && anyErr.status >= 400 && anyErr.status < 600 ? anyErr.status : 500;
+  const message =
+    status < 500 && typeof anyErr?.message === 'string' && anyErr.message
+      ? anyErr.message
+      : 'Demand Discovery execution failed.';
+  return { status, message };
 }
 
 /**
@@ -83,13 +89,20 @@ export async function handleDemandDiscoveryAnalyze(
       referenceDateIso: tenantData.referenceDateIso,
     };
 
+    if (!deps?.agentFactory) {
+      return res.status(503).json({
+        error: 'Legacy Demand Discovery agent has been retired in favor of the 8-agent Profit Pool Discovery workflow.',
+        code: 'DEMAND_DISCOVERY_RETIRED',
+      });
+    }
+
     const aiClient = deps?.aiClientFactory ? deps.aiClientFactory() : createAgentAiClient();
-    const agent = deps?.agentFactory ? deps.agentFactory() : new DemandDiscoveryAgent({ aiClient });
+    const agent = deps.agentFactory();
     const output = await agent.analyze(agentInput);
 
     return res.status(200).json(output);
   } catch (err: unknown) {
-    const safeErr = handleSafeAgentError(err, console);
+    const safeErr = handleSafeAgentError(err);
     const code =
       safeErr.status === 400
         ? 'VALIDATION_ERROR'

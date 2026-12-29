@@ -52,13 +52,6 @@ const PLANNED_ADS_CONNECTORS = [
     modules: ['Campaigns', 'Ad Groups', 'Keywords', 'Spend & ROAS'],
   },
   {
-    key: 'meta_ads',
-    name: 'Meta Ads',
-    status: 'AWAITING OAUTH / API IMPLEMENTATION',
-    description: 'Facebook & Instagram campaign spend, reach, CTR, cost per lead, and ROAS.',
-    modules: ['Campaigns', 'Ad Sets', 'Lead Forms', 'Attribution'],
-  },
-  {
     key: 'linkedin_ads',
     name: 'LinkedIn Ads',
     status: 'AWAITING OAUTH / API IMPLEMENTATION',
@@ -109,6 +102,77 @@ export function IntegrationsView({
   const [ga4SelectedPropId, setGa4SelectedPropId] = useState('');
   const [ga4Syncing, setGa4Syncing] = useState(false);
   const [ga4SyncOverride, setGa4SyncOverride] = useState<any | null>(null);
+  const [metaAdAccounts, setMetaAdAccounts] = useState<any[]>([]);
+  const [metaAdsLoadingAccounts, setMetaAdsLoadingAccounts] = useState(false);
+  const [metaAdsSyncing, setMetaAdsSyncing] = useState(false);
+  const [metaAdsSyncOverride, setMetaAdsSyncOverride] = useState<any | null>(null);
+
+  async function handleLoadMetaAdAccounts() {
+    setError(null);
+    setMetaAdsLoadingAccounts(true);
+    try {
+      const res = await customerFetch('/api/customer?route=meta-ads-accounts');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'Failed to discover Meta Ad Accounts.');
+        return;
+      }
+      setMetaAdAccounts(Array.isArray(json.accounts) ? json.accounts : []);
+    } catch (e: any) {
+      setError(e?.message || 'Unable to load Meta Ad Accounts.');
+    } finally {
+      setMetaAdsLoadingAccounts(false);
+    }
+  }
+
+  async function handleSelectMetaAdAccount(acc: any) {
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await customerFetch('/api/customer?route=meta-ads-select-account', {
+        method: 'POST',
+        body: JSON.stringify({
+          adAccountId: acc.id,
+          adAccountName: acc.name,
+          currency: acc.currency,
+          timezoneName: acc.timezoneName,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'Failed to select Meta Ad Account.');
+        return;
+      }
+      setNotice(`Selected Meta Ad Account: ${acc.name} (${acc.id}).`);
+      if (onUpdated) await onUpdated();
+    } catch (e: any) {
+      setError(e?.message || 'Failed to select Meta Ad Account.');
+    }
+  }
+
+  async function handleMetaAdsSync(datePreset = 'last_30d') {
+    setError(null);
+    setNotice(null);
+    setMetaAdsSyncing(true);
+    try {
+      const res = await customerFetch('/api/customer?route=meta-ads-sync', {
+        method: 'POST',
+        body: JSON.stringify({ datePreset }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setError(json.error || 'Meta Ads sync failed.');
+        return;
+      }
+      setMetaAdsSyncOverride(json.summary || null);
+      setNotice(`Meta Ads synced (${json.summary?.recordsRetrieved || 0} campaign-day records).`);
+      if (onUpdated) await onUpdated();
+    } catch (e: any) {
+      setError(e?.message || 'Meta Ads sync failed.');
+    } finally {
+      setMetaAdsSyncing(false);
+    }
+  }
   const [clarityProjectId, setClarityProjectId] = useState('');
   const [clarityApiToken, setClarityApiToken] = useState('');
   const [clarityDays, setClarityDays] = useState<1 | 2 | 3>(3);
@@ -723,18 +787,24 @@ export function IntegrationsView({
   }
 
   const crmIntegrations = integrations.filter(
-    (p) => p.key !== 'google_sheets' && p.key !== 'google_analytics_4' && p.key !== 'microsoft_clarity'
+    (p) =>
+      p.key !== 'google_sheets' &&
+      p.key !== 'google_analytics_4' &&
+      p.key !== 'microsoft_clarity' &&
+      p.key !== 'meta_ads'
   );
   const visibleIntegrations =
     section === 'crm'
       ? crmIntegrations
       : section === 'marketing'
-        ? integrations.filter((p) => p.key === 'google_analytics_4' || p.key === 'microsoft_clarity')
-        : section === 'google-sheets'
-          ? integrations.filter((p) => p.key === 'google_sheets')
-          : section === 'all'
-            ? integrations
-            : [];
+        ? integrations.filter((p) => p.key === 'google_analytics_4' || p.key === 'microsoft_clarity' || p.key === 'meta_ads')
+        : section === 'ads-social'
+          ? integrations.filter((p) => p.key === 'meta_ads')
+          : section === 'google-sheets'
+            ? integrations.filter((p) => p.key === 'google_sheets')
+            : section === 'all'
+              ? integrations
+              : [];
 
   return (
     <div className="space-y-6">
@@ -948,6 +1018,65 @@ export function IntegrationsView({
                             Full 90d Resync
                           </button>
                         </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {prov.key === 'meta_ads' && isConnected && (
+                  <div className="mt-3 space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[11px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#0F172A]">
+                        Ad Account: {prov.metaAdsState?.selectedAdAccountName || prov.metaAdsState?.selectedAdAccountId || 'Not selected'}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={metaAdsLoadingAccounts}
+                        onClick={handleLoadMetaAdAccounts}
+                        className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 font-semibold text-[#4F46E5] hover:bg-slate-50"
+                      >
+                        {metaAdsLoadingAccounts ? 'Loading...' : 'Discover Ad Accounts'}
+                      </button>
+                    </div>
+                    {metaAdAccounts.length > 0 && (
+                      <div className="space-y-1">
+                        {metaAdAccounts.map((acc: any) => (
+                          <button
+                            key={acc.id}
+                            type="button"
+                            onClick={() => handleSelectMetaAdAccount(acc)}
+                            className="flex w-full items-center justify-between rounded border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-left hover:border-[#4F46E5]"
+                          >
+                            <span className="font-medium text-[#0F172A]">{acc.name}</span>
+                            <span className="text-[10px] text-[#64748B]">
+                              {acc.id} · {acc.currency || '—'} · {acc.timezoneName || '—'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {prov.metaAdsState?.selectedAdAccountId && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="text-[10px] text-[#64748B]">
+                          Currency: <strong>{prov.metaAdsState?.currency || '—'}</strong> · Timezone:{' '}
+                          <strong>{prov.metaAdsState?.timezoneName || '—'}</strong>
+                          {(metaAdsSyncOverride || prov.metaAdsState?.syncSummary) && (
+                            <span>
+                              {' '}· Last Sync:{' '}
+                              <strong>
+                                {(metaAdsSyncOverride || prov.metaAdsState?.syncSummary).recordsRetrieved} rows
+                              </strong>
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          disabled={metaAdsSyncing}
+                          onClick={() => handleMetaAdsSync('last_30d')}
+                          className="inline-flex items-center gap-1 rounded bg-[#4F46E5] px-2.5 py-1 font-semibold text-white hover:bg-[#4338CA] disabled:opacity-50"
+                        >
+                          <RefreshCw className={`h-3 w-3 ${metaAdsSyncing ? 'animate-spin' : ''}`} />
+                          {metaAdsSyncing ? 'Syncing...' : 'Sync Meta Ads'}
+                        </button>
                       </div>
                     )}
                   </div>

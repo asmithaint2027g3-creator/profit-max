@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Activity,
   BarChart3,
   Boxes,
   Inbox,
@@ -10,8 +11,9 @@ import {
 } from 'lucide-react';
 import { adminFetch, AdminSessionUser, logoutAdmin } from '../auth/pkceClient';
 import { WorkManagementCentre } from './admin/WorkManagementCentre';
+import { ProfitPoolMonitorPanel } from './admin/ProfitPoolMonitorPanel';
 
-type AdminTab = 'overview' | 'users' | 'requests' | 'work-management' | 'apps';
+type AdminTab = 'overview' | 'users' | 'requests' | 'work-management' | 'profit-pool-monitor' | 'apps';
 
 interface Props {
   user: AdminSessionUser;
@@ -87,6 +89,7 @@ export function AdminDashboardView({ user, role }: Props) {
     { id: 'users', label: 'Assigned User Management', icon: Users },
     { id: 'requests', label: 'Registration & Requests', icon: Inbox },
     { id: 'work-management', label: 'Work Management & Jira', icon: BarChart3 },
+    { id: 'profit-pool-monitor', label: 'Profit Pool Monitor', icon: Activity },
     { id: 'apps', label: 'Permitted App Monitoring', icon: Boxes },
   ];
 
@@ -257,6 +260,7 @@ export function AdminDashboardView({ user, role }: Props) {
           )}
 
           {tab === 'work-management' && <WorkManagementCentre />}
+          {tab === 'profit-pool-monitor' && <ProfitPoolMonitorPanel />}
 
           {tab === 'apps' && (
             <div className="bg-white rounded-xl border border-slate-200 p-4 text-xs space-y-2">

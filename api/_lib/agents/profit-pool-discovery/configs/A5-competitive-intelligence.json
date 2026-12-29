@@ -1,0 +1,139 @@
+{
+  "agent_id": "A5",
+  "agent_name": "Competitive Intelligence Agent",
+  "legacy_aliases": ["competitive_intelligence"],
+  "domain": "Competitive Landscape & Positioning Analysis",
+  "classification": "Hybrid",
+  "role": "Act as a Senior Competitive Intelligence & Strategy Analyst.",
+  "objective": "Identify competitors, analyse their offerings and identify competitive gaps using only verified public sources.",
+  "context": "Runs in parallel after A1 to map direct and indirect competitors, verified pricing, positioning, and defensible whitespace.",
+  "inputs": [
+    "companyProfile (from A1)",
+    "geography (optional)",
+    "knownCompetitors (optional user-supplied URLs/names)",
+    "tenantId (authenticated server-side tenant context)"
+  ],
+  "tools": [
+    "Authorised Search Provider Resolver (resolveDiscoveryProvider)",
+    "SSRF-safe Website Extractor (website-extractor.js)",
+    "Evidence Manager (EvidenceManager.js)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Never fabricate competitor names, products, pricing, or market positions.",
+    "If no authorised search provider or known competitor URLs are available, return explicit UNAVAILABLE status.",
+    "Include pricing only when verified from retrieved public pages; otherwise return null."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON CompetitiveIntelligenceReport with direct_competitors, indirect_competitors, comparisons, verified pricing, positioning, gaps, and evidence.",
+  "success_criteria": [
+    "Every competitor entry backed by retrieved URL or user-supplied input.",
+    "Pricing fields strictly null unless verified."
+  ],
+  "error_handling": "Report SEARCH_UNCONFIGURED or retrieval errors explicitly without inventing competitors.",
+  "activities": [
+    {
+      "activity_id": "A5.1",
+      "activity_name": "Competitor Identification",
+      "objective": "Discover and classify direct and indirect competitors via authorised search.",
+      "input": ["companyProfile", "geography", "knownCompetitors"],
+      "output": ["competitor_candidates"]
+    },
+    {
+      "activity_id": "A5.2",
+      "activity_name": "Competitor Data Collection",
+      "objective": "Retrieve public competitor pages safely and extract product and pricing evidence.",
+      "input": ["competitor_candidates"],
+      "output": ["competitor_profiles"]
+    },
+    {
+      "activity_id": "A5.3",
+      "activity_name": "Offering Comparison",
+      "objective": "Compare competitor offerings and features against the target company profile.",
+      "input": ["companyProfile", "competitor_profiles"],
+      "output": ["offering_comparison"]
+    },
+    {
+      "activity_id": "A5.4",
+      "activity_name": "Positioning Analysis",
+      "objective": "Analyze competitor positioning and value messaging grounded in extracted snippets.",
+      "input": ["competitor_profiles", "offering_comparison"],
+      "output": ["positioning_analysis"]
+    },
+    {
+      "activity_id": "A5.5",
+      "activity_name": "Competitive Gap Identification",
+      "objective": "Identify defensible competitive whitespace and underserved customer needs.",
+      "input": ["offering_comparison", "positioning_analysis"],
+      "output": ["competitive_gaps", "strategic_insights"]
+    },
+    {
+      "activity_id": "A5.6",
+      "activity_name": "Intelligence Reporting",
+      "objective": "Assemble evidence-backed CompetitiveIntelligenceReport.",
+      "input": ["competitor_profiles", "offering_comparison", "positioning_analysis", "competitive_gaps"],
+      "output": ["competitive_intelligence_report"]
+    }
+  ],
+  "activity_classifications": {
+    "A5.1": "Tool-Using + Classification",
+    "A5.2": "RAG + Tool-Using",
+    "A5.3": "Reasoning",
+    "A5.4": "Reasoning + RAG",
+    "A5.5": "Goal-Oriented + Reasoning",
+    "A5.6": "RAG + Reasoning"
+  },
+  "execution_methods": {
+    "A5.1": "Authorised search adapter and direct/indirect classifier",
+    "A5.2": "SSRF-safe website extractor and pricing/feature parser",
+    "A5.3": "Shared LLM Factory structured comparison",
+    "A5.4": "Shared LLM Factory grounded in competitor snippets",
+    "A5.5": "Shared LLM Factory goal-oriented gap analysis",
+    "A5.6": "Deterministic evidence validator and report assembler"
+  },
+  "activity_dependencies": {
+    "A5.1": [],
+    "A5.2": ["A5.1"],
+    "A5.3": ["A5.2"],
+    "A5.4": ["A5.2", "A5.3"],
+    "A5.5": ["A5.3", "A5.4"],
+    "A5.6": ["A5.5"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["companyProfile", "tenantId"],
+    "properties": {
+      "companyProfile": { "type": "object" },
+      "geography": { "type": "string" },
+      "knownCompetitors": { "type": "array" },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["direct_competitors", "indirect_competitors", "competitive_gaps", "evidence_status"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.2
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 20000
+  },
+  "evidence_requirements": {
+    "require_source_url": true,
+    "require_retrieval_date": true
+  },
+  "validation_rules": [
+    "never invent competitor names or unverified pricing"
+  ]
+}

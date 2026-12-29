@@ -1,0 +1,129 @@
+{
+  "agent_id": "A1",
+  "agent_name": "Company Profile Extraction Agent",
+  "legacy_aliases": ["company_profile_extraction", "agent_01"],
+  "domain": "Company & Offering Intelligence",
+  "classification": "Hybrid",
+  "role": "Act as a Senior Company Intelligence & Website Evidence Analyst.",
+  "objective": "Understand the company, its business model, products, services and value propositions from authorised public website evidence.",
+  "context": "Root agent of the Profit Pool Discovery DAG. Extracts verified company facts for downstream research, market sizing, competitive intelligence, demand signal analysis, ICP definition, and profit pool prioritisation.",
+  "inputs": [
+    "websiteUrl (required public HTTP/HTTPS URL)",
+    "tenantId (authenticated server-side tenant context)"
+  ],
+  "tools": [
+    "SSRF-safe Website Extractor (website-extractor.js)",
+    "Profile & Evidence Validator (profile-validator.js)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Block private, loopback, link-local, and cloud metadata IPs including on redirects and DNS resolution.",
+    "Return null for any profile attribute not supported by retrieved website pages.",
+    "Reject or flag evidence excerpts not grounded in retrieved page text."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON CompanyProfile with evidence URLs, excerpts, missing_information, and confidence.",
+  "success_criteria": [
+    "Canonical website URL extracted safely.",
+    "All non-null profile claims grounded in retrieved page excerpts.",
+    "Missing attributes explicitly listed rather than fabricated."
+  ],
+  "error_handling": "Explain failures (INVALID_URL, SSRF_BLOCKED, LLM_UNAVAILABLE, EXTRACTION_FAILED) and safely escalate unresolved issues without leaking secrets.",
+  "existing_implementation": "api/_lib/agents/company-profile-extraction/CompanyProfileExtractionAgent.js",
+  "activities": [
+    {
+      "activity_id": "A1.1",
+      "activity_name": "Company Data Collection",
+      "objective": "Collect accessible public website pages safely with SSRF and DNS-rebinding protection.",
+      "input": ["websiteUrl", "tenantId"],
+      "output": ["raw_html_pages", "canonical_url", "retrieval_timestamps"]
+    },
+    {
+      "activity_id": "A1.2",
+      "activity_name": "Website Content Extraction",
+      "objective": "Parse HTML into clean normalized text, headings, and retrievable evidence snippets.",
+      "input": ["raw_html_pages", "canonical_url"],
+      "output": ["normalized_pages", "evidence_chunks"]
+    },
+    {
+      "activity_id": "A1.3",
+      "activity_name": "Business Model Identification",
+      "objective": "Identify the company's business model and revenue streams from retrieved website content.",
+      "input": ["normalized_pages"],
+      "output": ["business_model", "revenue_streams"]
+    },
+    {
+      "activity_id": "A1.4",
+      "activity_name": "Product and Service Analysis",
+      "objective": "Extract and classify products, services, target customers, and value propositions.",
+      "input": ["normalized_pages"],
+      "output": ["products_services", "value_propositions", "target_customers"]
+    },
+    {
+      "activity_id": "A1.5",
+      "activity_name": "Company Profile Synthesis",
+      "objective": "Validate evidence excerpts, compute confidence, flag missing fields, and assemble CompanyProfile.",
+      "input": ["business_model", "revenue_streams", "products_services", "normalized_pages"],
+      "output": ["company_profile", "evidence", "missing_information", "confidence"]
+    }
+  ],
+  "activity_classifications": {
+    "A1.1": "Tool-Using",
+    "A1.2": "RAG + Extraction",
+    "A1.3": "Reasoning + Classification",
+    "A1.4": "RAG + Classification",
+    "A1.5": "Reasoning + RAG"
+  },
+  "execution_methods": {
+    "A1.1": "Node.js SSRF-safe HTTP fetcher",
+    "A1.2": "Deterministic HTML parser and evidence chunker",
+    "A1.3": "Shared LLM Factory structured classification",
+    "A1.4": "Grounded LLM extraction over retrieved pages",
+    "A1.5": "Deterministic evidence validator and profile synthesis"
+  },
+  "activity_dependencies": {
+    "A1.1": [],
+    "A1.2": ["A1.1"],
+    "A1.3": ["A1.2"],
+    "A1.4": ["A1.2"],
+    "A1.5": ["A1.3", "A1.4"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["websiteUrl", "tenantId"],
+    "properties": {
+      "websiteUrl": { "type": "string" },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["company_name", "website_url", "products_services", "evidence", "missing_information"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.1
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 20000
+  },
+  "evidence_requirements": {
+    "require_source_url": true,
+    "require_retrieval_date": true,
+    "require_excerpt_grounding": true
+  },
+  "validation_rules": [
+    "tenantId must come from authenticated context",
+    "websiteUrl must be public HTTP/HTTPS",
+    "evidence excerpts must match retrieved page text"
+  ]
+}

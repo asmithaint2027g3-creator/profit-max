@@ -37,6 +37,16 @@ import {
   syncGa4Property,
 } from './googleAnalytics4.js';
 import {
+  consumeMetaAdsOAuthState,
+  createMetaAdsOAuthState,
+  disconnectMetaAds,
+  exchangeMetaAdsCodeForToken,
+  getMetaAdsIntegrationState,
+  listMetaAdAccounts,
+  selectMetaAdAccount,
+  syncMetaAdsData,
+} from './metaAds.js';
+import {
   connectClarityProject,
   disconnectClarity,
   getClarityIntegrationState,
@@ -142,6 +152,12 @@ import {
 } from './zohoCrmOAuth.js';
 import { checkRateLimit } from '../rate-limiter.js';
 import { handleDemandDiscoveryAnalyze } from './demandDiscoveryHandler.js';
+import { handleCompanyProfileExtract, handleCompanyProfileList } from './companyProfileHandler.js';
+import {
+  handleProfitPoolWorkflowList,
+  handleProfitPoolWorkflowRun,
+  handleProfitPoolWorkflowStatus,
+} from './profitPoolWorkflowHandler.js';
 import { getSupabaseAdminConfig, isSupabaseConfigured, sbInsert, sbSelect, sbUpdate, writeAdminAuditLog } from '../supabase-admin.js';
 import { toPersistenceStatus } from './persistenceStatus.js';
 import {
@@ -339,6 +355,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const callbackProviders: Record<string, string> = {
       'google-sheets-callback': 'google_sheets',
       'google-analytics-callback': 'google_analytics_4',
+      'meta-ads-callback': 'meta_ads',
       'zoho-crm-callback': 'zoho_crm',
       'salesforce-callback': 'salesforce',
       'pipedrive-callback': 'pipedrive',
@@ -363,6 +380,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (route === 'google-analytics-callback' && req.method === 'GET') {
       const target = `${DEFAULT_APP_URLS.customer}/integrations/marketing?oauth=error&provider=google_analytics_4&reason=entitlement_denied`;
+      return res.redirect(302, target);
+    }
+    if (route === 'meta-ads-callback' && req.method === 'GET') {
+      const target = `${DEFAULT_APP_URLS.customer}/integrations/ads-social?oauth=error&provider=meta_ads&reason=entitlement_denied`;
       return res.redirect(302, target);
     }
     if (route === 'zoho-crm-callback' && req.method === 'GET') {
@@ -583,9 +604,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (repRes.ok && Array.isArray(repRes.data)) reports = repRes.data;
     }
 
-    const [googleState, ga4State, clarityState, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
+    const [googleState, ga4State, metaAdsState, clarityState, zohoState, salesforceState, pipedriveState, hubspotState, standardModelSummary, rawEntities] = await Promise.all([
       getGoogleSheetsIntegrationState(tenantId),
       getGa4IntegrationState(tenantId),
+      getMetaAdsIntegrationState(tenantId),
       getClarityIntegrationState(tenantId),
       getZohoIntegrationState(tenantId),
       getCrmIntegrationState(tenantId, 'salesforce'),
@@ -717,6 +739,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               currencyCode: ga4State.currencyCode,
               webStreams: ga4State.webStreams,
               syncSummary: ga4State.syncSummary,
+            },
+          };
+        }
+        if (p.key === 'meta_ads') {
+          const status = !cred.credentialsConfigured
+            ? 'AWAITING_OAUTH_CREDENTIALS'
+            : metaAdsState.connectionStatus;
+          return {
+            ...p,
+            credentialsConfigured: cred.credentialsConfigured,
+            missingEnvVars: cred.missingEnvVars,
+            connectionStatus: status,
+            accountReference: metaAdsState.accountReference,
+            lastSuccessfulSyncAt: metaAdsState.lastSuccessfulSyncAt,
+            lastSyncAttemptAt: metaAdsState.lastSyncAttemptAt,
+            importedRecordCount: metaAdsState.importedRecordCount,
+            lastError: metaAdsState.lastError,
+            metaAdsState: {
+              selectedAdAccountId: metaAdsState.selectedAdAccountId,
+              selectedAdAccountName: metaAdsState.selectedAdAccountName,
+              currency: metaAdsState.currency,
+              timezoneName: metaAdsState.timezoneName,
+              tokenExpiresAt: metaAdsState.tokenExpiresAt,
+              syncSummary: metaAdsState.syncSummary,
             },
           };
         }
@@ -1171,6 +1217,75 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       result: 'SUCCESS',
     }).catch(() => {});
     return res.redirect(302, `${redirectBase}?oauth=connected&provider=google_analytics_4`);
+  }
+
+  if (route === 'meta-ads-callback' && req.method === 'GET') {
+    const rawError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
+    const state = typeof req.query.state === 'string' ? req.query.state.trim() : '';
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+    const redirectBase = `${DEFAULT_APP_URLS.customer}/integrations/ads-social`;
+
+    const stateRecord = await consumeMetaAdsOAuthState(state);
+    if (!stateRecord || stateRecord.tenantId !== tenantId || stateRecord.userId !== auth.context.userId) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=meta_ads&reason=invalid_or_expired_state`);
+    }
+    if (rawError || !code) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=meta_ads&reason=${encodeURIComponent(rawError || 'missing_code')}`);
+    }
+    const tokenRes = await exchangeMetaAdsCodeForToken({ code, tenantId });
+    if (!tokenRes.ok) {
+      return res.redirect(302, `${redirectBase}?oauth=error&provider=meta_ads&reason=token_exchange_failed`);
+    }
+    writeAdminAuditLog({
+      eventName: 'META_ADS_CONNECTED',
+      actorUserId: tenantId,
+      targetType: 'tenant_integrations',
+      targetId: 'meta_ads',
+      result: 'SUCCESS',
+    }).catch(() => {});
+    return res.redirect(302, `${redirectBase}?oauth=connected&provider=meta_ads`);
+  }
+
+  if (route === 'meta-ads-accounts' && req.method === 'GET') {
+    const result = await listMetaAdAccounts(tenantId);
+    if (!result.ok) {
+      return res.status(result.code === 'OAUTH_RECONNECT_REQUIRED' ? 401 : 400).json({
+        success: false,
+        code: result.code,
+        error: result.error,
+      });
+    }
+    return res.status(200).json({ success: true, accounts: result.accounts });
+  }
+
+  if (route === 'meta-ads-select-account' && req.method === 'POST') {
+    const adAccountId = typeof req.body?.adAccountId === 'string' ? req.body.adAccountId.trim() : '';
+    if (!adAccountId) {
+      return res.status(400).json({ success: false, error: 'adAccountId is required.' });
+    }
+    const result = await selectMetaAdAccount({
+      tenantId,
+      adAccountId,
+      adAccountName: typeof req.body?.adAccountName === 'string' ? req.body.adAccountName.trim() : undefined,
+      currency: typeof req.body?.currency === 'string' ? req.body.currency.trim() : null,
+      timezoneName: typeof req.body?.timezoneName === 'string' ? req.body.timezoneName.trim() : null,
+    });
+    if (!result.ok) {
+      return res.status(400).json({ success: false, error: result.error });
+    }
+    return res.status(200).json({ success: true, metaAdsState: result.state });
+  }
+
+  if (route === 'meta-ads-sync' && req.method === 'POST') {
+    const summary = await syncMetaAdsData(tenantId, {
+      datePreset: typeof req.body?.datePreset === 'string' ? req.body.datePreset.trim() : undefined,
+      since: typeof req.body?.since === 'string' ? req.body.since.trim() : undefined,
+      until: typeof req.body?.until === 'string' ? req.body.until.trim() : undefined,
+    });
+    if (summary.status === 'FAILED') {
+      return res.status(422).json({ success: false, summary, error: summary.error });
+    }
+    return res.status(200).json({ success: true, summary });
   }
 
   if (route === 'ga4-properties' && req.method === 'GET') {
@@ -2103,7 +2218,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ? await createGoogleSheetsOAuthState(auth.context.userId, tenantId)
           : key === 'google_analytics_4'
             ? await createGa4OAuthState(auth.context.userId, tenantId)
-            : key === 'zoho_crm'
+            : key === 'meta_ads'
+              ? await createMetaAdsOAuthState(auth.context.userId, tenantId)
+              : key === 'zoho_crm'
             ? await createZohoOAuthState(auth.context.userId, tenantId)
             : key === 'salesforce' || key === 'pipedrive' || key === 'hubspot'
               ? await createCrmOAuthState(key, auth.context.userId, tenantId)
@@ -2140,6 +2257,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         actorUserId: tenantId,
         targetType: 'tenant_integrations',
         targetId: 'google_analytics_4',
+        result: 'SUCCESS',
+      }).catch(() => {});
+      return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
+    }
+
+    if (action === 'disconnect' && key === 'meta_ads') {
+      await disconnectMetaAds(tenantId);
+      writeAdminAuditLog({
+        eventName: 'META_ADS_DISCONNECTED',
+        actorUserId: tenantId,
+        targetType: 'tenant_integrations',
+        targetId: 'meta_ads',
         result: 'SUCCESS',
       }).catch(() => {});
       return res.status(200).json({ success: true, providerKey: key, connectionStatus: 'DISCONNECTED' });
@@ -2579,6 +2708,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (route === 'demand-discovery-analyze' && req.method === 'POST') {
     return handleDemandDiscoveryAnalyze(req, res, tenantId);
+  }
+
+  if (route === 'company-profile-extract' && req.method === 'POST') {
+    return handleCompanyProfileExtract(req, res, tenantId);
+  }
+
+  if (route === 'company-profile-list' && req.method === 'GET') {
+    return handleCompanyProfileList(req, res, tenantId);
+  }
+
+  if (route === 'profit-pool-workflow-run' && req.method === 'POST') {
+    return handleProfitPoolWorkflowRun(req, res, tenantId);
+  }
+
+  if (route === 'profit-pool-workflow-list' && req.method === 'GET') {
+    return handleProfitPoolWorkflowList(req, res, tenantId);
+  }
+
+  if (route === 'profit-pool-workflow-status' && req.method === 'GET') {
+    return handleProfitPoolWorkflowStatus(req, res, tenantId);
   }
 
   return res.status(400).json({ error: `Unsupported route/method: ${req.method} ${route}` });

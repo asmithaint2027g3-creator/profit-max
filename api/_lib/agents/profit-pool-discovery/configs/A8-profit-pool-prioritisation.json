@@ -1,0 +1,155 @@
+{
+  "agent_id": "A8",
+  "agent_name": "Profit Pool Prioritisation Agent",
+  "legacy_aliases": ["profit_pool_prioritisation"],
+  "domain": "Profit Pool Consolidation & Strategic Prioritisation",
+  "classification": "Hybrid",
+  "role": "Act as a Chief Revenue & Profit Pool Strategy Architect.",
+  "objective": "Consolidate, evaluate, rank and recommend the most attractive profit pool opportunities across all upstream agents.",
+  "context": "Final join agent in the Profit Pool Discovery DAG. Consolidates A2, A4, A5, A6, and A7 without duplicating A2's internal scoring.",
+  "inputs": [
+    "companyProfile (from A1)",
+    "marketOpportunityReport (from A2)",
+    "marketSizingReport (optional from A4)",
+    "competitiveIntelligenceReport (optional from A5)",
+    "demandIntelligenceReport (optional from A6)",
+    "idealCustomerProfile (from A7)",
+    "tenantId (authenticated server-side tenant context)"
+  ],
+  "tools": [
+    "Deterministic Cross-Pool Consolidation & Ranking Engine (Node.js)",
+    "Evidence Manager (EvidenceManager.js)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Do not duplicate A2's internal opportunity scoring.",
+    "Use deterministic weighted scoring and ranking for reproducibility.",
+    "Cap or penalize scores for opportunities lacking supporting evidence."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON FinalProfitPoolReport with consolidated_opportunities, criteria, scores, feasibility, ranked_profit_pools, recommendations, risks, and provenance.",
+  "success_criteria": [
+    "Ranking is 100% reproducible given identical inputs.",
+    "Every recommendation traces to ranked profit pools, evidence, and explicit assumptions."
+  ],
+  "error_handling": "Explain missing upstream inputs and degrade gracefully by scoring only available dimensions.",
+  "activities": [
+    {
+      "activity_id": "A8.1",
+      "activity_name": "Opportunity Consolidation",
+      "objective": "Deduplicate and join opportunity candidates with A4 sizing, A5 competition, A6 demand, and A7 ICP.",
+      "input": ["marketOpportunityReport", "marketSizingReport", "competitiveIntelligenceReport", "demandIntelligenceReport", "idealCustomerProfile"],
+      "output": ["consolidated_opportunities"]
+    },
+    {
+      "activity_id": "A8.2",
+      "activity_name": "Evaluation Criteria Definition",
+      "objective": "Define cross-pool prioritisation criteria and normalized weights.",
+      "input": ["consolidated_opportunities", "objectives"],
+      "output": ["evaluation_criteria"]
+    },
+    {
+      "activity_id": "A8.3",
+      "activity_name": "Opportunity Scoring",
+      "objective": "Deterministically score consolidated profit pools with evidence-backing caps.",
+      "input": ["consolidated_opportunities", "evaluation_criteria"],
+      "output": ["scoring_results"]
+    },
+    {
+      "activity_id": "A8.4",
+      "activity_name": "Feasibility Assessment",
+      "objective": "Assess execution feasibility, risks, and constraints per profit pool.",
+      "input": ["scoring_results", "companyProfile", "competitiveIntelligenceReport", "idealCustomerProfile"],
+      "output": ["feasibility_assessments", "risks_and_constraints"]
+    },
+    {
+      "activity_id": "A8.5",
+      "activity_name": "Opportunity Ranking",
+      "objective": "Deterministically rank profit pools by composite score, feasibility, and evidence confidence.",
+      "input": ["scoring_results", "feasibility_assessments"],
+      "output": ["ranked_profit_pools"]
+    },
+    {
+      "activity_id": "A8.6",
+      "activity_name": "Recommendation Generation",
+      "objective": "Generate strategic GTM entry recommendations for top-ranked profit pools.",
+      "input": ["ranked_profit_pools", "idealCustomerProfile"],
+      "output": ["recommendations"]
+    },
+    {
+      "activity_id": "A8.7",
+      "activity_name": "Final Profit Pool Report",
+      "objective": "Assemble the consolidated FinalProfitPoolReport with full evidence and assumption ledger.",
+      "input": ["ranked_profit_pools", "recommendations", "risks_and_constraints"],
+      "output": ["final_profit_pool_report"]
+    }
+  ],
+  "activity_classifications": {
+    "A8.1": "Deterministic",
+    "A8.2": "Planning + Reasoning",
+    "A8.3": "Deterministic + Classification",
+    "A8.4": "Reasoning",
+    "A8.5": "Optimization + Goal-Oriented",
+    "A8.6": "Planning + Reasoning",
+    "A8.7": "RAG + Reasoning"
+  },
+  "execution_methods": {
+    "A8.1": "Deterministic Node.js deduplication and joiner",
+    "A8.2": "Structured criteria definition with deterministic weight normalization",
+    "A8.3": "Deterministic Node.js scoring with evidence-confidence caps",
+    "A8.4": "Shared LLM Factory feasibility and risk assessment",
+    "A8.5": "Deterministic multi-criteria ranking algorithm",
+    "A8.6": "Shared LLM Factory strategic recommendation generator",
+    "A8.7": "Deterministic report assembler with grounded executive summary"
+  },
+  "activity_dependencies": {
+    "A8.1": [],
+    "A8.2": ["A8.1"],
+    "A8.3": ["A8.1", "A8.2"],
+    "A8.4": ["A8.3"],
+    "A8.5": ["A8.3", "A8.4"],
+    "A8.6": ["A8.5"],
+    "A8.7": ["A8.6"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["companyProfile", "marketOpportunityReport", "idealCustomerProfile", "tenantId"],
+    "properties": {
+      "companyProfile": { "type": "object" },
+      "marketOpportunityReport": { "type": "object" },
+      "marketSizingReport": { "type": ["object", "null"] },
+      "competitiveIntelligenceReport": { "type": ["object", "null"] },
+      "demandIntelligenceReport": { "type": ["object", "null"] },
+      "idealCustomerProfile": { "type": "object" },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["consolidated_opportunities", "ranked_profit_pools", "recommendations", "risks_and_constraints", "evidence_summary"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.2
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 20000
+  },
+  "evidence_requirements": {
+    "trace_all_scores_to_evidence": true,
+    "cap_unverified_scores": true
+  },
+  "validation_rules": [
+    "never award high scores without supporting evidence",
+    "ranking must be deterministic and reproducible"
+  ]
+}

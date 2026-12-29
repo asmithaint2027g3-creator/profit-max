@@ -1,0 +1,137 @@
+{
+  "agent_id": "A6",
+  "agent_name": "Demand Signal Analysis Agent",
+  "legacy_aliases": ["demand_signal_analysis"],
+  "domain": "Market & Customer Demand Signal Intelligence",
+  "classification": "Hybrid",
+  "role": "Act as a Senior Demand Intelligence & Revenue Signal Analyst.",
+  "objective": "Identify, classify and interpret demand signals from connected tenant data and authorised public sources.",
+  "context": "Runs in parallel after A1 using authenticated tenant data (standard_business_entities) and authorised public search; explicitly reports disconnected integrations.",
+  "inputs": [
+    "companyProfile (from A1)",
+    "tenantId (authenticated server-side tenant context)",
+    "geography (optional)"
+  ],
+  "tools": [
+    "Tenant Business Entity Store (standardBusinessModel.ts)",
+    "Authorised Search Provider Resolver (resolveDiscoveryProvider)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Use only connected tenant records or authorised public sources.",
+    "Explicitly report DISCONNECTED or UNAVAILABLE when CRM, marketing, or ads integrations have no records.",
+    "Do not generate numeric demand forecasts when historical time-series data is insufficient."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON DemandIntelligenceReport with signal_source_register, classified_signals, strength_scores, patterns, limitations, and insights.",
+  "success_criteria": [
+    "Strict tenant isolation on all entity queries.",
+    "Honest reporting of connected vs disconnected signal sources."
+  ],
+  "error_handling": "Explain source unavailability or query failures without pretending integrations are connected.",
+  "activities": [
+    {
+      "activity_id": "A6.1",
+      "activity_name": "Signal Source Identification",
+      "objective": "Inventory available tenant data sources and authorised public signal channels.",
+      "input": ["tenantId", "companyProfile"],
+      "output": ["signal_source_register"]
+    },
+    {
+      "activity_id": "A6.2",
+      "activity_name": "Signal Collection",
+      "objective": "Collect tenant-scoped demand signals and authorised public signals.",
+      "input": ["signal_source_register", "tenantId"],
+      "output": ["collected_signals", "source_limitations"]
+    },
+    {
+      "activity_id": "A6.3",
+      "activity_name": "Signal Classification",
+      "objective": "Classify signals deterministically by type, recency, and relevance.",
+      "input": ["collected_signals"],
+      "output": ["classified_signals"]
+    },
+    {
+      "activity_id": "A6.4",
+      "activity_name": "Signal Strength Assessment",
+      "objective": "Score signal strength and relevance using recency/volume rules and reasoning.",
+      "input": ["classified_signals"],
+      "output": ["signal_strength_scores"]
+    },
+    {
+      "activity_id": "A6.5",
+      "activity_name": "Demand Pattern Analysis",
+      "objective": "Analyze demand patterns and supported directional trends.",
+      "input": ["signal_strength_scores"],
+      "output": ["demand_patterns", "supported_forecasts"]
+    },
+    {
+      "activity_id": "A6.6",
+      "activity_name": "Demand Intelligence Report",
+      "objective": "Assemble DemandIntelligenceReport with explicit limitations and evidence.",
+      "input": ["signal_source_register", "classified_signals", "signal_strength_scores", "demand_patterns"],
+      "output": ["demand_intelligence_report"]
+    }
+  ],
+  "activity_classifications": {
+    "A6.1": "Planning + Tool-Using",
+    "A6.2": "Tool-Using + RAG",
+    "A6.3": "Classification",
+    "A6.4": "Reasoning + Classification",
+    "A6.5": "Predictive + Reasoning",
+    "A6.6": "Reasoning + RAG"
+  },
+  "execution_methods": {
+    "A6.1": "Tenant connector and search availability inspector",
+    "A6.2": "Tenant-scoped entity query and public signal retriever",
+    "A6.3": "Deterministic signal taxonomy and recency classifier",
+    "A6.4": "Deterministic strength scorer with LLM context",
+    "A6.5": "Statistical trend analyzer with LLM pattern reasoning",
+    "A6.6": "Deterministic report assembler with grounded summary"
+  },
+  "activity_dependencies": {
+    "A6.1": [],
+    "A6.2": ["A6.1"],
+    "A6.3": ["A6.2"],
+    "A6.4": ["A6.3"],
+    "A6.5": ["A6.4"],
+    "A6.6": ["A6.5"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["companyProfile", "tenantId"],
+    "properties": {
+      "companyProfile": { "type": "object" },
+      "geography": { "type": "string" },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["signal_source_register", "collected_signals", "demand_patterns", "limitations"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.2
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 15000
+  },
+  "evidence_requirements": {
+    "require_source_tracking": true,
+    "distinguish_disconnected_vs_empty": true
+  },
+  "validation_rules": [
+    "never query cross-tenant records",
+    "never fabricate demand signals or forecasts"
+  ]
+}

@@ -5,7 +5,8 @@ export type IntegrationProviderKey =
   | 'hubspot'
   | 'google_sheets'
   | 'google_analytics_4'
-  | 'microsoft_clarity';
+  | 'microsoft_clarity'
+  | 'meta_ads';
 
 export interface ProviderDefinition {
   key: IntegrationProviderKey;
@@ -136,6 +137,28 @@ export const PROVIDER_CATALOG: Record<IntegrationProviderKey, ProviderDefinition
       ScriptErrorCount: 'script_errors',
     },
   },
+  meta_ads: {
+    key: 'meta_ads',
+    name: 'Meta Ads',
+    description: 'Read-only Facebook & Instagram campaign performance, spend, reach, clicks, CTR, CPC, CPM, leads, purchases, and ROAS via Meta Marketing API.',
+    supportedModules: ['Ad Accounts', 'Campaigns', 'Ad Sets', 'Ads', 'Daily Insights'],
+    requiredEnvVars: ['META_APP_ID', 'META_APP_SECRET', 'META_REDIRECT_URI'],
+    oauthScopes: ['ads_read'],
+    defaultFieldMappings: {
+      spend: 'spend',
+      impressions: 'impressions',
+      reach: 'reach',
+      frequency: 'frequency',
+      clicks: 'clicks',
+      ctr: 'ctr',
+      cpc: 'cpc',
+      cpm: 'cpm',
+      leads: 'leads',
+      purchases: 'purchases',
+      conversion_value: 'revenue',
+      roas: 'roas',
+    },
+  },
 };
 
 export function getProviderCredentialStatus(key: IntegrationProviderKey): {
@@ -217,6 +240,17 @@ export function buildProviderAuthorizeUrl(
     }
     return {
       url: `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&prompt=consent&state=${state}`,
+      missingEnvVars: [],
+    };
+  }
+
+  if (key === 'meta_ads') {
+    const version = (process.env.META_GRAPH_API_VERSION || 'v27.0').trim();
+    const clientId = encodeURIComponent(process.env.META_APP_ID!);
+    const redirectUri = encodeURIComponent(process.env.META_REDIRECT_URI!);
+    const metaScope = encodeURIComponent(def.oauthScopes.join(','));
+    return {
+      url: `https://www.facebook.com/${version}/dialog/oauth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${metaScope}&response_type=code&state=${state}`,
       missingEnvVars: [],
     };
   }

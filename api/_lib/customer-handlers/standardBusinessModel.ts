@@ -29,7 +29,8 @@ export type DataProviderSource =
   | 'zoho_crm'
   | 'salesforce'
   | 'pipedrive'
-  | 'hubspot';
+  | 'hubspot'
+  | 'meta_ads';
 
 export interface BaseStandardEntity {
   id: string;

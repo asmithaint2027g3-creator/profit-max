@@ -1,0 +1,139 @@
+{
+  "agent_id": "A4",
+  "agent_name": "TAM/SAM/SOM Estimation Agent",
+  "legacy_aliases": ["tam_sam_som_estimation"],
+  "domain": "Market Sizing & Quantitative Estimation",
+  "classification": "Hybrid",
+  "role": "Act as a Quantitative Market Sizing & Commercial Economics Analyst.",
+  "objective": "Estimate the total, serviceable and obtainable market using documented deterministic methods and verified inputs.",
+  "context": "Executes only when market scope and verified sizing inputs or explicit user-provided parameters are available; otherwise returns null/UNAVAILABLE without inventing market figures.",
+  "inputs": [
+    "companyProfile (from A1)",
+    "marketResearchReport (optional from A3)",
+    "sizingInputs (optional verified population, pricing, filter, or capture parameters)",
+    "tenantId (authenticated server-side tenant context)"
+  ],
+  "tools": [
+    "Deterministic Market Sizing Math Engine (Node.js)",
+    "Assumption & Bound Validator (Node.js)"
+  ],
+  "workflow": [
+    "1. Understand the task.",
+    "2. Validate input information.",
+    "3. Identify required tools and actions.",
+    "4. Execute authorized steps.",
+    "5. Verify tool results and outputs.",
+    "6. Return results and outstanding issues."
+  ],
+  "decision_rules": [
+    "Perform all TAM/SAM/SOM arithmetic deterministically in Node.js.",
+    "Return null or UNAVAILABLE when essential verified inputs (population, pricing, or sourced market value) are missing.",
+    "Enforce SOM <= SAM <= TAM invariant and separate sourced values from explicit assumptions."
+  ],
+  "guardrails": "Do not invent facts, exceed permissions, or perform high-impact actions without approval.",
+  "output_format": "Structured JSON MarketSizingReport with market_scope, tam, sam, som, formulas, units, sources, assumptions, and confidence.",
+  "success_criteria": [
+    "Zero fabricated market sizes or pricing.",
+    "Every non-null estimate includes formula, units, and source/assumption traceability."
+  ],
+  "error_handling": "Return explicit UNAVAILABLE status and list missing essential inputs when sizing cannot be computed safely.",
+  "activities": [
+    {
+      "activity_id": "A4.1",
+      "activity_name": "Market Scope Definition",
+      "objective": "Interpret company offerings, geography, and target segment into a sizing scope.",
+      "input": ["companyProfile", "marketResearchReport", "geography"],
+      "output": ["market_scope"]
+    },
+    {
+      "activity_id": "A4.2",
+      "activity_name": "TAM Estimation",
+      "objective": "Calculate TAM deterministically from verified population and pricing or sourced market size.",
+      "input": ["market_scope", "sizingInputs", "marketResearchReport"],
+      "output": ["tam_estimate"]
+    },
+    {
+      "activity_id": "A4.3",
+      "activity_name": "SAM Estimation",
+      "objective": "Calculate SAM deterministically by applying verifiable segment/geography filters to TAM.",
+      "input": ["tam_estimate", "sizingInputs"],
+      "output": ["sam_estimate"]
+    },
+    {
+      "activity_id": "A4.4",
+      "activity_name": "SOM Estimation",
+      "objective": "Estimate SOM using transparent capture-rate bounds and horizon without unsupported forecasts.",
+      "input": ["sam_estimate", "sizingInputs"],
+      "output": ["som_estimate"]
+    },
+    {
+      "activity_id": "A4.5",
+      "activity_name": "Assumption Validation",
+      "objective": "Validate units, SOM <= SAM <= TAM bounds, and classify sourced values vs assumptions.",
+      "input": ["tam_estimate", "sam_estimate", "som_estimate"],
+      "output": ["validated_assumptions", "confidence", "validation_errors"]
+    },
+    {
+      "activity_id": "A4.6",
+      "activity_name": "Market Sizing Report",
+      "objective": "Assemble traceable MarketSizingReport with methodology, formulas, and uncertainty.",
+      "input": ["market_scope", "tam_estimate", "sam_estimate", "som_estimate", "validated_assumptions"],
+      "output": ["market_sizing_report"]
+    }
+  ],
+  "activity_classifications": {
+    "A4.1": "Reasoning",
+    "A4.2": "Deterministic + Reasoning",
+    "A4.3": "Reasoning + Deterministic",
+    "A4.4": "Predictive + Reasoning",
+    "A4.5": "Deterministic + Classification",
+    "A4.6": "RAG + Reasoning"
+  },
+  "execution_methods": {
+    "A4.1": "Shared LLM Factory scope interpretation",
+    "A4.2": "Deterministic Node.js arithmetic (null if missing inputs)",
+    "A4.3": "Deterministic Node.js filter calculation",
+    "A4.4": "Deterministic bounded capture-rate projection",
+    "A4.5": "Deterministic bound and provenance validator",
+    "A4.6": "Deterministic report assembly with grounded explanation"
+  },
+  "activity_dependencies": {
+    "A4.1": [],
+    "A4.2": ["A4.1"],
+    "A4.3": ["A4.2"],
+    "A4.4": ["A4.3"],
+    "A4.5": ["A4.2", "A4.3", "A4.4"],
+    "A4.6": ["A4.5"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["companyProfile", "tenantId"],
+    "properties": {
+      "companyProfile": { "type": "object" },
+      "marketResearchReport": { "type": ["object", "null"] },
+      "sizingInputs": { "type": ["object", "null"] },
+      "tenantId": { "type": "string" }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["market_scope", "tam", "sam", "som", "calculation_methodology", "assumptions"]
+  },
+  "llm_config": {
+    "uses_shared_factory": true,
+    "preferred_provider": "vaaya",
+    "temperature": 0.1
+  },
+  "retry_and_timeout": {
+    "max_retries": 1,
+    "timeout_ms": 15000
+  },
+  "evidence_requirements": {
+    "separate_sourced_vs_assumed": true,
+    "require_formulas_and_units": true
+  },
+  "validation_rules": [
+    "never invent missing population, pricing, or market size",
+    "SOM <= SAM <= TAM when numeric values exist"
+  ]
+}

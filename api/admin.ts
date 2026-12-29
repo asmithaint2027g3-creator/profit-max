@@ -14,6 +14,7 @@ import {
   jiraWebhookHandler,
   workflowAdminHandler,
 } from './_lib/admin-handlers/workflow.js';
+import { profitPoolMonitorAdminHandler } from './_lib/admin-handlers/profitPoolMonitor.js';
 
 type RouteHandler = (req: VercelRequest, res: VercelResponse) => Promise<unknown> | unknown;
 
@@ -28,6 +29,7 @@ const ADMIN_ROUTES: Record<string, RouteHandler> = {
   analytics: analyticsHandler,
   content: contentHandler,
   workflow: workflowAdminHandler,
+  'profit-pool-monitor': profitPoolMonitorAdminHandler,
   'jira-callback': jiraCallbackAdminHandler,
   'jira-webhook': jiraWebhookHandler,
 };

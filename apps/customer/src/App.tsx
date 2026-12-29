@@ -276,44 +276,54 @@ export default function App() {
 
   useEffect(() => {
     let mounted = true;
+    const handlePop = () => setActiveTabState(resolveTabFromLocation());
+    window.addEventListener('popstate', handlePop);
+
     async function boot() {
-      if (window.location.pathname === '/auth/callback') {
-        const sp = new URLSearchParams(window.location.search);
-        const code = sp.get('code');
-        const state = sp.get('state');
-        if (code) {
-          const done = await completePkceCallback(code, state);
-          window.history.replaceState({}, '', '/');
-          if (!done.ok && mounted) {
-            const existingSession = await fetchSessionState();
-            if (existingSession.authenticated) {
-              setSession(existingSession);
-              setLoadingAuth(false);
-              setActiveTabState('overview');
-              loadWorkspace();
+      try {
+        if (window.location.pathname === '/auth/callback') {
+          const sp = new URLSearchParams(window.location.search);
+          const code = sp.get('code');
+          const state = sp.get('state');
+          if (code) {
+            const done = await completePkceCallback(code, state);
+            window.history.replaceState({}, '', '/');
+            if (!done.ok && mounted) {
+              const existingSession = await fetchSessionState();
+              if (existingSession.authenticated) {
+                setSession(existingSession);
+                setActiveTabState('overview');
+                loadWorkspace();
+                return;
+              }
+              setAuthError(done.error || 'Authentication callback failed.');
               return;
             }
-            setAuthError(done.error || 'Authentication callback failed.');
-            setLoadingAuth(false);
-            return;
+            setActiveTabState('overview');
+          } else {
+            window.history.replaceState({}, '', '/');
           }
-          setActiveTabState('overview');
+        }
+        const s = await fetchSessionState();
+        if (!mounted) return;
+        setSession(s);
+        if (s.authenticated) {
+          loadWorkspace();
+        }
+      } catch (err: any) {
+        if (mounted) {
+          setAuthError(err?.message || 'Unable to verify session. Please sign in again.');
+        }
+      } finally {
+        if (mounted) {
+          setLoadingAuth(false);
         }
       }
-      const handlePop = () => setActiveTabState(resolveTabFromLocation());
-      window.addEventListener('popstate', handlePop);
-      const s = await fetchSessionState();
-      if (!mounted) return;
-      setSession(s);
-      setLoadingAuth(false);
-      if (s.authenticated) {
-        loadWorkspace();
-      }
-      return () => window.removeEventListener('popstate', handlePop);
     }
     boot();
     return () => {
       mounted = false;
+      window.removeEventListener('popstate', handlePop);
     };
   }, []);
 

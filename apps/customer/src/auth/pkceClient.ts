@@ -108,22 +108,36 @@ export async function completePkceCallback(code: string, state: string | null): 
       return { ok: false, error: 'Invalid PKCE state or verifier. Please sign in again.' };
     }
 
-    const res = await fetch('/api/auth/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({
-        code,
-        codeVerifier,
-        redirectUri: `${window.location.origin}/auth/callback`,
-        clientId: 'customer',
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      return { ok: false, error: json.error || 'Authorization code exchange failed.' };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch('/api/auth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        signal: controller.signal,
+        body: JSON.stringify({
+          code,
+          codeVerifier,
+          redirectUri: `${window.location.origin}/auth/callback`,
+          clientId: 'customer',
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: json.error || `Authorization code exchange failed (HTTP ${res.status}).` };
+      }
+      return { ok: true };
+    } catch (err: any) {
+      return {
+        ok: false,
+        error: err?.name === 'AbortError'
+          ? 'Sign-in verification timed out. Please try signing in again.'
+          : 'Unable to reach authentication server. Please try signing in again.',
+      };
+    } finally {
+      clearTimeout(timer);
     }
-    return { ok: true };
   })();
 
   inFlightCallbacks.set(dedupeKey, promise);
@@ -151,24 +165,33 @@ export async function customerFetch(input: RequestInfo | URL, init: RequestInit 
 }
 
 export async function fetchSessionState(): Promise<SessionState> {
-  const res = await fetch('/api/auth/session', { credentials: 'include' });
-  if (!res.ok) {
-    return {
-      authenticated: false,
-      user: null,
-      role: 'VIEWER',
-      entitlements: { adminAccess: false, toolsAccess: false, analyticsAccess: false },
-      appUrls: {},
-    };
-  }
-  const json = await res.json();
-  return {
-    authenticated: Boolean(json.authenticated),
-    user: json.user || null,
-    role: json.role || 'VIEWER',
-    entitlements: json.entitlements || { adminAccess: false, toolsAccess: false, analyticsAccess: false },
-    appUrls: json.appUrls || {},
+  const unauthenticated: SessionState = {
+    authenticated: false,
+    user: null,
+    role: 'VIEWER',
+    entitlements: { adminAccess: false, toolsAccess: false, analyticsAccess: false },
+    appUrls: {},
   };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch('/api/auth/session', { credentials: 'include', signal: controller.signal });
+    if (!res.ok) {
+      return unauthenticated;
+    }
+    const json = await res.json();
+    return {
+      authenticated: Boolean(json.authenticated),
+      user: json.user || null,
+      role: json.role || 'VIEWER',
+      entitlements: json.entitlements || { adminAccess: false, toolsAccess: false, analyticsAccess: false },
+      appUrls: json.appUrls || {},
+    };
+  } catch {
+    return unauthenticated;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function logoutCustomer(): Promise<void> {

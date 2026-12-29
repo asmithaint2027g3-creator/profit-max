@@ -284,6 +284,16 @@ export default function App() {
         if (code) {
           const done = await completePkceCallback(code, state);
           if (!done.ok && mounted) {
+            const existingSession = await fetchSessionState();
+            if (existingSession.authenticated) {
+              window.history.replaceState({}, '', '/');
+              setActiveTabState('overview');
+              setSession(existingSession);
+              setLoadingAuth(false);
+              loadWorkspace();
+              return;
+            }
+            window.history.replaceState({}, '', '/');
             setAuthError(done.error || 'Authentication callback failed.');
             setLoadingAuth(false);
             return;

@@ -64,35 +64,50 @@ export async function startPkceLogin(): Promise<void> {
   window.location.href = url.toString();
 }
 
+const callbackInFlight = new Map<string, Promise<{ ok: boolean; error?: string }>>();
+
 export async function completePkceCallback(code: string, state: string | null): Promise<{
   ok: boolean;
   error?: string;
 }> {
-  const expectedState = sessionStorage.getItem(PKCE_STATE_KEY);
-  const codeVerifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
-  sessionStorage.removeItem(PKCE_STATE_KEY);
-  sessionStorage.removeItem(PKCE_VERIFIER_KEY);
-
-  if (!codeVerifier || !expectedState || state !== expectedState) {
-    return { ok: false, error: 'Invalid PKCE state or verifier. Please sign in again.' };
+  const cacheKey = `${code}::${state || ''}`;
+  const existing = callbackInFlight.get(cacheKey);
+  if (existing) {
+    return existing;
   }
 
-  const res = await fetch('/api/auth/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({
-      code,
-      codeVerifier,
-      redirectUri: `${window.location.origin}/auth/callback`,
-      clientId: 'customer',
-    }),
-  });
-  const json = await res.json();
-  if (!res.ok) {
-    return { ok: false, error: json.error || 'Authorization code exchange failed.' };
-  }
-  return { ok: true };
+  const promise = (async () => {
+    const expectedState = sessionStorage.getItem(PKCE_STATE_KEY);
+    const codeVerifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
+
+    if (!codeVerifier || !expectedState || state !== expectedState) {
+      sessionStorage.removeItem(PKCE_STATE_KEY);
+      sessionStorage.removeItem(PKCE_VERIFIER_KEY);
+      return { ok: false, error: 'Invalid PKCE state or verifier. Please sign in again.' };
+    }
+
+    const res = await fetch('/api/auth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        code,
+        codeVerifier,
+        redirectUri: `${window.location.origin}/auth/callback`,
+        clientId: 'customer',
+      }),
+    });
+    sessionStorage.removeItem(PKCE_STATE_KEY);
+    sessionStorage.removeItem(PKCE_VERIFIER_KEY);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: json.error || 'Authorization code exchange failed.' };
+    }
+    return { ok: true };
+  })();
+
+  callbackInFlight.set(cacheKey, promise);
+  return promise;
 }
 
 export function readCsrfToken(): string {

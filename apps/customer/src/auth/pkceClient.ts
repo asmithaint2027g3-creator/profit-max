@@ -29,6 +29,34 @@ export const CENTRAL_AUTH_ORIGIN =
 
 const PKCE_VERIFIER_KEY = 'pm_customer_pkce_verifier';
 const PKCE_STATE_KEY = 'pm_customer_pkce_state';
+const inFlightCallbacks = new Map<string, Promise<{ ok: boolean; error?: string }>>();
+
+function storePkcePair(state: string, codeVerifier: string): void {
+  sessionStorage.setItem(PKCE_STATE_KEY, state);
+  sessionStorage.setItem(PKCE_VERIFIER_KEY, codeVerifier);
+  try {
+    localStorage.setItem(PKCE_STATE_KEY, state);
+    localStorage.setItem(PKCE_VERIFIER_KEY, codeVerifier);
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+function consumePkcePair(): { expectedState: string | null; codeVerifier: string | null } {
+  let expectedState = sessionStorage.getItem(PKCE_STATE_KEY);
+  let codeVerifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
+  sessionStorage.removeItem(PKCE_STATE_KEY);
+  sessionStorage.removeItem(PKCE_VERIFIER_KEY);
+  try {
+    if (!expectedState) expectedState = localStorage.getItem(PKCE_STATE_KEY);
+    if (!codeVerifier) codeVerifier = localStorage.getItem(PKCE_VERIFIER_KEY);
+    localStorage.removeItem(PKCE_STATE_KEY);
+    localStorage.removeItem(PKCE_VERIFIER_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  return { expectedState, codeVerifier };
+}
 
 function toBase64Url(bytes: Uint8Array): string {
   let str = '';
@@ -50,8 +78,7 @@ export async function startPkceLogin(): Promise<void> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
   const codeChallenge = toBase64Url(new Uint8Array(digest));
 
-  sessionStorage.setItem(PKCE_VERIFIER_KEY, codeVerifier);
-  sessionStorage.setItem(PKCE_STATE_KEY, state);
+  storePkcePair(state, codeVerifier);
 
   const redirectUri = `${window.location.origin}/auth/callback`;
   const url = new URL(`${CENTRAL_AUTH_ORIGIN}/sign-in`);
@@ -64,25 +91,20 @@ export async function startPkceLogin(): Promise<void> {
   window.location.href = url.toString();
 }
 
-const callbackInFlight = new Map<string, Promise<{ ok: boolean; error?: string }>>();
-
 export async function completePkceCallback(code: string, state: string | null): Promise<{
   ok: boolean;
   error?: string;
 }> {
-  const cacheKey = `${code}::${state || ''}`;
-  const existing = callbackInFlight.get(cacheKey);
+  const dedupeKey = `${code}::${state || ''}`;
+  const existing = inFlightCallbacks.get(dedupeKey);
   if (existing) {
     return existing;
   }
 
   const promise = (async () => {
-    const expectedState = sessionStorage.getItem(PKCE_STATE_KEY);
-    const codeVerifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
+    const { expectedState, codeVerifier } = consumePkcePair();
 
     if (!codeVerifier || !expectedState || state !== expectedState) {
-      sessionStorage.removeItem(PKCE_STATE_KEY);
-      sessionStorage.removeItem(PKCE_VERIFIER_KEY);
       return { ok: false, error: 'Invalid PKCE state or verifier. Please sign in again.' };
     }
 
@@ -97,17 +119,19 @@ export async function completePkceCallback(code: string, state: string | null): 
         clientId: 'customer',
       }),
     });
-    sessionStorage.removeItem(PKCE_STATE_KEY);
-    sessionStorage.removeItem(PKCE_VERIFIER_KEY);
-    const json = await res.json().catch(() => ({}));
+    const json = await res.json();
     if (!res.ok) {
       return { ok: false, error: json.error || 'Authorization code exchange failed.' };
     }
     return { ok: true };
   })();
 
-  callbackInFlight.set(cacheKey, promise);
-  return promise;
+  inFlightCallbacks.set(dedupeKey, promise);
+  try {
+    return await promise;
+  } finally {
+    inFlightCallbacks.delete(dedupeKey);
+  }
 }
 
 export function readCsrfToken(): string {

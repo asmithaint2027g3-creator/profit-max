@@ -283,22 +283,20 @@ export default function App() {
         const state = sp.get('state');
         if (code) {
           const done = await completePkceCallback(code, state);
+          window.history.replaceState({}, '', '/');
           if (!done.ok && mounted) {
             const existingSession = await fetchSessionState();
             if (existingSession.authenticated) {
-              window.history.replaceState({}, '', '/');
-              setActiveTabState('overview');
               setSession(existingSession);
               setLoadingAuth(false);
+              setActiveTabState('overview');
               loadWorkspace();
               return;
             }
-            window.history.replaceState({}, '', '/');
             setAuthError(done.error || 'Authentication callback failed.');
             setLoadingAuth(false);
             return;
           }
-          window.history.replaceState({}, '', '/');
           setActiveTabState('overview');
         }
       }
